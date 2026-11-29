@@ -631,31 +631,30 @@ def chart(t, gain):
     for s_ in ax.spines.values():
         s_.set_visible(False)
     ax.tick_params(colors=pb.INK2)
-    # key
-    ky = 1.55
-    ax.scatter(2.75, ky + 0.55, marker="_", s=300, color=pb.INK, lw=2.2)
-    ax.text(2.87, ky + 0.55, "Rating on the sloppy/irritable day", va="center", fontsize=9, color=pb.INK2)
-    for i, typ in enumerate(TYPES[::-1]):
+    # key, as one row above the plot
+    from matplotlib.lines import Line2D
+    hs = [Line2D([], [], color=pb.INK, lw=2.2, marker="_", ms=14, ls="none")]
+    labs = ["Sloppy/irritable day"]
+    for typ in TYPES:
         c, lab = style[typ]
-        yy = ky + 0.35 - 0.2 * i
-        ax.scatter(2.75, yy, color=c, s=45)
-        ax.text(2.87, yy, f"Another visit: {lab.lower()}", va="center", fontsize=9, color=pb.INK2)
-
-    fig.subplots_adjust(left=0.09, right=0.97, top=0.80, bottom=0.2)
-    fig.text(0.02, 0.945, "Clean up and be pleasant, and a stranger rates a \"1\" or \"2\" a 4. "
-             "Most of a bad looks rating was the day, not the face", fontsize=13.5, fontweight="bold",
+        hs.append(Line2D([], [], color=c, marker="o", ms=7, ls="none"))
+        labs.append(lab)
+    fig.legend(hs, labs, loc="upper left", bbox_to_anchor=(0.085, 0.80), ncol=5, frameon=False, fontsize=9,
+               labelcolor=pb.INK2, handletextpad=0.3, columnspacing=1.3)
+    fig.subplots_adjust(left=0.09, right=0.97, top=0.74, bottom=0.2)
+    fig.text(0.02, 0.945, "A sloppy, irritable \"1\" or \"2\" gets rated about a 4 on a day they show up "
+             "clean and pleasant", fontsize=14.5, fontweight="bold",
              color=pb.INK, ha="left")
     b, se, n = gain
-    fig.text(0.02, 0.85, "Add Health respondents rated by a different interviewer at each of up to four visits, "
-             "1994-2009. Starting from a visit where they came across\npoorly groomed or irritable, what the same "
-             "person's looks were rated at another visit, by how they came across that time.",
+    fig.text(0.02, 0.85, "Add Health respondents, rated by a different interviewer at up to four visits, 1994-2009. "
+             "Starting from a visit where they came across poorly\ngroomed or irritable: the same person's looks "
+             "rating at another visit, by how they came across that time.",
              fontsize=10.5, color=pb.INK2, ha="left", va="bottom", linespacing=1.4)
-    fig.text(0.02, 0.025, "Lines: 95% intervals (person bootstrap). Cells with fewer than 10 visit pairs are not "
-             "shown. Ratings are 1-5 interviewer scales; grooming and personality are rated by the same stranger, so a "
-             "good visit\npartly means the interviewer liked them. Within-person regression check: going from 2 to 5 "
-             f"on both grooming and personality raises the looks rating by {b:.1f} points (95% CI {b - 1.96 * se:.1f}-"
-             f"{b + 1.96 * se:.1f},\nN = {n:,} person-visits). Respondents aged 12-32. "
-             "Source: Add Health public-use Waves I-IV.",
+    fig.text(0.02, 0.025, "Lines: 95% intervals (person bootstrap); cells with under 10 visit pairs not shown. All three "
+             "ratings come from the same stranger, so a good visit partly means the\ninterviewer liked them. "
+             "Within-person regression check: going from 2 to 5 on both grooming and personality raises the looks "
+             f"rating {b:.1f} points (95% CI {b - 1.96 * se:.1f}-{b + 1.96 * se:.1f},\n"
+             f"N = {n:,} person-visits). Respondents aged 12-32. Source: Add Health public-use Waves I-IV.",
              fontsize=8, color=pb.MUTED, ha="left", va="bottom", linespacing=1.45)
     raw = SN / "Unwatermarked graphs" / SUB / f"{NAME}.png"
     wm = SN / SUB / f"{NAME}_wm.png"
