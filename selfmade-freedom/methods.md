@@ -70,6 +70,27 @@ Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/Taxes/ (original
 | United Kingdom | 93 | 66 | 0.290 | 69.551 | 70.400 | 0.949 | 0.178 |
 | United States | 927 | 673 | 0.274 | 347.276 | 72.800 | 1.938 | 0.394 |
 
+## Notes and caveats
+
+# Caveats: self-made billionaires vs. economic freedom
+
+- **Cross-section, 24 countries.** A correlation, not a causal estimate. Richer countries are both freer and
+  produce more billionaires; the chart does not control for GDP per capita.
+- **Residence, not origin.** Forbes assigns billionaires to their country of residence. Singapore, Switzerland and
+  the UAE attract wealthy movers, which raises their per-person rates. Excluding them leaves the rank correlation
+  at about 0.6–0.8 depending on which other countries are dropped.
+- **Post-communist countries.** China's and Russia's private fortunes are only about 35 years old, so almost all
+  of them are self-made. Both sit well above the fitted line. Dropping them raises the rank correlation from 0.72
+  to 0.82.
+- **The index is blunt.** Heritage scores Germany (71.7) close to the US (72.8). It does not measure venture-capital
+  depth, capital-market size or the fragmentation of the EU single market, which are the more direct explanations
+  for why European firms rarely grow large. At similar index scores, Germany has about a quarter of the US's
+  self-made billionaires per person.
+- **The five EU economies sit close to the fitted line** (log residuals −0.38 to +0.09). The US sits above it. So
+  the EU's low rate is about what its freedom scores predict; the US is the overperformer.
+- **Self-made flag.** Forbes' selfMade flag is binary. Fortunes Forbes calls "inherited and growing" count as
+  inherited.
+
 ## Code
 
 Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.
