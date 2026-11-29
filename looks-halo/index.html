@@ -796,7 +796,7 @@ def chart(d, res):
     pb.apply()
     fig = plt.figure(figsize=(13, 6.6))
     axA = fig.add_axes([0.05, 0.17, 0.36, 0.60])
-    axB = fig.add_axes([0.53, 0.17, 0.44, 0.60])
+    axB = fig.add_axes([0.52, 0.17, 0.45, 0.60])
 
     # A: MTMM matrix, ordered by wave (rater) then trait
     order = [f&quot;{t}{k}&quot; for k in range(1, 5) for t in &quot;LGP&quot;]
@@ -817,13 +817,14 @@ def chart(d, res):
     axA.set_yticks(range(12))
     axA.set_yticklabels([o[0] for o in order], fontsize=8.5)
     for k, lab in enumerate([&quot;Wave I&quot;, &quot;Wave II&quot;, &quot;Wave III&quot;, &quot;Wave IV&quot;]):
-        axA.text(3 * k + 1, -1.25, lab, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=8.5, color=pb.INK2)
+        axA.text(3 * k + 1, -0.75, lab, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=8.5, color=pb.INK2)
         axA.text(-1.6, 3 * k + 1, lab, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=8.5, color=pb.INK2, rotation=90)
     for s_ in axA.spines.values():
         s_.set_visible(False)
     axA.tick_params(length=0, colors=pb.INK2)
     axA.set_title(&quot;A  Same interviewer (red boxes) vs different interviewers&quot;, loc=&quot;left&quot;, fontsize=12,
-                  fontweight=&quot;bold&quot;, color=pb.INK, pad=26)
+                  fontweight=&quot;bold&quot;, color=pb.INK, pad=30)
+    axA.grid(False)
 
     # B: Shapley decomposition of looks variance
     lab = {&quot;same rater&quot;: &quot;Same interviewer\nrates all three&quot;, &quot;other rater&quot;: &quot;Another interviewer\nrates groom. &amp; pers.&quot;,
@@ -833,6 +834,7 @@ def chart(d, res):
     ys, yt = [], []
     y = 0
     for v in (&quot;same rater&quot;, &quot;stable traits&quot;):
+        y += 0.55  # room for the group header
         for sex in (&quot;men&quot;, &quot;women&quot;):
             ys.append((v, sex, y))
             y += 0.85
@@ -853,8 +855,9 @@ def chart(d, res):
         axB.text(-1.5, yy, sex.capitalize(), va=&quot;center&quot;, ha=&quot;right&quot;, fontsize=9.5, color=pb.INK)
     for v in (&quot;same rater&quot;, &quot;stable traits&quot;):
         yy = np.mean([q for vv, _, q in ys if vv == v])
-        axB.text(-14, yy, lab[v], va=&quot;center&quot;, ha=&quot;right&quot;, fontsize=10, color=pb.INK, fontweight=&quot;bold&quot;,
-                 linespacing=1.25)
+        yy = min(q for vv, _, q in ys if vv == v) - 0.55
+        axB.text(0, yy, lab[v].replace(&quot;\n&quot;, &quot; &quot;), va=&quot;center&quot;, ha=&quot;left&quot;, fontsize=10.5, color=pb.INK,
+                 fontweight=&quot;bold&quot;)
     axB.set_xlim(0, 100)
     axB.set_ylim(y - 0.3, -1.0)
     axB.set_yticks([])

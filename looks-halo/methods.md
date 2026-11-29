@@ -261,7 +261,7 @@ def chart(d, res):
     pb.apply()
     fig = plt.figure(figsize=(13, 6.6))
     axA = fig.add_axes([0.05, 0.17, 0.36, 0.60])
-    axB = fig.add_axes([0.53, 0.17, 0.44, 0.60])
+    axB = fig.add_axes([0.52, 0.17, 0.45, 0.60])
 
     # A: MTMM matrix, ordered by wave (rater) then trait
     order = [f"{t}{k}" for k in range(1, 5) for t in "LGP"]
@@ -282,13 +282,14 @@ def chart(d, res):
     axA.set_yticks(range(12))
     axA.set_yticklabels([o[0] for o in order], fontsize=8.5)
     for k, lab in enumerate(["Wave I", "Wave II", "Wave III", "Wave IV"]):
-        axA.text(3 * k + 1, -1.25, lab, ha="center", va="bottom", fontsize=8.5, color=pb.INK2)
+        axA.text(3 * k + 1, -0.75, lab, ha="center", va="bottom", fontsize=8.5, color=pb.INK2)
         axA.text(-1.6, 3 * k + 1, lab, ha="right", va="center", fontsize=8.5, color=pb.INK2, rotation=90)
     for s_ in axA.spines.values():
         s_.set_visible(False)
     axA.tick_params(length=0, colors=pb.INK2)
     axA.set_title("A  Same interviewer (red boxes) vs different interviewers", loc="left", fontsize=12,
-                  fontweight="bold", color=pb.INK, pad=26)
+                  fontweight="bold", color=pb.INK, pad=30)
+    axA.grid(False)
 
     # B: Shapley decomposition of looks variance
     lab = {"same rater": "Same interviewer\nrates all three", "other rater": "Another interviewer\nrates groom. & pers.",
@@ -298,6 +299,7 @@ def chart(d, res):
     ys, yt = [], []
     y = 0
     for v in ("same rater", "stable traits"):
+        y += 0.55  # room for the group header
         for sex in ("men", "women"):
             ys.append((v, sex, y))
             y += 0.85
@@ -318,8 +320,9 @@ def chart(d, res):
         axB.text(-1.5, yy, sex.capitalize(), va="center", ha="right", fontsize=9.5, color=pb.INK)
     for v in ("same rater", "stable traits"):
         yy = np.mean([q for vv, _, q in ys if vv == v])
-        axB.text(-14, yy, lab[v], va="center", ha="right", fontsize=10, color=pb.INK, fontweight="bold",
-                 linespacing=1.25)
+        yy = min(q for vv, _, q in ys if vv == v) - 0.55
+        axB.text(0, yy, lab[v].replace("\n", " "), va="center", ha="left", fontsize=10.5, color=pb.INK,
+                 fontweight="bold")
     axB.set_xlim(0, 100)
     axB.set_ylim(y - 0.3, -1.0)
     axB.set_yticks([])
