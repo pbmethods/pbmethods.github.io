@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Self-made billionaires vs. economic freedom</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Self-made billionaires vs. economic freedom</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-11-29.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/selfmade-freedom/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>selfmade_vs_freedom_chart.py</code></h3>
+<pre><code class="language-text">Self-made billionaires per million residents vs. the Heritage Index of Economic Freedom, by country.
+
+Companion to billionaire_heir_share.png (inheritance_charts.py). The heir *share* barely tracks economic freedom
+(Spearman rho about -0.1 across these countries), because China and Russia have almost no heirs only since their
+private fortunes date from about 1990. The *rate* of self-made billionaires per person is what tracks freedom.
+
+Data
+  forbes_2025.csv  Forbes World's Billionaires 2025, one row per person, with country of residence and the Forbes
+                   selfMade flag (pulled from forbes.com/forbesapi/person/billionaires/2025). Self-made = selfMade
+                   true; everyone else (including &quot;inherited and growing&quot;) counts as an heir.
+  Heritage Foundation, 2026 Index of Economic Freedom, overall score (0-100; 12 components covering property
+                   rights, judicial effectiveness, government integrity, tax burden, government spending, fiscal
+                   health, business, labor, monetary, trade, investment and financial freedom). File:
+                   static.heritage.org/index/data/2026/2026_indexofeconomicfreedom_data.xlsx, saved in
+                   notebooks/us_public_data/econ_freedom/heritage_2026.xlsx.
+  UN World Population Prospects 2024, medium variant, total population in 2025 (sum over age/sex groups).
+
+Method
+  Countries with at least 20 resident billionaires (the same cut as the heir-share chart). Hong Kong and Monaco
+  drop out because Heritage gives them no score. For each country: self-made billionaires / population (millions),
+  plotted on a log scale against the Heritage overall score. The dashed line is an OLS fit of log10(rate) on the
+  score, shown only as a guide. Reported correlations are Spearman rank correlations (no parametric assumptions).
+  The five large EU economies in the Forbes cut (Germany, France, Italy, Spain, Sweden) are highlighted.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas,openpyxl,numpy python selfmade_vs_freedom_chart.py
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/Taxes/ (original in Unwatermarked graphs/Taxes/).
+</code></pre>
+<h2>Results</h2>
+<h3><code>selfmade_vs_freedom.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>residence</th>
+<th>n</th>
+<th>self_made</th>
+<th>heir_share</th>
+<th>pop_m</th>
+<th>freedom</th>
+<th>rate</th>
+<th>resid</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Australia</td>
+<td>45</td>
+<td>31</td>
+<td>0.311</td>
+<td>26.974</td>
+<td>80.100</td>
+<td>1.149</td>
+<td>-0.120</td>
+</tr>
+<tr>
+<td>Brazil</td>
+<td>47</td>
+<td>19</td>
+<td>0.596</td>
+<td>212.812</td>
+<td>52.400</td>
+<td>0.089</td>
+<td>-0.134</td>
+</tr>
+<tr>
+<td>Canada</td>
+<td>47</td>
+<td>38</td>
+<td>0.192</td>
+<td>40.127</td>
+<td>75.600</td>
+<td>0.947</td>
+<td>-0.026</td>
+</tr>
+<tr>
+<td>China</td>
+<td>470</td>
+<td>455</td>
+<td>0.032</td>
+<td>1416.096</td>
+<td>48.300</td>
+<td>0.321</td>
+<td>0.584</td>
+</tr>
+<tr>
+<td>France</td>
+<td>46</td>
+<td>20</td>
+<td>0.565</td>
+<td>66.651</td>
+<td>64.600</td>
+<td>0.300</td>
+<td>-0.090</td>
+</tr>
+<tr>
+<td>Germany</td>
+<td>159</td>
+<td>39</td>
+<td>0.755</td>
+<td>84.075</td>
+<td>71.700</td>
+<td>0.464</td>
+<td>-0.181</td>
+</tr>
+<tr>
+<td>India</td>
+<td>194</td>
+<td>82</td>
+<td>0.577</td>
+<td>1463.866</td>
+<td>52.500</td>
+<td>0.056</td>
+<td>-0.340</td>
+</tr>
+<tr>
+<td>Indonesia</td>
+<td>27</td>
+<td>20</td>
+<td>0.259</td>
+<td>285.721</td>
+<td>65.100</td>
+<td>0.070</td>
+<td>-0.742</td>
+</tr>
+<tr>
+<td>Israel</td>
+<td>36</td>
+<td>28</td>
+<td>0.222</td>
+<td>9.517</td>
+<td>68.400</td>
+<td>2.942</td>
+<td>0.751</td>
+</tr>
+<tr>
+<td>Italy</td>
+<td>61</td>
+<td>24</td>
+<td>0.607</td>
+<td>59.146</td>
+<td>63.300</td>
+<td>0.406</td>
+<td>0.093</td>
+</tr>
+<tr>
+<td>Japan</td>
+<td>42</td>
+<td>28</td>
+<td>0.333</td>
+<td>123.103</td>
+<td>70.300</td>
+<td>0.228</td>
+<td>-0.436</td>
+</tr>
+<tr>
+<td>Mexico</td>
+<td>22</td>
+<td>6</td>
+<td>0.727</td>
+<td>131.947</td>
+<td>59.800</td>
+<td>0.045</td>
+<td>-0.720</td>
+</tr>
+<tr>
+<td>Russia</td>
+<td>113</td>
+<td>111</td>
+<td>0.018</td>
+<td>143.997</td>
+<td>50.300</td>
+<td>0.771</td>
+<td>0.885</td>
+</tr>
+<tr>
+<td>Singapore</td>
+<td>62</td>
+<td>36</td>
+<td>0.419</td>
+<td>5.871</td>
+<td>84.400</td>
+<td>6.132</td>
+<td>0.438</td>
+</tr>
+<tr>
+<td>South Korea</td>
+<td>31</td>
+<td>15</td>
+<td>0.516</td>
+<td>51.667</td>
+<td>73.700</td>
+<td>0.290</td>
+<td>-0.464</td>
+</tr>
+<tr>
+<td>Spain</td>
+<td>32</td>
+<td>9</td>
+<td>0.719</td>
+<td>47.890</td>
+<td>66.800</td>
+<td>0.188</td>
+<td>-0.380</td>
+</tr>
+<tr>
+<td>Sweden</td>
+<td>31</td>
+<td>13</td>
+<td>0.581</td>
+<td>10.657</td>
+<td>77.800</td>
+<td>1.220</td>
+<td>-0.003</td>
+</tr>
+<tr>
+<td>Switzerland</td>
+<td>86</td>
+<td>48</td>
+<td>0.442</td>
+<td>8.967</td>
+<td>83.700</td>
+<td>5.353</td>
+<td>0.406</td>
+</tr>
+<tr>
+<td>Taiwan</td>
+<td>48</td>
+<td>30</td>
+<td>0.375</td>
+<td>23.113</td>
+<td>79.800</td>
+<td>1.298</td>
+<td>-0.055</td>
+</tr>
+<tr>
+<td>Thailand</td>
+<td>25</td>
+<td>13</td>
+<td>0.480</td>
+<td>71.620</td>
+<td>62.200</td>
+<td>0.181</td>
+<td>-0.213</td>
+</tr>
+<tr>
+<td>United Arab Emirates</td>
+<td>20</td>
+<td>12</td>
+<td>0.400</td>
+<td>11.346</td>
+<td>71.900</td>
+<td>1.058</td>
+<td>0.169</td>
+</tr>
+<tr>
+<td>United Kingdom</td>
+<td>93</td>
+<td>66</td>
+<td>0.290</td>
+<td>69.551</td>
+<td>70.400</td>
+<td>0.949</td>
+<td>0.181</td>
+</tr>
+<tr>
+<td>United States</td>
+<td>927</td>
+<td>673</td>
+<td>0.274</td>
+<td>347.276</td>
+<td>72.800</td>
+<td>1.938</td>
+<td>0.396</td>
+</tr>
+</tbody>
+</table>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>selfmade_vs_freedom_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Self-made billionaires per million residents vs. the Heritage Index of Economic Freedom, by country.
+
+Companion to billionaire_heir_share.png (inheritance_charts.py). The heir *share* barely tracks economic freedom
+(Spearman rho about -0.1 across these countries), because China and Russia have almost no heirs only since their
+private fortunes date from about 1990. The *rate* of self-made billionaires per person is what tracks freedom.
+
+Data
+  forbes_2025.csv  Forbes World's Billionaires 2025, one row per person, with country of residence and the Forbes
+                   selfMade flag (pulled from forbes.com/forbesapi/person/billionaires/2025). Self-made = selfMade
+                   true; everyone else (including &quot;inherited and growing&quot;) counts as an heir.
+  Heritage Foundation, 2026 Index of Economic Freedom, overall score (0-100; 12 components covering property
+                   rights, judicial effectiveness, government integrity, tax burden, government spending, fiscal
+                   health, business, labor, monetary, trade, investment and financial freedom). File:
+                   static.heritage.org/index/data/2026/2026_indexofeconomicfreedom_data.xlsx, saved in
+                   notebooks/us_public_data/econ_freedom/heritage_2026.xlsx.
+  UN World Population Prospects 2024, medium variant, total population in 2025 (sum over age/sex groups).
+
+Method
+  Countries with at least 20 resident billionaires (the same cut as the heir-share chart). Hong Kong and Monaco
+  drop out because Heritage gives them no score. For each country: self-made billionaires / population (millions),
+  plotted on a log scale against the Heritage overall score. The dashed line is an OLS fit of log10(rate) on the
+  score, shown only as a guide. Reported correlations are Spearman rank correlations (no parametric assumptions).
+  The five large EU economies in the Forbes cut (Germany, France, Italy, Spain, Sweden) are highlighted.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas,openpyxl,numpy python selfmade_vs_freedom_chart.py
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/Taxes/ (original in Unwatermarked graphs/Taxes/).
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.ticker import FixedLocator, NullLocator
+
+HERE = Path(__file__).parent
+DATA = HERE.parent / &quot;us_public_data&quot;
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+OUT_WM = NOTES / &quot;Taxes&quot;
+OUT_RAW = NOTES / &quot;Unwatermarked graphs&quot; / &quot;Taxes&quot;
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+pb.apply()
+
+MIN_N = 20
+EU = [&quot;Germany&quot;, &quot;France&quot;, &quot;Italy&quot;, &quot;Spain&quot;, &quot;Sweden&quot;]
+WPP_NAME = {&quot;United States&quot;: &quot;United States of America&quot;, &quot;United Kingdom&quot;: &quot;United Kingdom&quot;,
+            &quot;Russia&quot;: &quot;Russian Federation&quot;, &quot;South Korea&quot;: &quot;Republic of Korea&quot;, &quot;Turkey&quot;: &quot;Türkiye&quot;,
+            &quot;Taiwan&quot;: &quot;China, Taiwan Province of China&quot;, &quot;Hong Kong&quot;: &quot;China, Hong Kong SAR&quot;}
+HER_NAME = {&quot;Turkey&quot;: &quot;Türkiye&quot;}
+SHORT = {&quot;United States&quot;: &quot;US&quot;, &quot;United Kingdom&quot;: &quot;UK&quot;, &quot;United Arab Emirates&quot;: &quot;UAE&quot;}
+
+
+def spearman(x, y):
+    return float(np.corrcoef(pd.Series(x).rank(), pd.Series(y).rank())[0, 1])
+
+
+def load():
+    f = pd.read_csv(HERE / &quot;forbes_2025.csv&quot;)
+    f = f[f[&quot;residence&quot;].notna() &amp; (f[&quot;residence&quot;] != &quot;&quot;)]
+    g = f.groupby(&quot;residence&quot;)[&quot;self_made&quot;].agg(n=&quot;size&quot;, self_made=&quot;sum&quot;)
+    g = g[g[&quot;n&quot;] &gt;= MIN_N].copy()
+    g[&quot;heir_share&quot;] = 1 - g[&quot;self_made&quot;] / g[&quot;n&quot;]
+
+    w = pd.read_csv(DATA / &quot;un_wpp2024&quot; / &quot;WPP2024_PopulationByAge5GroupSex_Medium.csv.gz&quot;,
+                    usecols=[&quot;Location&quot;, &quot;Time&quot;, &quot;PopTotal&quot;])
+    pop = w[w[&quot;Time&quot;] == 2025].groupby(&quot;Location&quot;)[&quot;PopTotal&quot;].sum() / 1000  # thousands -&gt; millions
+    g[&quot;pop_m&quot;] = [pop.get(WPP_NAME.get(c, c), np.nan) for c in g.index]
+
+    h = pd.read_excel(DATA / &quot;econ_freedom&quot; / &quot;heritage_2026.xlsx&quot;, header=1)
+    h[&quot;Country&quot;] = h[&quot;Country&quot;].str.strip()
+    h = h.set_index(&quot;Country&quot;)[&quot;Overall Score&quot;]
+    g[&quot;freedom&quot;] = [h.get(HER_NAME.get(c, c), np.nan) for c in g.index]
+
+    g[&quot;rate&quot;] = g[&quot;self_made&quot;] / g[&quot;pop_m&quot;]
+    dropped = g[g[[&quot;freedom&quot;, &quot;pop_m&quot;]].isna().any(axis=1)].index.tolist()
+    print(&quot;no score / population, dropped:&quot;, dropped)
+    return g.dropna(subset=[&quot;freedom&quot;, &quot;pop_m&quot;])
+
+
+def chart(d):
+    rho_rate = spearman(d[&quot;freedom&quot;], d[&quot;rate&quot;])
+    rho_heir = spearman(d[&quot;freedom&quot;], d[&quot;heir_share&quot;])
+    b, a = np.polyfit(d[&quot;freedom&quot;], np.log10(d[&quot;rate&quot;]), 1)
+    d[&quot;resid&quot;] = np.log10(d[&quot;rate&quot;]) - (a + b * d[&quot;freedom&quot;])
+    print(d.sort_values(&quot;freedom&quot;).round(2).to_string())
+    print(f&quot;rho(freedom, self-made rate) = {rho_rate:.2f}; rho(freedom, heir share) = {rho_heir:.2f}; n = {len(d)}&quot;)
+    eu = d.loc[EU]
+    us = d.loc[&quot;United States&quot;]
+    eu_rate = eu[&quot;self_made&quot;].sum() / eu[&quot;pop_m&quot;].sum()
+    print(f&quot;EU-5 pooled {eu_rate:.2f}/M vs US {us['rate']:.2f}/M ({us['rate'] / eu_rate:.1f}x)&quot;)
+
+    fig, ax = plt.subplots(figsize=(11, 7.4), dpi=150)
+    xs = np.linspace(45, 88, 50)
+    ax.plot(xs, 10 ** (a + b * xs), color=pb.MUTED, lw=1.2, ls=(0, (4, 3)), zorder=1)
+    other = d.drop(EU)
+    ax.scatter(other[&quot;freedom&quot;], other[&quot;rate&quot;], s=70, color=pb.MUTE, edgecolor=pb.SURFACE, lw=1.5, zorder=3)
+    ax.scatter(eu[&quot;freedom&quot;], eu[&quot;rate&quot;], s=85, color=pb.RED, edgecolor=pb.SURFACE, lw=1.5, zorder=4)
+
+    # label offsets (points) to dodge collisions
+    off = {&quot;Japan&quot;: (8, -12), &quot;South Korea&quot;: (8, -4), &quot;Germany&quot;: (-8, 6), &quot;UK&quot;: (-8, 6), &quot;US&quot;: (8, 2),
+           &quot;Italy&quot;: (-8, -2), &quot;France&quot;: (8, -8), &quot;Spain&quot;: (8, -4), &quot;Taiwan&quot;: (8, -2), &quot;Canada&quot;: (8, -10),
+           &quot;Australia&quot;: (8, 4), &quot;Sweden&quot;: (-8, 4), &quot;Thailand&quot;: (8, -2), &quot;Turkey&quot;: (8, 0), &quot;Mexico&quot;: (-8, 0),
+           &quot;Indonesia&quot;: (8, 0), &quot;Brazil&quot;: (8, 2), &quot;India&quot;: (8, -6), &quot;China&quot;: (8, 0), &quot;Russia&quot;: (8, 0),
+           &quot;Israel&quot;: (8, 0), &quot;UAE&quot;: (-8, 0), &quot;Singapore&quot;: (-8, 4), &quot;Switzerland&quot;: (-8, -6)}
+    for c, r in d.iterrows():
+        name = SHORT.get(c, c)
+        dx, dy = off.get(name, (8, 0))
+        is_eu = c in EU
+        ax.annotate(name, (r[&quot;freedom&quot;], r[&quot;rate&quot;]), xytext=(dx, dy), textcoords=&quot;offset points&quot;,
+                    ha=&quot;left&quot; if dx &gt; 0 else &quot;right&quot;, va=&quot;center&quot;, fontsize=9.5 if is_eu else 9,
+                    color=pb.INK if is_eu or c == &quot;United States&quot; else pb.INK2,
+                    fontweight=&quot;bold&quot; if is_eu else &quot;normal&quot;, zorder=5)
+
+    ax.set_yscale(&quot;log&quot;)
+    ticks = [0.03, 0.1, 0.3, 1, 3, 10]
+    ax.yaxis.set_major_locator(FixedLocator(ticks))
+    ax.yaxis.set_minor_locator(NullLocator())
+    ax.set_yticklabels([f&quot;{t:g}&quot; for t in ticks], color=pb.INK2)
+    ax.set_ylim(0.025, 12)
+    ax.set_xlim(45, 88)
+    ax.tick_params(length=0, colors=pb.INK2)
+    ax.grid(True, color=pb.GRID, lw=0.8, zorder=0)
+    ax.set_xlabel(&quot;Heritage Index of Economic Freedom 2026, overall score (higher = freer)&quot;, color=pb.INK2,
+                  fontsize=10, labelpad=8)
+    ax.set_ylabel(&quot;Self-made billionaires per million residents (log scale)&quot;, color=pb.INK2, fontsize=10,
+                  labelpad=8)
+    ax.text(86.5, 10 ** (a + b * 86.5) * 0.72, f&quot;rank correlation {rho_rate:.2f}&quot;, ha=&quot;right&quot;, va=&quot;top&quot;,
+            fontsize=9, color=pb.MUTED)
+
+    fig.suptitle(f&quot;Freer economies mint more self-made billionaires; the big EU economies mint &quot;
+                 f&quot;{us['rate'] / eu_rate:.0f}x fewer than the US&quot;,
+                 x=0.03, y=0.985, ha=&quot;left&quot;, fontsize=14.5, fontweight=&quot;bold&quot;, color=pb.INK)
+    fig.text(0.03, 1 - 0.6 / fig.get_figheight(),
+             f&quot;Self-made billionaires per million residents vs. economic freedom. Red: Germany, France, Italy, Spain &quot;
+             f&quot;and Sweden ({eu_rate:.2f} per million together; US {us['rate']:.2f}).&quot;,
+             ha=&quot;left&quot;, fontsize=10.5, color=pb.INK2)
+    fig.text(0.03, 0.2 / fig.get_figheight(),
+             &quot;Forbes World's Billionaires 2025 by country of residence, self-made = Forbes selfMade flag; Heritage &quot;
+             &quot;Foundation 2026 Index of Economic Freedom; UN WPP 2024 population.\nCountries with ≥20 resident &quot;
+             f&quot;billionaires (Hong Kong, Monaco unscored). Dashed: log-linear fit. Heir share, by contrast, barely &quot;
+             f&quot;tracks freedom (rank correlation {rho_heir:.2f}).&quot;,
+             ha=&quot;left&quot;, fontsize=8.3, color=pb.MUTED, linespacing=1.5)
+    fig.subplots_adjust(left=0.08, right=0.97, top=1 - 0.95 / fig.get_figheight(),
+                        bottom=1.25 / fig.get_figheight())
+    OUT_RAW.mkdir(parents=True, exist_ok=True)
+    path = OUT_RAW / &quot;selfmade_vs_freedom.png&quot;
+    fig.savefig(path, facecolor=pb.SURFACE)
+    plt.close(fig)
+    d.round(4).to_csv(HERE / &quot;selfmade_vs_freedom.csv&quot;)
+    return path
+
+
+def watermark(path):
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(path),
+                    str(OUT_WM / f&quot;{path.stem}_wm.png&quot;)], check=True)
+
+
+if __name__ == &quot;__main__&quot;:
+    p = chart(load())
+    watermark(p)
+    print(&quot;wrote&quot;, p)
+</code></pre>
+</main></body></html>

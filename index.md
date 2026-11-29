@@ -4,6 +4,7 @@ Methodology, results and code behind charts from <a href="https://performativeba
 
 - [How much of an interviewer's looks rating is grooming and personality? (Add Health MTMM)](looks-halo/) (2026-11-29)
 - [Are richer households' wives better-looking? Interviewer looks ratings of married women by household income and stay-at-home status](wife-looks-income/) (2026-11-29)
+- [Self-made billionaires vs. economic freedom](selfmade-freedom/) (2026-11-29)
 - [Happy until death: what share of first marriages stay happy for both spouses until one of them dies (NSFH 1987-2003, multi-state projection)](happy-till-death/) (2026-11-27)
 - [How interviewers rate looks by sex and age: Add Health and GSS](looks-by-age/) (2026-11-27)
 - [Can questionnaires predict who clicks? Speed-dating desire vs. a 4-minute date, and how few singles have it all](speed-dating/) (2026-11-27)
