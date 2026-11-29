@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Are richer households&#x27; wives better-looking? Interviewer looks ratings of married women by household income</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Are richer households&#x27; wives better-looking? Interviewer looks ratings of married women by household income and stay-at-home status</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
 :root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
 @media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
 --grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
@@ -21,10 +21,11 @@ th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white
 th{color:var(--ink2)}
 li{margin:.2rem 0}
 </style></head><body><main>
-<h1>Are richer households' wives better-looking? Interviewer looks ratings of married women by household income</h1>
+<h1>Are richer households' wives better-looking? Interviewer looks ratings of married women by household income and stay-at-home status</h1>
 <p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-11-29.</p>
 
 <p><img alt="chart 1" src="chart.png" /></p>
+<p><img alt="chart 2" src="chart2.png" /></p>
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/wife-looks-income/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
 <h2>Method</h2>
@@ -79,6 +80,32 @@ Run:  uv run --with matplotlib,pillow,fonttools,pandas,statsmodels python notebo
 Writes wife_looks_income_results.csv next to this script, and the chart to
 ~/Desktop/Recent Projects/Substack Notes/Rich People/wife_looks_by_income_wm.png (original under
 Unwatermarked graphs/Rich People/).
+</code></pre>
+<h3><code>wife_looks_sahm_chart.py</code></h3>
+<pre><code class="language-text">Stay-at-home wives' looks by education: interviewer ratings of married women, working vs at home.
+
+Question: among married women, are stay-at-home wives rated better-looking than working wives, and does that depend
+on her education?
+
+Data and sample: the same married women as wife_looks_income_chart.py (loaders imported from there).
+  GSS     2016, 2018, 2022; female, currently married, ages 22-60, rated, family income &gt; 0; weight WTSSPS; N = 904.
+          Rating RLOOKS (interviewer, 1 very unattractive .. 5 very attractive), made at the interview.
+          Stay-at-home = WRKSTAT 7 &quot;keeping house&quot;; working = everyone else (full-time, part-time, temporarily not
+          working, unemployed, retired, in school, other). Education = her DEGREE: no degree (less than high school,
+          high school, junior college), bachelor's (3), graduate (4).
+  Add Health  married women at Wave V (2016-18, ages 33-43) with household income, rated at Wave IV (2008-09,
+          ages 24-32; H4IR1); weight GSW145; N = 1,176. Stay-at-home = not currently working at Wave V (H5LM5 = 2);
+          this also includes the unemployed and disabled. Education = H5OD11 at Wave V: no degree (below 10),
+          bachelor's (10-11), graduate (12+: master's, doctorate, professional).
+  Neither definition requires children, so &quot;stay-at-home wives&quot;, not strictly mothers.
+
+Measure: weighted share rated 4-5 per education x work cell. 95% intervals are Wilson score intervals on the Kish
+effective sample size, which behave better than the normal approximation for the small cells (n = 14 for GSS
+graduate-degree stay-at-home wives, 27 in Add Health). Cell sizes (unweighted respondents) are printed under each bar.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas,statsmodels python notebooks/wife_looks_income/wife_looks_sahm_chart.py
+Writes wife_looks_sahm_results.csv next to this script, and the chart to
+~/Desktop/Recent Projects/Substack Notes/Rich People/wife_looks_sahm_wm.png (original under Unwatermarked graphs/).
 </code></pre>
 <h2>Results</h2>
 <h3><code>wife_looks_income_results.csv</code></h3>
@@ -832,6 +859,130 @@ Unwatermarked graphs/Rich People/).
 </tr>
 </tbody>
 </table>
+<h3><code>wife_looks_sahm_results.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>src</th>
+<th>ed</th>
+<th>sahm</th>
+<th>n</th>
+<th>p45</th>
+<th>lo</th>
+<th>hi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>gss</td>
+<td>none</td>
+<td>False</td>
+<td>406</td>
+<td>0.428</td>
+<td>0.366</td>
+<td>0.493</td>
+</tr>
+<tr>
+<td>gss</td>
+<td>none</td>
+<td>True</td>
+<td>129</td>
+<td>0.338</td>
+<td>0.249</td>
+<td>0.439</td>
+</tr>
+<tr>
+<td>gss</td>
+<td>ba</td>
+<td>False</td>
+<td>177</td>
+<td>0.511</td>
+<td>0.423</td>
+<td>0.599</td>
+</tr>
+<tr>
+<td>gss</td>
+<td>ba</td>
+<td>True</td>
+<td>40</td>
+<td>0.653</td>
+<td>0.481</td>
+<td>0.793</td>
+</tr>
+<tr>
+<td>gss</td>
+<td>grad</td>
+<td>False</td>
+<td>138</td>
+<td>0.557</td>
+<td>0.452</td>
+<td>0.656</td>
+</tr>
+<tr>
+<td>gss</td>
+<td>grad</td>
+<td>True</td>
+<td>14</td>
+<td>0.815</td>
+<td>0.492</td>
+<td>0.952</td>
+</tr>
+<tr>
+<td>ah</td>
+<td>none</td>
+<td>False</td>
+<td>410</td>
+<td>0.425</td>
+<td>0.366</td>
+<td>0.487</td>
+</tr>
+<tr>
+<td>ah</td>
+<td>none</td>
+<td>True</td>
+<td>129</td>
+<td>0.446</td>
+<td>0.352</td>
+<td>0.544</td>
+</tr>
+<tr>
+<td>ah</td>
+<td>ba</td>
+<td>False</td>
+<td>308</td>
+<td>0.560</td>
+<td>0.492</td>
+<td>0.626</td>
+</tr>
+<tr>
+<td>ah</td>
+<td>ba</td>
+<td>True</td>
+<td>53</td>
+<td>0.650</td>
+<td>0.391</td>
+<td>0.843</td>
+</tr>
+<tr>
+<td>ah</td>
+<td>grad</td>
+<td>False</td>
+<td>249</td>
+<td>0.585</td>
+<td>0.509</td>
+<td>0.658</td>
+</tr>
+<tr>
+<td>ah</td>
+<td>grad</td>
+<td>True</td>
+<td>27</td>
+<td>0.715</td>
+<td>0.481</td>
+<td>0.871</td>
+</tr>
+</tbody>
+</table>
 <h2>Notes and caveats</h2>
 <h1>Caveats: wives' looks by household income</h1>
 <ul>
@@ -1147,5 +1298,137 @@ if __name__ == &quot;__main__&quot;:
     print(summ.round(3).to_string(), &quot;\n&quot;)
     print(ext.round(3).to_string())
     chart(res, summ)
+</code></pre>
+<h3><code>wife_looks_sahm_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Stay-at-home wives' looks by education: interviewer ratings of married women, working vs at home.
+
+Question: among married women, are stay-at-home wives rated better-looking than working wives, and does that depend
+on her education?
+
+Data and sample: the same married women as wife_looks_income_chart.py (loaders imported from there).
+  GSS     2016, 2018, 2022; female, currently married, ages 22-60, rated, family income &gt; 0; weight WTSSPS; N = 904.
+          Rating RLOOKS (interviewer, 1 very unattractive .. 5 very attractive), made at the interview.
+          Stay-at-home = WRKSTAT 7 &quot;keeping house&quot;; working = everyone else (full-time, part-time, temporarily not
+          working, unemployed, retired, in school, other). Education = her DEGREE: no degree (less than high school,
+          high school, junior college), bachelor's (3), graduate (4).
+  Add Health  married women at Wave V (2016-18, ages 33-43) with household income, rated at Wave IV (2008-09,
+          ages 24-32; H4IR1); weight GSW145; N = 1,176. Stay-at-home = not currently working at Wave V (H5LM5 = 2);
+          this also includes the unemployed and disabled. Education = H5OD11 at Wave V: no degree (below 10),
+          bachelor's (10-11), graduate (12+: master's, doctorate, professional).
+  Neither definition requires children, so &quot;stay-at-home wives&quot;, not strictly mothers.
+
+Measure: weighted share rated 4-5 per education x work cell. 95% intervals are Wilson score intervals on the Kish
+effective sample size, which behave better than the normal approximation for the small cells (n = 14 for GSS
+graduate-degree stay-at-home wives, 27 in Add Health). Cell sizes (unweighted respondents) are printed under each bar.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas,statsmodels python notebooks/wife_looks_income/wife_looks_sahm_chart.py
+Writes wife_looks_sahm_results.csv next to this script, and the chart to
+~/Desktop/Recent Projects/Substack Notes/Rich People/wife_looks_sahm_wm.png (original under Unwatermarked graphs/).
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import wife_looks_income_chart as base  # noqa: E402
+
+pb = base.pb
+NAME = &quot;wife_looks_sahm&quot;
+EDS = [(&quot;none&quot;, &quot;No degree&quot;), (&quot;ba&quot;, &quot;Bachelor's&quot;), (&quot;grad&quot;, &quot;Graduate\ndegree&quot;)]
+
+
+def wilson(p, n, z=1.96):
+    c = (p + z * z / (2 * n)) / (1 + z * z / n)
+    h = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return c - h, c + h
+
+
+def cells(d, src):
+    rows = []
+    for e, _ in EDS:
+        for s in (False, True):
+            x = d[(d.ed == e) &amp; (d.sahm == s)]
+            p = np.average(x.rating &gt;= 4, weights=x.w)
+            lo, hi = wilson(p, base.kish(x.w))
+            rows.append(dict(src=src, ed=e, sahm=s, n=len(x), p45=p, lo=lo, hi=hi))
+    return rows
+
+
+def chart(res):
+    pb.apply()
+    fig, axes = plt.subplots(1, 2, figsize=(12, 6.4), sharey=True)
+    panels = [(&quot;gss&quot;, &quot;A  GSS, 2016-22&quot;, &quot;Rated at the interview, ages 22-60&quot;),
+              (&quot;ah&quot;, &quot;B  Add Health&quot;, &quot;Rated at 24-32, work and education at 33-43&quot;)]
+    w = 0.38
+    for ax, (src, ttl, sub) in zip(axes, panels):
+        r = res[res.src == src]
+        for i, (e, lab) in enumerate(EDS):
+            for j, s in enumerate((False, True)):
+                c = r[(r.ed == e) &amp; (r.sahm == s)].iloc[0]
+                x = i + (j - 0.5) * (w + 0.03)
+                col = pb.RED if (e == &quot;grad&quot; and s) else (pb.GRAYS[0] if s else pb.NAVY)
+                ax.bar(x, 100 * c.p45, width=w, color=col, zorder=2)
+                ax.errorbar(x, 100 * c.p45, yerr=[[100 * (c.p45 - c.lo)], [100 * (c.hi - c.p45)]], fmt=&quot;none&quot;,
+                            ecolor=pb.INK2, elinewidth=1, capsize=3, zorder=3)
+                ax.text(x, 3, f&quot;{100 * c.p45:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=12, fontweight=&quot;bold&quot;,
+                        color=&quot;white&quot;, zorder=4)
+                ax.text(x, -4, f&quot;n = {c.n}&quot;, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=9,
+                        fontweight=&quot;bold&quot; if c.n &lt; 60 else &quot;normal&quot;, color=pb.INK if c.n &lt; 60 else pb.INK2)
+        ax.set_xticks(range(3), [lab for _, lab in EDS], fontsize=10.5)
+        ax.tick_params(axis=&quot;x&quot;, pad=22, colors=pb.INK, length=0)
+        ax.tick_params(axis=&quot;y&quot;, colors=pb.INK2, length=0)
+        ax.set_title(ttl, loc=&quot;left&quot;, fontsize=12, fontweight=&quot;bold&quot;, color=pb.INK, pad=22)
+        ax.text(0, 1.02, sub, transform=ax.transAxes, fontsize=9.5, color=pb.INK2, va=&quot;bottom&quot;)
+        ax.yaxis.grid(True, color=pb.GRID, lw=0.8, zorder=0)
+        ax.set_axisbelow(True)
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+        ax.set_xlim(-0.6, 2.6)
+    axes[0].set_ylim(0, 106)
+    axes[0].set_yticks(range(0, 101, 20), [f&quot;{v}%&quot; for v in range(0, 101, 20)])
+    axes[0].set_ylabel(&quot;Married women rated attractive (4 or 5 of 5)&quot;, color=pb.INK2, fontsize=9.5)
+    # key
+    ax = axes[0]
+    for k, (col, lab) in enumerate([(pb.NAVY, &quot;Working (or other)&quot;), (pb.GRAYS[0], &quot;Stay-at-home&quot;)]):
+        ax.add_patch(plt.Rectangle((-0.5, 99 - k * 7), 0.12, 4.5, color=col, clip_on=False))
+        ax.text(-0.33, 101.2 - k * 7, lab, va=&quot;center&quot;, fontsize=9.5, color=pb.INK)
+
+    fig.subplots_adjust(left=0.065, right=0.985, top=0.75, bottom=0.21, wspace=0.1)
+    fig.text(0.015, 0.94, &quot;Stay-at-home wives with degrees are rated the best-looking married women&quot;,
+             fontsize=15, fontweight=&quot;bold&quot;, color=pb.INK, ha=&quot;left&quot;)
+    fig.text(0.015, 0.855, &quot;Share of married women an interviewer rated 4 or 5 on a 1-5 looks scale, by her education &quot;
+             &quot;and whether she works. Staying home goes with\nbetter looks only among women with degrees. Graduate-degree &quot;
+             &quot;stay-at-home wives are a small group (n = 14 and 27): read their bars with the intervals.&quot;,
+             fontsize=10.5, color=pb.INK2, ha=&quot;left&quot;, va=&quot;bottom&quot;, linespacing=1.4)
+    fig.text(0.015, 0.02, &quot;Bars: weighted share rated 4-5, 95% Wilson intervals; n = respondents in each cell. GSS: &quot;
+             &quot;married women 22-60, 2016/2018/2022, stay-at-home = \&quot;keeping house\&quot;, weight WTSSPS.\nAdd Health: &quot;
+             &quot;married women at Wave V (2016-18), one cohort born 1974-83, stay-at-home = not currently working (includes &quot;
+             &quot;unemployed), weight GSW145.\nRatings: 1 very unattractive, 3 average, 5 very attractive. Children not &quot;
+             &quot;required in either survey.&quot;,
+             fontsize=8, color=pb.MUTED, ha=&quot;left&quot;, va=&quot;bottom&quot;, linespacing=1.45)
+    raw = base.SN / &quot;Unwatermarked graphs&quot; / base.SUB / f&quot;{NAME}.png&quot;
+    wm = base.SN / base.SUB / f&quot;{NAME}_wm.png&quot;
+    fig.savefig(raw, dpi=200, facecolor=pb.SURFACE)
+    plt.close(fig)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(raw), str(wm)],
+                   check=True)
+    print(&quot;wrote&quot;, raw, &quot;\n     &quot;, wm)
+
+
+if __name__ == &quot;__main__&quot;:
+    g = base.load_gss()
+    g[&quot;ed&quot;] = np.select([g.degree &gt;= 4, g.degree == 3], [&quot;grad&quot;, &quot;ba&quot;], &quot;none&quot;)
+    a = base.load_ah()
+    a = a[a.H4IR1.between(1, 5)].assign(rating=lambda x: x.H4IR1)
+    a[&quot;ed&quot;] = np.select([a.H5OD11 &gt;= 12, a.H5OD11 &gt;= 10], [&quot;grad&quot;, &quot;ba&quot;], &quot;none&quot;)
+    res = pd.DataFrame(cells(g, &quot;gss&quot;) + cells(a, &quot;ah&quot;))
+    res.round(4).to_csv(HERE / &quot;wife_looks_sahm_results.csv&quot;, index=False)
+    print(res.round(3).to_string())
+    chart(res)
 </code></pre>
 </main></body></html>
