@@ -286,8 +286,15 @@ def heir_share_same_countries(d):
     """The heir-share bars (inheritance_charts.heir_share) restricted to this chart's countries."""
     import inheritance_charts as ic
     forbes = pd.read_csv(HERE / "forbes_2025.csv")
+    core = d.drop(["China", "Russia"])
+    rho = spearman(core["freedom"], 1 - core["heir_share"])
+    rho_all = spearman(d["freedom"], 1 - d["heir_share"])
+    print(f"rho(freedom, self-made share) = {rho:.2f} without China/Russia, {rho_all:.2f} with")
     return ic.heir_share(forbes, keep=list(d.index), stem="billionaire_heir_share_freedom_set",
-                         scope=f"Same {len(d)} countries as the economic-freedom chart.")
+                         title=f"The self-made share of billionaires correlates at {rho:+.1f} with economic "
+                               "freedom, excluding China and Russia",
+                         scope=f"Same {len(d)} countries as the economic-freedom chart. With China and Russia, "
+                               f"the rank correlation is {rho_all:+.2f}.")
 
 
 if __name__ == "__main__":
@@ -457,7 +464,8 @@ def scatter(df):
 
 
 def heir_share(forbes, keep=None, stem="billionaire_heir_share",
-               scope="Countries with ≥20 resident billionaires."):
+               scope="Countries with ≥20 resident billionaires.",
+               title="A $40M bequest cap removes every inherited fortune within a generation, before anyone moves"):
     """keep: optional list of residence countries to restrict the bars to (the world line still uses everyone)."""
     f = forbes[forbes["residence"].notna() & (forbes["residence"] != "")]
     g = f.groupby("residence")["self_made"].agg(n="size", self_made="sum")
@@ -500,7 +508,7 @@ def heir_share(forbes, keep=None, stem="billionaire_heir_share",
     ax.text(101, len(rows) - 0.35, "heirs", fontsize=9, color=MUTED, va="bottom")
     ax.set_ylim(-0.6, len(rows) - 0.1)
 
-    fig.suptitle("A $40M bequest cap removes every inherited fortune within a generation, before anyone moves",
+    fig.suptitle(title,
                  x=0.03, y=0.985, ha="left", fontsize=14.5, fontweight="bold", color=INK)
     fig.text(0.03, 1 - 0.6 / fig.get_figheight(),
              "Share of each country's resident billionaires whose fortune is inherited (red) vs self-made (gray). "

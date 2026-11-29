@@ -521,8 +521,15 @@ def heir_share_same_countries(d):
     &quot;&quot;&quot;The heir-share bars (inheritance_charts.heir_share) restricted to this chart's countries.&quot;&quot;&quot;
     import inheritance_charts as ic
     forbes = pd.read_csv(HERE / &quot;forbes_2025.csv&quot;)
+    core = d.drop([&quot;China&quot;, &quot;Russia&quot;])
+    rho = spearman(core[&quot;freedom&quot;], 1 - core[&quot;heir_share&quot;])
+    rho_all = spearman(d[&quot;freedom&quot;], 1 - d[&quot;heir_share&quot;])
+    print(f&quot;rho(freedom, self-made share) = {rho:.2f} without China/Russia, {rho_all:.2f} with&quot;)
     return ic.heir_share(forbes, keep=list(d.index), stem=&quot;billionaire_heir_share_freedom_set&quot;,
-                         scope=f&quot;Same {len(d)} countries as the economic-freedom chart.&quot;)
+                         title=f&quot;The self-made share of billionaires correlates at {rho:+.1f} with economic &quot;
+                               &quot;freedom, excluding China and Russia&quot;,
+                         scope=f&quot;Same {len(d)} countries as the economic-freedom chart. With China and Russia, &quot;
+                               f&quot;the rank correlation is {rho_all:+.2f}.&quot;)
 
 
 if __name__ == &quot;__main__&quot;:
@@ -689,7 +696,8 @@ def scatter(df):
 
 
 def heir_share(forbes, keep=None, stem=&quot;billionaire_heir_share&quot;,
-               scope=&quot;Countries with ≥20 resident billionaires.&quot;):
+               scope=&quot;Countries with ≥20 resident billionaires.&quot;,
+               title=&quot;A $40M bequest cap removes every inherited fortune within a generation, before anyone moves&quot;):
     &quot;&quot;&quot;keep: optional list of residence countries to restrict the bars to (the world line still uses everyone).&quot;&quot;&quot;
     f = forbes[forbes[&quot;residence&quot;].notna() &amp; (forbes[&quot;residence&quot;] != &quot;&quot;)]
     g = f.groupby(&quot;residence&quot;)[&quot;self_made&quot;].agg(n=&quot;size&quot;, self_made=&quot;sum&quot;)
@@ -732,7 +740,7 @@ def heir_share(forbes, keep=None, stem=&quot;billionaire_heir_share&quot;,
     ax.text(101, len(rows) - 0.35, &quot;heirs&quot;, fontsize=9, color=MUTED, va=&quot;bottom&quot;)
     ax.set_ylim(-0.6, len(rows) - 0.1)
 
-    fig.suptitle(&quot;A $40M bequest cap removes every inherited fortune within a generation, before anyone moves&quot;,
+    fig.suptitle(title,
                  x=0.03, y=0.985, ha=&quot;left&quot;, fontsize=14.5, fontweight=&quot;bold&quot;, color=INK)
     fig.text(0.03, 1 - 0.6 / fig.get_figheight(),
              &quot;Share of each country's resident billionaires whose fortune is inherited (red) vs self-made (gray). &quot;
