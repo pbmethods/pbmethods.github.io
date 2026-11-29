@@ -113,6 +113,32 @@ to ~/Desktop/Recent Projects/Substack Notes/Gender differences/ (original in Unw
 
 _Every 4th row of 162 shown; full file: [looks_halo_decomposition.csv](looks_halo_decomposition.csv)._
 
+## Notes and caveats
+
+# Caveats: looks vs grooming vs personality (Add Health interviewer ratings)
+
+- **The "stable traits" estimates rest on small numbers.** Different interviewers barely agree. The average
+  cross-wave correlation for the same trait is 0.19 for looks, 0.21 for grooming and 0.14 for personality. Dividing
+  by numbers that small amplifies sampling noise, which is why the bootstrap 95% interval for "looks alone" is wide
+  (men 28-43%, women 17-33%).
+- **The split between "grooming only" and "personality only" is not robust.** In the stable-traits version, men split
+  about evenly while women load on grooming. Within the intervals, either could be anywhere from near 0 to about 25%.
+  The robust findings are the combined share (about 70%) and the large part that can't be split between grooming and
+  personality.
+- **Restricting to the adult waves is unidentified for men.** Using only the Wave III-IV pair, men's stable
+  personality reliability is 0.08 and the corrected correlation matrix is not positive definite (R² > 1). For women
+  and pooled, it gives about 73-83% explained, close to the main result.
+- **Real change adds noise.** Cross-wave correlations also reflect people changing between ages 12 and 32. The
+  correction assumes looks, grooming and personality change at similar rates. If looks are more stable than grooming,
+  the shared share is overstated.
+- **The method is not a full factor model.** The correction is Campbell-Fiske style, built from average correlations,
+  not a fitted trait-method model, and it treats each wave's interviewer as a separate method. Waves I and II were a
+  year apart and may sometimes share an interviewer. Dropping that pair changes nothing (R² 0.70 vs 0.70 pooled).
+- **"Looks alone" is looks as a stranger sees it in a home visit:** face, build and the person in front of them. It
+  is not a photo rating.
+- **Shapley shares are for a linear model.** SHAP values of the same linear model give the same split. A nonlinear
+  model would split things somewhat differently.
+
 ## Code
 
 Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.

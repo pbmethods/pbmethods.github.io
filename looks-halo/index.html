@@ -652,6 +652,31 @@ to ~/Desktop/Recent Projects/Substack Notes/Gender differences/ (original in Unw
 </tbody>
 </table>
 <p><em>Every 4th row of 162 shown; full file: <a href="looks_halo_decomposition.csv">looks_halo_decomposition.csv</a>.</em></p>
+<h2>Notes and caveats</h2>
+<h1>Caveats: looks vs grooming vs personality (Add Health interviewer ratings)</h1>
+<ul>
+<li><strong>The "stable traits" estimates rest on small numbers.</strong> Different interviewers barely agree. The average
+  cross-wave correlation for the same trait is 0.19 for looks, 0.21 for grooming and 0.14 for personality. Dividing
+  by numbers that small amplifies sampling noise, which is why the bootstrap 95% interval for "looks alone" is wide
+  (men 28-43%, women 17-33%).</li>
+<li><strong>The split between "grooming only" and "personality only" is not robust.</strong> In the stable-traits version, men split
+  about evenly while women load on grooming. Within the intervals, either could be anywhere from near 0 to about 25%.
+  The robust findings are the combined share (about 70%) and the large part that can't be split between grooming and
+  personality.</li>
+<li><strong>Restricting to the adult waves is unidentified for men.</strong> Using only the Wave III-IV pair, men's stable
+  personality reliability is 0.08 and the corrected correlation matrix is not positive definite (R² &gt; 1). For women
+  and pooled, it gives about 73-83% explained, close to the main result.</li>
+<li><strong>Real change adds noise.</strong> Cross-wave correlations also reflect people changing between ages 12 and 32. The
+  correction assumes looks, grooming and personality change at similar rates. If looks are more stable than grooming,
+  the shared share is overstated.</li>
+<li><strong>The method is not a full factor model.</strong> The correction is Campbell-Fiske style, built from average correlations,
+  not a fitted trait-method model, and it treats each wave's interviewer as a separate method. Waves I and II were a
+  year apart and may sometimes share an interviewer. Dropping that pair changes nothing (R² 0.70 vs 0.70 pooled).</li>
+<li><strong>"Looks alone" is looks as a stranger sees it in a home visit:</strong> face, build and the person in front of them. It
+  is not a photo rating.</li>
+<li><strong>Shapley shares are for a linear model.</strong> SHAP values of the same linear model give the same split. A nonlinear
+  model would split things somewhat differently.</li>
+</ul>
 <h2>Code</h2>
 <p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
 <h3><code>looks_halo_decomposition.py</code></h3>
