@@ -1,0 +1,163 @@
+sex,spec,version,stat,est,lo95,hi95
+men,all pairs,same rater,R2,0.3706,0.3514,0.3923
+men,all pairs,same rater,unique_G,0.0589,0.0487,0.0686
+men,all pairs,same rater,unique_P,0.1648,0.1475,0.1853
+men,all pairs,same rater,shared,0.1469,0.1336,0.1608
+men,all pairs,same rater,shap_G,0.1323,0.117,0.1469
+men,all pairs,same rater,shap_P,0.2382,0.2213,0.2573
+men,all pairs,same rater,r_LG,0.4537,0.4299,0.4764
+men,all pairs,same rater,r_LP,0.5583,0.5403,0.5772
+men,all pairs,same rater,r_GP,0.4176,0.3915,0.4375
+men,all pairs,other rater,R2,0.0223,0.017,0.0287
+men,all pairs,other rater,unique_G,0.0101,0.007,0.014
+men,all pairs,other rater,unique_P,0.0034,0.0018,0.0056
+men,all pairs,other rater,shared,0.0088,0.0067,0.0117
+men,all pairs,other rater,shap_G,0.0145,0.0107,0.019
+men,all pairs,other rater,shap_P,0.0079,0.0053,0.0109
+men,all pairs,other rater,r_LG,0.1375,0.119,0.1567
+men,all pairs,other rater,r_LP,0.1107,0.0924,0.1289
+men,all pairs,other rater,r_GP,0.4176,0.3915,0.4375
+men,all pairs,stable traits,R2,0.6357,0.5678,0.7229
+men,all pairs,stable traits,unique_G,0.0629,0.0118,0.1426
+men,all pairs,stable traits,unique_P,0.0785,0.0171,0.168
+men,all pairs,stable traits,shared,0.4943,0.4133,0.5773
+men,all pairs,stable traits,shap_G,0.31,0.247,0.3936
+men,all pairs,stable traits,shap_P,0.3257,0.2626,0.4161
+men,all pairs,stable traits,r_LG,0.7464,0.6825,0.8067
+men,all pairs,stable traits,r_LP,0.7568,0.6965,0.8303
+men,all pairs,stable traits,r_GP,0.7781,0.7037,0.8584
+men,all pairs,stable traits,rel_L,0.1752,0.1562,0.1948
+men,all pairs,stable traits,rel_G,0.1936,0.1716,0.2166
+men,all pairs,stable traits,rel_P,0.1222,0.1002,0.145
+men,adult waves III-IV,stable traits,R2,2.4681,0.5871,56.0997
+men,adult waves III-IV,stable traits,unique_G,1.7653,0.0002,55.1324
+men,adult waves III-IV,stable traits,unique_P,1.8626,0.0021,55.6764
+men,adult waves III-IV,stable traits,shared,-1.1599,-54.7091,0.6755
+men,adult waves III-IV,stable traits,shap_G,1.1853,0.2234,27.7778
+men,adult waves III-IV,stable traits,shap_P,1.2827,0.2485,28.3219
+men,adult waves III-IV,stable traits,r_LG,0.7781,0.6156,0.9221
+men,adult waves III-IV,stable traits,r_LP,0.8383,0.6636,0.999
+men,adult waves III-IV,stable traits,r_GP,0.999,0.8222,0.999
+men,adult waves III-IV,stable traits,rel_L,0.1865,0.1404,0.2275
+men,adult waves III-IV,stable traits,rel_G,0.2055,0.1684,0.2483
+men,adult waves III-IV,stable traits,rel_P,0.0794,0.0327,0.116
+men,excl. I-II pair,stable traits,R2,0.6445,0.5643,0.7591
+men,excl. I-II pair,stable traits,unique_G,0.0461,0.0034,0.1554
+men,excl. I-II pair,stable traits,unique_P,0.0971,0.0127,0.2316
+men,excl. I-II pair,stable traits,shared,0.5013,0.4079,0.6128
+men,excl. I-II pair,stable traits,shap_G,0.2968,0.2295,0.3938
+men,excl. I-II pair,stable traits,shap_P,0.3477,0.2479,0.4594
+men,excl. I-II pair,stable traits,r_LG,0.7399,0.6655,0.82
+men,excl. I-II pair,stable traits,r_LP,0.7736,0.683,0.8433
+men,excl. I-II pair,stable traits,r_GP,0.7842,0.7016,0.909
+men,excl. I-II pair,stable traits,rel_L,0.1545,0.1299,0.1781
+men,excl. I-II pair,stable traits,rel_G,0.1666,0.1405,0.1903
+men,excl. I-II pair,stable traits,rel_P,0.0949,0.0726,0.1202
+women,all pairs,same rater,R2,0.3956,0.3795,0.4143
+women,all pairs,same rater,unique_G,0.0714,0.0614,0.0817
+women,all pairs,same rater,unique_P,0.1618,0.144,0.1804
+women,all pairs,same rater,shared,0.1625,0.1496,0.1757
+women,all pairs,same rater,shap_G,0.1526,0.1386,0.1668
+women,all pairs,same rater,shap_P,0.243,0.2258,0.2607
+women,all pairs,same rater,r_LG,0.4836,0.4627,0.5032
+women,all pairs,same rater,r_LP,0.5694,0.5535,0.586
+women,all pairs,same rater,r_GP,0.4244,0.4056,0.4449
+women,all pairs,other rater,R2,0.0284,0.0229,0.0349
+women,all pairs,other rater,unique_G,0.0171,0.0137,0.0217
+women,all pairs,other rater,unique_P,0.0016,0.0006,0.0033
+women,all pairs,other rater,shared,0.0096,0.0073,0.0126
+women,all pairs,other rater,shap_G,0.022,0.0176,0.0272
+women,all pairs,other rater,shap_P,0.0065,0.0044,0.0093
+women,all pairs,other rater,r_LG,0.1636,0.1468,0.1816
+women,all pairs,other rater,r_LP,0.1061,0.0899,0.1243
+women,all pairs,other rater,r_GP,0.4244,0.4056,0.4449
+women,all pairs,stable traits,R2,0.7307,0.6698,0.8258
+women,all pairs,stable traits,unique_G,0.2552,0.1765,0.35
+women,all pairs,stable traits,unique_P,0.0154,0.0004,0.0544
+women,all pairs,stable traits,shared,0.4601,0.3858,0.5364
+women,all pairs,stable traits,shap_G,0.4852,0.4145,0.5746
+women,all pairs,stable traits,shap_P,0.2455,0.1978,0.3015
+women,all pairs,stable traits,r_LG,0.8458,0.8011,0.9066
+women,all pairs,stable traits,r_LP,0.6896,0.6274,0.7509
+women,all pairs,stable traits,r_GP,0.7124,0.6484,0.7738
+women,all pairs,stable traits,rel_L,0.1819,0.1606,0.2044
+women,all pairs,stable traits,rel_G,0.2056,0.184,0.2284
+women,all pairs,stable traits,rel_P,0.1302,0.1121,0.1501
+women,adult waves III-IV,stable traits,R2,0.8251,0.6569,1.2561
+women,adult waves III-IV,stable traits,unique_G,0.4996,0.2624,1.0694
+women,adult waves III-IV,stable traits,unique_P,0.014,0.0001,0.324
+women,adult waves III-IV,stable traits,shared,0.3116,-0.1743,0.4609
+women,adult waves III-IV,stable traits,shap_G,0.6554,0.4683,0.9773
+women,adult waves III-IV,stable traits,shap_P,0.1698,0.11,0.301
+women,adult waves III-IV,stable traits,r_LG,0.9006,0.807,0.999
+women,adult waves III-IV,stable traits,r_LP,0.5706,0.3674,0.687
+women,adult waves III-IV,stable traits,r_GP,0.7241,0.6172,0.8677
+women,adult waves III-IV,stable traits,rel_L,0.1358,0.0949,0.1813
+women,adult waves III-IV,stable traits,rel_G,0.2453,0.2067,0.2865
+women,adult waves III-IV,stable traits,rel_P,0.1287,0.0905,0.1679
+women,excl. I-II pair,stable traits,R2,0.7345,0.6392,0.8017
+women,excl. I-II pair,stable traits,unique_G,0.2573,0.1558,0.3724
+women,excl. I-II pair,stable traits,unique_P,0.0133,0.0001,0.0603
+women,excl. I-II pair,stable traits,shared,0.4638,0.3885,0.5352
+women,excl. I-II pair,stable traits,shap_G,0.4892,0.3949,0.5811
+women,excl. I-II pair,stable traits,shap_P,0.2452,0.1972,0.3176
+women,excl. I-II pair,stable traits,r_LG,0.8492,0.7763,0.8936
+women,excl. I-II pair,stable traits,r_LP,0.6908,0.6264,0.7638
+women,excl. I-II pair,stable traits,r_GP,0.7189,0.646,0.7882
+women,excl. I-II pair,stable traits,rel_L,0.1582,0.1337,0.1777
+women,excl. I-II pair,stable traits,rel_G,0.1816,0.1604,0.2005
+women,excl. I-II pair,stable traits,rel_P,0.1069,0.0877,0.1321
+all,all pairs,same rater,R2,0.3907,0.3754,0.4061
+all,all pairs,same rater,unique_G,0.0662,0.059,0.0731
+all,all pairs,same rater,unique_P,0.1639,0.1517,0.1768
+all,all pairs,same rater,shared,0.1607,0.1504,0.17
+all,all pairs,same rater,shap_G,0.1465,0.1358,0.1563
+all,all pairs,same rater,shap_P,0.2442,0.2312,0.2567
+all,all pairs,same rater,r_LG,0.4763,0.46,0.4902
+all,all pairs,same rater,r_LP,0.5697,0.5572,0.5827
+all,all pairs,same rater,r_GP,0.4279,0.4127,0.4421
+all,all pairs,other rater,R2,0.029,0.025,0.0333
+all,all pairs,other rater,unique_G,0.0153,0.0127,0.0182
+all,all pairs,other rater,unique_P,0.0028,0.0017,0.0041
+all,all pairs,other rater,shared,0.0109,0.009,0.0129
+all,all pairs,other rater,shap_G,0.0208,0.0178,0.0241
+all,all pairs,other rater,shap_P,0.0082,0.0062,0.0104
+all,all pairs,other rater,r_LG,0.1619,0.1504,0.1737
+all,all pairs,other rater,r_LP,0.1168,0.1037,0.129
+all,all pairs,other rater,r_GP,0.4279,0.4127,0.4421
+all,all pairs,stable traits,R2,0.6976,0.6499,0.7446
+all,all pairs,stable traits,unique_G,0.1609,0.1108,0.2139
+all,all pairs,stable traits,unique_P,0.0306,0.009,0.0651
+all,all pairs,stable traits,shared,0.5061,0.4551,0.5579
+all,all pairs,stable traits,shap_G,0.414,0.3646,0.4614
+all,all pairs,stable traits,shap_P,0.2836,0.2422,0.3271
+all,all pairs,stable traits,r_LG,0.8167,0.778,0.8489
+all,all pairs,stable traits,r_LP,0.7326,0.6892,0.7747
+all,all pairs,stable traits,r_GP,0.7572,0.7138,0.8024
+all,all pairs,stable traits,rel_L,0.1866,0.1719,0.2025
+all,all pairs,stable traits,rel_G,0.2106,0.1962,0.2267
+all,all pairs,stable traits,rel_P,0.1363,0.1206,0.151
+all,adult waves III-IV,stable traits,R2,0.7297,0.586,1.0326
+all,adult waves III-IV,stable traits,unique_G,0.2737,0.1174,0.6742
+all,adult waves III-IV,stable traits,unique_P,0.0025,0.0,0.157
+all,adult waves III-IV,stable traits,shared,0.4535,0.1506,0.5714
+all,adult waves III-IV,stable traits,shap_G,0.5005,0.3426,0.776
+all,adult waves III-IV,stable traits,shap_P,0.2293,0.1792,0.3171
+all,adult waves III-IV,stable traits,r_LG,0.8528,0.748,0.9532
+all,adult waves III-IV,stable traits,r_LP,0.6753,0.5598,0.7671
+all,adult waves III-IV,stable traits,r_GP,0.825,0.7137,0.9311
+all,adult waves III-IV,stable traits,rel_L,0.1603,0.1289,0.1884
+all,adult waves III-IV,stable traits,rel_G,0.236,0.2084,0.2598
+all,adult waves III-IV,stable traits,rel_P,0.1152,0.0897,0.1495
+all,excl. I-II pair,stable traits,R2,0.7003,0.6436,0.7524
+all,excl. I-II pair,stable traits,unique_G,0.1537,0.0881,0.2333
+all,excl. I-II pair,stable traits,unique_P,0.0316,0.0074,0.0798
+all,excl. I-II pair,stable traits,shared,0.515,0.4543,0.5777
+all,excl. I-II pair,stable traits,shap_G,0.4112,0.354,0.4787
+all,excl. I-II pair,stable traits,shap_P,0.2891,0.2356,0.344
+all,excl. I-II pair,stable traits,r_LG,0.8178,0.7791,0.8532
+all,excl. I-II pair,stable traits,r_LP,0.7393,0.6791,0.7873
+all,excl. I-II pair,stable traits,r_GP,0.7638,0.7097,0.822
+all,excl. I-II pair,stable traits,rel_L,0.1636,0.1483,0.1813
+all,excl. I-II pair,stable traits,rel_G,0.1854,0.1687,0.2049
+all,excl. I-II pair,stable traits,rel_P,0.111,0.0954,0.1253

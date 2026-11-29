@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How much of an interviewer&#x27;s looks rating is grooming and personality? (Add Health MTMM)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>How much of an interviewer's looks rating is grooming and personality? (Add Health MTMM)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-11-29.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/looks-halo/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>looks_halo_decomposition.py</code></h3>
+<pre><code class="language-text">How much of an interviewer's &quot;physical attractiveness&quot; rating is really grooming and personality? Add Health.
+
+Data: Add Health (ICPSR 21600) public-use in-home interviews, Waves I (1994-95), II (1996), III (2001-02) and IV
+(2008-09). After each interview the interviewer rated the respondent on three 1-5 scales: physical attractiveness
+(H{k}IR1), personality attractiveness (H{k}IR2), grooming (H{k}IR3). Codes outside 1-5 are missing. Sex = BIO_SEX.
+Each wave was rated by a different interviewer (Waves I and II, a year apart, may sometimes share one; the public
+files do not say).
+
+Design: 3 traits x 4 raters is a multitrait-multimethod (MTMM) layout (Campbell &amp; Fiske 1959). Correlations
+(Pearson, unweighted, pairwise-complete) fall into three kinds:
+  same rater, different trait     e.g. looks W3 with grooming W3: shared trait + the rater's halo
+  different rater, same trait     e.g. looks W3 with looks W4: the stable trait only (plus real change over time)
+  different rater, different trait e.g. looks W3 with grooming W4: overlap of the stable traits only
+How much grooming and personality explain looks, as a Shapley (LMG) decomposition of R-squared from a linear
+regression of looks on grooming and personality. With two predictors: unique_G = R2 - R2(P only),
+unique_P = R2 - R2(G only), shared = R2 - unique_G - unique_P; Shapley share of G = unique_G + shared / 2. (A SHAP
+analysis of a linear model with these inputs gives the same split.) Three versions:
+  1 Same rater       looks, grooming and personality all from one visit; averaged over the four waves.
+                     Includes the rater's halo.
+  2 Other rater      looks at wave t explained by grooming and personality rated at a different wave s (another
+                     interviewer); computed from the average cross-wave correlations over all ordered pairs s != t.
+                     No shared halo, but each rating's own noise caps R2.
+  3 Stable traits    latent correlations between the person-level traits, from version 2's correlations corrected for
+                     each trait's cross-rater reliability: r(L,G) = mean r(L_s, G_t) / sqrt(mean r(L_s, L_t) *
+                     mean r(G_s, G_t)), over pairs s != t. This removes halo and rater noise, leaving what persists
+                     about a person across interviewers and years. The decomposition then uses the 3x3 latent
+                     correlation matrix.
+Sensitivity: version 3 using only the adult waves (III-IV pair), and excluding the possibly-same-rater I-II pair.
+95% intervals: bootstrap over respondents (400 draws). Run separately for men and women and pooled.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/looks_gaps/looks_halo_decomposition.py [--chart]
+Writes looks_halo_mtmm.csv and looks_halo_decomposition.csv next to this script; with --chart, the chart's _wm copy
+to ~/Desktop/Recent Projects/Substack Notes/Gender differences/ (original in Unwatermarked graphs/Gender differences/).
+</code></pre>
+<h2>Results</h2>
+<h3><code>looks_halo_mtmm.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>L1</th>
+<th>G1</th>
+<th>P1</th>
+<th>L2</th>
+<th>G2</th>
+<th>P2</th>
+<th>L3</th>
+<th>G3</th>
+<th>P3</th>
+<th>L4</th>
+<th>G4</th>
+<th>P4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L1</td>
+<td>1.000</td>
+<td>0.521</td>
+<td>0.579</td>
+<td>0.302</td>
+<td>0.241</td>
+<td>0.201</td>
+<td>0.183</td>
+<td>0.137</td>
+<td>0.130</td>
+<td>0.130</td>
+<td>0.141</td>
+<td>0.082</td>
+</tr>
+<tr>
+<td>G1</td>
+<td>0.521</td>
+<td>1.000</td>
+<td>0.476</td>
+<td>0.278</td>
+<td>0.337</td>
+<td>0.237</td>
+<td>0.156</td>
+<td>0.172</td>
+<td>0.114</td>
+<td>0.105</td>
+<td>0.180</td>
+<td>0.096</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>0.579</td>
+<td>0.476</td>
+<td>1.000</td>
+<td>0.205</td>
+<td>0.207</td>
+<td>0.262</td>
+<td>0.115</td>
+<td>0.123</td>
+<td>0.145</td>
+<td>0.079</td>
+<td>0.104</td>
+<td>0.084</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>0.302</td>
+<td>0.278</td>
+<td>0.205</td>
+<td>1.000</td>
+<td>0.515</td>
+<td>0.561</td>
+<td>0.213</td>
+<td>0.174</td>
+<td>0.138</td>
+<td>0.132</td>
+<td>0.139</td>
+<td>0.065</td>
+</tr>
+<tr>
+<td>G2</td>
+<td>0.241</td>
+<td>0.337</td>
+<td>0.207</td>
+<td>0.515</td>
+<td>1.000</td>
+<td>0.490</td>
+<td>0.151</td>
+<td>0.171</td>
+<td>0.090</td>
+<td>0.089</td>
+<td>0.168</td>
+<td>0.065</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>0.201</td>
+<td>0.237</td>
+<td>0.262</td>
+<td>0.561</td>
+<td>0.490</td>
+<td>1.000</td>
+<td>0.131</td>
+<td>0.120</td>
+<td>0.135</td>
+<td>0.074</td>
+<td>0.111</td>
+<td>0.076</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>0.183</td>
+<td>0.156</td>
+<td>0.115</td>
+<td>0.213</td>
+<td>0.151</td>
+<td>0.131</td>
+<td>1.000</td>
+<td>0.499</td>
+<td>0.564</td>
+<td>0.160</td>
+<td>0.193</td>
+<td>0.081</td>
+</tr>
+<tr>
+<td>G3</td>
+<td>0.137</td>
+<td>0.172</td>
+<td>0.123</td>
+<td>0.174</td>
+<td>0.171</td>
+<td>0.120</td>
+<td>0.499</td>
+<td>1.000</td>
+<td>0.420</td>
+<td>0.138</td>
+<td>0.236</td>
+<td>0.118</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>0.130</td>
+<td>0.114</td>
+<td>0.145</td>
+<td>0.138</td>
+<td>0.090</td>
+<td>0.135</td>
+<td>0.564</td>
+<td>0.420</td>
+<td>1.000</td>
+<td>0.102</td>
+<td>0.154</td>
+<td>0.115</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>0.130</td>
+<td>0.105</td>
+<td>0.079</td>
+<td>0.132</td>
+<td>0.089</td>
+<td>0.074</td>
+<td>0.160</td>
+<td>0.138</td>
+<td>0.102</td>
+<td>1.000</td>
+<td>0.370</td>
+<td>0.574</td>
+</tr>
+<tr>
+<td>G4</td>
+<td>0.141</td>
+<td>0.180</td>
+<td>0.104</td>
+<td>0.139</td>
+<td>0.168</td>
+<td>0.111</td>
+<td>0.193</td>
+<td>0.236</td>
+<td>0.154</td>
+<td>0.370</td>
+<td>1.000</td>
+<td>0.325</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>0.082</td>
+<td>0.096</td>
+<td>0.084</td>
+<td>0.065</td>
+<td>0.065</td>
+<td>0.076</td>
+<td>0.081</td>
+<td>0.118</td>
+<td>0.115</td>
+<td>0.574</td>
+<td>0.325</td>
+<td>1.000</td>
+</tr>
+</tbody>
+</table>
+<h3><code>looks_halo_decomposition.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>sex</th>
+<th>spec</th>
+<th>version</th>
+<th>stat</th>
+<th>est</th>
+<th>lo95</th>
+<th>hi95</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>men</td>
+<td>all pairs</td>
+<td>same rater</td>
+<td>R2</td>
+<td>0.371</td>
+<td>0.351</td>
+<td>0.392</td>
+</tr>
+<tr>
+<td>men</td>
+<td>all pairs</td>
+<td>same rater</td>
+<td>shap_G</td>
+<td>0.132</td>
+<td>0.117</td>
+<td>0.147</td>
+</tr>
+<tr>
+<td>men</td>
+<td>all pairs</td>
+<td>same rater</td>
+<td>r_GP</td>
+<td>0.418</td>
+<td>0.392</td>
+<td>0.438</td>
+</tr>
+<tr>
+<td>men</td>
+<td>all pairs</td>
+<td>other rater</td>
+<td>shared</td>
+<td>0.009</td>
+<td>0.007</td>
+<td>0.012</td>
+</tr>
+<tr>
+<td>men</td>
+<td>all pairs</td>
+<td>other rater</td>
+<td>r_LP</td>
+<td>0.111</td>
+<td>0.092</td>
+<td>0.129</td>
+</tr>
+<tr>
+<td>men</td>
+<td>all pairs</td>
+<td>stable traits</td>
+<td>unique_P</td>
+<td>0.079</td>
+<td>0.017</td>
+<td>0.168</td>
+</tr>
+<tr>
+<td>men</td>
+<td>all pairs</td>
+<td>stable traits</td>
+<td>r_LG</td>
+<td>0.746</td>
+<td>0.682</td>
+<td>0.807</td>
+</tr>
+<tr>
+<td>men</td>
+<td>all pairs</td>
+<td>stable traits</td>
+<td>rel_G</td>
+<td>0.194</td>
+<td>0.172</td>
+<td>0.217</td>
+</tr>
+<tr>
+<td>men</td>
+<td>adult waves III-IV</td>
+<td>stable traits</td>
+<td>unique_P</td>
+<td>1.863</td>
+<td>0.002</td>
+<td>55.676</td>
+</tr>
+<tr>
+<td>men</td>
+<td>adult waves III-IV</td>
+<td>stable traits</td>
+<td>r_LG</td>
+<td>0.778</td>
+<td>0.616</td>
+<td>0.922</td>
+</tr>
+<tr>
+<td>men</td>
+<td>adult waves III-IV</td>
+<td>stable traits</td>
+<td>rel_G</td>
+<td>0.205</td>
+<td>0.168</td>
+<td>0.248</td>
+</tr>
+<tr>
+<td>men</td>
+<td>excl. I-II pair</td>
+<td>stable traits</td>
+<td>unique_P</td>
+<td>0.097</td>
+<td>0.013</td>
+<td>0.232</td>
+</tr>
+<tr>
+<td>men</td>
+<td>excl. I-II pair</td>
+<td>stable traits</td>
+<td>r_LG</td>
+<td>0.740</td>
+<td>0.665</td>
+<td>0.820</td>
+</tr>
+<tr>
+<td>men</td>
+<td>excl. I-II pair</td>
+<td>stable traits</td>
+<td>rel_G</td>
+<td>0.167</td>
+<td>0.141</td>
+<td>0.190</td>
+</tr>
+<tr>
+<td>women</td>
+<td>all pairs</td>
+<td>same rater</td>
+<td>unique_P</td>
+<td>0.162</td>
+<td>0.144</td>
+<td>0.180</td>
+</tr>
+<tr>
+<td>women</td>
+<td>all pairs</td>
+<td>same rater</td>
+<td>r_LG</td>
+<td>0.484</td>
+<td>0.463</td>
+<td>0.503</td>
+</tr>
+<tr>
+<td>women</td>
+<td>all pairs</td>
+<td>other rater</td>
+<td>unique_G</td>
+<td>0.017</td>
+<td>0.014</td>
+<td>0.022</td>
+</tr>
+<tr>
+<td>women</td>
+<td>all pairs</td>
+<td>other rater</td>
+<td>shap_P</td>
+<td>0.006</td>
+<td>0.004</td>
+<td>0.009</td>
+</tr>
+<tr>
+<td>women</td>
+<td>all pairs</td>
+<td>stable traits</td>
+<td>R2</td>
+<td>0.731</td>
+<td>0.670</td>
+<td>0.826</td>
+</tr>
+<tr>
+<td>women</td>
+<td>all pairs</td>
+<td>stable traits</td>
+<td>shap_G</td>
+<td>0.485</td>
+<td>0.414</td>
+<td>0.575</td>
+</tr>
+<tr>
+<td>women</td>
+<td>all pairs</td>
+<td>stable traits</td>
+<td>r_GP</td>
+<td>0.712</td>
+<td>0.648</td>
+<td>0.774</td>
+</tr>
+<tr>
+<td>women</td>
+<td>adult waves III-IV</td>
+<td>stable traits</td>
+<td>R2</td>
+<td>0.825</td>
+<td>0.657</td>
+<td>1.256</td>
+</tr>
+<tr>
+<td>women</td>
+<td>adult waves III-IV</td>
+<td>stable traits</td>
+<td>shap_G</td>
+<td>0.655</td>
+<td>0.468</td>
+<td>0.977</td>
+</tr>
+<tr>
+<td>women</td>
+<td>adult waves III-IV</td>
+<td>stable traits</td>
+<td>r_GP</td>
+<td>0.724</td>
+<td>0.617</td>
+<td>0.868</td>
+</tr>
+<tr>
+<td>women</td>
+<td>excl. I-II pair</td>
+<td>stable traits</td>
+<td>R2</td>
+<td>0.735</td>
+<td>0.639</td>
+<td>0.802</td>
+</tr>
+<tr>
+<td>women</td>
+<td>excl. I-II pair</td>
+<td>stable traits</td>
+<td>shap_G</td>
+<td>0.489</td>
+<td>0.395</td>
+<td>0.581</td>
+</tr>
+<tr>
+<td>women</td>
+<td>excl. I-II pair</td>
+<td>stable traits</td>
+<td>r_GP</td>
+<td>0.719</td>
+<td>0.646</td>
+<td>0.788</td>
+</tr>
+<tr>
+<td>all</td>
+<td>all pairs</td>
+<td>same rater</td>
+<td>R2</td>
+<td>0.391</td>
+<td>0.375</td>
+<td>0.406</td>
+</tr>
+<tr>
+<td>all</td>
+<td>all pairs</td>
+<td>same rater</td>
+<td>shap_G</td>
+<td>0.146</td>
+<td>0.136</td>
+<td>0.156</td>
+</tr>
+<tr>
+<td>all</td>
+<td>all pairs</td>
+<td>same rater</td>
+<td>r_GP</td>
+<td>0.428</td>
+<td>0.413</td>
+<td>0.442</td>
+</tr>
+<tr>
+<td>all</td>
+<td>all pairs</td>
+<td>other rater</td>
+<td>shared</td>
+<td>0.011</td>
+<td>0.009</td>
+<td>0.013</td>
+</tr>
+<tr>
+<td>all</td>
+<td>all pairs</td>
+<td>other rater</td>
+<td>r_LP</td>
+<td>0.117</td>
+<td>0.104</td>
+<td>0.129</td>
+</tr>
+<tr>
+<td>all</td>
+<td>all pairs</td>
+<td>stable traits</td>
+<td>unique_P</td>
+<td>0.031</td>
+<td>0.009</td>
+<td>0.065</td>
+</tr>
+<tr>
+<td>all</td>
+<td>all pairs</td>
+<td>stable traits</td>
+<td>r_LG</td>
+<td>0.817</td>
+<td>0.778</td>
+<td>0.849</td>
+</tr>
+<tr>
+<td>all</td>
+<td>all pairs</td>
+<td>stable traits</td>
+<td>rel_G</td>
+<td>0.211</td>
+<td>0.196</td>
+<td>0.227</td>
+</tr>
+<tr>
+<td>all</td>
+<td>adult waves III-IV</td>
+<td>stable traits</td>
+<td>unique_P</td>
+<td>0.003</td>
+<td>0.000</td>
+<td>0.157</td>
+</tr>
+<tr>
+<td>all</td>
+<td>adult waves III-IV</td>
+<td>stable traits</td>
+<td>r_LG</td>
+<td>0.853</td>
+<td>0.748</td>
+<td>0.953</td>
+</tr>
+<tr>
+<td>all</td>
+<td>adult waves III-IV</td>
+<td>stable traits</td>
+<td>rel_G</td>
+<td>0.236</td>
+<td>0.208</td>
+<td>0.260</td>
+</tr>
+<tr>
+<td>all</td>
+<td>excl. I-II pair</td>
+<td>stable traits</td>
+<td>unique_P</td>
+<td>0.032</td>
+<td>0.007</td>
+<td>0.080</td>
+</tr>
+<tr>
+<td>all</td>
+<td>excl. I-II pair</td>
+<td>stable traits</td>
+<td>r_LG</td>
+<td>0.818</td>
+<td>0.779</td>
+<td>0.853</td>
+</tr>
+<tr>
+<td>all</td>
+<td>excl. I-II pair</td>
+<td>stable traits</td>
+<td>rel_G</td>
+<td>0.185</td>
+<td>0.169</td>
+<td>0.205</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 4th row of 162 shown; full file: <a href="looks_halo_decomposition.csv">looks_halo_decomposition.csv</a>.</em></p>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>looks_halo_decomposition.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;How much of an interviewer's &quot;physical attractiveness&quot; rating is really grooming and personality? Add Health.
+
+Data: Add Health (ICPSR 21600) public-use in-home interviews, Waves I (1994-95), II (1996), III (2001-02) and IV
+(2008-09). After each interview the interviewer rated the respondent on three 1-5 scales: physical attractiveness
+(H{k}IR1), personality attractiveness (H{k}IR2), grooming (H{k}IR3). Codes outside 1-5 are missing. Sex = BIO_SEX.
+Each wave was rated by a different interviewer (Waves I and II, a year apart, may sometimes share one; the public
+files do not say).
+
+Design: 3 traits x 4 raters is a multitrait-multimethod (MTMM) layout (Campbell &amp; Fiske 1959). Correlations
+(Pearson, unweighted, pairwise-complete) fall into three kinds:
+  same rater, different trait     e.g. looks W3 with grooming W3: shared trait + the rater's halo
+  different rater, same trait     e.g. looks W3 with looks W4: the stable trait only (plus real change over time)
+  different rater, different trait e.g. looks W3 with grooming W4: overlap of the stable traits only
+How much grooming and personality explain looks, as a Shapley (LMG) decomposition of R-squared from a linear
+regression of looks on grooming and personality. With two predictors: unique_G = R2 - R2(P only),
+unique_P = R2 - R2(G only), shared = R2 - unique_G - unique_P; Shapley share of G = unique_G + shared / 2. (A SHAP
+analysis of a linear model with these inputs gives the same split.) Three versions:
+  1 Same rater       looks, grooming and personality all from one visit; averaged over the four waves.
+                     Includes the rater's halo.
+  2 Other rater      looks at wave t explained by grooming and personality rated at a different wave s (another
+                     interviewer); computed from the average cross-wave correlations over all ordered pairs s != t.
+                     No shared halo, but each rating's own noise caps R2.
+  3 Stable traits    latent correlations between the person-level traits, from version 2's correlations corrected for
+                     each trait's cross-rater reliability: r(L,G) = mean r(L_s, G_t) / sqrt(mean r(L_s, L_t) *
+                     mean r(G_s, G_t)), over pairs s != t. This removes halo and rater noise, leaving what persists
+                     about a person across interviewers and years. The decomposition then uses the 3x3 latent
+                     correlation matrix.
+Sensitivity: version 3 using only the adult waves (III-IV pair), and excluding the possibly-same-rater I-II pair.
+95% intervals: bootstrap over respondents (400 draws). Run separately for men and women and pooled.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/looks_gaps/looks_halo_decomposition.py [--chart]
+Writes looks_halo_mtmm.csv and looks_halo_decomposition.csv next to this script; with --chart, the chart's _wm copy
+to ~/Desktop/Recent Projects/Substack Notes/Gender differences/ (original in Unwatermarked graphs/Gender differences/).
+&quot;&quot;&quot;
+import itertools
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+AH = HERE.parent / &quot;us_public_data&quot; / &quot;Add Health - ICPSR_21600&quot;
+SN = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+SUB = &quot;Gender differences&quot;
+NAME = &quot;looks_halo_decomposition&quot;
+TRAITS = {1: &quot;L&quot;, 2: &quot;P&quot;, 3: &quot;G&quot;}  # looks, personality, grooming
+FULL = {&quot;L&quot;: &quot;Looks&quot;, &quot;P&quot;: &quot;Personality&quot;, &quot;G&quot;: &quot;Grooming&quot;}
+WAVES = {1: &quot;DS0001&quot;, 2: &quot;DS0005&quot;, 3: &quot;DS0008&quot;, 4: &quot;DS0022&quot;}
+B = 400
+RNG = np.random.default_rng(5)
+
+
+def load():
+    d = pd.read_stata(next((AH / &quot;DS0001&quot;).glob(&quot;*.dta&quot;)), columns=[&quot;AID&quot;, &quot;BIO_SEX&quot;], convert_categoricals=False)
+    d = d[d.BIO_SEX.isin([1, 2])]
+    for k, ds in WAVES.items():
+        cols = [f&quot;H{k}IR{i}&quot; for i in TRAITS]
+        w = pd.read_stata(next((AH / ds).glob(&quot;*.dta&quot;)), columns=[&quot;AID&quot;] + cols, convert_categoricals=False)
+        w = w.rename(columns={f&quot;H{k}IR{i}&quot;: f&quot;{t}{k}&quot; for i, t in TRAITS.items()})
+        d = d.merge(w, on=&quot;AID&quot;, how=&quot;left&quot;)
+    for c in d.columns[2:]:
+        d[c] = d[c].where(d[c].between(1, 5))
+    return d
+
+
+def r2(R, y, xs):
+    &quot;&quot;&quot;R-squared of y on xs from a correlation matrix (dict-like R[a][b]).&quot;&quot;&quot;
+    if not xs:
+        return 0.0
+    Rxx = np.array([[R[a][b] for b in xs] for a in xs])
+    rxy = np.array([R[a][y] for a in xs])
+    return float(rxy @ np.linalg.solve(Rxx, rxy))
+
+
+def shapley(R):
+    full, g, p = r2(R, &quot;L&quot;, [&quot;G&quot;, &quot;P&quot;]), r2(R, &quot;L&quot;, [&quot;G&quot;]), r2(R, &quot;L&quot;, [&quot;P&quot;])
+    ug, up = full - p, full - g
+    return dict(R2=full, unique_G=ug, unique_P=up, shared=full - ug - up, shap_G=ug + (full - ug - up) / 2,
+                shap_P=up + (full - ug - up) / 2, r_LG=R[&quot;L&quot;][&quot;G&quot;], r_LP=R[&quot;L&quot;][&quot;P&quot;], r_GP=R[&quot;G&quot;][&quot;P&quot;])
+
+
+def versions(d, pairs=None):
+    C = d.iloc[:, 2:].corr()
+    waves = [1, 2, 3, 4]
+    pairs = pairs or [(s, t) for s in waves for t in waves if s != t]
+    out = {}
+    # 1 same rater: average same-wave correlations
+    same = {a: {b: (1.0 if a == b else np.nanmean([C.loc[f&quot;{a}{k}&quot;, f&quot;{b}{k}&quot;] for k in waves])) for b in &quot;LGP&quot;}
+            for a in &quot;LGP&quot;}
+    out[&quot;same rater&quot;] = shapley(same)
+    # 2 other rater: average cross-wave correlations (predictors share a wave s, outcome at t)
+    def xw(a, b):
+        return np.nanmean([C.loc[f&quot;{a}{s}&quot;, f&quot;{b}{t}&quot;] for s, t in pairs])
+    other = {a: {b: 1.0 if a == b else None for b in &quot;LGP&quot;} for a in &quot;LGP&quot;}
+    gp_same = np.nanmean([C.loc[f&quot;G{s}&quot;, f&quot;P{s}&quot;] for s in waves])  # predictors come from one visit
+    other[&quot;L&quot;][&quot;G&quot;] = other[&quot;G&quot;][&quot;L&quot;] = xw(&quot;L&quot;, &quot;G&quot;)
+    other[&quot;L&quot;][&quot;P&quot;] = other[&quot;P&quot;][&quot;L&quot;] = xw(&quot;L&quot;, &quot;P&quot;)
+    other[&quot;G&quot;][&quot;P&quot;] = other[&quot;P&quot;][&quot;G&quot;] = gp_same
+    out[&quot;other rater&quot;] = shapley(other)
+    # 3 stable traits: disattenuate cross-rater correlations by cross-rater reliabilities
+    rel = {a: xw(a, a) for a in &quot;LGP&quot;}
+    lat = {a: {b: 1.0 if a == b else min(0.999, xw(a, b) / np.sqrt(rel[a] * rel[b])) for b in &quot;LGP&quot;} for a in &quot;LGP&quot;}
+    for a in &quot;LGP&quot;:
+        for b in &quot;LGP&quot;:
+            if a != b:
+                lat[a][b] = lat[b][a] = (lat[a][b] + lat[b][a]) / 2  # symmetrize s-&gt;t vs t-&gt;s
+    o = shapley(lat)
+    o.update({f&quot;rel_{a}&quot;: rel[a] for a in &quot;LGP&quot;})
+    out[&quot;stable traits&quot;] = o
+    return out
+
+
+def run(d):
+    rows = []
+    specs = {&quot;all pairs&quot;: None, &quot;adult waves III-IV&quot;: [(3, 4), (4, 3)],
+             &quot;excl. I-II pair&quot;: [(s, t) for s in range(1, 5) for t in range(1, 5) if s != t and {s, t} != {1, 2}]}
+    for sex, g in ((&quot;men&quot;, d[d.BIO_SEX == 1]), (&quot;women&quot;, d[d.BIO_SEX == 2]), (&quot;all&quot;, d)):
+        for spec, pairs in specs.items():
+            est = versions(g, pairs)
+            boots = [versions(g.iloc[RNG.integers(0, len(g), len(g))], pairs) for _ in range(B if spec == &quot;all pairs&quot;
+                                                                                               else 100)]
+            for v, e in est.items():
+                if spec != &quot;all pairs&quot; and v != &quot;stable traits&quot;:
+                    continue
+                for k, val in e.items():
+                    bs = np.array([b[v][k] for b in boots])
+                    rows.append(dict(sex=sex, spec=spec, version=v, stat=k, est=val,
+                                     lo95=np.nanpercentile(bs, 2.5), hi95=np.nanpercentile(bs, 97.5)))
+    return pd.DataFrame(rows)
+
+
+def chart(d, res):
+    pb.apply()
+    fig = plt.figure(figsize=(13, 6.6))
+    axA = fig.add_axes([0.05, 0.17, 0.36, 0.60])
+    axB = fig.add_axes([0.53, 0.17, 0.44, 0.60])
+
+    # A: MTMM matrix, ordered by wave (rater) then trait
+    order = [f&quot;{t}{k}&quot; for k in range(1, 5) for t in &quot;LGP&quot;]
+    C = d[order].corr().values
+    from matplotlib.colors import LinearSegmentedColormap
+    cmap = LinearSegmentedColormap.from_list(&quot;navy&quot;, [&quot;#fcfcfb&quot;, &quot;#8fa9cf&quot;, &quot;#4a6ea3&quot;, &quot;#1a3263&quot;])
+    M = np.where(np.eye(12, dtype=bool), np.nan, C)
+    axA.imshow(M, cmap=cmap, vmin=0, vmax=0.65)
+    for i, j in itertools.product(range(12), range(12)):
+        if i != j:
+            v = C[i, j]
+            axA.text(j, i, f&quot;{v:.2f}&quot;[1:] if v &gt;= 0 else f&quot;{v:.2f}&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=6.3,
+                     color=&quot;white&quot; if v &gt; 0.4 else pb.INK)
+    for k in range(4):
+        axA.add_patch(plt.Rectangle((3 * k - 0.5, 3 * k - 0.5), 3, 3, fill=False, ec=pb.RED, lw=1.6))
+    axA.set_xticks(range(12))
+    axA.set_xticklabels([o[0] for o in order], fontsize=8.5)
+    axA.set_yticks(range(12))
+    axA.set_yticklabels([o[0] for o in order], fontsize=8.5)
+    for k, lab in enumerate([&quot;Wave I&quot;, &quot;Wave II&quot;, &quot;Wave III&quot;, &quot;Wave IV&quot;]):
+        axA.text(3 * k + 1, -1.25, lab, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=8.5, color=pb.INK2)
+        axA.text(-1.6, 3 * k + 1, lab, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=8.5, color=pb.INK2, rotation=90)
+    for s_ in axA.spines.values():
+        s_.set_visible(False)
+    axA.tick_params(length=0, colors=pb.INK2)
+    axA.set_title(&quot;A  Same interviewer (red boxes) vs different interviewers&quot;, loc=&quot;left&quot;, fontsize=12,
+                  fontweight=&quot;bold&quot;, color=pb.INK, pad=26)
+
+    # B: Shapley decomposition of looks variance
+    lab = {&quot;same rater&quot;: &quot;Same interviewer\nrates all three&quot;, &quot;other rater&quot;: &quot;Another interviewer\nrates groom. &amp; pers.&quot;,
+           &quot;stable traits&quot;: &quot;What different\ninterviewers agree on\n(halo &amp; noise removed)&quot;}
+    parts = [(&quot;unique_G&quot;, &quot;Grooming only&quot;, pb.GRAYS[0]), (&quot;unique_P&quot;, &quot;Personality only&quot;, pb.GRAYS[1]),
+             (&quot;shared&quot;, &quot;Grooming + personality\n(can't be split)&quot;, pb.GRAYS[2])]
+    ys, yt = [], []
+    y = 0
+    for v in (&quot;same rater&quot;, &quot;stable traits&quot;):
+        for sex in (&quot;men&quot;, &quot;women&quot;):
+            ys.append((v, sex, y))
+            y += 0.85
+        y += 0.55
+    r = res[res.spec == &quot;all pairs&quot;].set_index([&quot;sex&quot;, &quot;version&quot;, &quot;stat&quot;])
+    for v, sex, yy in ys:
+        left = 0
+        for key, nm, c in parts:
+            val = max(0, 100 * r.loc[(sex, v, key), &quot;est&quot;])
+            axB.barh(yy, val, left=left, height=0.68, color=c, ec=pb.SURFACE, lw=1)
+            left += val
+        rest = 100 - left
+        axB.barh(yy, rest, left=left, height=0.68, color=pb.RED if v == &quot;stable traits&quot; else pb.MUTE,
+                 ec=pb.SURFACE, lw=1)
+        lo, hi = 100 * (1 - r.loc[(sex, v, &quot;R2&quot;), &quot;hi95&quot;]), 100 * (1 - r.loc[(sex, v, &quot;R2&quot;), &quot;lo95&quot;])
+        axB.text(left + 1.2, yy, f&quot;{rest:.0f}%  ({lo:.0f}-{hi:.0f})&quot;, va=&quot;center&quot;, fontsize=9.5, fontweight=&quot;bold&quot;,
+                 color=&quot;white&quot; if v == &quot;stable traits&quot; else pb.INK)
+        axB.text(-1.5, yy, sex.capitalize(), va=&quot;center&quot;, ha=&quot;right&quot;, fontsize=9.5, color=pb.INK)
+    for v in (&quot;same rater&quot;, &quot;stable traits&quot;):
+        yy = np.mean([q for vv, _, q in ys if vv == v])
+        axB.text(-14, yy, lab[v], va=&quot;center&quot;, ha=&quot;right&quot;, fontsize=10, color=pb.INK, fontweight=&quot;bold&quot;,
+                 linespacing=1.25)
+    axB.set_xlim(0, 100)
+    axB.set_ylim(y - 0.3, -1.0)
+    axB.set_yticks([])
+    axB.set_xlabel(&quot;Share of the variation in the looks rating (%)&quot;, color=pb.INK2)
+    axB.xaxis.grid(True, color=pb.GRID, lw=0.8)
+    axB.set_axisbelow(True)
+    for s_ in axB.spines.values():
+        s_.set_visible(False)
+    axB.tick_params(colors=pb.INK2)
+    hx = 0
+    for key, nm, c in parts + [(&quot;rest&quot;, &quot;Looks alone (red: stable)\n95% CI in brackets&quot;, pb.MUTE)]:
+        axB.add_patch(plt.Rectangle((hx, -0.85), 2.2, 0.32, color=c, clip_on=False))
+        axB.text(hx + 3, -0.69, nm, va=&quot;center&quot;, fontsize=8, color=pb.INK2, linespacing=1.1)
+        hx += 25
+    axB.set_title(&quot;B  How much of the looks rating grooming and personality account for&quot;, loc=&quot;left&quot;, fontsize=12,
+                  fontweight=&quot;bold&quot;, color=pb.INK, pad=34)
+
+    s = r.loc[(&quot;all&quot;, &quot;stable traits&quot;)]
+    fig.text(0.015, 0.95, &quot;The looks that different interviewers agree on are mostly grooming and personality. &quot;
+             &quot;Only about 30% is looks alone&quot;,
+             fontsize=14, fontweight=&quot;bold&quot;, color=pb.INK, ha=&quot;left&quot;)
+    fig.text(0.015, 0.875, &quot;Add Health interviewers rated each respondent's physical attractiveness, personality and &quot;
+             &quot;grooming (1-5) after the interview, at four waves, 1994-2009,\nwith a new interviewer each wave. &quot;
+             &quot;Panel B splits the looks rating with a Shapley R² decomposition of a linear model &quot;
+             &quot;(the same split SHAP gives).&quot;, fontsize=10.5, color=pb.INK2, ha=&quot;left&quot;, va=&quot;bottom&quot;,
+             linespacing=1.4)
+    fig.text(0.015, 0.025, &quot;A: L = looks, G = grooming, P = personality; Pearson correlations, both sexes. &quot;
+             &quot;Stable traits: correlations between different interviewers' ratings, divided by how well interviewers &quot;
+             &quot;agree on each trait\n(Campbell-Fiske correction). Pooled, stable looks correlate &quot;
+             f&quot;{s.loc['r_LG', 'est']:.2f} with stable grooming and {s.loc['r_LP', 'est']:.2f} with stable &quot;
+             &quot;personality. Respondents ages 12-32, N = 6,500. Source: Add Health public-use Waves I-IV.&quot;,
+             fontsize=8, color=pb.MUTED, ha=&quot;left&quot;, va=&quot;bottom&quot;, linespacing=1.45)
+    raw = SN / &quot;Unwatermarked graphs&quot; / SUB / f&quot;{NAME}.png&quot;
+    wm = SN / SUB / f&quot;{NAME}_wm.png&quot;
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(raw, dpi=200, facecolor=pb.SURFACE)
+    plt.close(fig)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(raw), str(wm)],
+                   check=True)
+    print(&quot;wrote&quot;, raw, &quot;\n     &quot;, wm)
+
+
+if __name__ == &quot;__main__&quot;:
+    d = load()
+    order = [f&quot;{t}{k}&quot; for k in range(1, 5) for t in &quot;LGP&quot;]
+    C = d[order].corr()
+    C.round(3).to_csv(HERE / &quot;looks_halo_mtmm.csv&quot;)
+    res = run(d)
+    res.round(4).to_csv(HERE / &quot;looks_halo_decomposition.csv&quot;, index=False)
+    pd.set_option(&quot;display.width&quot;, 220)
+    print(C.round(2))
+    show = res[res.stat.isin([&quot;R2&quot;, &quot;unique_G&quot;, &quot;unique_P&quot;, &quot;shared&quot;, &quot;shap_G&quot;, &quot;shap_P&quot;, &quot;r_LG&quot;, &quot;r_LP&quot;, &quot;r_GP&quot;,
+                              &quot;rel_L&quot;, &quot;rel_G&quot;, &quot;rel_P&quot;])]
+    print(show.pivot_table(index=[&quot;spec&quot;, &quot;version&quot;, &quot;stat&quot;], columns=&quot;sex&quot;, values=&quot;est&quot;, sort=False).round(3)
+          .to_string())
+    print(res[(res.spec == &quot;all pairs&quot;) &amp; (res.stat == &quot;R2&quot;)].round(3).to_string())
+    if &quot;--chart&quot; in sys.argv:
+        chart(d, res)
+</code></pre>
+</main></body></html>
