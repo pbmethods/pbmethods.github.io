@@ -25,6 +25,7 @@ li{margin:.2rem 0}
 <p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-11-29.</p>
 
 <p><img alt="chart 1" src="chart.png" /></p>
+<p><img alt="chart 2" src="chart2.png" /></p>
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/looks-halo/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
 <h2>Method</h2>
@@ -62,6 +63,36 @@ Sensitivity: version 3 using only the adult waves (III-IV pair), and excluding t
 Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/looks_gaps/looks_halo_decomposition.py [--chart]
 Writes looks_halo_mtmm.csv and looks_halo_decomposition.csv next to this script; with --chart, the chart's _wm copy
 to ~/Desktop/Recent Projects/Substack Notes/Gender differences/ (original in Unwatermarked graphs/Gender differences/).
+</code></pre>
+<h3><code>looks_turnaround.py</code></h3>
+<pre><code class="language-text">If a sloppy, irritable person cleaned up and was pleasant, what looks rating would they get? Add Health.
+
+Data: Add Health (ICPSR 21600) public-use in-home interviews, Waves I-IV (1994-2009). After each interview the
+interviewer rated the respondent 1-5 on physical attractiveness (H{k}IR1), personality attractiveness (H{k}IR2) and
+grooming (H{k}IR3); codes outside 1-5 are missing. A different interviewer usually rated each wave, and most people
+were rated at 3-4 waves, so the same person is seen by several strangers on different days.
+
+Design: same-person comparisons across visits.
+  &quot;Off&quot; visit   the interviewer rated grooming 1-2 (poorly groomed) or personality 1-2 (unattractive), or both.
+                Requiring both is rare (274 visits), so the main version uses either; the both-low version is in the
+                CSV.
+  Starting rating  the looks rating given at that off visit (1-5).
+  Other visit   every other wave in which the same person was rated, classified by that visit's grooming (G) and
+                personality (P): still off (G&lt;=2 and P&lt;=2), average (G=3, P=3), good (G&gt;=4 and P&gt;=4), maxed (G=5, P=5).
+Statistic: the mean looks rating at the other visit, by starting rating and other-visit type. Each (off, other) pair
+of visits counts once; 95% intervals come from a person-level bootstrap (resampling respondents, 1,000 draws). The
+comparison groups double as the control for regression to the mean: &quot;still off&quot; and &quot;average&quot; visits show where the
+same people land without the turnaround.
+Cross-check: a person fixed-effects regression of the looks rating on grooming and personality (dummies for each
+level, 3 = reference) plus wave dummies, on everyone rated at 2+ waves. The predicted within-person gain from G=P=2 to
+G=P=5 is reported.
+What this measures: the looks rating a stranger gives you, which by construction includes the halo of how you come
+across that day. It does not say faces change. Grooming and personality are also rated by the same stranger, so
+&quot;good&quot; visits partly mean &quot;this interviewer liked you&quot;.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas,statsmodels python notebooks/looks_gaps/looks_turnaround.py [--chart]
+Writes looks_turnaround.csv next to this script; with --chart, the chart's _wm copy to
+~/Desktop/Recent Projects/Substack Notes/Gender differences/ (original in Unwatermarked graphs/Gender differences/).
 </code></pre>
 <h2>Results</h2>
 <h3><code>looks_halo_mtmm.csv</code></h3>
@@ -652,6 +683,481 @@ to ~/Desktop/Recent Projects/Substack Notes/Gender differences/ (original in Unw
 </tbody>
 </table>
 <p><em>Every 4th row of 162 shown; full file: <a href="looks_halo_decomposition.csv">looks_halo_decomposition.csv</a>.</em></p>
+<h3><code>looks_turnaround.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>start</th>
+<th>other</th>
+<th>n_pairs</th>
+<th>n_people</th>
+<th>mean</th>
+<th>pct45</th>
+<th>pct5</th>
+<th>lo95</th>
+<th>hi95</th>
+<th>off_definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>average</td>
+<td>149</td>
+<td>112</td>
+<td>3.040</td>
+<td>14.765</td>
+<td>0.671</td>
+<td>2.949</td>
+<td>3.138</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>1</td>
+<td>good</td>
+<td>302</td>
+<td>176</td>
+<td>4.169</td>
+<td>86.093</td>
+<td>35.762</td>
+<td>4.074</td>
+<td>4.260</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>1</td>
+<td>maxed</td>
+<td>74</td>
+<td>57</td>
+<td>4.527</td>
+<td>93.243</td>
+<td>70.270</td>
+<td>4.262</td>
+<td>4.765</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>1</td>
+<td>still off</td>
+<td>16</td>
+<td>15</td>
+<td>2.188</td>
+<td>18.750</td>
+<td>6.250</td>
+<td>1.647</td>
+<td>2.857</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>2</td>
+<td>average</td>
+<td>456</td>
+<td>279</td>
+<td>2.969</td>
+<td>8.333</td>
+<td>0.219</td>
+<td>2.923</td>
+<td>3.016</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>2</td>
+<td>good</td>
+<td>189</td>
+<td>146</td>
+<td>3.857</td>
+<td>71.429</td>
+<td>17.460</td>
+<td>3.739</td>
+<td>3.975</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>2</td>
+<td>maxed</td>
+<td>31</td>
+<td>26</td>
+<td>4.323</td>
+<td>90.323</td>
+<td>51.613</td>
+<td>3.975</td>
+<td>4.640</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>2</td>
+<td>still off</td>
+<td>51</td>
+<td>35</td>
+<td>1.902</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>1.690</td>
+<td>2.167</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>3</td>
+<td>average</td>
+<td>763</td>
+<td>483</td>
+<td>3.092</td>
+<td>13.499</td>
+<td>0.786</td>
+<td>3.054</td>
+<td>3.126</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>3</td>
+<td>good</td>
+<td>420</td>
+<td>298</td>
+<td>4.000</td>
+<td>80.238</td>
+<td>22.143</td>
+<td>3.929</td>
+<td>4.077</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>3</td>
+<td>maxed</td>
+<td>50</td>
+<td>42</td>
+<td>4.640</td>
+<td>96.000</td>
+<td>68.000</td>
+<td>4.463</td>
+<td>4.795</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>3</td>
+<td>still off</td>
+<td>72</td>
+<td>57</td>
+<td>2.375</td>
+<td>5.556</td>
+<td>0.000</td>
+<td>2.151</td>
+<td>2.578</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>4</td>
+<td>average</td>
+<td>172</td>
+<td>118</td>
+<td>3.227</td>
+<td>26.163</td>
+<td>2.907</td>
+<td>3.128</td>
+<td>3.326</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>4</td>
+<td>good</td>
+<td>156</td>
+<td>114</td>
+<td>4.186</td>
+<td>87.179</td>
+<td>33.974</td>
+<td>4.080</td>
+<td>4.295</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>4</td>
+<td>maxed</td>
+<td>26</td>
+<td>22</td>
+<td>4.654</td>
+<td>92.308</td>
+<td>80.769</td>
+<td>4.333</td>
+<td>4.913</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>4</td>
+<td>still off</td>
+<td>21</td>
+<td>21</td>
+<td>2.048</td>
+<td>9.524</td>
+<td>0.000</td>
+<td>1.750</td>
+<td>2.412</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>5</td>
+<td>average</td>
+<td>20</td>
+<td>15</td>
+<td>3.600</td>
+<td>45.000</td>
+<td>15.000</td>
+<td>3.304</td>
+<td>4.000</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>5</td>
+<td>good</td>
+<td>34</td>
+<td>22</td>
+<td>4.176</td>
+<td>82.353</td>
+<td>41.176</td>
+<td>3.773</td>
+<td>4.520</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>5</td>
+<td>maxed</td>
+<td>13</td>
+<td>9</td>
+<td>4.769</td>
+<td>100.000</td>
+<td>76.923</td>
+<td>4.375</td>
+<td>5.000</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>5</td>
+<td>still off</td>
+<td>2</td>
+<td>2</td>
+<td>3.500</td>
+<td>50.000</td>
+<td>0.000</td>
+<td>3.000</td>
+<td>4.000</td>
+<td>either low</td>
+</tr>
+<tr>
+<td>1</td>
+<td>average</td>
+<td>38</td>
+<td>28</td>
+<td>2.816</td>
+<td>2.632</td>
+<td>0.000</td>
+<td>2.667</td>
+<td>2.971</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>1</td>
+<td>good</td>
+<td>30</td>
+<td>22</td>
+<td>4.033</td>
+<td>83.333</td>
+<td>20.000</td>
+<td>3.809</td>
+<td>4.250</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>1</td>
+<td>maxed</td>
+<td>6</td>
+<td>4</td>
+<td>4.333</td>
+<td>100.000</td>
+<td>33.333</td>
+<td>4.000</td>
+<td>5.000</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>1</td>
+<td>still off</td>
+<td>8</td>
+<td>7</td>
+<td>1.750</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>1.333</td>
+<td>2.000</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>2</td>
+<td>average</td>
+<td>134</td>
+<td>86</td>
+<td>3.000</td>
+<td>9.701</td>
+<td>0.000</td>
+<td>2.917</td>
+<td>3.079</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>2</td>
+<td>good</td>
+<td>37</td>
+<td>31</td>
+<td>3.784</td>
+<td>67.568</td>
+<td>21.622</td>
+<td>3.459</td>
+<td>4.111</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>2</td>
+<td>maxed</td>
+<td>6</td>
+<td>6</td>
+<td>3.667</td>
+<td>66.667</td>
+<td>33.333</td>
+<td>2.250</td>
+<td>4.750</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>2</td>
+<td>still off</td>
+<td>11</td>
+<td>9</td>
+<td>1.545</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>1.000</td>
+<td>2.000</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>3</td>
+<td>average</td>
+<td>68</td>
+<td>47</td>
+<td>3.074</td>
+<td>11.765</td>
+<td>0.000</td>
+<td>2.981</td>
+<td>3.171</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>3</td>
+<td>good</td>
+<td>26</td>
+<td>22</td>
+<td>4.077</td>
+<td>80.769</td>
+<td>30.769</td>
+<td>3.750</td>
+<td>4.379</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>3</td>
+<td>maxed</td>
+<td>3</td>
+<td>3</td>
+<td>4.667</td>
+<td>100.000</td>
+<td>66.667</td>
+<td>4.000</td>
+<td>5.000</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>3</td>
+<td>still off</td>
+<td>11</td>
+<td>6</td>
+<td>2.909</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>2.598</td>
+<td>3.000</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>4</td>
+<td>average</td>
+<td>11</td>
+<td>9</td>
+<td>3.364</td>
+<td>36.364</td>
+<td>9.091</td>
+<td>2.875</td>
+<td>3.875</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>4</td>
+<td>good</td>
+<td>9</td>
+<td>7</td>
+<td>4.000</td>
+<td>77.778</td>
+<td>22.222</td>
+<td>3.555</td>
+<td>4.571</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>4</td>
+<td>maxed</td>
+<td>1</td>
+<td>1</td>
+<td>5.000</td>
+<td>100.000</td>
+<td>100.000</td>
+<td>5.000</td>
+<td>5.000</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>5</td>
+<td>average</td>
+<td>1</td>
+<td>1</td>
+<td>4.000</td>
+<td>100.000</td>
+<td>0.000</td>
+<td>4.000</td>
+<td>4.000</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>5</td>
+<td>good</td>
+<td>3</td>
+<td>3</td>
+<td>4.667</td>
+<td>100.000</td>
+<td>66.667</td>
+<td>4.000</td>
+<td>5.000</td>
+<td>both low</td>
+</tr>
+<tr>
+<td>5</td>
+<td>maxed</td>
+<td>1</td>
+<td>1</td>
+<td>5.000</td>
+<td>100.000</td>
+<td>100.000</td>
+<td>5.000</td>
+<td>5.000</td>
+<td>both low</td>
+</tr>
+</tbody>
+</table>
 <h2>Notes and caveats</h2>
 <h1>Caveats: looks vs grooming vs personality (Add Health interviewer ratings)</h1>
 <ul>
@@ -941,5 +1447,204 @@ if __name__ == &quot;__main__&quot;:
     print(res[(res.spec == &quot;all pairs&quot;) &amp; (res.stat == &quot;R2&quot;)].round(3).to_string())
     if &quot;--chart&quot; in sys.argv:
         chart(d, res)
+</code></pre>
+<h3><code>looks_turnaround.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;If a sloppy, irritable person cleaned up and was pleasant, what looks rating would they get? Add Health.
+
+Data: Add Health (ICPSR 21600) public-use in-home interviews, Waves I-IV (1994-2009). After each interview the
+interviewer rated the respondent 1-5 on physical attractiveness (H{k}IR1), personality attractiveness (H{k}IR2) and
+grooming (H{k}IR3); codes outside 1-5 are missing. A different interviewer usually rated each wave, and most people
+were rated at 3-4 waves, so the same person is seen by several strangers on different days.
+
+Design: same-person comparisons across visits.
+  &quot;Off&quot; visit   the interviewer rated grooming 1-2 (poorly groomed) or personality 1-2 (unattractive), or both.
+                Requiring both is rare (274 visits), so the main version uses either; the both-low version is in the
+                CSV.
+  Starting rating  the looks rating given at that off visit (1-5).
+  Other visit   every other wave in which the same person was rated, classified by that visit's grooming (G) and
+                personality (P): still off (G&lt;=2 and P&lt;=2), average (G=3, P=3), good (G&gt;=4 and P&gt;=4), maxed (G=5, P=5).
+Statistic: the mean looks rating at the other visit, by starting rating and other-visit type. Each (off, other) pair
+of visits counts once; 95% intervals come from a person-level bootstrap (resampling respondents, 1,000 draws). The
+comparison groups double as the control for regression to the mean: &quot;still off&quot; and &quot;average&quot; visits show where the
+same people land without the turnaround.
+Cross-check: a person fixed-effects regression of the looks rating on grooming and personality (dummies for each
+level, 3 = reference) plus wave dummies, on everyone rated at 2+ waves. The predicted within-person gain from G=P=2 to
+G=P=5 is reported.
+What this measures: the looks rating a stranger gives you, which by construction includes the halo of how you come
+across that day. It does not say faces change. Grooming and personality are also rated by the same stranger, so
+&quot;good&quot; visits partly mean &quot;this interviewer liked you&quot;.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas,statsmodels python notebooks/looks_gaps/looks_turnaround.py [--chart]
+Writes looks_turnaround.csv next to this script; with --chart, the chart's _wm copy to
+~/Desktop/Recent Projects/Substack Notes/Gender differences/ (original in Unwatermarked graphs/Gender differences/).
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import pb_style as pb  # noqa: E402
+from looks_halo_decomposition import load  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+SN = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+SUB = &quot;Gender differences&quot;
+NAME = &quot;looks_turnaround&quot;
+B = 1000
+RNG = np.random.default_rng(3)
+TYPES = [&quot;still off&quot;, &quot;average&quot;, &quot;good&quot;, &quot;maxed&quot;]
+
+
+def long():
+    d = load()
+    x = pd.concat([d[[&quot;AID&quot;, &quot;BIO_SEX&quot;, f&quot;L{k}&quot;, f&quot;G{k}&quot;, f&quot;P{k}&quot;]].set_axis([&quot;AID&quot;, &quot;sex&quot;, &quot;L&quot;, &quot;G&quot;, &quot;P&quot;], axis=1)
+                   .assign(w=k) for k in range(1, 5)]).dropna()
+    x[&quot;typ&quot;] = np.select([(x.G == 5) &amp; (x.P == 5), (x.G &gt;= 4) &amp; (x.P &gt;= 4), (x.G == 3) &amp; (x.P == 3),
+                          (x.G &lt;= 2) &amp; (x.P &lt;= 2)], [&quot;maxed&quot;, &quot;good&quot;, &quot;average&quot;, &quot;still off&quot;], &quot;other&quot;)
+    return x
+
+
+def pairs(x, off):
+    a = x[off(x)]
+    p = a.merge(x, on=[&quot;AID&quot;, &quot;sex&quot;], suffixes=(&quot;_a&quot;, &quot;_b&quot;))
+    p = p[p.w_a != p.w_b]
+    # &quot;good&quot; includes &quot;maxed&quot; visits
+    good = p[p.typ_b.isin([&quot;good&quot;, &quot;maxed&quot;])].assign(typ_b=&quot;good&quot;)
+    return pd.concat([p[p.typ_b.isin([&quot;still off&quot;, &quot;average&quot;, &quot;maxed&quot;])], good])
+
+
+def table(p):
+    out = []
+    for (r, t), g in p.groupby([&quot;L_a&quot;, &quot;typ_b&quot;]):
+        out.append(dict(start=int(r), other=t, n_pairs=len(g), n_people=g.AID.nunique(), mean=g.L_b.mean(),
+                        pct45=100 * (g.L_b &gt;= 4).mean(), pct5=100 * (g.L_b == 5).mean()))
+    return pd.DataFrame(out)
+
+
+def boot(p):
+    ids = p.AID.unique()
+    by = {k: v for k, v in p.groupby(&quot;AID&quot;)}
+    draws = []
+    for _ in range(B):
+        s = pd.concat([by[i] for i in RNG.choice(ids, len(ids))])
+        draws.append(s.groupby([&quot;L_a&quot;, &quot;typ_b&quot;]).L_b.mean())
+    D = pd.concat(draws, axis=1)
+    return D.quantile(0.025, axis=1), D.quantile(0.975, axis=1)
+
+
+def fe_gain(x):
+    y = x[x.groupby(&quot;AID&quot;).L.transform(&quot;size&quot;) &gt;= 2]
+    X = pd.get_dummies(y[[&quot;G&quot;, &quot;P&quot;]].astype(int).astype(str), prefix=[&quot;G&quot;, &quot;P&quot;], dtype=float)
+    X = X.drop(columns=[&quot;G_3&quot;, &quot;P_3&quot;])
+    X = pd.concat([X, pd.get_dummies(y.w.astype(str), prefix=&quot;w&quot;, drop_first=True, dtype=float)], axis=1)
+    Z = pd.concat([y[[&quot;L&quot;]], X], axis=1)
+    Z = Z - Z.groupby(y.AID.values).transform(&quot;mean&quot;)
+    m = sm.OLS(Z.L, Z.drop(columns=&quot;L&quot;)).fit(cov_type=&quot;cluster&quot;, cov_kwds={&quot;groups&quot;: pd.factorize(y.AID)[0]})
+    c = np.zeros(len(m.params))
+    names = list(m.params.index)
+    for k, v in ((&quot;G_5&quot;, 1), (&quot;P_5&quot;, 1), (&quot;G_2&quot;, -1), (&quot;P_2&quot;, -1)):
+        c[names.index(k)] = v
+    t = m.t_test(c)
+    return float(t.effect[0]), float(t.sd[0]), len(y)
+
+
+def chart(t, gain):
+    pb.apply()
+    fig, ax = plt.subplots(figsize=(10, 6.4))
+    style = {&quot;still off&quot;: (pb.GRAYS[0], &quot;Still sloppy or irritable&quot;), &quot;average&quot;: (pb.GRAYS[2], &quot;Average on both&quot;),
+             &quot;good&quot;: (pb.NAVY, &quot;Well groomed and pleasant (4-5)&quot;), &quot;maxed&quot;: (pb.RED, &quot;Maxed out (5 and 5)&quot;)}
+    off = {&quot;still off&quot;: -0.27, &quot;average&quot;: -0.09, &quot;good&quot;: 0.09, &quot;maxed&quot;: 0.27}
+    for r in (1, 2, 3, 4):
+        ax.scatter(r, r, marker=&quot;_&quot;, s=900, color=pb.INK, lw=2.2, zorder=3)
+        for typ in TYPES:
+            s = t[(t.start == r) &amp; (t.other == typ)]
+            if s.empty or s.n_pairs.iloc[0] &lt; 10:
+                continue
+            s = s.iloc[0]
+            xx = r + off[typ]
+            c, _ = style[typ]
+            ax.plot([xx, xx], [s.lo95, s.hi95], color=c, lw=1.4, alpha=0.7, zorder=2)
+            ax.scatter(xx, s[&quot;mean&quot;], color=c, s=70, zorder=4, edgecolor=pb.SURFACE, lw=1.2)
+            if typ == &quot;maxed&quot;:
+                ax.annotate(&quot;&quot;, xy=(xx, s[&quot;mean&quot;] - 0.07), xytext=(r + 0.02, r + 0.07),
+                            arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=pb.RED, lw=1.3, alpha=0.55,
+                                            connectionstyle=&quot;arc3,rad=-0.15&quot;))
+                ax.text(xx + 0.07, s[&quot;mean&quot;], f&quot;{s['mean']:.1f}&quot;, va=&quot;center&quot;, fontsize=10.5, fontweight=&quot;bold&quot;,
+                        color=pb.INK)
+    ax.set_xticks([1, 2, 3, 4])
+    ax.set_xticklabels([&quot;1\nvery unattractive&quot;, &quot;2\nunattractive&quot;, &quot;3\naverage&quot;, &quot;4\nattractive&quot;], fontsize=10)
+    ax.set_xlabel(&quot;Looks rating on a day they were rated sloppy (grooming 1-2) or irritable (personality 1-2)&quot;,
+                  color=pb.INK2, labelpad=8)
+    ax.set_ylabel(&quot;Same person's looks rating at another visit&quot;, color=pb.INK2)
+    ax.set_ylim(0.7, 5.25)
+    ax.set_yticks([1, 2, 3, 4, 5])
+    ax.set_xlim(0.5, 4.75)
+    ax.yaxis.grid(True, color=pb.GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    for s_ in ax.spines.values():
+        s_.set_visible(False)
+    ax.tick_params(colors=pb.INK2)
+    # key
+    ky = 1.55
+    ax.scatter(2.75, ky + 0.55, marker=&quot;_&quot;, s=300, color=pb.INK, lw=2.2)
+    ax.text(2.87, ky + 0.55, &quot;Rating on the sloppy/irritable day&quot;, va=&quot;center&quot;, fontsize=9, color=pb.INK2)
+    for i, typ in enumerate(TYPES[::-1]):
+        c, lab = style[typ]
+        yy = ky + 0.35 - 0.2 * i
+        ax.scatter(2.75, yy, color=c, s=45)
+        ax.text(2.87, yy, f&quot;Another visit: {lab.lower()}&quot;, va=&quot;center&quot;, fontsize=9, color=pb.INK2)
+
+    fig.subplots_adjust(left=0.09, right=0.97, top=0.80, bottom=0.2)
+    fig.text(0.02, 0.945, &quot;Clean up and be pleasant, and a stranger rates a \&quot;1\&quot; or \&quot;2\&quot; a 4. &quot;
+             &quot;Most of a bad looks rating was the day, not the face&quot;, fontsize=13.5, fontweight=&quot;bold&quot;,
+             color=pb.INK, ha=&quot;left&quot;)
+    b, se, n = gain
+    fig.text(0.02, 0.85, &quot;Add Health respondents rated by a different interviewer at each of up to four visits, &quot;
+             &quot;1994-2009. Starting from a visit where they came across\npoorly groomed or irritable, what the same &quot;
+             &quot;person's looks were rated at another visit, by how they came across that time.&quot;,
+             fontsize=10.5, color=pb.INK2, ha=&quot;left&quot;, va=&quot;bottom&quot;, linespacing=1.4)
+    fig.text(0.02, 0.025, &quot;Lines: 95% intervals (person bootstrap). Cells with fewer than 10 visit pairs are not &quot;
+             &quot;shown. Ratings are 1-5 interviewer scales; grooming and personality are rated by the same stranger, so a &quot;
+             &quot;good visit\npartly means the interviewer liked them. Within-person regression check: going from 2 to 5 &quot;
+             f&quot;on both grooming and personality raises the looks rating by {b:.1f} points (95% CI {b - 1.96 * se:.1f}-&quot;
+             f&quot;{b + 1.96 * se:.1f},\nN = {n:,} person-visits). Respondents aged 12-32. &quot;
+             &quot;Source: Add Health public-use Waves I-IV.&quot;,
+             fontsize=8, color=pb.MUTED, ha=&quot;left&quot;, va=&quot;bottom&quot;, linespacing=1.45)
+    raw = SN / &quot;Unwatermarked graphs&quot; / SUB / f&quot;{NAME}.png&quot;
+    wm = SN / SUB / f&quot;{NAME}_wm.png&quot;
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(raw, dpi=200, facecolor=pb.SURFACE)
+    plt.close(fig)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(raw), str(wm)],
+                   check=True)
+    print(&quot;wrote&quot;, raw, &quot;\n     &quot;, wm)
+
+
+if __name__ == &quot;__main__&quot;:
+    x = long()
+    res = []
+    for nm, off in ((&quot;either low&quot;, lambda d: (d.G &lt;= 2) | (d.P &lt;= 2)), (&quot;both low&quot;, lambda d: (d.G &lt;= 2) &amp; (d.P &lt;= 2))):
+        p = pairs(x, off)
+        t = table(p)
+        lo, hi = boot(p)
+        t = t.merge(lo.rename(&quot;lo95&quot;).reset_index().rename(columns={&quot;L_a&quot;: &quot;start&quot;, &quot;typ_b&quot;: &quot;other&quot;}),
+                    on=[&quot;start&quot;, &quot;other&quot;]).merge(
+            hi.rename(&quot;hi95&quot;).reset_index().rename(columns={&quot;L_a&quot;: &quot;start&quot;, &quot;typ_b&quot;: &quot;other&quot;}), on=[&quot;start&quot;, &quot;other&quot;])
+        res.append(t.assign(off_definition=nm))
+    res = pd.concat(res)
+    gain = fe_gain(x)
+    res.round(3).to_csv(HERE / &quot;looks_turnaround.csv&quot;, index=False)
+    pd.set_option(&quot;display.width&quot;, 200)
+    print(res.pivot_table(index=[&quot;off_definition&quot;, &quot;start&quot;], columns=&quot;other&quot;, values=[&quot;mean&quot;, &quot;n_pairs&quot;])
+          .round(2).to_string())
+    print(&quot;FE gain G=P 2-&gt;5: %.2f (SE %.2f, n=%d)&quot; % gain)
+    if &quot;--chart&quot; in sys.argv:
+        chart(res[res.off_definition == &quot;either low&quot;], gain)
 </code></pre>
 </main></body></html>
