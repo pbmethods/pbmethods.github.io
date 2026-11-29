@@ -54,7 +54,23 @@ Method
   The five large EU economies in the Forbes cut (Germany, France, Italy, Spain, Sweden) are highlighted.
 
 Run:  uv run --with matplotlib,pillow,fonttools,pandas,openpyxl,numpy python selfmade_vs_freedom_chart.py
-Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/Taxes/ (original in Unwatermarked graphs/Taxes/).
+Writes _wm copies to ~/Desktop/Recent Projects/Substack Notes/Taxes/ (originals in Unwatermarked graphs/Taxes/):
+  selfmade_vs_freedom.png                    self-made billionaires per million vs. Heritage score
+  billionaire_heir_share_freedom_set.png     inherited vs. self-made share for the same countries
+</code></pre>
+<h3><code>inheritance_charts.py</code></h3>
+<pre><code class="language-text">Billionaire counts vs. inheritance tax on children, and the heir share a $40M bequest cap would remove.
+
+Inputs (all in this folder):
+  model_predictions.csv          predicted billionaires per country (col AB of the &quot;Total GDP&quot; tab of the
+                                 Billionaires Fermi estimate sheet)
+  forbes_2025.csv                Forbes World's Billionaires 2025, one row per person (residence, citizenship,
+                                 selfMade), pulled from forbes.com/forbesapi/person/billionaires/2025
+  inheritance_rates_children.csv top statutory inheritance/estate tax rate on a child, with sources
+Run:  ../../.venv/bin/python inheritance_charts.py
+Writes _wm copies to ~/Desktop/Recent Projects/Substack Notes/Taxes/ (originals in Unwatermarked graphs/Taxes/):
+  billionaires_vs_inheritance_tax.png   actual / predicted billionaires vs top rate on children
+  billionaire_heir_share.png            self-made vs inherited, by country of residence
 </code></pre>
 <h2>Results</h2>
 <h3><code>selfmade_vs_freedom.csv</code></h3>
@@ -362,7 +378,9 @@ Method
   The five large EU economies in the Forbes cut (Germany, France, Italy, Spain, Sweden) are highlighted.
 
 Run:  uv run --with matplotlib,pillow,fonttools,pandas,openpyxl,numpy python selfmade_vs_freedom_chart.py
-Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/Taxes/ (original in Unwatermarked graphs/Taxes/).
+Writes _wm copies to ~/Desktop/Recent Projects/Substack Notes/Taxes/ (originals in Unwatermarked graphs/Taxes/):
+  selfmade_vs_freedom.png                    self-made billionaires per million vs. Heritage score
+  billionaire_heir_share_freedom_set.png     inherited vs. self-made share for the same countries
 &quot;&quot;&quot;
 import subprocess
 import sys
@@ -498,9 +516,250 @@ def watermark(path):
                     str(OUT_WM / f&quot;{path.stem}_wm.png&quot;)], check=True)
 
 
+def heir_share_same_countries(d):
+    &quot;&quot;&quot;The heir-share bars (inheritance_charts.heir_share) restricted to this chart's countries.&quot;&quot;&quot;
+    import inheritance_charts as ic
+    forbes = pd.read_csv(HERE / &quot;forbes_2025.csv&quot;)
+    return ic.heir_share(forbes, keep=list(d.index), stem=&quot;billionaire_heir_share_freedom_set&quot;,
+                         scope=f&quot;The {len(d)} countries in the economic-freedom chart (≥20 resident billionaires; &quot;
+                               &quot;Hong Kong and Monaco have no Heritage score).&quot;)
+
+
 if __name__ == &quot;__main__&quot;:
-    p = chart(load())
-    watermark(p)
-    print(&quot;wrote&quot;, p)
+    d = load()
+    for p in (chart(d), heir_share_same_countries(d)):
+        watermark(p)
+        print(&quot;wrote&quot;, p)
+</code></pre>
+<h3><code>inheritance_charts.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Billionaire counts vs. inheritance tax on children, and the heir share a $40M bequest cap would remove.
+
+Inputs (all in this folder):
+  model_predictions.csv          predicted billionaires per country (col AB of the &quot;Total GDP&quot; tab of the
+                                 Billionaires Fermi estimate sheet)
+  forbes_2025.csv                Forbes World's Billionaires 2025, one row per person (residence, citizenship,
+                                 selfMade), pulled from forbes.com/forbesapi/person/billionaires/2025
+  inheritance_rates_children.csv top statutory inheritance/estate tax rate on a child, with sources
+Run:  ../../.venv/bin/python inheritance_charts.py
+Writes _wm copies to ~/Desktop/Recent Projects/Substack Notes/Taxes/ (originals in Unwatermarked graphs/Taxes/):
+  billionaires_vs_inheritance_tax.png   actual / predicted billionaires vs top rate on children
+  billionaire_heir_share.png            self-made vs inherited, by country of residence
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.ticker import FixedLocator, NullLocator
+
+HERE = Path(__file__).parent
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+OUT_WM = NOTES / &quot;Taxes&quot;
+OUT_RAW = NOTES / &quot;Unwatermarked graphs&quot; / &quot;Taxes&quot;
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+pb.apply()
+
+INK, INK2, MUTED, GRID, SURFACE = pb.INK, pb.INK2, pb.MUTED, pb.GRID, pb.SURFACE
+BLUE, POSTCOM = pb.NAVY, pb.GRAYS[0]  # scatter: OECD countries navy, post-communist set aside in gray
+HEIR, SELF = pb.RED, pb.MUTE  # heir share: inherited fortunes are the story
+MIN_PRED = 8  # drop countries the model expects to have only a handful of billionaires
+MIN_HEIR_N = 20  # residence count needed to get a bar in the heir-share chart
+POST_COMMUNIST = {&quot;Poland&quot;, &quot;Czech Republic&quot;, &quot;Slovakia&quot;, &quot;Hungary&quot;, &quot;Lithuania&quot;}  # private wealth only since ~1990
+
+
+def load():
+    pred = pd.read_csv(HERE / &quot;model_predictions.csv&quot;).set_index(&quot;country&quot;)
+    forbes = pd.read_csv(HERE / &quot;forbes_2025.csv&quot;)
+    rates = pd.read_csv(HERE / &quot;inheritance_rates_children.csv&quot;).set_index(&quot;country&quot;)
+    df = rates.join(pred, how=&quot;left&quot;)
+    df[&quot;res&quot;] = forbes[&quot;residence&quot;].value_counts().reindex(df.index).fillna(0)
+    df[&quot;cit&quot;] = forbes[&quot;citizenship&quot;].value_counts().reindex(df.index).fillna(0)
+    return df, forbes
+
+
+def spearman(x, y):
+    rx, ry = pd.Series(x).rank(), pd.Series(y).rank()
+    return float(np.corrcoef(rx, ry)[0, 1])
+
+
+def scatter(df):
+    d = df[df[&quot;predicted&quot;] &gt;= MIN_PRED].copy()
+    d[&quot;ratio&quot;] = (d[&quot;res&quot;] + 1) / (d[&quot;predicted&quot;] + 1)
+    d[&quot;ratio_cit&quot;] = (d[&quot;cit&quot;] + 1) / (d[&quot;predicted&quot;] + 1)
+    rho = spearman(d[&quot;top_rate_children_pct&quot;], d[&quot;ratio&quot;])
+    rho_cit = spearman(d[&quot;top_rate_children_pct&quot;], d[&quot;ratio_cit&quot;])
+    slope, icpt = np.polyfit(d[&quot;top_rate_children_pct&quot;], np.log(d[&quot;ratio&quot;]), 1)
+    none = d[d[&quot;top_rate_children_pct&quot;] == 0][&quot;ratio&quot;]
+    high = d[d[&quot;top_rate_children_pct&quot;] &gt;= 30][&quot;ratio&quot;]
+    gm = lambda s: float(np.exp(np.log(s).mean()))
+    west = d[~d.index.isin(POST_COMMUNIST)]
+    rho_west = spearman(west[&quot;top_rate_children_pct&quot;], west[&quot;ratio&quot;])
+    none_west = west[west[&quot;top_rate_children_pct&quot;] == 0][&quot;ratio&quot;]
+    print(f&quot;scatter n={len(d)}  spearman(res)={rho:.2f}  spearman(cit)={rho_cit:.2f}  &quot;
+          f&quot;slope={slope:.4f}/pp  (x{np.exp(slope * 10):.2f} per 10pp)&quot;)
+    print(f&quot;  geo-mean actual/predicted: no tax on children {gm(none):.2f} (n={len(none)}), &quot;
+          f&quot;&gt;=30% {gm(high):.2f} (n={len(high)})&quot;)
+    print(f&quot;  excl. post-communist: spearman={rho_west:.2f}, no-tax geo-mean {gm(none_west):.2f} (n={len(none_west)})&quot;)
+    print(d.sort_values(&quot;ratio&quot;)[[&quot;top_rate_children_pct&quot;, &quot;predicted&quot;, &quot;res&quot;, &quot;cit&quot;, &quot;ratio&quot;]].round(2)
+          .to_string())
+
+    fig, ax = plt.subplots(figsize=(12, 7.6), dpi=150)
+    ax.axhline(1, color=MUTED, lw=1, ls=(0, (4, 3)), zorder=1)
+    ax.text(57.5, 1.06, &quot;as many as the model predicts&quot;, ha=&quot;right&quot;, va=&quot;bottom&quot;, fontsize=9.5, color=INK2)
+    xs = np.linspace(-2, 57, 50)
+    ax.plot(xs, np.exp(icpt + slope * xs), color=BLUE, lw=2, alpha=0.35, zorder=1)
+
+    sizes = (18 + 3.2 * np.sqrt(d[&quot;predicted&quot;])) ** 1.5 / 3
+    pc = d.index.isin(POST_COMMUNIST)
+    ax.scatter(d[&quot;top_rate_children_pct&quot;][~pc], d[&quot;ratio&quot;][~pc], s=sizes[~pc], color=BLUE, alpha=0.8,
+               edgecolor=SURFACE, linewidth=1.5, zorder=3, label=&quot;Other OECD / Asian financial centres&quot;)
+    ax.scatter(d[&quot;top_rate_children_pct&quot;][pc], d[&quot;ratio&quot;][pc], s=sizes[pc], color=POSTCOM, alpha=0.85,
+               edgecolor=SURFACE, linewidth=1.5, zorder=3, label=&quot;Post-communist (private wealth only since ~1990)&quot;)
+    leg = ax.legend(loc=&quot;lower right&quot;, frameon=False, fontsize=9.5, labelcolor=INK2)
+    for h in leg.legend_handles:
+        h.set_sizes([60])
+    nudge = {  # (dx points, dy points, ha) to keep labels off each other
+        &quot;United States&quot;: (16, 0, &quot;left&quot;), &quot;Singapore&quot;: (34, -9, &quot;left&quot;), &quot;United Kingdom&quot;: (8, -10, &quot;left&quot;), &quot;Japan&quot;: (-8, -2, &quot;right&quot;),
+        &quot;South Korea&quot;: (8, -4, &quot;left&quot;), &quot;France&quot;: (8, 2, &quot;left&quot;), &quot;Germany&quot;: (8, 4, &quot;left&quot;),
+        &quot;Spain&quot;: (8, -2, &quot;left&quot;), &quot;Belgium&quot;: (8, -6, &quot;left&quot;), &quot;Netherlands&quot;: (8, -2, &quot;left&quot;),
+        &quot;Denmark&quot;: (8, -6, &quot;left&quot;), &quot;Finland&quot;: (8, 2, &quot;left&quot;), &quot;Ireland&quot;: (8, 0, &quot;left&quot;),
+        &quot;Italy&quot;: (8, 4, &quot;left&quot;), &quot;Greece&quot;: (8, 2, &quot;left&quot;), &quot;Turkey&quot;: (8, -6, &quot;left&quot;), &quot;Chile&quot;: (8, 0, &quot;left&quot;),
+        &quot;Colombia&quot;: (8, 0, &quot;left&quot;), &quot;Taiwan&quot;: (8, 0, &quot;left&quot;), &quot;Switzerland&quot;: (8, -6, &quot;left&quot;),
+        &quot;Luxembourg&quot;: (8, 0, &quot;left&quot;), &quot;Portugal&quot;: (8, -4, &quot;left&quot;), &quot;Costa Rica&quot;: (8, 5, &quot;left&quot;),
+        &quot;New Zealand&quot;: (8, -7, &quot;left&quot;),
+    }
+    zero_left = d[(d[&quot;top_rate_children_pct&quot;] == 0)].sort_values(&quot;ratio&quot;)
+    for i, (name, r) in enumerate(d.iterrows()):
+        dx, dy, ha = nudge.get(name, (8, 0, &quot;left&quot;))
+        if r[&quot;top_rate_children_pct&quot;] == 0 and name not in nudge:
+            # stack the zero-rate column's labels alternately left/right to avoid a pile-up
+            k = list(zero_left.index).index(name)
+            dx, ha = ((-8, &quot;right&quot;) if k % 2 else (8, &quot;left&quot;))
+        label = name.replace(&quot;United States&quot;, &quot;US&quot;).replace(&quot;United Kingdom&quot;, &quot;UK&quot;).replace(
+            &quot;Czech Republic&quot;, &quot;Czechia&quot;)
+        ax.annotate(label, (r[&quot;top_rate_children_pct&quot;], r[&quot;ratio&quot;]), xytext=(dx, dy),
+                    textcoords=&quot;offset points&quot;, ha=ha, va=&quot;center&quot;, fontsize=9, color=INK2, zorder=4,
+                    arrowprops=dict(arrowstyle=&quot;-&quot;, color=MUTED, lw=0.6, shrinkA=1, shrinkB=4)
+                    if name == &quot;Singapore&quot; else None)  # Italy's dot sits where its label would go
+
+    ax.set_yscale(&quot;log&quot;)
+    ticks = [0.03, 0.06, 0.125, 0.25, 0.5, 1, 2, 4]
+    ax.yaxis.set_major_locator(FixedLocator(ticks))
+    ax.yaxis.set_minor_locator(NullLocator())
+    ax.set_yticklabels([&quot;3%&quot;, &quot;6%&quot;, &quot;1/8&quot;, &quot;1/4&quot;, &quot;1/2&quot;, &quot;1×&quot;, &quot;2×&quot;, &quot;4×&quot;])
+    ax.set_ylim(0.025, 4.5)
+    ax.set_xlim(-6, 58)
+    ax.set_xticks(range(0, 60, 10))
+    ax.set_xticklabels([f&quot;{t}%&quot; for t in range(0, 60, 10)])
+    ax.set_xlabel(&quot;Top statutory inheritance / estate tax rate on a child&quot;, fontsize=11, color=INK2, labelpad=8)
+    ax.set_ylabel(&quot;Resident Forbes billionaires ÷ number predicted from wealth&quot;, fontsize=11, color=INK2,
+                  labelpad=8)
+    for s in (&quot;top&quot;, &quot;right&quot;):
+        ax.spines[s].set_visible(False)
+    for s in (&quot;left&quot;, &quot;bottom&quot;):
+        ax.spines[s].set_color(MUTED)
+    ax.tick_params(colors=INK2, labelsize=10)
+    ax.grid(axis=&quot;y&quot;, color=GRID, lw=0.8, zorder=0)
+
+    fig.suptitle(&quot;The statutory inheritance tax rate on children doesn't predict which rich countries lack billionaires&quot;,
+                 x=0.06, y=0.975, ha=&quot;left&quot;, fontsize=15, fontweight=&quot;bold&quot;, color=INK)
+    fig.text(0.06, 0.935,
+             f&quot;OECD members plus Hong Kong, Singapore and Taiwan (model predicts ≥{MIN_PRED}). Countries with no tax on &quot;
+             f&quot;heirs: {gm(none):.2f}× predicted on average\n({gm(none_west):.2f}× excluding post-communist); ≥30% rate: &quot;
+             f&quot;{gm(high):.2f}×. Spearman ρ = {rho:.2f}.&quot;,
+             ha=&quot;left&quot;, va=&quot;top&quot;, fontsize=10.5, color=INK2, linespacing=1.45)
+    fig.text(0.06, 0.025,
+             &quot;Billionaires: Forbes 2025, by country of residence. Predicted: wealth-distribution model (GDP, wealth &quot;
+             &quot;concentration, Pareto tail).\nRatio = (actual+1)/(predicted+1); bubble size = predicted count; &quot;
+             &quot;line = log-linear fit. Rates: PwC Worldwide Tax Summaries 2026, OECD Inheritance Taxation (2021), national law.\n&quot;
+             &quot;Statutory rates overstate what billionaire heirs pay: Germany, France, Spain, Italy, Belgium, the Netherlands &quot;
+             &quot;and the UK exempt most of an operating family business.&quot;,
+             ha=&quot;left&quot;, fontsize=8.3, color=MUTED, linespacing=1.5)
+    fig.subplots_adjust(left=0.08, right=0.97, top=0.865, bottom=0.17)
+    OUT_RAW.mkdir(parents=True, exist_ok=True)
+    path = OUT_RAW / &quot;billionaires_vs_inheritance_tax.png&quot;
+    fig.savefig(path, facecolor=SURFACE)
+    plt.close(fig)
+    return path
+
+
+def heir_share(forbes, keep=None, stem=&quot;billionaire_heir_share&quot;,
+               scope=&quot;Countries with ≥20 resident billionaires.&quot;):
+    &quot;&quot;&quot;keep: optional list of residence countries to restrict the bars to (the world line still uses everyone).&quot;&quot;&quot;
+    f = forbes[forbes[&quot;residence&quot;].notna() &amp; (forbes[&quot;residence&quot;] != &quot;&quot;)]
+    g = f.groupby(&quot;residence&quot;)[&quot;self_made&quot;].agg(n=&quot;size&quot;, self_made=&quot;sum&quot;)
+    g[&quot;heirs&quot;] = g[&quot;n&quot;] - g[&quot;self_made&quot;]
+    g = g[g[&quot;n&quot;] &gt;= MIN_HEIR_N].copy()
+    if keep is not None:
+        g = g[g.index.isin(keep)].copy()
+    g[&quot;heir_pct&quot;] = g[&quot;heirs&quot;] / g[&quot;n&quot;] * 100
+    world = pd.DataFrame({&quot;n&quot;: [len(f)], &quot;self_made&quot;: [f[&quot;self_made&quot;].sum()]}, index=[&quot;World&quot;])
+    world[&quot;heirs&quot;] = world[&quot;n&quot;] - world[&quot;self_made&quot;]
+    world[&quot;heir_pct&quot;] = world[&quot;heirs&quot;] / world[&quot;n&quot;] * 100
+    g = g.sort_values(&quot;heir_pct&quot;)
+    print(g.round(1).to_string())
+    print(world.round(1).to_string())
+
+    rows = list(g.index)
+    fig, ax = plt.subplots(figsize=(11, 0.36 * len(rows) + 2.6), dpi=150)
+    y = np.arange(len(rows))
+    hp = g[&quot;heir_pct&quot;].values
+    ax.barh(y, hp, color=HEIR, height=0.72, zorder=2)
+    ax.barh(y, 100 - hp, left=hp, color=SELF, height=0.72, zorder=2)
+    ax.barh(y, [0.35] * len(y), left=hp - 0.175, color=SURFACE, height=0.72, zorder=3)  # 2px-ish seam
+    for yi, name in zip(y, rows):
+        r = g.loc[name]
+        inside = r[&quot;heir_pct&quot;] &gt; 8
+        ax.text(1.2 if inside else r[&quot;heir_pct&quot;] + 1, yi, f&quot;{r['heir_pct']:.0f}%&quot;, ha=&quot;left&quot;, va=&quot;center&quot;,
+                fontsize=9, color=&quot;white&quot; if inside else INK, fontweight=&quot;bold&quot;, zorder=5)
+        ax.text(101, yi, f&quot;{int(r['heirs'])} of {int(r['n'])}&quot;, ha=&quot;left&quot;, va=&quot;center&quot;, fontsize=9, color=INK2)
+    labels = [n.replace(&quot;United States&quot;, &quot;US&quot;).replace(&quot;United Kingdom&quot;, &quot;UK&quot;) for n in rows]
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels, fontsize=10, color=INK)
+    ax.set_xlim(0, 112)
+    ax.set_xticks([0, 25, 50, 75, 100])
+    ax.set_xticklabels([&quot;0%&quot;, &quot;25%&quot;, &quot;50%&quot;, &quot;75%&quot;, &quot;100%&quot;], color=INK2)
+    ax.tick_params(length=0)
+    ax.yaxis.grid(False)
+    ax.axvline(world[&quot;heir_pct&quot;].iloc[0], color=INK2, lw=1, ls=(0, (3, 3)), zorder=4)
+    ax.text(world[&quot;heir_pct&quot;].iloc[0] + 0.8, len(rows) - 0.35, f&quot;World {world['heir_pct'].iloc[0]:.0f}%&quot;,
+            fontsize=9, color=INK2, va=&quot;bottom&quot;)
+    ax.text(101, len(rows) - 0.35, &quot;heirs&quot;, fontsize=9, color=MUTED, va=&quot;bottom&quot;)
+    ax.set_ylim(-0.6, len(rows) - 0.1)
+
+    fig.suptitle(&quot;A $40M bequest cap removes every inherited fortune within a generation, before anyone moves&quot;,
+                 x=0.03, y=0.985, ha=&quot;left&quot;, fontsize=14.5, fontweight=&quot;bold&quot;, color=INK)
+    fig.text(0.03, 1 - 0.6 / fig.get_figheight(),
+             &quot;Share of each country's resident billionaires whose fortune is inherited (red) vs self-made (gray). &quot;
+             f&quot;{scope}&quot;,
+             ha=&quot;left&quot;, fontsize=10.5, color=INK2)
+    fig.text(0.03, 0.2 / fig.get_figheight(),
+             &quot;Forbes World's Billionaires 2025, by country of residence; inherited = Forbes selfMade flag false &quot;
+             &quot;(includes 'inherited and growing').\nA cap's mechanical effect only; any emigration or firm sales come on top.&quot;,
+             ha=&quot;left&quot;, fontsize=8.3, color=MUTED, linespacing=1.5)
+    fig.subplots_adjust(left=0.14, right=0.97, top=1 - 0.95 / fig.get_figheight(),
+                        bottom=0.95 / fig.get_figheight())
+    OUT_RAW.mkdir(parents=True, exist_ok=True)
+    path = OUT_RAW / f&quot;{stem}.png&quot;
+    fig.savefig(path, facecolor=SURFACE)
+    plt.close(fig)
+    return path
+
+
+def watermark(path):
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(path),
+                    str(OUT_WM / f&quot;{path.stem}_wm.png&quot;)], check=True)
+
+
+if __name__ == &quot;__main__&quot;:
+    df, forbes = load()
+    for p in (scatter(df), heir_share(forbes)):
+        watermark(p)
+        print(&quot;wrote&quot;, p)
 </code></pre>
 </main></body></html>
