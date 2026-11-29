@@ -421,8 +421,8 @@ def chart(d):
 
     # label offsets (points) to dodge collisions
     off = {&quot;Japan&quot;: (8, -12), &quot;South Korea&quot;: (8, -4), &quot;Germany&quot;: (-8, 6), &quot;UK&quot;: (-8, 6), &quot;US&quot;: (8, 2),
-           &quot;Italy&quot;: (-8, -2), &quot;France&quot;: (8, -8), &quot;Spain&quot;: (8, -4), &quot;Taiwan&quot;: (8, -2), &quot;Canada&quot;: (8, -10),
-           &quot;Australia&quot;: (8, 4), &quot;Sweden&quot;: (-8, 4), &quot;Thailand&quot;: (8, -2), &quot;Turkey&quot;: (8, 0), &quot;Mexico&quot;: (-8, 0),
+           &quot;Italy&quot;: (-8, -2), &quot;France&quot;: (8, -8), &quot;Spain&quot;: (8, -4), &quot;Taiwan&quot;: (6, 11), &quot;Canada&quot;: (8, -10),
+           &quot;Australia&quot;: (8, -5), &quot;Sweden&quot;: (-8, 4), &quot;Thailand&quot;: (8, -2), &quot;Turkey&quot;: (8, 0), &quot;Mexico&quot;: (-8, 0),
            &quot;Indonesia&quot;: (8, 0), &quot;Brazil&quot;: (8, 2), &quot;India&quot;: (8, -6), &quot;China&quot;: (8, 0), &quot;Russia&quot;: (8, 0),
            &quot;Israel&quot;: (8, 0), &quot;UAE&quot;: (-8, 0), &quot;Singapore&quot;: (-8, 4), &quot;Switzerland&quot;: (-8, -6)}
     for c, r in d.iterrows():
@@ -447,8 +447,8 @@ def chart(d):
                   fontsize=10, labelpad=8)
     ax.set_ylabel(&quot;Self-made billionaires per million residents (log scale)&quot;, color=pb.INK2, fontsize=10,
                   labelpad=8)
-    ax.text(86.5, 10 ** (a + b * 86.5) * 0.72, f&quot;rank correlation {rho_rate:.2f}&quot;, ha=&quot;right&quot;, va=&quot;top&quot;,
-            fontsize=9, color=pb.MUTED)
+    ax.text(87.5, 0.032, f&quot;Rank correlation {rho_rate:.2f} (n = {len(d)})&quot;, ha=&quot;right&quot;, va=&quot;bottom&quot;,
+            fontsize=9, color=pb.INK2)
 
     fig.suptitle(f&quot;Freer economies mint more self-made billionaires; the big EU economies mint &quot;
                  f&quot;{us['rate'] / eu_rate:.0f}x fewer than the US&quot;,

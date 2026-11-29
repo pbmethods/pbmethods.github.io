@@ -181,8 +181,8 @@ def chart(d):
 
     # label offsets (points) to dodge collisions
     off = {"Japan": (8, -12), "South Korea": (8, -4), "Germany": (-8, 6), "UK": (-8, 6), "US": (8, 2),
-           "Italy": (-8, -2), "France": (8, -8), "Spain": (8, -4), "Taiwan": (8, -2), "Canada": (8, -10),
-           "Australia": (8, 4), "Sweden": (-8, 4), "Thailand": (8, -2), "Turkey": (8, 0), "Mexico": (-8, 0),
+           "Italy": (-8, -2), "France": (8, -8), "Spain": (8, -4), "Taiwan": (6, 11), "Canada": (8, -10),
+           "Australia": (8, -5), "Sweden": (-8, 4), "Thailand": (8, -2), "Turkey": (8, 0), "Mexico": (-8, 0),
            "Indonesia": (8, 0), "Brazil": (8, 2), "India": (8, -6), "China": (8, 0), "Russia": (8, 0),
            "Israel": (8, 0), "UAE": (-8, 0), "Singapore": (-8, 4), "Switzerland": (-8, -6)}
     for c, r in d.iterrows():
@@ -207,8 +207,8 @@ def chart(d):
                   fontsize=10, labelpad=8)
     ax.set_ylabel("Self-made billionaires per million residents (log scale)", color=pb.INK2, fontsize=10,
                   labelpad=8)
-    ax.text(86.5, 10 ** (a + b * 86.5) * 0.72, f"rank correlation {rho_rate:.2f}", ha="right", va="top",
-            fontsize=9, color=pb.MUTED)
+    ax.text(87.5, 0.032, f"Rank correlation {rho_rate:.2f} (n = {len(d)})", ha="right", va="bottom",
+            fontsize=9, color=pb.INK2)
 
     fig.suptitle(f"Freer economies mint more self-made billionaires; the big EU economies mint "
                  f"{us['rate'] / eu_rate:.0f}x fewer than the US",
