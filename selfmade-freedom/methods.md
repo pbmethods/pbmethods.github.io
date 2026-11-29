@@ -293,8 +293,7 @@ def heir_share_same_countries(d):
     return ic.heir_share(forbes, keep=list(d.index), stem="billionaire_heir_share_freedom_set",
                          title=f"The self-made share of billionaires correlates at {rho:+.1f} with economic "
                                "freedom, excluding China and Russia",
-                         scope=f"Same {len(d)} countries as the economic-freedom chart. With China and Russia, "
-                               f"the rank correlation is {rho_all:+.2f}.")
+                         scope=f"Same {len(d)} countries; {rho_all:+.2f} with China and Russia.")
 
 
 if __name__ == "__main__":
