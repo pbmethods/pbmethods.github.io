@@ -176,9 +176,16 @@ Writes wife_looks_sahm_results.csv next to this script, and the chart to
 - **Married women only, in a cross-section.** These are women married at the time of the income measure. The
   data say who is married to high-income households, not whether looks caused the match. Some of it could be other
   traits that go with looks (health, family background), and in Add Health, marriages that lasted.
-- **College-educated stay-at-home wives** are the highest-rated group in GSS (69% rated 4-5, n = 54) and in Add
-  Health's adult ratings (67%, n = 80). The cells are small, and with teenage ratings the edge disappears (68% vs
-  68% for working college graduates).
+- **Stay-at-home chart: small cells.** Graduate-degree stay-at-home wives number 14 (GSS) and 27 (Add Health).
+  Their 95% intervals are 49-95% and 48-87%. Within each degree group, the stay-at-home vs working difference is
+  not statistically significant on its own. The pattern is what is consistent: home > working among degree
+  holders in both surveys, and no such gap without a degree. With Add Health's teenage ratings instead of adult
+  ones, the edge for college-educated stay-at-home wives disappears (68% vs 68%), so part of it may be adult
+  grooming and presentation rather than looks fixed early.
+- **"Stay-at-home" differs by survey and isn't restricted to mothers.** GSS uses "keeping house". Add Health uses
+  "not currently working", which also includes the unemployed and disabled; that probably pulls its stay-at-home
+  bars down. Neither requires children. Educated women who stay home are mostly married to high earners, so this
+  chart and the income chart describe overlapping groups.
 - **One US cohort and three GSS years.** Add Health respondents were born ~1974-83. GSS ratings come from 2016,
   2018 and 2022 only.
 
