@@ -522,8 +522,7 @@ def heir_share_same_countries(d):
     import inheritance_charts as ic
     forbes = pd.read_csv(HERE / &quot;forbes_2025.csv&quot;)
     return ic.heir_share(forbes, keep=list(d.index), stem=&quot;billionaire_heir_share_freedom_set&quot;,
-                         scope=f&quot;The {len(d)} countries in the economic-freedom chart (≥20 resident billionaires; &quot;
-                               &quot;Hong Kong and Monaco have no Heritage score).&quot;)
+                         scope=f&quot;Same {len(d)} countries as the economic-freedom chart.&quot;)
 
 
 if __name__ == &quot;__main__&quot;:
