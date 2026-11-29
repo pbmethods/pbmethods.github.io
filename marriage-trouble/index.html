@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Marriages in serious trouble: how common, how much they raise the odds of a split, and how people feel after leaving (NSFH 1987–2003)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Marriages in serious trouble: how common, how much they raise the odds of a split, and how people feel after leaving (NSFH 1987–2003)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-11-29.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/marriage-trouble/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>nsfh_trouble_split_or.py</code></h3>
+<pre><code class="language-text">Adjusted odds of a split for married people reporting each marriage problem vs those not reporting it. NSFH, two
+windows. Feeds panel B of nsfh_marriage_ledger_chart.py.
+
+Data: notebooks/us_public_data/nsfh/wave1/ICPSR_06041 (Wave 1, 1987-88, weight AWEIGHT), nsfh/wave2/ICPSR_06906
+(Wave 2, 1992-94: self-enumerated questionnaire DS0004, weight MUFINW93 and NSFH1 union status MUT1UTRA from DS0007)
+and nsfh/wave3 (2001-03 marriage history marhist111605.sav and status file statusfile_010307.sav). Waves link on
+MCASEID (= Wave 3 case id).
+
+Samples (currently married main respondents who rated the marriage 1-7; widowhood dropped):
+  Window 1  the Wave 1 marriage followed to Wave 2, about 5 years. Split = MUT1UTRA separated or divorced (3, 4);
+            intact = still married or reunited (7, 8).
+  Window 2  the Wave 2 marriage followed to Wave 3, about 9 years, from the Wave 3 marriage history: the union that was
+            a marriage at the Wave 2 interview month, split if it ended in separation or divorce before the Wave 3
+            interview. Only about half of Wave 2 was re-interviewed and dropouts skew unstable, so this window's split
+            rates run low; odds ratios are less affected than levels, but are not immune.
+
+Problems (same questions in both waves, Wave 1 / Wave 2 item):
+  trouble   thought the marriage was in trouble in the past year (E715 / MT624 = yes)
+  nosex     no sex in the past month (E705 / MT608 = 0)
+  low       rates the marriage 4 or lower of 7 (E701 / MT601)
+  chance    chance of separating even or higher (E718 / MT627 &gt;= 3 of 5)
+  apart     expects overall happiness to be better or much better if separated (E713D / MT620G &gt;= 4 of 5)
+  heated    argues heatedly often or always (E707C / MT614C &gt;= 4 of 5)
+  physical  arguments became physical in the past year (E708 / MT615 = yes)
+  any       any of the seven (only people who answered all seven)
+  serious   low, chance or apart (&quot;serious trouble&quot;)
+
+Model: for each window and problem, a weighted logistic regression of split on the problem flag plus baseline
+covariates; the reported number is exp(coefficient on the flag), the odds of splitting for people reporting the problem
+relative to otherwise similar people not reporting it, with a 95% interval from HC1 (sandwich) standard errors. Weights
+are normalized to mean 1 within each sample (GLM freq_weights). Covariates, measured at the start of the window:
+  age and age squared       Wave 1 roster age (M2BP01); Window 2 adds the months elapsed to the Wave 2 interview
+  female                    M2DP01 = 2
+  race/ethnicity            M484: Black (1), Hispanic (3-7), other non-white (8+); white non-Hispanic the reference
+  education                 less than high school (M508 0-11), bachelor's or more (M520B = 1); high school the reference
+  years married, log        Window 1: current marriage date (M96M if first marriage, else M103T0kM for marriage k)
+                            Window 2: marriage date of that union in the Wave 3 history
+  remarriage                Window 1: M95 &gt;= 2; Window 2: an earlier union in the history was also a marriage
+  child under 18 at home    Window 1: own or adopted child (M2EP 3 or 5) aged &lt;= 18 on the Wave 1 roster. Window 2
+                            uses the Wave 1 roster (a child aged &lt;= 12 then is still under 18 at Wave 2), so children
+                            born between the waves are missed.
+Covariate missing (refused, unknown date) drops the person from that model. Problems are tested one at a time, each
+with the covariates, not against each other. These are associations: people who report problems differ in ways the
+covariates do not capture, and some of the &quot;effect&quot; is the problem itself being an early stage of the split.
+
+Output: nsfh_trouble_split_or.csv (window, problem, odds ratio, 95% interval, raw odds ratio, n, n reporting the
+problem, weighted split rate with and without the problem).
+Run:  uv run --with pandas,pyreadstat,statsmodels python notebooks/marital_happiness/nsfh_trouble_split_or.py
+</code></pre>
+<h3><code>nsfh_marriage_trouble_chart.py</code></h3>
+<pre><code class="language-text">Marriage trouble in the NSFH: how common each problem is, how much it raises the odds of a split, and how people who
+split feel afterwards. A three-panel remake of nsfh_marriage_ledger_chart.py.
+
+Data: notebooks/us_public_data/nsfh/wave2/ICPSR_06906 (NSFH Wave 2, 1992-94; self-enumerated questionnaire of the main
+respondent DS0004; weight MUFINW93 from DS0007), plus nsfh_trouble_split_or.csv from nsfh_trouble_split_or.py (Waves
+1-3; run it first). All shares are weighted.
+
+A  Currently married Wave 2 main respondents (answered the marriage rating MT601, n about 5,300), all ages and
+   durations. Each bar is the weighted share reporting the problem among those who answered that question:
+     thought the marriage was in trouble in the past year (MT624 = yes); no sex in the past month (MT608 = 0); rates
+     the marriage 4 or lower of 7 (MT601); chance of separating even or higher (MT627 &gt;= 3 of 5); expects overall
+     happiness to be better or much better if separated (MT620G &gt;= 4); heated arguments often or always (MT614C &gt;= 4);
+     arguments became physical in the past year (MT615 = yes).
+   &quot;Any of the above&quot; and &quot;serious&quot; count only people who answered all seven. Serious trouble = rates the marriage 4 or
+   lower, puts the chance of separating at even or higher, or expects to be happier apart.
+B  Adjusted odds ratios from nsfh_trouble_split_or.py: weighted logistic regressions of splitting (separation or
+   divorce; widowhood dropped) by the next interview on each problem, one problem at a time, adjusting for age, age
+   squared, sex, race/ethnicity, education, years married (log), remarriage and a child under 18 at home. Two windows:
+   the Wave 1 (1987-88) marriage followed about 5 years to Wave 2, and the Wave 2 marriage followed about 9 years to
+   Wave 3 (2001-03). Lines are 95% intervals (HC1). Log scale. Only about half of Wave 2 was re-interviewed in 2001-03
+   and dropouts skew unstable.
+C  Wave 2 respondents who had separated from their Wave 1 spouse or partner since 1987-88, asked how their overall
+   happiness compares with before the separation (MT313F, 1 much worse - 5 much better). Top bar: all of them. The two
+   bars below split those who were married at Wave 1 and answered all three serious-trouble questions then (Wave 1
+   E701, E718, E713D) by whether their marriage was in serious trouble in 1987-88; people cohabiting at Wave 1 or with
+   a missing answer appear only in the top bar.
+Run:  uv run --with pandas,pyreadstat,statsmodels python notebooks/marital_happiness/nsfh_trouble_split_or.py
+      uv run --with pandas,matplotlib,pillow,fonttools python notebooks/marital_happiness/nsfh_marriage_trouble_chart.py
+</code></pre>
+<h2>Results</h2>
+<h3><code>nsfh_trouble_split_or.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>window</th>
+<th>problem</th>
+<th>odds_ratio</th>
+<th>lo</th>
+<th>hi</th>
+<th>raw_or</th>
+<th>n</th>
+<th>n_problem</th>
+<th>split_with</th>
+<th>split_without</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1987–88 → 1992–94</td>
+<td>trouble</td>
+<td>2.559</td>
+<td>2.076</td>
+<td>3.155</td>
+<td>3.381</td>
+<td>4551</td>
+<td>1079</td>
+<td>21.643</td>
+<td>7.552</td>
+</tr>
+<tr>
+<td>1987–88 → 1992–94</td>
+<td>nosex</td>
+<td>2.582</td>
+<td>1.837</td>
+<td>3.630</td>
+<td>1.067</td>
+<td>4000</td>
+<td>432</td>
+<td>11.504</td>
+<td>10.862</td>
+</tr>
+<tr>
+<td>1987–88 → 1992–94</td>
+<td>low</td>
+<td>2.842</td>
+<td>2.233</td>
+<td>3.618</td>
+<td>2.797</td>
+<td>4908</td>
+<td>627</td>
+<td>21.564</td>
+<td>8.950</td>
+</tr>
+<tr>
+<td>1987–88 → 1992–94</td>
+<td>chance</td>
+<td>4.621</td>
+<td>3.545</td>
+<td>6.022</td>
+<td>5.807</td>
+<td>4562</td>
+<td>415</td>
+<td>34.866</td>
+<td>8.440</td>
+</tr>
+<tr>
+<td>1987–88 → 1992–94</td>
+<td>apart</td>
+<td>3.159</td>
+<td>2.353</td>
+<td>4.240</td>
+<td>3.513</td>
+<td>4581</td>
+<td>345</td>
+<td>26.776</td>
+<td>9.427</td>
+</tr>
+<tr>
+<td>1987–88 → 1992–94</td>
+<td>heated</td>
+<td>1.896</td>
+<td>1.359</td>
+<td>2.644</td>
+<td>2.575</td>
+<td>4616</td>
+<td>266</td>
+<td>22.319</td>
+<td>10.038</td>
+</tr>
+<tr>
+<td>1987–88 → 1992–94</td>
+<td>physical</td>
+<td>1.969</td>
+<td>1.439</td>
+<td>2.694</td>
+<td>2.760</td>
+<td>4484</td>
+<td>331</td>
+<td>23.003</td>
+<td>9.766</td>
+</tr>
+<tr>
+<td>1987–88 → 1992–94</td>
+<td>any</td>
+<td>2.657</td>
+<td>2.126</td>
+<td>3.322</td>
+<td>2.667</td>
+<td>3661</td>
+<td>1551</td>
+<td>16.899</td>
+<td>7.085</td>
+</tr>
+<tr>
+<td>1987–88 → 1992–94</td>
+<td>serious</td>
+<td>3.209</td>
+<td>2.578</td>
+<td>3.994</td>
+<td>3.522</td>
+<td>4494</td>
+<td>862</td>
+<td>23.192</td>
+<td>7.896</td>
+</tr>
+<tr>
+<td>1992–94 → 2001–03</td>
+<td>trouble</td>
+<td>3.462</td>
+<td>2.442</td>
+<td>4.907</td>
+<td>4.785</td>
+<td>2280</td>
+<td>552</td>
+<td>17.592</td>
+<td>4.271</td>
+</tr>
+<tr>
+<td>1992–94 → 2001–03</td>
+<td>nosex</td>
+<td>3.757</td>
+<td>2.372</td>
+<td>5.950</td>
+<td>1.286</td>
+<td>2170</td>
+<td>307</td>
+<td>8.941</td>
+<td>7.096</td>
+</tr>
+<tr>
+<td>1992–94 → 2001–03</td>
+<td>low</td>
+<td>4.310</td>
+<td>2.931</td>
+<td>6.338</td>
+<td>3.887</td>
+<td>2326</td>
+<td>310</td>
+<td>18.229</td>
+<td>5.424</td>
+</tr>
+<tr>
+<td>1992–94 → 2001–03</td>
+<td>chance</td>
+<td>5.711</td>
+<td>3.722</td>
+<td>8.763</td>
+<td>7.667</td>
+<td>2263</td>
+<td>221</td>
+<td>28.990</td>
+<td>5.055</td>
+</tr>
+<tr>
+<td>1992–94 → 2001–03</td>
+<td>apart</td>
+<td>7.009</td>
+<td>4.444</td>
+<td>11.055</td>
+<td>6.718</td>
+<td>2277</td>
+<td>177</td>
+<td>28.255</td>
+<td>5.537</td>
+</tr>
+<tr>
+<td>1992–94 → 2001–03</td>
+<td>heated</td>
+<td>2.651</td>
+<td>1.602</td>
+<td>4.388</td>
+<td>3.143</td>
+<td>2291</td>
+<td>145</td>
+<td>17.549</td>
+<td>6.342</td>
+</tr>
+<tr>
+<td>1992–94 → 2001–03</td>
+<td>physical</td>
+<td>2.495</td>
+<td>1.220</td>
+<td>5.104</td>
+<td>4.455</td>
+<td>2281</td>
+<td>78</td>
+<td>23.973</td>
+<td>6.611</td>
+</tr>
+<tr>
+<td>1992–94 → 2001–03</td>
+<td>any</td>
+<td>2.914</td>
+<td>2.029</td>
+<td>4.184</td>
+<td>2.743</td>
+<td>2055</td>
+<td>855</td>
+<td>11.609</td>
+<td>4.570</td>
+</tr>
+<tr>
+<td>1992–94 → 2001–03</td>
+<td>serious</td>
+<td>3.780</td>
+<td>2.602</td>
+<td>5.493</td>
+<td>3.799</td>
+<td>2233</td>
+<td>427</td>
+<td>16.515</td>
+<td>4.950</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: marriage trouble and splits</h1>
+<ul>
+<li><strong>Associations, not causes.</strong> The odds ratios compare people reporting a problem with otherwise similar people (age,
+  sex, race, education, years married, remarriage, children) who did not report it. People with problems differ in
+  ways those covariates do not capture, and a problem such as "chance of separating" is partly the split already
+  under way, not something that causes it.</li>
+<li><strong>Odds, not risk.</strong> "3×" is an odds ratio. Because splits are fairly rare (about 8% of untroubled marriages split
+  within five years), odds ratios and risk ratios are close here, but the odds ratio runs a bit higher: serious-trouble
+  marriages split at 23% vs 8% over 1987–92 (risk ratio about 2.9) and 17% vs 5% over 1992–2003 (about 3.3).</li>
+<li><strong>One problem at a time.</strong> Each problem is its own model. The problems overlap heavily (someone rating the marriage
+  ≤4 usually also thought it was in trouble), so the odds ratios cannot be added together or compared as independent
+  effects.</li>
+<li><strong>"No sex in the past month" is confounded by age.</strong> Its raw odds ratio is about 1 because sexless marriages are
+  mostly older ones, which rarely divorce; the adjusted figure (about 2.6–3.8×) compares people of the same age and
+  marriage length.</li>
+<li><strong>Second window under-counts.</strong> Only about half of Wave 2 respondents were re-interviewed in 2001–03, and unstable
+  couples dropped out more. The second window's split rates run low; its odds ratios are less affected, but not immune.</li>
+<li><strong>Children in the second window.</strong> The child-at-home control for 1992–2003 uses the 1987–88 household roster, so it
+  misses children born between the waves.</li>
+<li><strong>Panel C is self-reported and one-sided.</strong> It asks people who had separated how happy they are now compared with
+  before, a retrospective judgement, and only of the respondent, not the former spouse. The serious-trouble split uses
+  the 1987–88 answers, so it covers only people who were married (not cohabiting) then and answered all three
+  questions (545 of 812).</li>
+<li><strong>Older data.</strong> NSFH covers US marriages in 1987–2003. Divorce rates have fallen since, mostly among the
+  college-educated; the shares and odds ratios may differ today.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>nsfh_trouble_split_or.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Adjusted odds of a split for married people reporting each marriage problem vs those not reporting it. NSFH, two
+windows. Feeds panel B of nsfh_marriage_ledger_chart.py.
+
+Data: notebooks/us_public_data/nsfh/wave1/ICPSR_06041 (Wave 1, 1987-88, weight AWEIGHT), nsfh/wave2/ICPSR_06906
+(Wave 2, 1992-94: self-enumerated questionnaire DS0004, weight MUFINW93 and NSFH1 union status MUT1UTRA from DS0007)
+and nsfh/wave3 (2001-03 marriage history marhist111605.sav and status file statusfile_010307.sav). Waves link on
+MCASEID (= Wave 3 case id).
+
+Samples (currently married main respondents who rated the marriage 1-7; widowhood dropped):
+  Window 1  the Wave 1 marriage followed to Wave 2, about 5 years. Split = MUT1UTRA separated or divorced (3, 4);
+            intact = still married or reunited (7, 8).
+  Window 2  the Wave 2 marriage followed to Wave 3, about 9 years, from the Wave 3 marriage history: the union that was
+            a marriage at the Wave 2 interview month, split if it ended in separation or divorce before the Wave 3
+            interview. Only about half of Wave 2 was re-interviewed and dropouts skew unstable, so this window's split
+            rates run low; odds ratios are less affected than levels, but are not immune.
+
+Problems (same questions in both waves, Wave 1 / Wave 2 item):
+  trouble   thought the marriage was in trouble in the past year (E715 / MT624 = yes)
+  nosex     no sex in the past month (E705 / MT608 = 0)
+  low       rates the marriage 4 or lower of 7 (E701 / MT601)
+  chance    chance of separating even or higher (E718 / MT627 &gt;= 3 of 5)
+  apart     expects overall happiness to be better or much better if separated (E713D / MT620G &gt;= 4 of 5)
+  heated    argues heatedly often or always (E707C / MT614C &gt;= 4 of 5)
+  physical  arguments became physical in the past year (E708 / MT615 = yes)
+  any       any of the seven (only people who answered all seven)
+  serious   low, chance or apart (&quot;serious trouble&quot;)
+
+Model: for each window and problem, a weighted logistic regression of split on the problem flag plus baseline
+covariates; the reported number is exp(coefficient on the flag), the odds of splitting for people reporting the problem
+relative to otherwise similar people not reporting it, with a 95% interval from HC1 (sandwich) standard errors. Weights
+are normalized to mean 1 within each sample (GLM freq_weights). Covariates, measured at the start of the window:
+  age and age squared       Wave 1 roster age (M2BP01); Window 2 adds the months elapsed to the Wave 2 interview
+  female                    M2DP01 = 2
+  race/ethnicity            M484: Black (1), Hispanic (3-7), other non-white (8+); white non-Hispanic the reference
+  education                 less than high school (M508 0-11), bachelor's or more (M520B = 1); high school the reference
+  years married, log        Window 1: current marriage date (M96M if first marriage, else M103T0kM for marriage k)
+                            Window 2: marriage date of that union in the Wave 3 history
+  remarriage                Window 1: M95 &gt;= 2; Window 2: an earlier union in the history was also a marriage
+  child under 18 at home    Window 1: own or adopted child (M2EP 3 or 5) aged &lt;= 18 on the Wave 1 roster. Window 2
+                            uses the Wave 1 roster (a child aged &lt;= 12 then is still under 18 at Wave 2), so children
+                            born between the waves are missed.
+Covariate missing (refused, unknown date) drops the person from that model. Problems are tested one at a time, each
+with the covariates, not against each other. These are associations: people who report problems differ in ways the
+covariates do not capture, and some of the &quot;effect&quot; is the problem itself being an early stage of the split.
+
+Output: nsfh_trouble_split_or.csv (window, problem, odds ratio, 95% interval, raw odds ratio, n, n reporting the
+problem, weighted split rate with and without the problem).
+Run:  uv run --with pandas,pyreadstat,statsmodels python notebooks/marital_happiness/nsfh_trouble_split_or.py
+&quot;&quot;&quot;
+import re
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pyreadstat
+import statsmodels.api as sm
+
+HERE = Path(__file__).resolve().parent
+NSFH = HERE.parent / &quot;us_public_data&quot; / &quot;nsfh&quot;
+W1 = NSFH / &quot;wave1&quot; / &quot;ICPSR_06041&quot;
+W2 = NSFH / &quot;wave2&quot; / &quot;ICPSR_06906&quot;
+W3 = NSFH / &quot;wave3&quot;
+OUT = HERE / &quot;nsfh_trouble_split_or.csv&quot;
+ROSTER = [f&quot;{i:02d}&quot; for i in range(2, 16)]
+PROBLEMS = [&quot;trouble&quot;, &quot;nosex&quot;, &quot;low&quot;, &quot;chance&quot;, &quot;apart&quot;, &quot;heated&quot;, &quot;physical&quot;, &quot;any&quot;, &quot;serious&quot;]
+COVARS = [&quot;age&quot;, &quot;age2&quot;, &quot;female&quot;, &quot;black&quot;, &quot;hisp&quot;, &quot;othrace&quot;, &quot;lths&quot;, &quot;ba&quot;, &quot;logdur&quot;, &quot;remar&quot;, &quot;kid&quot;]
+
+
+def w2(ds, cols):
+    return pd.read_stata(W2 / f&quot;DS{ds}&quot; / f&quot;06906-{ds}-Data.dta&quot;, convert_categoricals=False, columns=cols)
+
+
+def flags(d, rating, trouble, sex, chance, apart, heated, physical):
+    &quot;&quot;&quot;Problem flags; NaN where the question was not answered.&quot;&quot;&quot;
+    spec = {&quot;trouble&quot;: (trouble, [1, 2], lambda x: x == 1), &quot;nosex&quot;: (sex, range(0, 96), lambda x: x == 0),
+            &quot;low&quot;: (rating, range(1, 8), lambda x: x &lt;= 4), &quot;chance&quot;: (chance, range(1, 6), lambda x: x &gt;= 3),
+            &quot;apart&quot;: (apart, range(1, 6), lambda x: x &gt;= 4), &quot;heated&quot;: (heated, range(1, 6), lambda x: x &gt;= 4),
+            &quot;physical&quot;: (physical, [1, 2], lambda x: x == 1)}
+    for name, (col, valid, test) in spec.items():
+        d[name] = test(d[col]).astype(float).where(d[col].isin(valid))
+    items = d[list(spec)]
+    d[&quot;any&quot;] = items.eq(1).any(axis=1).astype(float).where(items.notna().all(axis=1))
+    s = d[[&quot;low&quot;, &quot;chance&quot;, &quot;apart&quot;]]
+    d[&quot;serious&quot;] = s.eq(1).any(axis=1).astype(float).where(s.notna().all(axis=1))
+    return d
+
+
+# Wave 1 baseline: problems and demographics
+W1COLS = ([&quot;MCASEID&quot;, &quot;AWEIGHT&quot;, &quot;MYEAR&quot;, &quot;MMONTH&quot;, &quot;M2BP01&quot;, &quot;M2DP01&quot;, &quot;M484&quot;, &quot;M508&quot;, &quot;M520B&quot;, &quot;M95&quot;, &quot;M96M&quot;,
+           &quot;E701&quot;, &quot;E705&quot;, &quot;E707C&quot;, &quot;E708&quot;, &quot;E713D&quot;, &quot;E715&quot;, &quot;E718&quot;]
+          + [f&quot;M103T0{k}M&quot; for k in range(2, 6)] + [f&quot;M2BP{p}&quot; for p in ROSTER] + [f&quot;M2EP{p}&quot; for p in ROSTER])
+b = pd.read_stata(W1 / &quot;DS0001&quot; / &quot;06041-0001-Data.dta&quot;, convert_categoricals=False, columns=W1COLS)
+b[&quot;cm1&quot;] = b.MYEAR * 12 + b.MMONTH
+b[&quot;age1&quot;] = b.M2BP01.where(b.M2BP01.between(15, 99))
+b[&quot;female&quot;] = (b.M2DP01 == 2).astype(float)
+b[&quot;black&quot;] = (b.M484 == 1).astype(float).where(b.M484 &lt; 97)
+b[&quot;hisp&quot;] = b.M484.between(3, 7).astype(float).where(b.M484 &lt; 97)
+b[&quot;othrace&quot;] = b.M484.between(8, 9).astype(float).where(b.M484 &lt; 97)
+b[&quot;lths&quot;] = b.M508.between(0, 11).astype(float).where(b.M508 &lt;= 96)
+b[&quot;ba&quot;] = (b.M520B == 1).astype(float).where(b.M520B.isin([1, 2, 6]))
+age_r = b[[f&quot;M2BP{p}&quot; for p in ROSTER]].to_numpy()
+rel_r = b[[f&quot;M2EP{p}&quot; for p in ROSTER]].to_numpy()
+own = np.isin(rel_r, [3, 5])
+b[&quot;kid1&quot;] = (own &amp; (age_r &lt;= 18)).any(axis=1).astype(float)
+b[&quot;kid2&quot;] = (own &amp; (age_r &lt;= 12)).any(axis=1).astype(float)
+
+# Window 1: Wave 1 marriage -&gt; Wave 2
+ids = w2(&quot;0004&quot;, [&quot;CASEID&quot;, &quot;MCASEID&quot;]).merge(w2(&quot;0007&quot;, [&quot;CASEID&quot;, &quot;MUT1UTRA&quot;]))
+d1 = b[b.E701.between(1, 7)].merge(ids)
+d1 = d1[d1.MUT1UTRA.isin([3, 4, 7, 8])].copy()
+d1[&quot;split&quot;] = d1.MUT1UTRA.isin([3, 4]).astype(float)
+d1[&quot;w&quot;] = d1.AWEIGHT
+nmar = d1.M95.where(d1.M95.between(1, 7))
+mdate = d1.M96M.where(nmar == 1)
+for k in range(2, 6):
+    mdate = mdate.fillna(d1[f&quot;M103T0{k}M&quot;].where(nmar == k))
+dur = (d1.cm1 - mdate.where(mdate &lt; 9000)) / 12
+d1[&quot;logdur&quot;] = np.log1p(dur.where(dur.between(0, 75)))
+d1[&quot;remar&quot;] = (nmar &gt;= 2).astype(float).where(nmar.notna())
+d1[&quot;age&quot;] = d1.age1
+d1[&quot;kid&quot;] = d1.kid1
+d1 = flags(d1, &quot;E701&quot;, &quot;E715&quot;, &quot;E705&quot;, &quot;E718&quot;, &quot;E713D&quot;, &quot;E707C&quot;, &quot;E708&quot;)
+
+# Window 2: Wave 2 marriage -&gt; Wave 3
+mh, _ = pyreadstat.read_sav(W3 / &quot;marhist111605.sav&quot;)
+st, _ = pyreadstat.read_sav(W3 / &quot;statusfile_010307.sav&quot;, usecols=[&quot;caseid&quot;, &quot;r2intyr&quot;, &quot;r2intmo&quot;, &quot;r3intyr_&quot;, &quot;r3intmo_&quot;])
+st[&quot;cm2&quot;] = st.r2intyr * 12 + st.r2intmo
+st[&quot;cm3&quot;] = (st.r3intyr_ - 1900) * 12 + st.r3intmo_
+mh = mh.merge(st, left_on=&quot;case&quot;, right_on=&quot;caseid&quot;)
+slots = sorted({m.group(1) for c in mh.columns if (m := re.match(r&quot;howend(\d+)&quot;, c))})
+
+
+def w3_outcome(r):
+    &quot;&quot;&quot;(outcome, marriage date, earlier marriage?) for the union that was a marriage at the Wave 2 interview.&quot;&quot;&quot;
+    earlier = False
+    for k in slots:
+        md, how, end = r[f&quot;mardat{k}&quot;], r[f&quot;howend{k}&quot;], r[f&quot;enddat{k}&quot;]
+        if pd.isna(md) or md &gt;= 9999 or pd.isna(how) or md &gt; r.cm2:
+            continue
+        if how == 8 or (0 &lt; end &lt; 9999 and end &gt; r.cm2):
+            if how == 8 or end &gt; r.cm3:
+                return &quot;intact&quot;, md, earlier
+            return {2: &quot;split&quot;, 3: &quot;split&quot;, 4: &quot;widowed&quot;}.get(how), md, earlier
+        earlier = True
+    return None, np.nan, np.nan
+
+
+mh[[&quot;w3&quot;, &quot;mdate&quot;, &quot;earlier&quot;]] = mh.apply(w3_outcome, axis=1, result_type=&quot;expand&quot;)
+d2 = w2(&quot;0004&quot;, [&quot;CASEID&quot;, &quot;MCASEID&quot;, &quot;MT601&quot;, &quot;MT608&quot;, &quot;MT614C&quot;, &quot;MT615&quot;, &quot;MT620G&quot;, &quot;MT624&quot;, &quot;MT627&quot;])
+d2 = d2[d2.MT601.between(1, 7)].merge(w2(&quot;0007&quot;, [&quot;CASEID&quot;, &quot;MUFINW93&quot;]))
+d2 = d2.merge(mh[[&quot;case&quot;, &quot;w3&quot;, &quot;mdate&quot;, &quot;earlier&quot;, &quot;cm2&quot;]].rename(columns={&quot;case&quot;: &quot;MCASEID&quot;}))
+d2 = d2[d2.w3.isin([&quot;intact&quot;, &quot;split&quot;])].merge(b, on=&quot;MCASEID&quot;, suffixes=(&quot;&quot;, &quot;_w1&quot;))
+d2[&quot;split&quot;] = (d2.w3 == &quot;split&quot;).astype(float)
+d2[&quot;w&quot;] = d2.MUFINW93
+dur2 = (d2.cm2 - d2.mdate) / 12
+d2[&quot;logdur&quot;] = np.log1p(dur2.where(dur2.between(0, 80)))
+d2[&quot;remar&quot;] = d2.earlier.astype(float)
+d2[&quot;age&quot;] = d2.age1 + (d2.cm2 - d2.cm1) / 12
+d2[&quot;kid&quot;] = d2.kid2
+d2 = flags(d2, &quot;MT601&quot;, &quot;MT624&quot;, &quot;MT608&quot;, &quot;MT627&quot;, &quot;MT620G&quot;, &quot;MT614C&quot;, &quot;MT615&quot;)
+
+WINDOWS = [(&quot;1987–88 → 1992–94&quot;, d1), (&quot;1992–94 → 2001–03&quot;, d2)]
+rows = []
+for name, d in WINDOWS:
+    d[&quot;age2&quot;] = (d.age - 45) ** 2 / 100
+    for p in PROBLEMS:
+        m = d.dropna(subset=[&quot;split&quot;, &quot;w&quot;, p] + COVARS)
+        X = sm.add_constant(m[[p] + COVARS])
+        fw = m.w / m.w.mean()
+        fit = sm.GLM(m.split, X, family=sm.families.Binomial(), freq_weights=fw).fit(cov_type=&quot;HC1&quot;)
+        lo, hi = np.exp(fit.conf_int().loc[p])
+        r1 = np.average(m.split[m[p] == 1], weights=m.w[m[p] == 1])
+        r0 = np.average(m.split[m[p] == 0], weights=m.w[m[p] == 0])
+        rows.append(dict(window=name, problem=p, odds_ratio=np.exp(fit.params[p]), lo=lo, hi=hi,
+                         raw_or=(r1 / (1 - r1)) / (r0 / (1 - r0)), n=len(m), n_problem=int((m[p] == 1).sum()),
+                         split_with=r1 * 100, split_without=r0 * 100))
+res = pd.DataFrame(rows)
+res.to_csv(OUT, index=False, float_format=&quot;%.4f&quot;)
+print(res.round(2).to_string())
+for name, d in WINDOWS:
+    print(name, &quot;n =&quot;, len(d), &quot;covariate-complete:&quot;, len(d.dropna(subset=COVARS)),
+          &quot;mean age&quot;, round(np.average(d.age.dropna(), weights=d.w[d.age.notna()]), 1))
+</code></pre>
+<h3><code>nsfh_marriage_trouble_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Marriage trouble in the NSFH: how common each problem is, how much it raises the odds of a split, and how people who
+split feel afterwards. A three-panel remake of nsfh_marriage_ledger_chart.py.
+
+Data: notebooks/us_public_data/nsfh/wave2/ICPSR_06906 (NSFH Wave 2, 1992-94; self-enumerated questionnaire of the main
+respondent DS0004; weight MUFINW93 from DS0007), plus nsfh_trouble_split_or.csv from nsfh_trouble_split_or.py (Waves
+1-3; run it first). All shares are weighted.
+
+A  Currently married Wave 2 main respondents (answered the marriage rating MT601, n about 5,300), all ages and
+   durations. Each bar is the weighted share reporting the problem among those who answered that question:
+     thought the marriage was in trouble in the past year (MT624 = yes); no sex in the past month (MT608 = 0); rates
+     the marriage 4 or lower of 7 (MT601); chance of separating even or higher (MT627 &gt;= 3 of 5); expects overall
+     happiness to be better or much better if separated (MT620G &gt;= 4); heated arguments often or always (MT614C &gt;= 4);
+     arguments became physical in the past year (MT615 = yes).
+   &quot;Any of the above&quot; and &quot;serious&quot; count only people who answered all seven. Serious trouble = rates the marriage 4 or
+   lower, puts the chance of separating at even or higher, or expects to be happier apart.
+B  Adjusted odds ratios from nsfh_trouble_split_or.py: weighted logistic regressions of splitting (separation or
+   divorce; widowhood dropped) by the next interview on each problem, one problem at a time, adjusting for age, age
+   squared, sex, race/ethnicity, education, years married (log), remarriage and a child under 18 at home. Two windows:
+   the Wave 1 (1987-88) marriage followed about 5 years to Wave 2, and the Wave 2 marriage followed about 9 years to
+   Wave 3 (2001-03). Lines are 95% intervals (HC1). Log scale. Only about half of Wave 2 was re-interviewed in 2001-03
+   and dropouts skew unstable.
+C  Wave 2 respondents who had separated from their Wave 1 spouse or partner since 1987-88, asked how their overall
+   happiness compares with before the separation (MT313F, 1 much worse - 5 much better). Top bar: all of them. The two
+   bars below split those who were married at Wave 1 and answered all three serious-trouble questions then (Wave 1
+   E701, E718, E713D) by whether their marriage was in serious trouble in 1987-88; people cohabiting at Wave 1 or with
+   a missing answer appear only in the top bar.
+Run:  uv run --with pandas,pyreadstat,statsmodels python notebooks/marital_happiness/nsfh_trouble_split_or.py
+      uv run --with pandas,matplotlib,pillow,fonttools python notebooks/marital_happiness/nsfh_marriage_trouble_chart.py
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+W2 = HERE.parent / &quot;us_public_data&quot; / &quot;nsfh&quot; / &quot;wave2&quot; / &quot;ICPSR_06906&quot;
+ORS = pd.read_csv(HERE / &quot;nsfh_trouble_split_or.csv&quot;)
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot; / &quot;Marriage&quot;
+OUT = NOTES.parent / &quot;Unwatermarked graphs&quot; / &quot;Marriage&quot; / &quot;nsfh_marriage_trouble.png&quot;
+
+
+def w2(ds, cols):
+    return pd.read_stata(W2 / f&quot;DS{ds}&quot; / f&quot;06906-{ds}-Data.dta&quot;, convert_categoricals=False, columns=cols)
+
+
+ITEMS = [&quot;MT601&quot;, &quot;MT620G&quot;, &quot;MT624&quot;, &quot;MT627&quot;, &quot;MT608&quot;, &quot;MT614C&quot;, &quot;MT615&quot;]
+resp = w2(&quot;0004&quot;, [&quot;CASEID&quot;, &quot;MCASEID&quot;, &quot;MT313F&quot;] + ITEMS).merge(w2(&quot;0007&quot;, [&quot;CASEID&quot;, &quot;MUFINW93&quot;]))
+mar = resp[resp.MT601.between(1, 7)]
+
+
+def share(mask, valid):
+    return np.average(mask[valid], weights=mar.MUFINW93[valid]) * 100
+
+
+# A: problem ledger (key matches the problem names in nsfh_trouble_split_or.csv)
+LEDGER = [(&quot;trouble&quot;, &quot;Thought the marriage was in trouble, past year&quot;, mar.MT624 == 1, mar.MT624.isin([1, 2])),
+          (&quot;nosex&quot;, &quot;No sex in the past month&quot;, mar.MT608 == 0, mar.MT608 &lt; 99),
+          (&quot;low&quot;, &quot;Rates the marriage 4 or lower out of 7&quot;, mar.MT601 &lt;= 4, mar.MT601.between(1, 7)),
+          (&quot;chance&quot;, &quot;Chance of separating: even or higher&quot;, mar.MT627 &gt;= 3, mar.MT627.between(1, 5)),
+          (&quot;apart&quot;, &quot;Would be happier separated&quot;, mar.MT620G &gt;= 4, mar.MT620G.between(1, 5)),
+          (&quot;heated&quot;, &quot;Heated arguments often or always&quot;, mar.MT614C &gt;= 4, mar.MT614C.between(1, 5)),
+          (&quot;physical&quot;, &quot;Physical fight in the past year&quot;, mar.MT615 == 1, mar.MT615.isin([1, 2]))]
+all_valid = np.logical_and.reduce([v for *_, v in LEDGER])
+any_flag = np.logical_or.reduce([m for _, _, m, _ in LEDGER])
+serious = (mar.MT601 &lt;= 4) | (mar.MT627 &gt;= 3) | (mar.MT620G &gt;= 4)
+rows = [(key, label, share(m, v)) for key, label, m, v in LEDGER]
+rows += [(&quot;any&quot;, &quot;Any of the above&quot;, share(any_flag, all_valid)),
+         (&quot;serious&quot;, &quot;Serious: rates ≤4, split likely, or happier apart&quot;, share(serious, all_valid))]
+ledger_serious = rows[-1][2]
+
+# C: separated since Wave 1, happiness vs before
+sep = resp[resp.MT313F.between(1, 5)]
+AFTER = [&quot;Much worse&quot;, &quot;Worse&quot;, &quot;Same&quot;, &quot;Better&quot;, &quot;Much better&quot;]
+W1 = HERE.parent / &quot;us_public_data&quot; / &quot;nsfh&quot; / &quot;wave1&quot; / &quot;ICPSR_06041&quot; / &quot;DS0001&quot; / &quot;06041-0001-Data.dta&quot;
+b1 = pd.read_stata(W1, convert_categoricals=False, columns=[&quot;MCASEID&quot;, &quot;E701&quot;, &quot;E718&quot;, &quot;E713D&quot;])
+sep1 = sep.merge(b1, on=&quot;MCASEID&quot;)
+sep1 = sep1[sep1.E701.between(1, 7) &amp; sep1.E718.between(1, 5) &amp; sep1.E713D.between(1, 5)]
+ser1 = (sep1.E701 &lt;= 4) | (sep1.E718 &gt;= 3) | (sep1.E713D &gt;= 4)
+
+
+def dist(d):
+    return [np.average(d.MT313F == k, weights=d.MUFINW93) * 100 for k in range(1, 6)]
+
+
+after = dist(sep)
+C_ROWS = [(f&quot;All who separated (n = {len(sep):,})&quot;, after, True),
+          (f&quot;Serious trouble in 1987–88 (n = {ser1.sum():,})&quot;, dist(sep1[ser1]), False),
+          (f&quot;No serious trouble in 1987–88 (n = {(~ser1).sum():,})&quot;, dist(sep1[~ser1]), False)]
+
+WINDOWS = [(&quot;1987–88 → 1992–94&quot;, &quot;~5 years&quot;, pb.NAVY), (&quot;1992–94 → 2001–03&quot;, &quot;~9 years&quot;, pb.GRAYS[0])]
+ser = ORS[ORS.problem == &quot;serious&quot;].set_index(&quot;window&quot;)
+
+pb.apply()
+fig = plt.figure(figsize=(14, 9.2))
+axA = fig.add_axes([0.33, 0.44, 0.20, 0.365])
+axB = fig.add_axes([0.62, 0.44, 0.34, 0.365], sharey=axA)
+axC = fig.add_axes([0.33, 0.135, 0.63, 0.19])
+
+
+def clean(ax):
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.set_yticks([])
+
+
+y = np.arange(len(rows))[::-1].astype(float)
+y[-2:] -= 0.4
+for yi, (key, label, v) in zip(y, rows):
+    color = pb.RED if key == &quot;any&quot; else (pb.GRAYS[2] if key == &quot;serious&quot; else pb.NAVY)
+    axA.barh(yi, v, height=0.68, color=color)
+    axA.text(v + 0.8, yi, f&quot;{v:.0f}%&quot;, va=&quot;center&quot;, fontsize=10, fontweight=&quot;bold&quot;, color=pb.INK)
+    axA.text(-1.5, yi, label, va=&quot;center&quot;, ha=&quot;right&quot;, fontsize=10, color=pb.INK,
+             fontweight=&quot;bold&quot; if key in (&quot;any&quot;, &quot;serious&quot;) else &quot;normal&quot;)
+axA.set_xlim(0, 50)
+axA.set_xticks([])
+axA.set_ylim(y.min() - 0.6, y.max() + 0.6)
+clean(axA)
+fig.text(0.04, 0.865, &quot;A  Share of married people reporting each problem, 1992–94&quot;, fontsize=12, fontweight=&quot;bold&quot;,
+         color=pb.INK)
+
+# B: adjusted odds ratios, rows aligned with A
+axB.axvline(1, color=pb.MUTED, lw=1, zorder=1)
+for yi, (key, *_) in zip(y, rows):
+    for i, (name, _, color) in enumerate(WINDOWS):
+        r = ORS[(ORS.window == name) &amp; (ORS.problem == key)].iloc[0]
+        c = (pb.RED if i == 0 else &quot;#e59a95&quot;) if key == &quot;serious&quot; else color
+        yy = yi + (0.17 if i == 0 else -0.17)
+        axB.plot([r.lo, r.hi], [yy, yy], color=c, lw=2, solid_capstyle=&quot;butt&quot;, zorder=2)
+        axB.plot(r.odds_ratio, yy, &quot;o&quot;, ms=7, color=c, mec=pb.SURFACE, mew=1, zorder=3)
+        axB.text(r.hi * 1.06, yy, f&quot;{r.odds_ratio:.1f}×&quot;, va=&quot;center&quot;, fontsize=9,
+                 fontweight=&quot;bold&quot; if key == &quot;serious&quot; else &quot;normal&quot;, color=pb.INK)
+axB.set_xscale(&quot;log&quot;)
+axB.set_xlim(0.8, 18)
+TICKS = [1, 2, 4, 8]
+axB.set_xticks(TICKS, [f&quot;{t}×&quot; for t in TICKS])
+axB.xaxis.set_minor_locator(plt.NullLocator())
+axB.tick_params(axis=&quot;x&quot;, length=0, labelsize=9.5, colors=pb.INK2)
+for t in TICKS[1:]:
+    axB.axvline(t, color=&quot;#e4e3df&quot;, lw=0.8, zorder=0)
+clean(axB)
+axB.set_xlabel(&quot;Odds of splitting vs similar people without the problem (log scale)&quot;, color=pb.INK2, fontsize=9.5)
+fig.text(0.62, 0.865, &quot;B  How much each problem raises the odds of a split, adjusted&quot;, fontsize=12,
+         fontweight=&quot;bold&quot;, color=pb.INK)
+handles = [plt.Line2D([], [], marker=&quot;o&quot;, color=c, lw=2, ms=6, label=f&quot;{n}  ({span})&quot;) for n, span, c in WINDOWS]
+fig.legend(handles=handles, loc=&quot;upper left&quot;, bbox_to_anchor=(0.615, 0.858), ncol=2, fontsize=9, frameon=False,
+           handlelength=1.6, columnspacing=1.2)
+
+AFTER_COLORS = [(pb.RED, &quot;white&quot;), (&quot;#e59a95&quot;, pb.INK), (&quot;#dcdad4&quot;, pb.INK), (pb.NAVY_RAMP[0], pb.INK),
+                (pb.NAVY, &quot;white&quot;)]
+YC = [0, 1.25, 2.1]
+for yc, (rlabel, vals, top) in zip(YC, C_ROWS):
+    left = 0
+    for label, v, (color, txt) in zip(AFTER, vals, AFTER_COLORS):
+        axC.barh(yc, v, left=left, height=0.62, color=color, edgecolor=pb.SURFACE, linewidth=1.5)
+        if v &gt;= 6:
+            axC.text(left + v / 2, yc, f&quot;{v:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=10.5, fontweight=&quot;bold&quot;,
+                     color=txt)
+        if top and label in (&quot;Same&quot;, &quot;Better&quot;, &quot;Much better&quot;):
+            axC.text(left + v / 2, yc - 0.42, label, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=10, color=pb.INK2)
+        left += v
+    axC.text(-0.8, yc, rlabel, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=10, color=pb.INK,
+             fontweight=&quot;bold&quot; if top else &quot;normal&quot;)
+    better = vals[3] + vals[4]
+    axC.text(101, yc, f&quot;{better:.0f}%&quot;, ha=&quot;left&quot;, va=&quot;center&quot;, fontsize=10, fontweight=&quot;bold&quot;, color=pb.INK)
+axC.text(101, -0.42, &quot;happier&quot;, ha=&quot;left&quot;, va=&quot;bottom&quot;, fontsize=9, color=pb.INK2)
+axC.text((after[0] + after[1]) / 2, -0.42, &quot;Worse&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=10, color=pb.INK2)
+axC.set_xlim(0, 100)
+axC.set_ylim(2.55, -0.95)
+axC.set_xticks([])
+clean(axC)
+fig.text(0.04, 0.355, &quot;C  Separated since 1987–88: overall happiness now vs before the split&quot;, fontsize=12,
+         fontweight=&quot;bold&quot;, color=pb.INK)
+
+o1, o2 = ser.loc[WINDOWS[0][0]], ser.loc[WINDOWS[1][0]]
+fig.text(0.04, 0.955, f&quot;About {ledger_serious:.0f}% of marriages are in serious trouble, and those marriages are &quot;
+         f&quot;about {round((o1.odds_ratio + o2.odds_ratio) / 2):.0f}× as likely to end&quot;,
+         fontsize=16, fontweight=&quot;bold&quot;, color=pb.INK)
+fig.text(0.04, 0.915, &quot;National Survey of Families and Households, US married people 1987–94, followed to 1992–2003. &quot;
+         f&quot;{after[3] + after[4]:.0f}% of those who left say they're happier&quot;,
+         fontsize=11, color=pb.INK2)
+fig.text(0.04, 0.02, f&quot;Source: NSFH Waves 1–3, private self-administered questionnaires, weighted. A: n = {len(mar):,} &quot;
+         &quot;married respondents, all ages (no sex in the past month rises with age). Serious trouble = rates the marriage ≤4,\n&quot;
+         &quot;puts the chance of separating at even or higher, or expects to be happier apart. B: odds ratios from weighted &quot;
+         &quot;logistic regressions, one problem at a time, adjusted for age, sex, race, education, years married, remarriage\n&quot;
+         f&quot;and children; lines are 95% intervals. Serious trouble: {o1.odds_ratio:.1f}× ({o1.split_with:.0f}% vs &quot;
+         f&quot;{o1.split_without:.0f}% split, n = {o1.n:,.0f}) and {o2.odds_ratio:.1f}× ({o2.split_with:.0f}% vs &quot;
+         f&quot;{o2.split_without:.0f}%, n = {o2.n:,.0f}); widowhood excluded. Only half of Wave 2 was re-interviewed in &quot;
+         &quot;2001–03.\nC asks people who had separated since Wave 1 how happy they are now compared with before; the lower bars use the &quot;
+         &quot;1987–88 answers of those married then. Much worse (red): &quot;
+         + &quot;, &quot;.join(f&quot;{r[1][0]:.0f}%&quot; for r in C_ROWS) + &quot;, top to bottom.&quot;,
+         fontsize=9, color=pb.MUTED, linespacing=1.4)
+
+NOTES.mkdir(parents=True, exist_ok=True)
+OUT.parent.mkdir(parents=True, exist_ok=True)
+fig.savefig(OUT, dpi=200, facecolor=pb.SURFACE)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(OUT),
+                str(NOTES / (OUT.stem + &quot;_wm.png&quot;))], check=True)
+print(rows, after, ser.round(2), sep=&quot;\n&quot;)
+</code></pre>
+</main></body></html>
