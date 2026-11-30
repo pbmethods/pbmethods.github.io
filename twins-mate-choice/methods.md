@@ -8,6 +8,45 @@
 
 ## Method
 
+### `stranger_baseline.py`
+
+```text
+Stranger baseline for panel B: how alike are the partners of two unrelated people of the same sex, age band and
+education level?
+
+Panel B compares the correlation between identical twins with the correlation between the two people a twin pair
+chose. The natural floor is two *strangers* who are as alike as the matching variables make them: same sex, same
+5-year age band, same education level (less than high school / high school / some college / bachelor's or more).
+Their partners can resemble each other only through what the matching captures: assortative mating on age and
+schooling, and anything correlated with them.
+
+Estimator. For each trait, the expected correlation between the partners of two random people from the same cell is
+the intraclass correlation of the partner's trait across the chooser's cells: ICC = between-cell variance / total
+variance, from the one-way random-effects ANOVA estimator (MSB - MSW) / (MSB + (n0 - 1) MSW). Computed separately for
+male and female choosers and averaged with weights equal to the number of couples. Partner traits are first
+residualised on the partner's age and age squared within sex (Zietsch et al. adjusted for age and sex). 95% intervals
+from 200 half-samples of couples (est +/- 1.96 SD of the half-sample estimates).
+A second baseline also matches the stranger on the trait itself (same within-sex quintile of the chooser's own value):
+two strangers who are alike on that trait, as identical twins are, but share no genes or family.
+
+Data, both directions of each couple used (each spouse is once the chooser, once the partner):
+- PSID 2019 (psid_slim.parquet; reference person and spouse/partner in the same family unit, both heights reported):
+  height (cm), body mass index (kg / m^2 from self-reported weight and height; 15-60 kept), years of schooling
+  (EDU_YEAR_RP / _SP), own labour earnings (EARN_TOT_RD_RP / _SP, as a within-sex percentile rank, so zeros tie).
+- NSFH Wave 1, 1987-88 (ICPSR 6041; married primary respondents whose spouse returned the spouse questionnaire):
+  religious-service attendance (respondent: count per day/week/month/year converted to times per year; spouse:
+  9-point frequency scale; both converted to percentile ranks within the sample); social attitudes = mean of seven
+  items asked identically of both (E1359A/S219A men work-women home, E1359E/S219E marriage is lifelong,
+  E1359F/S219F preschoolers suffer if mother works, E1359H/S219H cohabiting is all right, E1360B/S220B sex at 18
+  unmarried is all right, E1360C/S220C working spouses should share housework, E1360K/S220K cohabiting if planning to
+  marry is all right), each coded so that higher = more traditional, z-scored. Education for the matching cell:
+  respondent EDUCAT, spouse S175 (years, top-coded at 17).
+Personality traits have no couples data here; partner assortment on them is ~.05 (Zietsch Table 3), so the stranger
+value is ~0 and is not plotted.
+
+Run: uv run --with pandas,pyarrow,numpy python stranger_baseline.py  -> stranger_baseline.csv
+```
+
 ### `twins_mate_choice_chart.py`
 
 ```text
@@ -38,6 +77,11 @@ Panel B. Zietsch, Verweij, Heath & Martin (2011), "Variation in human mate choic
   correlations; partners = the paper's "Overall" estimate, pooled. Partner resemblance is partly assortative
   mating (each twin picks someone like themselves, and the twins are alike); after regressing out the twin's own
   trait values the overall partner correlation falls to .05-.10 (Table 4 lower half).
+  Panel B now shows six traits (personality has no couples data for the stranger baseline; twins' partners correlate
+  ~0 on it anyway) and two stranger baselines from stranger_baseline.py (US couples, PSID 2019 and NSFH 1987-88):
+  the expected correlation between the partners of two unrelated people of the same sex, 5-year age band and
+  education level (hollow circles), and of two who also share the same within-sex quintile of the trait itself
+  (diamonds). "Average of these 6" is the simple mean of the six rows for every series.
 
 Panel C. Share of individual differences explained by additive genes (A, from twin models):
   - Height 75%, extraversion 46%, neuroticism 39%: Zietsch et al. 2011 Table 3 (uncorrected for assortative mating).
@@ -89,6 +133,17 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Dating/twins_mate_choice_wm.png 
 | C | Whose face looks trustworthy |  |  |  |  |  |  |  |  | 29.000 | taste | Sutherland 2020 |
 | C | Who you end up with |  |  |  |  |  |  |  |  | 5.000 | choice | Zietsch 2011 |
 
+### `stranger_baseline.csv`
+
+| trait | stranger_r | lo | hi | stranger_same_trait_r | lo2 | hi2 | couples_r | n_couples | source |
+|---|---|---|---|---|---|---|---|---|---|
+| Height | 0.035 | 0.024 | 0.046 | 0.069 | 0.052 | 0.086 | 0.154 | 4680 | PSID 2019 |
+| Body mass index | 0.034 | 0.024 | 0.044 | 0.108 | 0.087 | 0.129 | 0.271 | 4483 | PSID 2019 |
+| Education | 0.357 | 0.332 | 0.383 | 0.357 | 0.330 | 0.383 | 0.622 | 4699 | PSID 2019 |
+| Income | 0.097 | 0.083 | 0.110 | 0.112 | 0.095 | 0.129 | 0.172 | 4810 | PSID 2019 |
+| Religiosity | 0.011 | 0.005 | 0.018 | 0.490 | 0.465 | 0.515 | 0.701 | 5402 | NSFH 1987-88 |
+| Social attitudes | 0.021 | 0.012 | 0.029 | 0.282 | 0.257 | 0.307 | 0.502 | 4937 | NSFH 1987-88 |
+
 ## Notes and caveats
 
 # Caveats
@@ -105,6 +160,13 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Dating/twins_mate_choice_wm.png 
   the overall correlation between identical twins' partners is .05–.10 (Zietsch et al. 2011, Table 4). Female and male
   pairs are pooled with inverse-variance weights from the reported standard errors. "All 13 traits" for the twins is
   a simple mean of the 13 trait correlations; for partners it is the paper's own overall estimate.
+- **The stranger baselines in panel B come from other countries and decades.** Twins are Australian (1988–90);
+  strangers are computed from US couples (PSID 2019 for height, BMI, education and earnings; NSFH 1987–88 for
+  religious attendance and a 7-item social-attitudes scale), with different measures of each trait. US couples sort
+  more strongly on education (.62 in PSID vs .45 in Zietsch). Read the comparison as "same ballpark", not as an exact
+  difference. Matching uses coarse cells (5-year age band, 4 education levels, trait quintiles), so finer matching
+  would raise the stranger values a little. The stranger correlation is the intraclass correlation of the partner's
+  trait across the chooser's cells, with intervals from half-sample subsampling (stranger_baseline.csv).
 - **Panel B measures traits, not people.** Partners could differ on height, education and personality and still be
   "the same type" on something unmeasured, such as faces or smell. Zietsch et al. raise this themselves. Panel A,
   where twins judged the actual person, points the same way.
@@ -129,6 +191,210 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Dating/twins_mate_choice_wm.png 
 ## Code
 
 Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.
+
+### `stranger_baseline.py`
+
+```python
+"""Stranger baseline for panel B: how alike are the partners of two unrelated people of the same sex, age band and
+education level?
+
+Panel B compares the correlation between identical twins with the correlation between the two people a twin pair
+chose. The natural floor is two *strangers* who are as alike as the matching variables make them: same sex, same
+5-year age band, same education level (less than high school / high school / some college / bachelor's or more).
+Their partners can resemble each other only through what the matching captures: assortative mating on age and
+schooling, and anything correlated with them.
+
+Estimator. For each trait, the expected correlation between the partners of two random people from the same cell is
+the intraclass correlation of the partner's trait across the chooser's cells: ICC = between-cell variance / total
+variance, from the one-way random-effects ANOVA estimator (MSB - MSW) / (MSB + (n0 - 1) MSW). Computed separately for
+male and female choosers and averaged with weights equal to the number of couples. Partner traits are first
+residualised on the partner's age and age squared within sex (Zietsch et al. adjusted for age and sex). 95% intervals
+from 200 half-samples of couples (est +/- 1.96 SD of the half-sample estimates).
+A second baseline also matches the stranger on the trait itself (same within-sex quintile of the chooser's own value):
+two strangers who are alike on that trait, as identical twins are, but share no genes or family.
+
+Data, both directions of each couple used (each spouse is once the chooser, once the partner):
+- PSID 2019 (psid_slim.parquet; reference person and spouse/partner in the same family unit, both heights reported):
+  height (cm), body mass index (kg / m^2 from self-reported weight and height; 15-60 kept), years of schooling
+  (EDU_YEAR_RP / _SP), own labour earnings (EARN_TOT_RD_RP / _SP, as a within-sex percentile rank, so zeros tie).
+- NSFH Wave 1, 1987-88 (ICPSR 6041; married primary respondents whose spouse returned the spouse questionnaire):
+  religious-service attendance (respondent: count per day/week/month/year converted to times per year; spouse:
+  9-point frequency scale; both converted to percentile ranks within the sample); social attitudes = mean of seven
+  items asked identically of both (E1359A/S219A men work-women home, E1359E/S219E marriage is lifelong,
+  E1359F/S219F preschoolers suffer if mother works, E1359H/S219H cohabiting is all right, E1360B/S220B sex at 18
+  unmarried is all right, E1360C/S220C working spouses should share housework, E1360K/S220K cohabiting if planning to
+  marry is all right), each coded so that higher = more traditional, z-scored. Education for the matching cell:
+  respondent EDUCAT, spouse S175 (years, top-coded at 17).
+Personality traits have no couples data here; partner assortment on them is ~.05 (Zietsch Table 3), so the stranger
+value is ~0 and is not plotted.
+
+Run: uv run --with pandas,pyarrow,numpy python stranger_baseline.py  -> stranger_baseline.csv
+"""
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parent / "us_public_data"
+NSFH = DATA / "nsfh/wave1/ICPSR_06041/DS0001/06041-0001-Data.dta"
+rng = np.random.default_rng(0)
+
+
+def edu4(years):
+    return pd.cut(years, [-1, 11, 12, 15, 99], labels=False)
+
+
+def residualise(df, col):
+    out = pd.Series(np.nan, index=df.index)
+    for s, g in df.groupby("p_sex"):
+        ok = g[col].notna() & g.p_age.notna()
+        X = np.c_[np.ones(ok.sum()), g.p_age[ok], g.p_age[ok] ** 2]
+        beta = np.linalg.lstsq(X, g.loc[ok, col].values, rcond=None)[0]
+        out.loc[g.index[ok]] = g.loc[ok, col].values - X @ beta
+    return out
+
+
+def icc(y, cell):
+    d = pd.DataFrame({"y": y, "c": cell}).dropna()
+    g = d.groupby("c").y
+    n, m = g.size(), g.mean()
+    N, G = len(d), len(n)
+    msb = (n * (m - d.y.mean()) ** 2).sum() / (G - 1)
+    msw = ((d.y - d.c.map(m)) ** 2).sum() / (N - G)
+    n0 = (N - (n ** 2).sum() / N) / (G - 1)
+    return (msb - msw) / (msb + (n0 - 1) * msw), N
+
+
+def stranger_r(df, col):
+    r, w = [], []
+    for s, g in df.groupby("c_sex"):
+        v, n = icc(g[col], g.cell)
+        r.append(v)
+        w.append(n)
+    return float(np.average(r, weights=w))
+
+
+def with_ci(df, col, couple="couple", B=200):
+    """Estimate plus a 95% interval from half-sample subsampling of couples (resampling with replacement would
+    duplicate couples inside cells and inflate the between-cell variance)."""
+    est = stranger_r(df, col)
+    ids = df[couple].unique()
+    half = []
+    for _ in range(B):
+        keep = set(rng.choice(ids, len(ids) // 2, replace=False))
+        half.append(stranger_r(df[df[couple].isin(keep)], col))
+    se = float(np.std(half))          # Var(half-sample) ~= Var(full) with the finite-population correction
+    return est, est - 1.96 * se, est + 1.96 * se
+
+
+def psid():
+    cols = ["FUID", "REL", "YEAR", "DEMO_SEX", "DEMO_BIRTH_YEAR", "BODY_HGHT_CM", "BODY_WGHT_KG",
+            "EDU_YEAR_RP", "EDU_YEAR_SP", "EARN_TOT_RD_RP", "EARN_TOT_RD_SP"]
+    d = pd.read_parquet(DATA / "psid_slim.parquet", columns=cols)
+    d = d[(d.YEAR == 2019) & d.REL.isin([1, 2])].copy()
+    d["age"] = 2019 - d.DEMO_BIRTH_YEAR
+    d["edu"] = np.where(d.REL == 1, d.EDU_YEAR_RP, d.EDU_YEAR_SP)
+    d["earn"] = np.where(d.REL == 1, d.EARN_TOT_RD_RP, d.EARN_TOT_RD_SP)
+    d["height"] = d.BODY_HGHT_CM.where(d.BODY_HGHT_CM.between(130, 215))
+    d["bmi"] = (d.BODY_WGHT_KG / (d.height / 100) ** 2).where(lambda x: x.between(15, 60))
+    d = d[d.groupby("FUID").REL.transform("nunique") == 2]
+    d = d[d.groupby("FUID").DEMO_SEX.transform("nunique") == 2]   # opposite-sex couples, as in the twin studies
+    d["earn"] = d.groupby("DEMO_SEX").earn.rank(pct=True)
+    a = d[d.REL == 1].set_index("FUID")
+    b = d[d.REL == 2].set_index("FUID")
+    rows = []
+    for c, p in [(a, b), (b, a)]:
+        x = pd.DataFrame({"couple": c.index, "c_sex": c.DEMO_SEX.values, "c_age": c.age.values,
+                          "c_edu": c.edu.values, "p_sex": p.loc[c.index].DEMO_SEX.values,
+                          "p_age": p.loc[c.index].age.values})
+        for t in ["height", "bmi", "edu", "earn"]:
+            x["c_" + t if t != "edu" else "c_edu"] = c[t].values
+            x["p_" + t] = p.loc[c.index][t].values
+        rows.append(x)
+    return pd.concat(rows, ignore_index=True)
+
+
+def nsfh():
+    items = [("E1359A", "S219A", 1), ("E1359E", "S219E", 1), ("E1359F", "S219F", 1), ("E1359H", "S219H", -1),
+             ("E1360B", "S220B", -1), ("E1360C", "S220C", -1), ("E1360K", "S220K", -1)]
+    cols = ["M2CP01", "M2DP01", "M2BP01", "R2SEX", "R2AGE", "EDUCAT", "S175", "M492A", "M492B", "S169"]
+    cols += [c for it in items for c in it[:2]]
+    d = pd.read_stata(NSFH, columns=cols, convert_categoricals=False)
+    d = d[(d.M2CP01 == 1) & d.R2SEX.isin([1, 2]) & (d.R2SEX != d.M2DP01)].copy()
+    per = {1: 365, 2: 52, 3: 12, 4: 1}
+    att_r = d.M492A.where(d.M492B.isin(per.keys())) * d.M492B.map(per)
+    att_r = att_r.where(d.M492A.between(0, 30))
+    att_r[(d.M492B == 6) & (d.M492A == 0)] = 0
+    att_s = d.S169.where(d.S169.between(1, 9))
+
+    def scale(prefix_idx):
+        parts = []
+        for it in items:
+            v = d[it[prefix_idx]].where(d[it[prefix_idx]].between(1, 5))
+            agree = 6 - v                      # 1 = strongly agree in the questionnaire
+            parts.append(it[2] * (agree - agree.mean()) / agree.std())
+        return pd.concat(parts, axis=1).mean(axis=1, skipna=False)
+
+    r = pd.DataFrame({"sex": d.M2DP01, "age": d.M2BP01.where(d.M2BP01.between(16, 95)),
+                      "edu": d.EDUCAT.where(d.EDUCAT.between(0, 20)).clip(upper=17), "relig": att_r,
+                      "attit": scale(0)}, index=d.index)
+    s = pd.DataFrame({"sex": d.R2SEX, "age": d.R2AGE.where(d.R2AGE.between(16, 95)),
+                      "edu": d.S175.where(d.S175.between(0, 17)), "relig": att_s, "attit": scale(1)},
+                     index=d.index)
+    r["relig"] = r.relig.rank(pct=True)
+    s["relig"] = s.relig.rank(pct=True)
+    # sanity: spouse attendance scale runs never -> often (should correlate positively with respondent's)
+    assert np.corrcoef(*r[["relig"]].join(s[["relig"]], rsuffix="_s").dropna().values.T)[0, 1] > 0.3
+    rows = []
+    for c, p in [(r, s), (s, r)]:
+        x = pd.DataFrame({"couple": c.index, "c_sex": c.sex.values, "c_age": c.age.values, "c_edu": c.edu.values,
+                          "p_sex": p.sex.values, "p_age": p.age.values,
+                          "c_relig": c.relig.values, "p_relig": p.relig.values,
+                          "c_attit": c.attit.values, "p_attit": p.attit.values})
+        rows.append(x)
+    return pd.concat(rows, ignore_index=True)
+
+
+def prep(df):
+    df = df.dropna(subset=["c_age", "c_edu", "p_age"]).copy()
+    df["cell"] = (df.c_age // 5).astype(int).astype(str) + "_" + edu4(df.c_edu).astype(int).astype(str)
+    for col in [c for c in df if c.startswith("p_") and c not in ("p_sex", "p_age")]:
+        df[col] = residualise(df, col)
+    return df
+
+
+def add_trait_cell(df, col):
+    """Cell for a stranger who also matches the chooser on the trait itself (within-sex quintile)."""
+    own = col.replace("p_", "c_")
+    q = df.groupby("c_sex")[own].transform(lambda v: pd.qcut(v.rank(method="first"), 5, labels=False))
+    out = df.copy()
+    out["cell"] = df.cell + "_" + q.astype("Int64").astype(str)
+    return out[q.notna()]
+
+
+def main():
+    out = []
+    p = prep(psid())
+    n = prep(nsfh())
+    for df, col, label, src in [(p, "p_height", "Height", "PSID 2019"), (p, "p_bmi", "Body mass index", "PSID 2019"),
+                                (p, "p_edu", "Education", "PSID 2019"), (p, "p_earn", "Income", "PSID 2019"),
+                                (n, "p_relig", "Religiosity", "NSFH 1987-88"),
+                                (n, "p_attit", "Social attitudes", "NSFH 1987-88")]:
+        sub = df.dropna(subset=[col, col.replace("p_", "c_")])
+        est, lo, hi = with_ci(sub, col)
+        est2, lo2, hi2 = with_ci(add_trait_cell(sub, col), col)
+        cr = sub[[col.replace("p_", "c_"), col]].corr().iat[0, 1]
+        out.append(dict(trait=label, stranger_r=round(est, 3), lo=round(lo, 3), hi=round(hi, 3),
+                        stranger_same_trait_r=round(est2, 3), lo2=round(lo2, 3), hi2=round(hi2, 3),
+                        couples_r=round(cr, 3), n_couples=sub.couple.nunique(), source=src))
+        print(out[-1], flush=True)
+    pd.DataFrame(out).to_csv(HERE / "stranger_baseline.csv", index=False)
+
+
+if __name__ == "__main__":
+    main()
+```
 
 ### `twins_mate_choice_chart.py`
 
@@ -160,6 +426,11 @@ Panel B. Zietsch, Verweij, Heath & Martin (2011), "Variation in human mate choic
   correlations; partners = the paper's "Overall" estimate, pooled. Partner resemblance is partly assortative
   mating (each twin picks someone like themselves, and the twins are alike); after regressing out the twin's own
   trait values the overall partner correlation falls to .05-.10 (Table 4 lower half).
+  Panel B now shows six traits (personality has no couples data for the stranger baseline; twins' partners correlate
+  ~0 on it anyway) and two stranger baselines from stranger_baseline.py (US couples, PSID 2019 and NSFH 1987-88):
+  the expected correlation between the partners of two unrelated people of the same sex, 5-year age band and
+  education level (hollow circles), and of two who also share the same within-sex quintile of the trait itself
+  (diamonds). "Average of these 6" is the simple mean of the six rows for every series.
 
 Panel C. Share of individual differences explained by additive genes (A, from twin models):
   - Height 75%, extraversion 46%, neuroticism 39%: Zietsch et al. 2011 Table 3 (uncorrected for assortative mating).
