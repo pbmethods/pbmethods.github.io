@@ -677,13 +677,13 @@ def main():
     x["alt"] += 0.35  # set the counterfactual apart
 
     fig = plt.figure(figsize=(13, 7.6))
-    ax = fig.add_axes([0.055, 0.215, 0.92, 0.555])
+    ax = fig.add_axes([0.055, 0.215, 0.92, 0.6])
     end, alt, gap = w.loc["end"], w.loc["alt"], w.loc["gap"]
     fig.text(0.055, 0.945, f"Grad at 25, never-married top earner at 35: about a {end.value * 100:.0f}% chance of "
              f"divorce within 10 years", fontsize=19, fontweight="bold", ha="left")
     fig.text(0.055, 0.88, f"Steps from the average first marriage's 10-year divorce risk ({w.loc['start'].value * 100:.0f}%) "
              f"to this couple's. The 10-year age gap adds about {gap.value * 100:.0f} point "
-             f"(95% interval {gap.lo * 100:+.0f} to {gap.hi * 100:+.0f}).\nWhat matters more is who he is: a top earner "
+             f"(95% interval {gap.lo * 100:+.0f} to {gap.hi * 100:+.0f}).".replace("-", "−") + f"\nWhat matters more is who he is: a top earner "
              f"cuts the risk, and if he had been married before, the same couple's risk would be "
              f"{alt.value * 100:.0f}%.", fontsize=11.5, color=INK2, ha="left", linespacing=1.4)
 
