@@ -683,7 +683,7 @@ def main():
              f"divorce within 10 years", fontsize=19, fontweight="bold", ha="left")
     fig.text(0.055, 0.88, f"Steps from the average first marriage's 10-year divorce risk ({w.loc['start'].value * 100:.0f}%) "
              f"to this couple's. The 10-year age gap adds about {gap.value * 100:.0f} point "
-             f"(95% interval {gap.lo * 100:+.0f} to {gap.hi * 100:+.0f}).".replace("-", "−") + f"\nWhat matters more is who he is: a top earner "
+             f"(95% interval {gap.lo * 100:+.0f} to {gap.hi * 100:+.0f}).".replace("(95% interval -", "(95% interval −") + f"\nWhat matters more is who he is: a top earner "
              f"cuts the risk, and if he had been married before, the same couple's risk would be "
              f"{alt.value * 100:.0f}%.", fontsize=11.5, color=INK2, ha="left", linespacing=1.4)
 
