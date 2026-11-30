@@ -333,13 +333,14 @@ def panel_b(ax, b):
                        (0.52, dict(s=34, facecolor="white", edgecolor=pb.GRAYS[0], lw=1.3), "fraternal twins' partners")]:
         ax.scatter(x, ky, clip_on=False, zorder=3, **kw)
         ax.text(x + 0.035, ky, txt, va="center", fontsize=9, color=INK2)
-    ax.axvline(0, color=INK2, lw=0.6)
+    for gx in [0.25, 0.5, 0.75, 1.0]:
+        ax.plot([gx, gx], [-1.2, n - 0.45], color=GRID, lw=0.6, zorder=0)
+    ax.plot([0, 0], [-1.2, n - 0.45], color=INK2, lw=0.6, zorder=0)
     ax.set_xlim(-0.4, 1.0)
     ax.set_ylim(-1.2, n + 0.2)
     ax.set_yticks([])
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
     ax.set_xticklabels(["0", ".25", ".50", ".75", "1"], fontsize=9.5, color=INK2)
-    ax.grid(axis="x", color=GRID, lw=0.6)
     ax.set_axisbelow(True)
     for s in ax.spines.values():
         s.set_visible(False)
