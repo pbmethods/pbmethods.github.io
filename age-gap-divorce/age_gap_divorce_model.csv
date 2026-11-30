@@ -1,0 +1,34 @@
+,coef,lo,hi,p,n,model
+Intercept,0.2840,0.2095,0.3585,0.0000,2626,main
+"C(age_grp, Treatment('23-26'))[T.20 or younger]",0.1148,0.0529,0.1767,0.0003,2626,main
+"C(age_grp, Treatment('23-26'))[T.21-22]",0.0387,-0.0197,0.0972,0.1943,2626,main
+"C(age_grp, Treatment('23-26'))[T.27-30]",0.0095,-0.0460,0.0650,0.7371,2626,main
+"C(age_grp, Treatment('23-26'))[T.31+]",0.0185,-0.0490,0.0860,0.5913,2626,main
+"C(gap_grp, Treatment('0-3'))[T.she's older]",0.0455,-0.0114,0.1024,0.1172,2626,main
+"C(gap_grp, Treatment('0-3'))[T.4-6]",0.0576,0.0026,0.1126,0.0400,2626,main
+"C(gap_grp, Treatment('0-3'))[T.7-9]",0.0341,-0.0388,0.1070,0.3595,2626,main
+"C(gap_grp, Treatment('0-3'))[T.10+]",0.1491,0.0520,0.2462,0.0026,2626,main
+"C(inc_grp, Treatment('bottom 50%'))[T.50-80th]",-0.1330,-0.1778,-0.0881,0.0000,2626,main
+"C(inc_grp, Treatment('bottom 50%'))[T.80-90th]",-0.1261,-0.1911,-0.0611,0.0001,2626,main
+"C(inc_grp, Treatment('bottom 50%'))[T.top 10%]",-0.1533,-0.2196,-0.0869,0.0000,2626,main
+C(decade)[T.1980s],0.0382,-0.0279,0.1043,0.2576,2626,main
+C(decade)[T.1990s],-0.0082,-0.0762,0.0597,0.8120,2626,main
+C(decade)[T.2000-11],0.0050,-0.0628,0.0728,0.8846,2626,main
+ba,-0.0831,-0.1250,-0.0412,0.0001,2626,main
+Intercept,0.4536,0.3682,0.5390,0.0000,2626,with his_first
+"C(age_grp, Treatment('23-26'))[T.20 or younger]",0.1318,0.0712,0.1924,0.0000,2626,with his_first
+"C(age_grp, Treatment('23-26'))[T.21-22]",0.0482,-0.0090,0.1054,0.0989,2626,with his_first
+"C(age_grp, Treatment('23-26'))[T.27-30]",-0.0082,-0.0637,0.0472,0.7714,2626,with his_first
+"C(age_grp, Treatment('23-26'))[T.31+]",-0.0447,-0.1119,0.0226,0.1930,2626,with his_first
+"C(gap_grp, Treatment('0-3'))[T.she's older]",0.0590,0.0029,0.1151,0.0391,2626,with his_first
+"C(gap_grp, Treatment('0-3'))[T.4-6]",0.0336,-0.0218,0.0890,0.2346,2626,with his_first
+"C(gap_grp, Treatment('0-3'))[T.7-9]",-0.0431,-0.1193,0.0331,0.2676,2626,with his_first
+"C(gap_grp, Treatment('0-3'))[T.10+]",0.0199,-0.0786,0.1185,0.6916,2626,with his_first
+"C(inc_grp, Treatment('bottom 50%'))[T.50-80th]",-0.1290,-0.1731,-0.0850,0.0000,2626,with his_first
+"C(inc_grp, Treatment('bottom 50%'))[T.80-90th]",-0.1307,-0.1943,-0.0671,0.0001,2626,with his_first
+"C(inc_grp, Treatment('bottom 50%'))[T.top 10%]",-0.1498,-0.2152,-0.0845,0.0000,2626,with his_first
+C(decade)[T.1980s],0.0766,0.0160,0.1372,0.0133,2626,with his_first
+C(decade)[T.1990s],0.0441,-0.0189,0.1071,0.1701,2626,with his_first
+C(decade)[T.2000-11],0.0621,-0.0007,0.1250,0.0525,2626,with his_first
+ba,-0.0700,-0.1114,-0.0287,0.0009,2626,with his_first
+his_first,-0.2441,-0.3052,-0.1831,0.0000,2626,with his_first
