@@ -65,31 +65,29 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Dating/twins_mate_choice_wm.png 
 
 ### `twins_mate_choice_data.csv`
 
-| panel | item | measure | mz_positive_pct | mz_negative_pct | mz_twin_r | mz_partners_r | dz_partners_r | genetic_share_pct | kind | source |
-|---|---|---|---|---|---|---|---|---|---|---|
-| A | Their clothes | similar to mine | 76.000 | 8.000 |  |  |  |  |  |  |
-| A | Their home furnishings | similar to mine | 64.000 | 16.000 |  |  |  |  |  |  |
-| A | Their vacations | liked | 80.000 | 6.000 |  |  |  |  |  |  |
-| A | Their job | liked | 59.000 | 16.000 |  |  |  |  |  |  |
-| A | Their choice of spouse | liked | 39.000 | 38.000 |  |  |  |  |  |  |
-| A | Spouse's view of the partner's identical twin | liked | 39.000 | 30.000 |  |  |  |  |  |  |
-| B | Height |  |  |  | 0.855 | 0.150 | -0.084 |  |  |  |
-| B | Body mass index |  |  |  | 0.694 | 0.095 | -0.148 |  |  |  |
-| B | Education |  |  |  | 0.650 | 0.326 | 0.215 |  |  |  |
-| B | Religiosity |  |  |  | 0.620 | 0.364 | 0.331 |  |  |  |
-| B | Social attitudes |  |  |  | 0.630 | 0.286 | 0.233 |  |  |  |
-| B | Income |  |  |  | 0.374 | 0.245 | 0.333 |  |  |  |
-| B | Extraversion |  |  |  | 0.468 | -0.007 | -0.198 |  |  |  |
-| B | Neuroticism |  |  |  | 0.402 | 0.024 | 0.133 |  |  |  |
-| B | All 13 traits |  |  |  | 0.507 | 0.166 | 0.140 |  |  |  |
-| C | Height |  |  |  |  |  |  | 75.000 | body | Zietsch 2011 |
-| C | Recognising faces (ability) |  |  |  |  |  |  | 68.000 | body | Germine 2015 |
-| C | Extraversion |  |  |  |  |  |  | 46.000 | body | Zietsch 2011 |
-| C | Neuroticism |  |  |  |  |  |  | 39.000 | body | Zietsch 2011 |
-| C | Your own taste in faces |  |  |  |  |  |  | 22.000 | taste | Germine 2015 |
-| C | Whose face looks attractive |  |  |  |  |  |  | 30.000 | taste | Sutherland 2020 |
-| C | Whose face looks trustworthy |  |  |  |  |  |  | 29.000 | taste | Sutherland 2020 |
-| C | Who you end up with |  |  |  |  |  |  | 5.000 | choice | Zietsch 2011 |
+| panel | item | measure | mz_positive_pct | mz_negative_pct | mz_twin_r | mz_partners_r | dz_partners_r | stranger_age_school_r | stranger_age_school_trait_r | genetic_share_pct | kind | source |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A | Their clothes | similar to mine | 76.000 | 8.000 |  |  |  |  |  |  |  |  |
+| A | Their home furnishings | similar to mine | 64.000 | 16.000 |  |  |  |  |  |  |  |  |
+| A | Their vacations | liked | 80.000 | 6.000 |  |  |  |  |  |  |  |  |
+| A | Their job | liked | 59.000 | 16.000 |  |  |  |  |  |  |  |  |
+| A | Their choice of spouse | liked | 39.000 | 38.000 |  |  |  |  |  |  |  |  |
+| A | Spouse's view of the partner's identical twin | liked | 39.000 | 30.000 |  |  |  |  |  |  |  |  |
+| B | Height |  |  |  | 0.855 | 0.150 | -0.084 | 0.035 | 0.069 |  |  |  |
+| B | Body mass index |  |  |  | 0.694 | 0.095 | -0.148 | 0.034 | 0.108 |  |  |  |
+| B | Education |  |  |  | 0.650 | 0.326 | 0.215 | 0.357 | 0.357 |  |  |  |
+| B | Religiosity |  |  |  | 0.620 | 0.364 | 0.331 | 0.011 | 0.490 |  |  |  |
+| B | Social attitudes |  |  |  | 0.630 | 0.286 | 0.233 | 0.021 | 0.282 |  |  |  |
+| B | Income |  |  |  | 0.374 | 0.245 | 0.333 | 0.097 | 0.112 |  |  |  |
+| B | Average of these 6 |  |  |  | 0.637 | 0.244 | 0.147 | 0.093 | 0.236 |  |  |  |
+| C | Height |  |  |  |  |  |  |  |  | 75.000 | body | Zietsch 2011 |
+| C | Recognising faces (ability) |  |  |  |  |  |  |  |  | 68.000 | body | Germine 2015 |
+| C | Extraversion |  |  |  |  |  |  |  |  | 46.000 | body | Zietsch 2011 |
+| C | Neuroticism |  |  |  |  |  |  |  |  | 39.000 | body | Zietsch 2011 |
+| C | Your own taste in faces |  |  |  |  |  |  |  |  | 22.000 | taste | Germine 2015 |
+| C | Whose face looks attractive |  |  |  |  |  |  |  |  | 30.000 | taste | Sutherland 2020 |
+| C | Whose face looks trustworthy |  |  |  |  |  |  |  |  | 29.000 | taste | Sutherland 2020 |
+| C | Who you end up with |  |  |  |  |  |  |  |  | 5.000 | choice | Zietsch 2011 |
 
 ## Notes and caveats
 
@@ -233,8 +231,7 @@ DZ_PARTNERS = {"BMI": [(-.24, .12), (.06, .18)], "Height": [(.01, .11), (-.26, .
                "Religiosity": [(.32, .03), (.36, .05)], "Attitudes": [(.18, .08), (.30, .09)],
                "Neuroticism": [(.04, .12), (.32, .17)], "Extraversion": [(-.13, .12), (-.29, .14)],
                "Overall": [(.15, .026), (.12, .036)]}
-B_ROWS = ["Height", "BMI", "Education", "Religiosity", "Attitudes", "Income", "Extraversion", "Neuroticism",
-          "All 13 traits"]
+B_ROWS = ["Height", "BMI", "Education", "Religiosity", "Attitudes", "Income", "Average of these 6"]
 B_LABEL = {"Attitudes": "Social attitudes", "BMI": "Body mass index"}
 
 # ---- Panel C: % of individual differences due to additive genes -------------------------------------------------
@@ -256,16 +253,16 @@ def pooled(pairs):
 
 
 def panel_b_data():
+    st = pd.read_csv(HERE / "stranger_baseline.csv").set_index("trait")
     rows = []
-    for t in B_ROWS:
-        if t == "All 13 traits":
-            twin = float(np.mean([pooled(MZ_TWIN[x]) for x in TRAITS]))
-            key = "Overall"
-        else:
-            twin, key = pooled(MZ_TWIN[t]), t
-        rows.append(dict(trait=B_LABEL.get(t, t), mz_twins=twin, mz_partners=pooled(MZ_PARTNERS[key]),
-                         dz_partners=pooled(DZ_PARTNERS[key])))
-    return pd.DataFrame(rows)
+    for t in B_ROWS[:-1]:
+        lab = B_LABEL.get(t, t)
+        rows.append(dict(trait=lab, mz_twins=pooled(MZ_TWIN[t]), mz_partners=pooled(MZ_PARTNERS[t]),
+                         dz_partners=pooled(DZ_PARTNERS[t]), stranger=st.loc[lab, "stranger_r"],
+                         stranger_same=st.loc[lab, "stranger_same_trait_r"]))
+    b = pd.DataFrame(rows)
+    avg = b.drop(columns="trait").mean().to_dict()
+    return pd.concat([b, pd.DataFrame([dict(trait=B_ROWS[-1], **avg)])], ignore_index=True)
 
 
 def save(fig, name):
@@ -311,12 +308,13 @@ def panel_a(ax):
 
 
 def panel_b(ax, b):
-    n = len(b)
+    n = len(b) + 1                       # one extra row of space for the two-line key
     for i, r in b.iterrows():
-        y = n - 1 - i
-        last = r.trait == "All 13 traits"
+        y = n - 2 - i
+        last = r.trait == B_ROWS[-1]
         ax.plot([r.mz_partners, r.mz_twins], [y, y], color=GRID, lw=3, zorder=1, solid_capstyle="round")
-        ax.scatter(r.dz_partners, y, s=38, facecolor="white", edgecolor=pb.GRAYS[0], lw=1.3, zorder=2)
+        ax.scatter(r.stranger, y, s=40, facecolor="white", edgecolor=pb.GRAYS[0], lw=1.3, zorder=2)
+        ax.scatter(r.stranger_same, y, s=58, marker="D", color=pb.GRAYS[1], zorder=2)
         ax.scatter(r.mz_twins, y, s=70, color=pb.NAVY, zorder=3)
         ax.scatter(r.mz_partners, y, s=70, color=pb.RED, zorder=3)
         ax.text(-0.42, y, r.trait, ha="right", va="center", fontsize=10.2, color=INK,
@@ -325,19 +323,23 @@ def panel_b(ax, b):
             ax.axhline(y + 0.5, color=GRID, lw=0.8, xmin=0.0, xmax=1)
             ax.text(r.mz_twins, y - 0.55, f"{r.mz_twins:.2f}".lstrip("0"), ha="center", va="top", fontsize=9.5,
                     fontweight="bold", color=INK)
-            ax.text(r.mz_partners, y - 0.55, f"{r.mz_partners:.2f}".lstrip("0"), ha="center", va="top", fontsize=9.5,
-                    fontweight="bold", color=INK)
-    ky = n - 0.15
-    for x, kw, txt in [(-0.37, dict(s=60, color=pb.NAVY), "identical twins"),
-                       (0.08, dict(s=60, color=pb.RED), "their partners"),
-                       (0.52, dict(s=34, facecolor="white", edgecolor=pb.GRAYS[0], lw=1.3), "fraternal twins' partners")]:
+            ax.text(r.mz_partners, y - 0.55, f"{r.mz_partners:.2f}".lstrip("0"), ha="right", va="top", fontsize=9.5,
+                    fontweight="bold", color=pb.RED)
+            ax.text(r.stranger_same, y - 0.55, f"  {r.stranger_same:.2f}".replace("0.", "."), ha="left", va="top",
+                    fontsize=9.5, fontweight="bold", color=pb.GRAYS[1])
+    for x, ky, kw, txt in [(-0.37, n + 0.35, dict(s=60, color=pb.NAVY), "identical twins"),
+                           (0.25, n + 0.35, dict(s=60, color=pb.RED), "the twins' two partners"),
+                           (-0.37, n - 0.25, dict(s=48, marker="D", color=pb.GRAYS[1]),
+                            "partners of 2 strangers alike in age, schooling and that trait"),
+                           (-0.37, n - 0.85, dict(s=34, facecolor="white", edgecolor=pb.GRAYS[0], lw=1.3),
+                            "partners of 2 strangers alike in age and schooling only")]:
         ax.scatter(x, ky, clip_on=False, zorder=3, **kw)
         ax.text(x + 0.035, ky, txt, va="center", fontsize=9, color=INK2)
     for gx in [0.25, 0.5, 0.75, 1.0]:
-        ax.plot([gx, gx], [-1.2, n - 0.45], color=GRID, lw=0.6, zorder=0)
-    ax.plot([0, 0], [-1.2, n - 0.45], color=INK2, lw=0.6, zorder=0)
+        ax.plot([gx, gx], [-1.2, n - 1.3], color=GRID, lw=0.6, zorder=0)
+    ax.plot([0, 0], [-1.2, n - 1.3], color=INK2, lw=0.6, zorder=0)
     ax.set_xlim(-0.4, 1.0)
-    ax.set_ylim(-1.2, n + 0.2)
+    ax.set_ylim(-1.2, n + 0.6)
     ax.set_yticks([])
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
     ax.set_xticklabels(["0", ".25", ".50", ".75", "1"], fontsize=9.5, color=INK2)
@@ -345,8 +347,8 @@ def panel_b(ax, b):
     for s in ax.spines.values():
         s.set_visible(False)
     ax.set_xlabel("Correlation within the pair", fontsize=9.5, color=INK2)
-    ptitle(ax, "B", "Twins are alike; the people they marry aren't",
-           "Identical twins vs their two partners, correlation")
+    ptitle(ax, "B", "Twins' partners are no more alike than strangers'",
+           "Correlation within the pair")
 
 
 def panel_c(ax):
@@ -375,7 +377,8 @@ def main():
     rows = [dict(panel="A", item=l.replace("\n", " "), measure=k, mz_positive_pct=p, mz_negative_pct=q)
             for l, k, p, q in LYKKEN]
     rows += [dict(panel="B", item=r.trait, mz_twin_r=round(r.mz_twins, 3), mz_partners_r=round(r.mz_partners, 3),
-                  dz_partners_r=round(r.dz_partners, 3)) for r in b.itertuples()]
+                  dz_partners_r=round(r.dz_partners, 3), stranger_age_school_r=round(r.stranger, 3),
+                  stranger_age_school_trait_r=round(r.stranger_same, 3)) for r in b.itertuples()]
     rows += [dict(panel="C", item=l, genetic_share_pct=p, kind=k, source=s) for l, p, k, s in GENES]
     pd.DataFrame(rows).to_csv(HERE / "twins_mate_choice_data.csv", index=False)
     print(b.round(3).to_string(index=False))
@@ -384,8 +387,8 @@ def main():
     fig.text(0.04, 0.94, "Identical twins share almost everything except who they fall for", fontsize=21,
              fontweight="bold", ha="left")
     fig.text(0.04, 0.895, "Same genes, usually the same upbringing, similar tastes in clothes, homes and jobs. "
-             "Yet their spouses are barely more alike than strangers' spouses, and many twins disliked their "
-             "twin's choice.", fontsize=12, color=INK2, ha="left", va="top")
+             "Yet their spouses are no more alike than the spouses of two similar strangers, and many twins "
+             "disliked their twin's choice.", fontsize=12, color=INK2, ha="left", va="top")
     axa = fig.add_axes([0.155, 0.23, 0.21, 0.52])
     axb = fig.add_axes([0.49, 0.23, 0.20, 0.52])
     axc = fig.add_axes([0.835, 0.23, 0.12, 0.52])
@@ -397,8 +400,12 @@ def main():
             "spouses rating the identical twin of the person they had just picked; the remainder is \"no strong "
             "feeling\". Fraternal twins: 37% liked / 40% disliked their twin's spouse. B, Zietsch et al. (2011, "
             "American Naturalist), Tables 2 and 4: Australian Twin Registry, 22,861 twins, parents and partners; "
-            "female and male pairs pooled; partner correlations are raw, so they include each twin picking "
-            "someone like themselves (net of that, .05-.10). C, Zietsch 2011 Table 3; Germine et al. (2015, "
+            "female and male pairs pooled; partner correlations are raw (net of each twin picking someone like "
+            "themselves, .05-.10); fraternal twins' partners .14 on average. Strangers: partners of two unrelated "
+            "people of the same sex, 5-year age band and education level (and, for the diamonds, the same quintile "
+            "of the trait), computed from US couples in PSID 2019 (height, BMI, education, earnings) and NSFH "
+            "1987-88 (religious attendance, a 7-item social-attitudes scale); personality traits have no couples "
+            "data and twins' partners correlate ~0 on them. C, Zietsch 2011 Table 3; Germine et al. (2015, "
             "Current Biology); Sutherland et al. (2020, PNAS). \"Taste in faces\" is the part of a person's "
             "attractiveness ratings that the crowd doesn't share. \"Who you end up with\" is the heritability of "
             "partners' traits, 4% for men and 6% for women, not significant.")
