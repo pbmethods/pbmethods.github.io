@@ -441,12 +441,11 @@ def main():
         a.text(xi, hi + 1.2, f"{yi:.0f}%", ha="center", va="bottom", fontsize=10.5, fontweight="bold", color=INK)
     a.set_xticks(x)
     a.set_xticklabels([f"{GAP_LABELS[k]}\n{hf * 100:.0f}%" for k, hf in zip(a_.index, a_.his_first)], fontsize=10)
-    a.text(-0.08, -0.115, "His first\nmarriage:", transform=a.transAxes, ha="right", va="top", fontsize=9.5,
-           color=INK2, linespacing=1.15)
     a.set_ylim(0, 60)
     a.set_yticks(range(0, 61, 10))
     a.set_yticklabels([f"{v}%" for v in range(0, 61, 10)])
-    a.set_xlabel("Years the husband is older", color=INK2, labelpad=8)
+    a.set_xlabel("Years the husband is older (second line: share of husbands marrying for the first time)", color=INK2,
+                 labelpad=8)
     a.grid(axis="x", visible=False)
     a.set_title("A  Divorced within 10 years, women married at 22–30", loc="left", fontsize=12.5, fontweight="bold",
                 pad=10)
@@ -467,12 +466,13 @@ def main():
     for yi, (lab, r, col) in zip(yy, rows):
         b.plot([r.lo * 100, r.hi * 100], [yi, yi], color=col, lw=2, solid_capstyle="round", zorder=2)
         b.plot(r.coef * 100, yi, "o", color=col, ms=9, mec=pb.SURFACE, mew=1.5, zorder=3)
-        b.text(r.hi * 100 + 1.2, yi, f"{r.coef * 100:+.0f}", va="center", ha="left", fontsize=10.5, fontweight="bold",
-               color=INK)
+        neg = r.coef < 0
+        b.text(r.lo * 100 - 1.2 if neg else r.hi * 100 + 1.2, yi, f"{r.coef * 100:+.0f}".replace("-", "−"),
+               va="center", ha="right" if neg else "left", fontsize=10.5, fontweight="bold", color=INK)
     b.axvline(0, color=INK2, lw=1, zorder=1)
     b.set_yticks(yy)
     b.set_yticklabels([r[0] for r in rows], fontsize=10.2, linespacing=1.1)
-    b.set_xlim(-35, 30)
+    b.set_xlim(-38, 30)
     b.set_xticks(range(-30, 31, 10))
     b.set_xticklabels([f"{v:+d}" if v else "0" for v in range(-30, 31, 10)])
     b.set_xlabel("Change in 10-year divorce risk, percentage points", color=INK2)

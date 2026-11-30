@@ -1203,12 +1203,11 @@ def main():
         a.text(xi, hi + 1.2, f&quot;{yi:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=10.5, fontweight=&quot;bold&quot;, color=INK)
     a.set_xticks(x)
     a.set_xticklabels([f&quot;{GAP_LABELS[k]}\n{hf * 100:.0f}%&quot; for k, hf in zip(a_.index, a_.his_first)], fontsize=10)
-    a.text(-0.08, -0.115, &quot;His first\nmarriage:&quot;, transform=a.transAxes, ha=&quot;right&quot;, va=&quot;top&quot;, fontsize=9.5,
-           color=INK2, linespacing=1.15)
     a.set_ylim(0, 60)
     a.set_yticks(range(0, 61, 10))
     a.set_yticklabels([f&quot;{v}%&quot; for v in range(0, 61, 10)])
-    a.set_xlabel(&quot;Years the husband is older&quot;, color=INK2, labelpad=8)
+    a.set_xlabel(&quot;Years the husband is older (second line: share of husbands marrying for the first time)&quot;, color=INK2,
+                 labelpad=8)
     a.grid(axis=&quot;x&quot;, visible=False)
     a.set_title(&quot;A  Divorced within 10 years, women married at 22–30&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=&quot;bold&quot;,
                 pad=10)
@@ -1229,12 +1228,13 @@ def main():
     for yi, (lab, r, col) in zip(yy, rows):
         b.plot([r.lo * 100, r.hi * 100], [yi, yi], color=col, lw=2, solid_capstyle=&quot;round&quot;, zorder=2)
         b.plot(r.coef * 100, yi, &quot;o&quot;, color=col, ms=9, mec=pb.SURFACE, mew=1.5, zorder=3)
-        b.text(r.hi * 100 + 1.2, yi, f&quot;{r.coef * 100:+.0f}&quot;, va=&quot;center&quot;, ha=&quot;left&quot;, fontsize=10.5, fontweight=&quot;bold&quot;,
-               color=INK)
+        neg = r.coef &lt; 0
+        b.text(r.lo * 100 - 1.2 if neg else r.hi * 100 + 1.2, yi, f&quot;{r.coef * 100:+.0f}&quot;.replace(&quot;-&quot;, &quot;−&quot;),
+               va=&quot;center&quot;, ha=&quot;right&quot; if neg else &quot;left&quot;, fontsize=10.5, fontweight=&quot;bold&quot;, color=INK)
     b.axvline(0, color=INK2, lw=1, zorder=1)
     b.set_yticks(yy)
     b.set_yticklabels([r[0] for r in rows], fontsize=10.2, linespacing=1.1)
-    b.set_xlim(-35, 30)
+    b.set_xlim(-38, 30)
     b.set_xticks(range(-30, 31, 10))
     b.set_xticklabels([f&quot;{v:+d}&quot; if v else &quot;0&quot; for v in range(-30, 31, 10)])
     b.set_xlabel(&quot;Change in 10-year divorce risk, percentage points&quot;, color=INK2)
