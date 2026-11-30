@@ -289,7 +289,7 @@ def panel_a(ax):
     n = len(LYKKEN)
     for i, (label, kind, pos, neg) in enumerate(LYKKEN):
         y = n - 1 - i
-        spouse = "spouse" in label
+        spouse = "spouse" in label.lower()
         ax.barh(y, pos, color=pb.NAVY, height=0.6)
         ax.barh(y, -neg, color=pb.RED if spouse else PALE, height=0.6)
         ax.text(pos + 1.5, y, f"{pos}%", va="center", fontsize=10, fontweight="bold", color=INK)
@@ -299,13 +299,13 @@ def panel_a(ax):
                 fontweight="bold" if spouse else "normal")
     ax.axvline(0, color=INK, lw=0.8)
     ax.set_xlim(-60, 100)
-    ax.set_ylim(-0.6, n - 0.4)
+    ax.set_ylim(-1.3, n - 0.4)
     ax.set_yticks([])
     ax.set_xticks([])
     for s in ax.spines.values():
         s.set_visible(False)
-    ax.text(-3, n - 0.25, "Disliked /\ndissimilar", ha="right", va="bottom", fontsize=9, color=INK2)
-    ax.text(3, n - 0.25, "Liked /\nsimilar to mine", ha="left", va="bottom", fontsize=9, color=INK2)
+    ax.text(-3, -0.75, "\u2190 disliked / dissimilar", ha="right", va="top", fontsize=9, color=INK2)
+    ax.text(3, -0.75, "liked / similar to mine \u2192", ha="left", va="top", fontsize=9, color=INK2)
     ptitle(ax, "A", "They agree on clothes and holidays, not spouses",
            "Identical twins on their twin's choices (%)")
 
@@ -323,21 +323,19 @@ def panel_b(ax, b):
                 fontweight="bold" if last else "normal")
         if last:
             ax.axhline(y + 0.5, color=GRID, lw=0.8, xmin=0.0, xmax=1)
-            ax.text(r.mz_twins, y - 0.55, f"{r.mz_twins:.2f}", ha="center", va="top", fontsize=9.5,
+            ax.text(r.mz_twins, y - 0.55, f"{r.mz_twins:.2f}".lstrip("0"), ha="center", va="top", fontsize=9.5,
                     fontweight="bold", color=INK)
-            ax.text(r.mz_partners, y - 0.55, f"{r.mz_partners:.2f}", ha="center", va="top", fontsize=9.5,
+            ax.text(r.mz_partners, y - 0.55, f"{r.mz_partners:.2f}".lstrip("0"), ha="center", va="top", fontsize=9.5,
                     fontweight="bold", color=INK)
-    top = n - 1
-    r0 = b.iloc[0]
-    ax.annotate("the twins", (r0.mz_twins, top), xytext=(r0.mz_twins - 0.02, top + 0.75), ha="right",
-                fontsize=9, color=INK2, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.7))
-    ax.annotate("their partners", (r0.mz_partners, top), xytext=(r0.mz_partners + 0.03, top + 0.75), ha="left",
-                fontsize=9, color=INK2, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.7))
-    ax.annotate("fraternal twins' partners", (r0.dz_partners, top), xytext=(-0.37, top + 0.75), ha="left",
-                fontsize=9, color=INK2, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.7))
+    ky = n - 0.15
+    for x, kw, txt in [(-0.37, dict(s=60, color=pb.NAVY), "identical twins"),
+                       (0.08, dict(s=60, color=pb.RED), "their partners"),
+                       (0.46, dict(s=34, facecolor="white", edgecolor=pb.GRAYS[0], lw=1.3), "fraternal twins' partners")]:
+        ax.scatter(x, ky, clip_on=False, zorder=3, **kw)
+        ax.text(x + 0.035, ky, txt, va="center", fontsize=9, color=INK2)
     ax.axvline(0, color=INK2, lw=0.6)
     ax.set_xlim(-0.4, 1.0)
-    ax.set_ylim(-1.2, n - 0.1)
+    ax.set_ylim(-1.2, n + 0.2)
     ax.set_yticks([])
     ax.set_xticks([0, 0.25, 0.5, 0.75, 1.0])
     ax.set_xticklabels(["0", ".25", ".50", ".75", "1"], fontsize=9.5, color=INK2)
@@ -367,8 +365,8 @@ def panel_c(ax):
     ax.set_xticks([])
     for s in ax.spines.values():
         s.set_visible(False)
-    ptitle(ax, "C", "Genes build the chooser, not the choice",
-           "Share of differences between people due to genes")
+    ptitle(ax, "C", "Genes shape the chooser",
+           "% of differences between people due to genes")
 
 
 def main():
@@ -387,9 +385,9 @@ def main():
     fig.text(0.04, 0.895, "Same genes, usually the same upbringing, similar tastes in clothes, homes and jobs. "
              "Yet their spouses are barely more alike than strangers' spouses, and many twins disliked their "
              "twin's choice.", fontsize=12, color=INK2, ha="left", va="top")
-    axa = fig.add_axes([0.155, 0.25, 0.20, 0.50])
-    axb = fig.add_axes([0.50, 0.25, 0.20, 0.50])
-    axc = fig.add_axes([0.85, 0.25, 0.13, 0.50])
+    axa = fig.add_axes([0.155, 0.23, 0.21, 0.52])
+    axb = fig.add_axes([0.49, 0.23, 0.20, 0.52])
+    axc = fig.add_axes([0.835, 0.23, 0.12, 0.52])
     panel_a(axa)
     panel_b(axb, b)
     panel_c(axc)
@@ -403,7 +401,7 @@ def main():
             "Current Biology); Sutherland et al. (2020, PNAS). \"Taste in faces\" is the part of a person's "
             "attractiveness ratings that the crowd doesn't share. \"Who you end up with\" is the heritability of "
             "partners' traits, 4% for men and 6% for women, not significant.")
-    fig.text(0.04, 0.115, textwrap.fill(foot, 230), fontsize=8.6, color=MUTED, ha="left", va="top",
+    fig.text(0.04, 0.125, textwrap.fill(foot, 230), fontsize=8.6, color=MUTED, ha="left", va="top",
              linespacing=1.4)
     save(fig, "twins_mate_choice")
 
