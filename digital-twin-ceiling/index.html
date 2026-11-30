@@ -595,20 +595,21 @@ def dots(ax, s, series, xlim, xlabel, letter, title, sub, fmt):
     for sp in ax.spines.values():
         sp.set_visible(False)
     ax.set_xlabel(xlabel, fontsize=9.6, color=INK2)
-    ax.text(0, 1.10, f&quot;{letter}  {title}&quot;, transform=ax.transAxes, fontsize=12.5, fontweight=&quot;bold&quot;)
-    ax.text(0, 1.04, sub, transform=ax.transAxes, fontsize=9.6, color=INK2, va=&quot;center&quot;)
+    ax.text(0, 1.13, f&quot;{letter}  {title}&quot;, transform=ax.transAxes, fontsize=12.5, fontweight=&quot;bold&quot;)
+    ax.text(0, 1.075, sub, transform=ax.transAxes, fontsize=9.6, color=INK2, va=&quot;center&quot;)
 
 
 def chart(s):
     s = s.sort_values(&quot;r_twin_best&quot;, ascending=False).reset_index(drop=True)
     fig = plt.figure(figsize=(16, 8.4))
-    fig.text(0.035, 0.94, &quot;A perfect digital twin would beat you at shopping, not at love&quot;, fontsize=21,
+    fig.text(0.035, 0.94, &quot;A digital twin's edge is searching more, not knowing you better&quot;, fontsize=21,
              fontweight=&quot;bold&quot;)
-    fig.text(0.035, 0.895, &quot;Monte Carlo over plausible ranges for each domain: how well you, today's digital twins &quot;
-             &quot;and the best possible twin predict how a choice will turn out for you, and how much better the &quot;
-             &quot;chosen option is than a random one.&quot;, fontsize=11.6, color=INK2, va=&quot;top&quot;)
-    axa = fig.add_axes([0.16, 0.22, 0.33, 0.56])
-    axb = fig.add_axes([0.645, 0.22, 0.33, 0.56])
+    fig.text(0.035, 0.895, &quot;Monte Carlo over plausible ranges for seven everyday choices. A: how well you, today's &quot;
+             &quot;digital twins and the best possible twin predict how a choice turns out for you.\nB: how much better &quot;
+             &quot;the final pick is than a random option when a twin shortlists from far more options than you could &quot;
+             &quot;ever try, and you make the final call.&quot;, fontsize=11.4, color=INK2, va=&quot;top&quot;, linespacing=1.45)
+    axa = fig.add_axes([0.16, 0.22, 0.33, 0.53])
+    axb = fig.add_axes([0.645, 0.22, 0.31, 0.53])
     sa = [(&quot;r_you&quot;, &quot;You, today&quot;, dict(s=60, color=pb.NAVY)),
           (&quot;r_twin_now&quot;, &quot;Today's digital twin&quot;, dict(s=60, color=pb.GRAYS[0])),
           (&quot;r_twin_best&quot;, &quot;Best possible twin&quot;, dict(s=70, color=pb.RED))]
@@ -616,16 +617,16 @@ def chart(s):
          &quot;Accuracy; the best twin is capped by what only trying reveals and by noise&quot;,
          lambda v: f&quot;{v:.2f}&quot;.lstrip(&quot;0&quot;))
     sb = [(&quot;val_you&quot;, &quot;You alone&quot;, dict(s=60, color=pb.NAVY)),
-          (&quot;val_hybrid_now&quot;, &quot;Today's twin shortlists, you pick&quot;, dict(s=60, color=pb.GRAYS[0])),
-          (&quot;val_hybrid_best&quot;, &quot;Best twin shortlists, you pick&quot;, dict(s=70, color=pb.RED))]
-    dots(axb, s, sb, (0, 2.4), &quot;How much better the pick is than a random option (SD)&quot;, &quot;B&quot;,
-         &quot;Who should choose?&quot;, &quot;Value of the pick; twins search far more options than you can try&quot;,
+          (&quot;val_hybrid_now&quot;, &quot;Today's twin + you&quot;, dict(s=60, color=pb.GRAYS[0])),
+          (&quot;val_hybrid_best&quot;, &quot;Best twin + you&quot;, dict(s=70, color=pb.RED))]
+    dots(axb, s, sb, (0, 2.9), &quot;How much better the pick is than a random option (SD)&quot;, &quot;B&quot;,
+         &quot;Who should choose?&quot;, &quot;Value of the final pick, twin shortlists and you choose&quot;,
          lambda v: f&quot;{v:.1f}&quot;)
     for ax, ser in [(axa, sa), (axb, sb)]:
         for j, (_, lab, kw) in enumerate(ser):
-            x = 0.0 + j * 0.34
-            ax.scatter(x, 1.0 + 0.0, transform=ax.transAxes, clip_on=False, **{**kw, &quot;s&quot;: 45})
-            ax.text(x + 0.02, 1.0, lab, transform=ax.transAxes, va=&quot;center&quot;, fontsize=9, color=INK2)
+            x = 0.01 + j * 0.31
+            ax.scatter(x, 1.025, transform=ax.transAxes, clip_on=False, **{**kw, &quot;s&quot;: 45})
+            ax.text(x + 0.025, 1.025, lab, transform=ax.transAxes, va=&quot;center&quot;, fontsize=9, color=INK2)
     foot = (&quot;Model: each option's outcome for you splits into shared quality (what crowds know), stable personal fit &quot;
             &quot;(knowable from a full model of you and the option), emergent fit (revealed only by trying, meeting or &quot;
             &quot;reading) and noise (mood, timing, your own inconsistency). A twin can see shared quality and personal &quot;

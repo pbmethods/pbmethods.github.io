@@ -349,20 +349,21 @@ def dots(ax, s, series, xlim, xlabel, letter, title, sub, fmt):
     for sp in ax.spines.values():
         sp.set_visible(False)
     ax.set_xlabel(xlabel, fontsize=9.6, color=INK2)
-    ax.text(0, 1.10, f"{letter}  {title}", transform=ax.transAxes, fontsize=12.5, fontweight="bold")
-    ax.text(0, 1.04, sub, transform=ax.transAxes, fontsize=9.6, color=INK2, va="center")
+    ax.text(0, 1.13, f"{letter}  {title}", transform=ax.transAxes, fontsize=12.5, fontweight="bold")
+    ax.text(0, 1.075, sub, transform=ax.transAxes, fontsize=9.6, color=INK2, va="center")
 
 
 def chart(s):
     s = s.sort_values("r_twin_best", ascending=False).reset_index(drop=True)
     fig = plt.figure(figsize=(16, 8.4))
-    fig.text(0.035, 0.94, "A perfect digital twin would beat you at shopping, not at love", fontsize=21,
+    fig.text(0.035, 0.94, "A digital twin's edge is searching more, not knowing you better", fontsize=21,
              fontweight="bold")
-    fig.text(0.035, 0.895, "Monte Carlo over plausible ranges for each domain: how well you, today's digital twins "
-             "and the best possible twin predict how a choice will turn out for you, and how much better the "
-             "chosen option is than a random one.", fontsize=11.6, color=INK2, va="top")
-    axa = fig.add_axes([0.16, 0.22, 0.33, 0.56])
-    axb = fig.add_axes([0.645, 0.22, 0.33, 0.56])
+    fig.text(0.035, 0.895, "Monte Carlo over plausible ranges for seven everyday choices. A: how well you, today's "
+             "digital twins and the best possible twin predict how a choice turns out for you.\nB: how much better "
+             "the final pick is than a random option when a twin shortlists from far more options than you could "
+             "ever try, and you make the final call.", fontsize=11.4, color=INK2, va="top", linespacing=1.45)
+    axa = fig.add_axes([0.16, 0.22, 0.33, 0.53])
+    axb = fig.add_axes([0.645, 0.22, 0.31, 0.53])
     sa = [("r_you", "You, today", dict(s=60, color=pb.NAVY)),
           ("r_twin_now", "Today's digital twin", dict(s=60, color=pb.GRAYS[0])),
           ("r_twin_best", "Best possible twin", dict(s=70, color=pb.RED))]
@@ -370,16 +371,16 @@ def chart(s):
          "Accuracy; the best twin is capped by what only trying reveals and by noise",
          lambda v: f"{v:.2f}".lstrip("0"))
     sb = [("val_you", "You alone", dict(s=60, color=pb.NAVY)),
-          ("val_hybrid_now", "Today's twin shortlists, you pick", dict(s=60, color=pb.GRAYS[0])),
-          ("val_hybrid_best", "Best twin shortlists, you pick", dict(s=70, color=pb.RED))]
-    dots(axb, s, sb, (0, 2.4), "How much better the pick is than a random option (SD)", "B",
-         "Who should choose?", "Value of the pick; twins search far more options than you can try",
+          ("val_hybrid_now", "Today's twin + you", dict(s=60, color=pb.GRAYS[0])),
+          ("val_hybrid_best", "Best twin + you", dict(s=70, color=pb.RED))]
+    dots(axb, s, sb, (0, 2.9), "How much better the pick is than a random option (SD)", "B",
+         "Who should choose?", "Value of the final pick, twin shortlists and you choose",
          lambda v: f"{v:.1f}")
     for ax, ser in [(axa, sa), (axb, sb)]:
         for j, (_, lab, kw) in enumerate(ser):
-            x = 0.0 + j * 0.34
-            ax.scatter(x, 1.0 + 0.0, transform=ax.transAxes, clip_on=False, **{**kw, "s": 45})
-            ax.text(x + 0.02, 1.0, lab, transform=ax.transAxes, va="center", fontsize=9, color=INK2)
+            x = 0.01 + j * 0.31
+            ax.scatter(x, 1.025, transform=ax.transAxes, clip_on=False, **{**kw, "s": 45})
+            ax.text(x + 0.025, 1.025, lab, transform=ax.transAxes, va="center", fontsize=9, color=INK2)
     foot = ("Model: each option's outcome for you splits into shared quality (what crowds know), stable personal fit "
             "(knowable from a full model of you and the option), emergent fit (revealed only by trying, meeting or "
             "reading) and noise (mood, timing, your own inconsistency). A twin can see shared quality and personal "
