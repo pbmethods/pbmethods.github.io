@@ -3,6 +3,7 @@
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
 - [Do older husbands divorce more? 10-year divorce by age gap, his remarriage and his earnings (PSID 1968–2021)](age-gap-divorce/) (2026-11-30)
+- [Identical twins share almost everything except who they fall for: twin studies of mate choice and taste](twins-mate-choice/) (2026-11-30)
 - [How much of an interviewer's looks rating is grooming and personality? (Add Health MTMM)](looks-halo/) (2026-11-29)
 - [Marriages in serious trouble: how common, how much they raise the odds of a split, and how people feel after leaving (NSFH 1987–2003)](marriage-trouble/) (2026-11-29)
 - [Self-made billionaires vs. economic freedom](selfmade-freedom/) (2026-11-29)

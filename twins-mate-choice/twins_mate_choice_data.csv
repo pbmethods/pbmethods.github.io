@@ -1,0 +1,24 @@
+panel,item,measure,mz_positive_pct,mz_negative_pct,mz_twin_r,mz_partners_r,dz_partners_r,genetic_share_pct,kind,source
+A,Their clothes,similar to mine,76.0,8.0,,,,,,
+A,Their home furnishings,similar to mine,64.0,16.0,,,,,,
+A,Their vacations,liked,80.0,6.0,,,,,,
+A,Their job,liked,59.0,16.0,,,,,,
+A,Their choice of spouse,liked,39.0,38.0,,,,,,
+A,Spouse's view of the partner's identical twin,liked,39.0,30.0,,,,,,
+B,Height,,,,0.855,0.15,-0.084,,,
+B,Body mass index,,,,0.694,0.095,-0.148,,,
+B,Education,,,,0.65,0.326,0.215,,,
+B,Religiosity,,,,0.62,0.364,0.331,,,
+B,Social attitudes,,,,0.63,0.286,0.233,,,
+B,Income,,,,0.374,0.245,0.333,,,
+B,Extraversion,,,,0.468,-0.007,-0.198,,,
+B,Neuroticism,,,,0.402,0.024,0.133,,,
+B,All 13 traits,,,,0.507,0.166,0.14,,,
+C,Height,,,,,,,75.0,body,Zietsch 2011
+C,Recognising faces (ability),,,,,,,68.0,body,Germine 2015
+C,Extraversion,,,,,,,46.0,body,Zietsch 2011
+C,Neuroticism,,,,,,,39.0,body,Zietsch 2011
+C,Your own taste in faces,,,,,,,22.0,taste,Germine 2015
+C,Whose face looks attractive,,,,,,,30.0,taste,Sutherland 2020
+C,Whose face looks trustworthy,,,,,,,29.0,taste,Sutherland 2020
+C,Who you end up with,,,,,,,5.0,choice,Zietsch 2011
