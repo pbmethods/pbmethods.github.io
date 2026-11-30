@@ -1,0 +1,10 @@
+step,label,value,lo,hi,grad_coef,grad_lo,grad_hi,n
+start,"Average first marriage, 1968–2011",0.2521,,,0.0640,0.0114,0.1166,2626
+decade,Married in 2000–11,0.0087,-0.0196,0.0370,0.0640,0.0114,0.1166,2626
+age,She's 25,-0.0247,-0.0514,0.0021,0.0640,0.0114,0.1166,2626
+degree,She has a graduate degree,-0.0119,-0.0465,0.0226,0.0640,0.0114,0.1166,2626
+first,He's never been married,-0.0450,-0.0562,-0.0338,0.0640,0.0114,0.1166,2626
+income,He's a top-10% earner,-0.0837,-0.1379,-0.0295,0.0640,0.0114,0.1166,2626
+gap,He's 10 years older,0.0068,-0.0838,0.0973,0.0640,0.0114,0.1166,2626
+end,Her 10-year divorce risk,0.1023,-0.0205,0.2251,0.0640,0.0114,0.1166,2626
+alt,"Same, but he's been married before",0.3482,0.2240,0.4725,0.0640,0.0114,0.1166,2626

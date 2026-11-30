@@ -25,6 +25,7 @@ li{margin:.2rem 0}
 <p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-11-30.</p>
 
 <p><img alt="chart 1" src="chart.png" /></p>
+<p><img alt="chart 2" src="chart2.png" /></p>
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/age-gap-divorce/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
 <h2>Method</h2>
@@ -62,6 +63,11 @@ Model: weighted linear probability model, separated within 10 years on her age a
 husband earnings rank (bottom 50 / 50-80 / 80-90 / top 10), her degree, and wedding decade; HC1 errors. A second
 model adds whether this was also his first marriage (his REL_MAR1_ID names her), since older husbands are more
 often remarrying and remarriages break up more.
+Waterfall (age_gap_divorce_waterfall.csv): that model plus a graduate-school term (17+ years of schooling, PSID's top
+code, so &quot;graduate degree&quot; = at least a year of graduate school). Steps run from the weighted average 10-year risk to
+the predicted risk for one couple: she is 25 (23-26 group) with a graduate degree, he is 35 (10+ years older), never
+married before, top-10% early-marriage earner, wedding in 2000-11. Each step = coefficients x (profile value -
+sample mean) for that variable, so the steps add exactly to the prediction; 95% intervals from the HC1 covariance.
 PSID samples few very high earners, so top 1-3% cells are too small to estimate; top 10% is the finest cut.
 </code></pre>
 <h3><code>age_gap_divorce_chart.py</code></h3>
@@ -83,6 +89,26 @@ docstring for the full method; in short:
   - Top 1-3% husbands can't be estimated: PSID has 12 such women (married 22-30, husband top 10% and 10+ older).
 Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/Marriage/ and the original to
 Unwatermarked graphs/Marriage/: age_gap_divorce.png
+</code></pre>
+<h3><code>age_gap_divorce_waterfall_chart.py</code></h3>
+<pre><code class="language-text">Waterfall: from the average first marriage's 10-year divorce risk to one couple's, step by step.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/divorce/age_gap_divorce_waterfall_chart.py
+Data: age_gap_divorce_waterfall.csv, built by age_gap_divorce_data.py (waterfall()) from the PSID 1968-2021
+(PSID-SHELF), women's first marriages begun 1968-2011 followed 10 years (n = 2,626).
+  - Model: weighted linear probability model of separating within 10 years of the wedding on her age at marriage
+    (bins), the husband-wife age gap (bins), his early-marriage earnings rank within wedding decade, her bachelor's
+    degree, a graduate-school term (17+ years of schooling, PSID's top code), whether it was his first marriage too,
+    and wedding decade; HC1 errors.
+  - Profile: she is 25 (23-26 group) with a graduate degree, he is 35 (10+ years older), never married before, a
+    top-10% earner, wedding in 2000-11.
+  - Start bar = the weighted average 10-year risk (in a linear model, the prediction at the sample means). Each step
+    = that variable's coefficients x (profile value - sample mean), so the steps add exactly to the profile's
+    predicted risk. Steps are measured against the average marriage, not against &quot;none&quot;: e.g. &quot;He's never been
+    married&quot; is small because most first-time wives' husbands are also first-timers.
+  - The last bar changes one thing: he has been married before. Whiskers: 95% intervals.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/Marriage/ and the original to
+Unwatermarked graphs/Marriage/: age_gap_divorce_waterfall.png
 </code></pre>
 <h2>Results</h2>
 <h3><code>age_gap_divorce.csv</code></h3>
@@ -934,6 +960,123 @@ Unwatermarked graphs/Marriage/: age_gap_divorce.png
 </tr>
 </tbody>
 </table>
+<h3><code>age_gap_divorce_waterfall.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>step</th>
+<th>label</th>
+<th>value</th>
+<th>lo</th>
+<th>hi</th>
+<th>grad_coef</th>
+<th>grad_lo</th>
+<th>grad_hi</th>
+<th>n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>start</td>
+<td>Average first marriage, 1968–2011</td>
+<td>0.252</td>
+<td></td>
+<td></td>
+<td>0.064</td>
+<td>0.011</td>
+<td>0.117</td>
+<td>2626</td>
+</tr>
+<tr>
+<td>decade</td>
+<td>Married in 2000–11</td>
+<td>0.009</td>
+<td>-0.020</td>
+<td>0.037</td>
+<td>0.064</td>
+<td>0.011</td>
+<td>0.117</td>
+<td>2626</td>
+</tr>
+<tr>
+<td>age</td>
+<td>She's 25</td>
+<td>-0.025</td>
+<td>-0.051</td>
+<td>0.002</td>
+<td>0.064</td>
+<td>0.011</td>
+<td>0.117</td>
+<td>2626</td>
+</tr>
+<tr>
+<td>degree</td>
+<td>She has a graduate degree</td>
+<td>-0.012</td>
+<td>-0.046</td>
+<td>0.023</td>
+<td>0.064</td>
+<td>0.011</td>
+<td>0.117</td>
+<td>2626</td>
+</tr>
+<tr>
+<td>first</td>
+<td>He's never been married</td>
+<td>-0.045</td>
+<td>-0.056</td>
+<td>-0.034</td>
+<td>0.064</td>
+<td>0.011</td>
+<td>0.117</td>
+<td>2626</td>
+</tr>
+<tr>
+<td>income</td>
+<td>He's a top-10% earner</td>
+<td>-0.084</td>
+<td>-0.138</td>
+<td>-0.029</td>
+<td>0.064</td>
+<td>0.011</td>
+<td>0.117</td>
+<td>2626</td>
+</tr>
+<tr>
+<td>gap</td>
+<td>He's 10 years older</td>
+<td>0.007</td>
+<td>-0.084</td>
+<td>0.097</td>
+<td>0.064</td>
+<td>0.011</td>
+<td>0.117</td>
+<td>2626</td>
+</tr>
+<tr>
+<td>end</td>
+<td>Her 10-year divorce risk</td>
+<td>0.102</td>
+<td>-0.021</td>
+<td>0.225</td>
+<td>0.064</td>
+<td>0.011</td>
+<td>0.117</td>
+<td>2626</td>
+</tr>
+<tr>
+<td>alt</td>
+<td>Same, but he's been married before</td>
+<td>0.348</td>
+<td>0.224</td>
+<td>0.472</td>
+<td>0.064</td>
+<td>0.011</td>
+<td>0.117</td>
+<td>2626</td>
+</tr>
+</tbody>
+</table>
 <h2>Notes and caveats</h2>
 <h1>Caveats: age gap, husband's income and divorce (PSID)</h1>
 <ul>
@@ -954,6 +1097,14 @@ Unwatermarked graphs/Marriage/: age_gap_divorce.png
 <li><strong>Attrition</strong>: women not seen 10 years after the wedding (and not separated before) are dropped.</li>
 <li><strong>Weddings span 1968–2011</strong>, with decade controls in the model. Descriptive and associational: women who marry
   much older men differ in other ways too.</li>
+<li><strong>Waterfall profile (25-year-old with a graduate degree, 35-year-old never-married top-10% earner).</strong> This is a model
+  prediction for a couple the data barely contains, built by adding up average effects; its 95% interval runs from
+  about 0 to 23%. "Graduate degree" means at least a year of graduate school (PSID tops schooling at 17 years). On
+  top of a bachelor's, graduate school <em>raises</em> the estimated risk by about 6 points (95% interval 1–12), so the
+  degree step is smaller than a bachelor's alone would give. That may be real (the literature is mixed) or noise.</li>
+<li><strong>The steps are measured from the average marriage</strong>, not from zero. "He's never been married" looks small
+  (−4.5) because most husbands in the sample were already first-timers. Against a remarrying husband it is worth
+  about 24 points, which is the gap between the last two bars.</li>
 </ul>
 <h2>Code</h2>
 <p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
@@ -991,6 +1142,11 @@ Model: weighted linear probability model, separated within 10 years on her age a
 husband earnings rank (bottom 50 / 50-80 / 80-90 / top 10), her degree, and wedding decade; HC1 errors. A second
 model adds whether this was also his first marriage (his REL_MAR1_ID names her), since older husbands are more
 often remarrying and remarriages break up more.
+Waterfall (age_gap_divorce_waterfall.csv): that model plus a graduate-school term (17+ years of schooling, PSID's top
+code, so &quot;graduate degree&quot; = at least a year of graduate school). Steps run from the weighted average 10-year risk to
+the predicted risk for one couple: she is 25 (23-26 group) with a graduate degree, he is 35 (10+ years older), never
+married before, top-10% early-marriage earner, wedding in 2000-11. Each step = coefficients x (profile value -
+sample mean) for that variable, so the steps add exactly to the prediction; 95% intervals from the HC1 covariance.
 PSID samples few very high earners, so top 1-3% cells are too small to estimate; top 10% is the finest cut.
 &quot;&quot;&quot;
 from pathlib import Path
@@ -1003,6 +1159,7 @@ HERE = Path(__file__).resolve().parent
 DATA = HERE.parent / &quot;us_public_data&quot;
 OUT = HERE / &quot;age_gap_divorce.csv&quot;
 OUT_MODEL = HERE / &quot;age_gap_divorce_model.csv&quot;
+OUT_WATERFALL = HERE / &quot;age_gap_divorce_waterfall.csv&quot;
 FIRST, LAST, HORIZON = 1968, 2011, 10
 NUM = [&quot;DEMO_SEX&quot;, &quot;DEMO_BIRTH_YEAR&quot;, &quot;REL_MAR1_MYEAR&quot;, &quot;REL_MAR1_SYEAR&quot;, &quot;REL_MAR1_DYEAR&quot;, &quot;REL&quot;, &quot;FAM_MARRIED&quot;]
 
@@ -1073,6 +1230,64 @@ def cell(g):
                 his_first=hf)
 
 
+def waterfall(q, formula):
+    &quot;&quot;&quot;Steps from the average first marriage to one profile: she's 25 with a graduate degree, he's 35, never married
+    before, top-10% earner, married 2000-11. Uses the his_first model plus a graduate-school term (17+ years of
+    schooling, PSID's top code), so each step = coefficient x (profile value - weighted sample mean) summed over the
+    term's columns. In a linear model the prediction at the sample means is the sample mean, so the start is the
+    weighted average risk and the steps add exactly to the profile's predicted risk.&quot;&quot;&quot;
+    from patsy import dmatrices
+
+    q = q.copy()
+    q[&quot;grad&quot;] = (q.edu &gt;= 17).astype(float)
+    mod = smf.wls(formula + &quot; + grad&quot;, data=q, weights=q.w).fit(cov_type=&quot;HC1&quot;)
+    X = pd.DataFrame(mod.model.exog, columns=mod.model.exog_names)
+    w = q.w.to_numpy()
+    xbar = (X.mul(w, axis=0)).sum() / w.sum()
+    prof = pd.DataFrame(dict(age_grp=[&quot;23-26&quot;], gap_grp=[&quot;10+&quot;], inc_grp=[&quot;top 10%&quot;], ba=[1.0], grad=[1.0],
+                             decade=[&quot;2000-11&quot;], his_first=[1.0], sep10=[0.0]))
+    for c in [&quot;age_grp&quot;, &quot;gap_grp&quot;, &quot;inc_grp&quot;, &quot;decade&quot;]:
+        prof[c] = pd.Categorical(prof[c], categories=q[c].cat.categories)
+    # profile's design row: build the matrix on sample + profile and take the last row, so dummies match the fit
+    both = pd.concat([q[prof.columns], prof], ignore_index=True)
+    _, Xb = dmatrices(formula + &quot; + grad&quot;, both, return_type=&quot;dataframe&quot;)
+    xp = Xb.iloc[-1][X.columns]
+    V = mod.cov_params()
+    terms = [(&quot;start&quot;, &quot;Average first marriage, 1968–2011&quot;, None),
+             (&quot;decade&quot;, &quot;Married in 2000–11&quot;, &quot;decade&quot;),
+             (&quot;age&quot;, &quot;She's 25&quot;, &quot;age_grp&quot;),
+             (&quot;degree&quot;, &quot;She has a graduate degree&quot;, (&quot;ba&quot;, &quot;grad&quot;)),
+             (&quot;first&quot;, &quot;He's never been married&quot;, (&quot;his_first&quot;,)),
+             (&quot;income&quot;, &quot;He's a top-10% earner&quot;, &quot;inc_grp&quot;),
+             (&quot;gap&quot;, &quot;He's 10 years older&quot;, &quot;gap_grp&quot;)]
+    rows = []
+    for key, lab, t in terms:
+        if t is None:
+            v, se = float(xbar @ mod.params), np.nan
+        else:
+            cols = [c for c in X.columns if (c in t if isinstance(t, tuple) else c.startswith(f&quot;C({t}&quot;))]
+            d = (xp[cols] - xbar[cols])
+            v = float(d @ mod.params[cols])
+            se = float(np.sqrt(d @ V.loc[cols, cols] @ d))
+        rows.append(dict(step=key, label=lab, value=v, lo=v - 1.96 * se, hi=v + 1.96 * se))
+    pred = float(xp @ mod.params)
+    se = float(np.sqrt(xp @ V @ xp))
+    rows.append(dict(step=&quot;end&quot;, label=&quot;Her 10-year divorce risk&quot;, value=pred, lo=pred - 1.96 * se, hi=pred + 1.96 * se))
+    # counterfactual: same couple, but he has been married before
+    alt = xp.copy()
+    alt[&quot;his_first&quot;] = 0.0
+    pa, sa = float(alt @ mod.params), float(np.sqrt(alt @ V @ alt))
+    rows.append(dict(step=&quot;alt&quot;, label=&quot;Same, but he's been married before&quot;, value=pa, lo=pa - 1.96 * sa,
+                     hi=pa + 1.96 * sa))
+    out = pd.DataFrame(rows)
+    out[&quot;grad_coef&quot;] = mod.params[&quot;grad&quot;]
+    out[&quot;grad_lo&quot;], out[&quot;grad_hi&quot;] = mod.conf_int().loc[&quot;grad&quot;]
+    out[&quot;n&quot;] = int(mod.nobs)
+    assert abs(out.value.iloc[:-2].sum() - pred) &lt; 1e-9
+    out.to_csv(OUT_WATERFALL, index=False, float_format=&quot;%.4f&quot;)
+    print(out.round(3).to_string(index=False))
+
+
 def main():
     p = build()
     rows = []
@@ -1118,6 +1333,7 @@ def main():
     print(&quot;10+ gap, his first marriage:&quot;, q.groupby(&quot;gap_grp&quot;, observed=True).his_first.mean().round(2).to_dict())
     m = pd.concat([m, m2])
     m.to_csv(OUT_MODEL, float_format=&quot;%.4f&quot;)
+    waterfall(q2, mod2.model.formula)
     print(m.round(3).to_string())
     print(&quot;wrote&quot;, OUT, OUT_MODEL)
 
@@ -1240,6 +1456,126 @@ def main():
     b.set_xlabel(&quot;Change in 10-year divorce risk, percentage points&quot;, color=INK2)
     b.grid(axis=&quot;y&quot;, visible=False)
     b.set_title(&quot;B  What moves the risk, all else equal&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=&quot;bold&quot;, pad=10)
+
+    fig.text(0.055, 0.025, FOOTNOTE, fontsize=8.3, color=MUTED, ha=&quot;left&quot;, va=&quot;bottom&quot;, linespacing=1.45)
+
+    orig = NOTES / &quot;Unwatermarked graphs&quot; / &quot;Marriage&quot; / f&quot;{NAME}.png&quot;
+    wm = NOTES / &quot;Marriage&quot; / f&quot;{NAME}_wm.png&quot;
+    orig.parent.mkdir(parents=True, exist_ok=True)
+    wm.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(orig, dpi=200)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(orig), str(wm)], check=True)
+    print(&quot;wrote&quot;, orig, &quot;and&quot;, wm)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<h3><code>age_gap_divorce_waterfall_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Waterfall: from the average first marriage's 10-year divorce risk to one couple's, step by step.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/divorce/age_gap_divorce_waterfall_chart.py
+Data: age_gap_divorce_waterfall.csv, built by age_gap_divorce_data.py (waterfall()) from the PSID 1968-2021
+(PSID-SHELF), women's first marriages begun 1968-2011 followed 10 years (n = 2,626).
+  - Model: weighted linear probability model of separating within 10 years of the wedding on her age at marriage
+    (bins), the husband-wife age gap (bins), his early-marriage earnings rank within wedding decade, her bachelor's
+    degree, a graduate-school term (17+ years of schooling, PSID's top code), whether it was his first marriage too,
+    and wedding decade; HC1 errors.
+  - Profile: she is 25 (23-26 group) with a graduate degree, he is 35 (10+ years older), never married before, a
+    top-10% earner, wedding in 2000-11.
+  - Start bar = the weighted average 10-year risk (in a linear model, the prediction at the sample means). Each step
+    = that variable's coefficients x (profile value - sample mean), so the steps add exactly to the profile's
+    predicted risk. Steps are measured against the average marriage, not against &quot;none&quot;: e.g. &quot;He's never been
+    married&quot; is small because most first-time wives' husbands are also first-timers.
+  - The last bar changes one thing: he has been married before. Whiskers: 95% intervals.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/Marriage/ and the original to
+Unwatermarked graphs/Marriage/: age_gap_divorce_waterfall.png
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+NAME = &quot;age_gap_divorce_waterfall&quot;
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+pb.apply()
+INK, INK2, MUTED = pb.INK, pb.INK2, pb.MUTED
+LABELS = {
+    &quot;start&quot;: &quot;Average\nfirst marriage,\n1968–2011&quot;,
+    &quot;decade&quot;: &quot;Married\nin 2000s&quot;,
+    &quot;age&quot;: &quot;She's 25&quot;,
+    &quot;degree&quot;: &quot;She has a\ngrad degree&quot;,
+    &quot;first&quot;: &quot;He's never\nbeen married&quot;,
+    &quot;income&quot;: &quot;He's a\ntop-10%\nearner&quot;,
+    &quot;gap&quot;: &quot;He's 10\nyears older&quot;,
+    &quot;end&quot;: &quot;Her 10-year\ndivorce risk&quot;,
+    &quot;alt&quot;: &quot;Same, but he's\nbeen married\nbefore&quot;,
+}
+FOOTNOTE = (
+    &quot;Source: Panel Study of Income Dynamics 1968–2021 (PSID-SHELF), women's first marriages begun 1968–2011, followed &quot;
+    &quot;10 years (n = 2,626), weighted. Divorce = separated within 10 years of the wedding.\nLinear probability model with &quot;
+    &quot;her age at marriage, her degree, graduate school (17+ years of schooling, PSID's top code), his first marriage or &quot;
+    &quot;not, his earnings 1–3 years after the wedding\n(ranked within decade), the age gap and wedding decade. Each step &quot;
+    &quot;moves one variable from the sample average to this couple, so the steps add up exactly. Whiskers: 95% intervals.&quot;
+)
+
+
+def main():
+    w = pd.read_csv(HERE / &quot;age_gap_divorce_waterfall.csv&quot;).set_index(&quot;step&quot;)
+    steps = [&quot;decade&quot;, &quot;age&quot;, &quot;degree&quot;, &quot;first&quot;, &quot;income&quot;, &quot;gap&quot;]
+    order = [&quot;start&quot;] + steps + [&quot;end&quot;, &quot;alt&quot;]
+    x = {k: i for i, k in enumerate(order)}
+    x[&quot;alt&quot;] += 0.35  # set the counterfactual apart
+
+    fig = plt.figure(figsize=(13, 7.6))
+    ax = fig.add_axes([0.055, 0.215, 0.92, 0.555])
+    end, alt, gap = w.loc[&quot;end&quot;], w.loc[&quot;alt&quot;], w.loc[&quot;gap&quot;]
+    fig.text(0.055, 0.945, f&quot;Grad at 25, never-married top earner at 35: about a {end.value * 100:.0f}% chance of &quot;
+             f&quot;divorce within 10 years&quot;, fontsize=19, fontweight=&quot;bold&quot;, ha=&quot;left&quot;)
+    fig.text(0.055, 0.88, f&quot;Steps from the average first marriage's 10-year divorce risk ({w.loc['start'].value * 100:.0f}%) &quot;
+             f&quot;to this couple's. The 10-year age gap adds about {gap.value * 100:.0f} point &quot;
+             f&quot;(95% interval {gap.lo * 100:+.0f} to {gap.hi * 100:+.0f}).\nWhat matters more is who he is: a top earner &quot;
+             f&quot;cuts the risk, and if he had been married before, the same couple's risk would be &quot;
+             f&quot;{alt.value * 100:.0f}%.&quot;, fontsize=11.5, color=INK2, ha=&quot;left&quot;, linespacing=1.4)
+
+    bw = 0.62
+    level = w.loc[&quot;start&quot;].value * 100
+    ax.bar(x[&quot;start&quot;], level, width=bw, color=pb.NAVY, zorder=2)
+    ax.text(x[&quot;start&quot;], level + 1, f&quot;{level:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=11, fontweight=&quot;bold&quot;, color=INK)
+    for k in steps:
+        v = w.loc[k].value * 100
+        new = level + v
+        col = pb.RED if k == &quot;gap&quot; else (pb.NAVY_RAMP[0] if v &lt; 0 else pb.GRAYS[0])
+        ax.bar(x[k], v, bottom=level, width=bw, color=col, zorder=2)
+        ax.plot([x[k] - 1 + bw / 2, x[k] - bw / 2], [level, level], color=MUTED, lw=0.8, zorder=1)
+        top = max(level, new)
+        ax.text(x[k], top + 1, f&quot;{v:+.1f}&quot;.replace(&quot;-&quot;, &quot;−&quot;), ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=10.5,
+                fontweight=&quot;bold&quot;, color=INK)
+        level = new
+    ax.plot([x[&quot;gap&quot;] + bw / 2, x[&quot;end&quot;] - bw / 2], [level, level], color=MUTED, lw=0.8, zorder=1)
+    for k, col in [(&quot;end&quot;, pb.NAVY), (&quot;alt&quot;, pb.GRAYS[1])]:
+        r = w.loc[k]
+        ax.bar(x[k], r.value * 100, width=bw, color=col, zorder=2)
+        ax.errorbar(x[k], r.value * 100, yerr=[[r.value * 100 - max(r.lo, 0) * 100], [(r.hi - r.value) * 100]],
+                    fmt=&quot;none&quot;, ecolor=MUTED, elinewidth=1, zorder=3)
+        ax.text(x[k] + bw / 2 + 0.05, r.value * 100, f&quot;{r.value * 100:.0f}%&quot;, ha=&quot;left&quot;, va=&quot;center&quot;, fontsize=12,
+                fontweight=&quot;bold&quot;, color=INK)
+    ax.axvline((x[&quot;end&quot;] + x[&quot;alt&quot;]) / 2, color=pb.GRID if hasattr(pb, &quot;GRID&quot;) else &quot;#e4e3df&quot;, lw=1, ls=(0, (2, 3)))
+    ax.set_xticks([x[k] for k in order])
+    ax.set_xticklabels([LABELS[k] for k in order], fontsize=10, linespacing=1.15)
+    ax.set_xlim(-0.6, x[&quot;alt&quot;] + 0.75)
+    ax.set_ylim(0, 50)
+    ax.set_yticks(range(0, 51, 10))
+    ax.set_yticklabels([f&quot;{v}%&quot; for v in range(0, 51, 10)])
+    ax.grid(axis=&quot;x&quot;, visible=False)
+    ax.set_ylabel(&quot;Divorced within 10 years&quot;, color=INK2)
 
     fig.text(0.055, 0.025, FOOTNOTE, fontsize=8.3, color=MUTED, ha=&quot;left&quot;, va=&quot;bottom&quot;, linespacing=1.45)
 
