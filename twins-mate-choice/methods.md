@@ -330,7 +330,7 @@ def panel_b(ax, b):
     ky = n - 0.15
     for x, kw, txt in [(-0.37, dict(s=60, color=pb.NAVY), "identical twins"),
                        (0.08, dict(s=60, color=pb.RED), "their partners"),
-                       (0.46, dict(s=34, facecolor="white", edgecolor=pb.GRAYS[0], lw=1.3), "fraternal twins' partners")]:
+                       (0.52, dict(s=34, facecolor="white", edgecolor=pb.GRAYS[0], lw=1.3), "fraternal twins' partners")]:
         ax.scatter(x, ky, clip_on=False, zorder=3, **kw)
         ax.text(x + 0.035, ky, txt, va="center", fontsize=9, color=INK2)
     ax.axvline(0, color=INK2, lw=0.6)
@@ -366,7 +366,7 @@ def panel_c(ax):
     for s in ax.spines.values():
         s.set_visible(False)
     ptitle(ax, "C", "Genes shape the chooser",
-           "% of differences between people due to genes")
+           "% of differences due to genes")
 
 
 def main():
