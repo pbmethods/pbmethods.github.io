@@ -1515,7 +1515,7 @@ def main():
     ax.errorbar(xs, g.adj_pct, yerr=half.where(g.code != 3, 0), fmt=&quot;none&quot;, ecolor=INK2, elinewidth=1, capsize=0)
     for x, v, h, s in zip(xs, g.adj_pct, half, g.share):
         ax.text(x, v + h + 0.8, f&quot;{v:.0f}%&quot;, ha=&quot;center&quot;, fontsize=12.5, fontweight=&quot;bold&quot;, color=INK)
-        ax.text(x, -3.6, f&quot;{s:.0f}%&quot; if s &gt;= 1.5 else f&quot;{s:.1f}%&quot;, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=9, color=MUTED)
+        ax.text(x, -6.2, f&quot;{s:.0f}% of adults&quot; if x == 0 else f&quot;{s:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=9, color=MUTED)
     ax.set_xticks(list(xs))
     ax.set_xticklabels(GSS_LAB, fontsize=10, color=INK)
     ax.tick_params(axis=&quot;x&quot;, pad=4)
@@ -1525,7 +1525,7 @@ def main():
     ax.set_title(&quot;A   Share \&quot;not too happy\&quot;, by how often they spend a social evening with\n&quot;
                  &quot;      friends, relatives or neighbours&quot;, fontsize=11.5, color=INK, loc=&quot;left&quot;, pad=12,
                  fontweight=&quot;bold&quot;, x=-0.07)
-    ax.annotate(&quot;Several evenings a month already\ngets nearly all of the benefit&quot;, xy=(2, 12.5), xytext=(2.6, 24),
+    ax.annotate(&quot;Several evenings a month already\ngets nearly all of the benefit&quot;, xy=(2, 14.2), xytext=(-0.3, 24),
                 fontsize=10, color=INK2, ha=&quot;left&quot;, arrowprops=dict(arrowstyle=&quot;-&quot;, color=MUTED, lw=0.8))
 
     # --- B: ATUS, life satisfaction by daily minutes with non-household people
@@ -1546,8 +1546,8 @@ def main():
     bx.set_title(&quot;B   Life satisfaction (0–10) vs days with no time with friends or family,\n&quot;
                  &quot;      by time spent with them that day&quot;, fontsize=11.5, color=INK, loc=&quot;left&quot;, pad=12,
                  fontweight=&quot;bold&quot;, x=-0.07)
-    bx.annotate(&quot;No point where more\nstarts to hurt&quot;, xy=(8, 0.38), xytext=(5.6, 0.45), fontsize=10, color=INK2,
-                ha=&quot;left&quot;, va=&quot;bottom&quot;, arrowprops=dict(arrowstyle=&quot;-&quot;, color=MUTED, lw=0.8))
+    bx.text(-0.2, 0.47, &quot;More keeps helping a little;\nno point where it starts to hurt&quot;, fontsize=10, color=INK2,
+            ha=&quot;left&quot;, va=&quot;top&quot;)
 
     fig.text(0.025, 0.93, &quot;The happiness cost of socializing too little is mostly the cost of isolation&quot;, fontsize=18,
              fontweight=&quot;bold&quot;, color=INK)

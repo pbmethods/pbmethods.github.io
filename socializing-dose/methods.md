@@ -489,7 +489,7 @@ def main():
     ax.errorbar(xs, g.adj_pct, yerr=half.where(g.code != 3, 0), fmt="none", ecolor=INK2, elinewidth=1, capsize=0)
     for x, v, h, s in zip(xs, g.adj_pct, half, g.share):
         ax.text(x, v + h + 0.8, f"{v:.0f}%", ha="center", fontsize=12.5, fontweight="bold", color=INK)
-        ax.text(x, -3.6, f"{s:.0f}%" if s >= 1.5 else f"{s:.1f}%", ha="center", va="top", fontsize=9, color=MUTED)
+        ax.text(x, -6.2, f"{s:.0f}% of adults" if x == 0 else f"{s:.0f}%", ha="center", va="top", fontsize=9, color=MUTED)
     ax.set_xticks(list(xs))
     ax.set_xticklabels(GSS_LAB, fontsize=10, color=INK)
     ax.tick_params(axis="x", pad=4)
@@ -499,7 +499,7 @@ def main():
     ax.set_title("A   Share \"not too happy\", by how often they spend a social evening with\n"
                  "      friends, relatives or neighbours", fontsize=11.5, color=INK, loc="left", pad=12,
                  fontweight="bold", x=-0.07)
-    ax.annotate("Several evenings a month already\ngets nearly all of the benefit", xy=(2, 12.5), xytext=(2.6, 24),
+    ax.annotate("Several evenings a month already\ngets nearly all of the benefit", xy=(2, 14.2), xytext=(-0.3, 24),
                 fontsize=10, color=INK2, ha="left", arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.8))
 
     # --- B: ATUS, life satisfaction by daily minutes with non-household people
@@ -520,8 +520,8 @@ def main():
     bx.set_title("B   Life satisfaction (0–10) vs days with no time with friends or family,\n"
                  "      by time spent with them that day", fontsize=11.5, color=INK, loc="left", pad=12,
                  fontweight="bold", x=-0.07)
-    bx.annotate("No point where more\nstarts to hurt", xy=(8, 0.38), xytext=(5.6, 0.45), fontsize=10, color=INK2,
-                ha="left", va="bottom", arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.8))
+    bx.text(-0.2, 0.47, "More keeps helping a little;\nno point where it starts to hurt", fontsize=10, color=INK2,
+            ha="left", va="top")
 
     fig.text(0.025, 0.93, "The happiness cost of socializing too little is mostly the cost of isolation", fontsize=18,
              fontweight="bold", color=INK)
