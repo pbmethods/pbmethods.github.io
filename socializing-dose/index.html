@@ -1,0 +1,1571 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How much socializing is enough? Isolation vs extra social time, GSS 1974-2024 and ATUS 2012-2021</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>How much socializing is enough? Isolation vs extra social time, GSS 1974-2024 and ATUS 2012-2021</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-02.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/socializing-dose/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>gss_social_freq.py</code></h3>
+<pre><code class="language-text">Frequency of social evenings vs happiness, GSS 1974-2024.
+
+Data: GSS cumulative file (gss7224_r2.dta). Items SOCREL / SOCFREND / SOCOMMUN / SOCBAR: &quot;How often do
+you spend a social evening with relatives / friends who live outside the neighborhood / someone who
+lives in your neighborhood / at a bar or tavern?&quot; 1 almost daily, 2 once or twice a week, 3 several
+times a month, 4 about once a month, 5 several times a year, 6 about once a year, 7 never.
+'any_social' takes the most frequent of relatives, friends and neighbours.
+Outcomes: HAPPY (very happy = 1 / not too happy = 1, linear probability models, percentage points).
+Controls: age (cubic), sex, race, marital status, degree, log real family income (REALINC), year
+fixed effects; a second spec adds self-rated health. Weight: WTSSALL (WTSSPS where WTSSALL missing).
+Reference category: &quot;several times a month&quot;. adj_pct = covariate-standardised % (everyone set to that
+frequency, averaged over the sample). Cross-sectional: reverse causation and confounding
+(extraversion, health, unemployment) are not removed.
+</code></pre>
+<h3><code>atus_social_dose.py</code></h3>
+<pre><code class="language-text">Dose-response of daily social time on well-being, ATUS Well-Being Module.
+
+Data: American Time Use Survey 2003-2024 (activity, who, respondent, roster, CPS files) joined to the
+ATUS Well-Being Module (2010, 2012, 2013, 2021). Each respondent keeps a 24-hour diary of one day.
+
+Exposures (minutes on the diary day):
+  socializing  activity codes 1201xx-1202xx (socializing &amp; communicating, attending/hosting social
+               events) plus 1601xx (phone calls)
+  with_nonhh   non-work minutes in the company of friends, non-household family, neighbours or
+               other non-household people (who codes 40, 51-54, 56-58)
+  with_anyone  non-work minutes with anyone (household members included); work = codes 05xxxx and
+               who codes 55, 59-62 are not counted as social
+Outcomes:
+  cantril      Cantril ladder 0-10 (2012, 2013, 2021 only)
+  net_affect   mean over the 3 randomly sampled diary episodes of happy minus mean(sad, stress), 0-6
+               scales (a day-level measure of how the day felt)
+Model: weighted OLS (module final weight WUFINLWGT), outcome ~ bins or a natural cubic spline of the
+exposure + age (spline), sex, spouse present, number of children, labour-force status, education,
+family income band, weekend/holiday diary day, year, work minutes. A second spec adds self-rated
+health. The peak of the spline is bootstrapped (200 resamples).
+Limitations: one diary day per person measures habitual social time with large noise (attenuates
+slopes, blurs the peak); cross-sectional, so reverse causation (happier people socialise more) and
+confounding (health, personality) are not removed.
+</code></pre>
+<h3><code>social_dose_chart.py</code></h3>
+<pre><code class="language-text">How much socializing is enough? Isolation, not a lack of extra socializing, carries the happiness gap.
+
+Run:  uv run --with pandas,statsmodels,patsy,matplotlib,pillow,fonttools python notebooks/socializing/social_dose_chart.py
+(after gss_social_freq.py and atus_social_dose.py, which write the two CSVs this reads)
+
+Panel A, GSS 1974-2024 (n = 39,908 adults): share saying they are &quot;not too happy&quot; (vs pretty/very happy), by how
+often they spend a social evening with relatives, friends or neighbours (the most frequent of the three). Linear
+probability model with age (cubic), sex, race, marital status, degree, log real family income and survey-year
+fixed effects, WTSSALL weights; bars are covariate-standardised percentages (everyone set to that frequency,
+averaged over the sample), whiskers 95% CIs (HC1) of the contrast with &quot;several times a month&quot;.
+Panel B, ATUS Well-Being Module 2012, 2013, 2021 (n = 27,640 adults with a Cantril ladder): difference in life
+satisfaction (0-10 ladder) by minutes on the diary day spent, outside work, with friends, non-household family,
+neighbours or other non-household people, relative to days with none. Weighted OLS (WUFINLWGT) with an age spline,
+sex, spouse present, number of children, labour-force status, education, family income band, weekend/holiday,
+year and work minutes; 95% CIs (HC1).
+Both are cross-sectional: happier and healthier people socialize more, so neither panel is causal, and one diary
+day is a noisy measure of a person's usual social time (which flattens panel B).
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/:
+  social_dose.png
+</code></pre>
+<h2>Results</h2>
+<h3><code>gss_social_freq.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>x</th>
+<th>spec</th>
+<th>y</th>
+<th>level</th>
+<th>code</th>
+<th>coef</th>
+<th>lo</th>
+<th>hi</th>
+<th>share</th>
+<th>adj_pct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>any_social</td>
+<td>base</td>
+<td>very</td>
+<td>almost daily</td>
+<td>1</td>
+<td>4.225</td>
+<td>2.453</td>
+<td>5.997</td>
+<td>16.099</td>
+<td>34.433</td>
+</tr>
+<tr>
+<td>any_social</td>
+<td>base</td>
+<td>very</td>
+<td>monthly</td>
+<td>4</td>
+<td>-3.114</td>
+<td>-4.877</td>
+<td>-1.350</td>
+<td>13.385</td>
+<td>27.095</td>
+</tr>
+<tr>
+<td>any_social</td>
+<td>base</td>
+<td>very</td>
+<td>never</td>
+<td>7</td>
+<td>-3.390</td>
+<td>-8.137</td>
+<td>1.357</td>
+<td>1.043</td>
+<td>26.819</td>
+</tr>
+<tr>
+<td>any_social</td>
+<td>base</td>
+<td>nottoo</td>
+<td>several/month</td>
+<td>3</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>21.598</td>
+<td>11.112</td>
+</tr>
+<tr>
+<td>any_social</td>
+<td>base</td>
+<td>nottoo</td>
+<td>yearly</td>
+<td>6</td>
+<td>10.813</td>
+<td>7.061</td>
+<td>14.565</td>
+<td>1.646</td>
+<td>21.925</td>
+</tr>
+<tr>
+<td>any_social</td>
+<td>+health</td>
+<td>very</td>
+<td>1-2x/week</td>
+<td>2</td>
+<td>2.624</td>
+<td>0.946</td>
+<td>4.302</td>
+<td>37.320</td>
+<td>32.452</td>
+</tr>
+<tr>
+<td>any_social</td>
+<td>+health</td>
+<td>very</td>
+<td>several/year</td>
+<td>5</td>
+<td>-5.665</td>
+<td>-8.117</td>
+<td>-3.213</td>
+<td>8.399</td>
+<td>24.163</td>
+</tr>
+<tr>
+<td>any_social</td>
+<td>+health</td>
+<td>nottoo</td>
+<td>almost daily</td>
+<td>1</td>
+<td>-1.335</td>
+<td>-3.083</td>
+<td>0.414</td>
+<td>15.746</td>
+<td>10.867</td>
+</tr>
+<tr>
+<td>any_social</td>
+<td>+health</td>
+<td>nottoo</td>
+<td>monthly</td>
+<td>4</td>
+<td>1.024</td>
+<td>-0.475</td>
+<td>2.524</td>
+<td>13.717</td>
+<td>13.226</td>
+</tr>
+<tr>
+<td>any_social</td>
+<td>+health</td>
+<td>nottoo</td>
+<td>never</td>
+<td>7</td>
+<td>14.046</td>
+<td>8.056</td>
+<td>20.037</td>
+<td>1.079</td>
+<td>26.248</td>
+</tr>
+<tr>
+<td>socfrend</td>
+<td>base</td>
+<td>very</td>
+<td>several/month</td>
+<td>3</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>20.057</td>
+<td>32.956</td>
+</tr>
+<tr>
+<td>socfrend</td>
+<td>base</td>
+<td>very</td>
+<td>yearly</td>
+<td>6</td>
+<td>-6.041</td>
+<td>-8.183</td>
+<td>-3.899</td>
+<td>7.823</td>
+<td>26.915</td>
+</tr>
+<tr>
+<td>socfrend</td>
+<td>base</td>
+<td>nottoo</td>
+<td>1-2x/week</td>
+<td>2</td>
+<td>0.616</td>
+<td>-0.545</td>
+<td>1.776</td>
+<td>17.711</td>
+<td>10.388</td>
+</tr>
+<tr>
+<td>socfrend</td>
+<td>base</td>
+<td>nottoo</td>
+<td>several/year</td>
+<td>5</td>
+<td>2.497</td>
+<td>1.386</td>
+<td>3.608</td>
+<td>19.731</td>
+<td>12.269</td>
+</tr>
+<tr>
+<td>socfrend</td>
+<td>+health</td>
+<td>very</td>
+<td>almost daily</td>
+<td>1</td>
+<td>-0.476</td>
+<td>-4.152</td>
+<td>3.200</td>
+<td>3.323</td>
+<td>32.165</td>
+</tr>
+<tr>
+<td>socfrend</td>
+<td>+health</td>
+<td>very</td>
+<td>monthly</td>
+<td>4</td>
+<td>-2.086</td>
+<td>-4.011</td>
+<td>-0.161</td>
+<td>22.056</td>
+<td>30.555</td>
+</tr>
+<tr>
+<td>socfrend</td>
+<td>+health</td>
+<td>very</td>
+<td>never</td>
+<td>7</td>
+<td>-4.330</td>
+<td>-6.788</td>
+<td>-1.872</td>
+<td>9.219</td>
+<td>28.311</td>
+</tr>
+<tr>
+<td>socfrend</td>
+<td>+health</td>
+<td>nottoo</td>
+<td>several/month</td>
+<td>3</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>20.029</td>
+<td>10.940</td>
+</tr>
+<tr>
+<td>socfrend</td>
+<td>+health</td>
+<td>nottoo</td>
+<td>yearly</td>
+<td>6</td>
+<td>3.125</td>
+<td>1.148</td>
+<td>5.102</td>
+<td>8.011</td>
+<td>14.065</td>
+</tr>
+<tr>
+<td>socrel</td>
+<td>base</td>
+<td>very</td>
+<td>1-2x/week</td>
+<td>2</td>
+<td>1.749</td>
+<td>0.166</td>
+<td>3.333</td>
+<td>25.529</td>
+<td>33.800</td>
+</tr>
+<tr>
+<td>socrel</td>
+<td>base</td>
+<td>very</td>
+<td>several/year</td>
+<td>5</td>
+<td>-4.219</td>
+<td>-5.885</td>
+<td>-2.552</td>
+<td>18.217</td>
+<td>27.832</td>
+</tr>
+<tr>
+<td>socrel</td>
+<td>base</td>
+<td>nottoo</td>
+<td>almost daily</td>
+<td>1</td>
+<td>0.151</td>
+<td>-1.370</td>
+<td>1.672</td>
+<td>10.453</td>
+<td>10.348</td>
+</tr>
+<tr>
+<td>socrel</td>
+<td>base</td>
+<td>nottoo</td>
+<td>monthly</td>
+<td>4</td>
+<td>1.430</td>
+<td>0.285</td>
+<td>2.575</td>
+<td>16.624</td>
+<td>11.626</td>
+</tr>
+<tr>
+<td>socrel</td>
+<td>base</td>
+<td>nottoo</td>
+<td>never</td>
+<td>7</td>
+<td>11.279</td>
+<td>8.932</td>
+<td>13.626</td>
+<td>3.740</td>
+<td>21.475</td>
+</tr>
+<tr>
+<td>socrel</td>
+<td>+health</td>
+<td>very</td>
+<td>several/month</td>
+<td>3</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>18.440</td>
+<td>31.531</td>
+</tr>
+<tr>
+<td>socrel</td>
+<td>+health</td>
+<td>very</td>
+<td>yearly</td>
+<td>6</td>
+<td>-7.749</td>
+<td>-10.286</td>
+<td>-5.213</td>
+<td>7.193</td>
+<td>23.782</td>
+</tr>
+<tr>
+<td>socrel</td>
+<td>+health</td>
+<td>nottoo</td>
+<td>1-2x/week</td>
+<td>2</td>
+<td>-0.914</td>
+<td>-2.193</td>
+<td>0.364</td>
+<td>25.109</td>
+<td>10.259</td>
+</tr>
+<tr>
+<td>socrel</td>
+<td>+health</td>
+<td>nottoo</td>
+<td>several/year</td>
+<td>5</td>
+<td>1.956</td>
+<td>0.476</td>
+<td>3.437</td>
+<td>18.622</td>
+<td>13.130</td>
+</tr>
+<tr>
+<td>socommun</td>
+<td>base</td>
+<td>very</td>
+<td>almost daily</td>
+<td>1</td>
+<td>2.137</td>
+<td>-0.604</td>
+<td>4.879</td>
+<td>4.922</td>
+<td>34.980</td>
+</tr>
+<tr>
+<td>socommun</td>
+<td>base</td>
+<td>very</td>
+<td>monthly</td>
+<td>4</td>
+<td>-0.199</td>
+<td>-2.265</td>
+<td>1.866</td>
+<td>14.787</td>
+<td>32.643</td>
+</tr>
+<tr>
+<td>socommun</td>
+<td>base</td>
+<td>very</td>
+<td>never</td>
+<td>7</td>
+<td>-4.588</td>
+<td>-6.404</td>
+<td>-2.771</td>
+<td>28.796</td>
+<td>28.255</td>
+</tr>
+<tr>
+<td>socommun</td>
+<td>base</td>
+<td>nottoo</td>
+<td>several/month</td>
+<td>3</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>11.450</td>
+<td>9.690</td>
+</tr>
+<tr>
+<td>socommun</td>
+<td>base</td>
+<td>nottoo</td>
+<td>yearly</td>
+<td>6</td>
+<td>2.086</td>
+<td>0.639</td>
+<td>3.534</td>
+<td>10.147</td>
+<td>11.776</td>
+</tr>
+<tr>
+<td>socommun</td>
+<td>+health</td>
+<td>very</td>
+<td>1-2x/week</td>
+<td>2</td>
+<td>1.322</td>
+<td>-1.120</td>
+<td>3.763</td>
+<td>15.886</td>
+<td>33.560</td>
+</tr>
+<tr>
+<td>socommun</td>
+<td>+health</td>
+<td>very</td>
+<td>several/year</td>
+<td>5</td>
+<td>-2.854</td>
+<td>-5.428</td>
+<td>-0.280</td>
+<td>13.822</td>
+<td>29.384</td>
+</tr>
+<tr>
+<td>socommun</td>
+<td>+health</td>
+<td>nottoo</td>
+<td>almost daily</td>
+<td>1</td>
+<td>2.036</td>
+<td>-0.611</td>
+<td>4.682</td>
+<td>4.795</td>
+<td>12.250</td>
+</tr>
+<tr>
+<td>socommun</td>
+<td>+health</td>
+<td>nottoo</td>
+<td>monthly</td>
+<td>4</td>
+<td>1.171</td>
+<td>-0.402</td>
+<td>2.744</td>
+<td>14.772</td>
+<td>11.385</td>
+</tr>
+<tr>
+<td>socommun</td>
+<td>+health</td>
+<td>nottoo</td>
+<td>never</td>
+<td>7</td>
+<td>4.286</td>
+<td>2.778</td>
+<td>5.795</td>
+<td>28.871</td>
+<td>14.500</td>
+</tr>
+<tr>
+<td>socbar</td>
+<td>base</td>
+<td>very</td>
+<td>several/month</td>
+<td>3</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>7.571</td>
+<td>29.904</td>
+</tr>
+<tr>
+<td>socbar</td>
+<td>base</td>
+<td>very</td>
+<td>yearly</td>
+<td>6</td>
+<td>-2.810</td>
+<td>-5.122</td>
+<td>-0.498</td>
+<td>12.709</td>
+<td>27.094</td>
+</tr>
+<tr>
+<td>socbar</td>
+<td>base</td>
+<td>nottoo</td>
+<td>1-2x/week</td>
+<td>2</td>
+<td>0.210</td>
+<td>-1.677</td>
+<td>2.096</td>
+<td>7.279</td>
+<td>11.157</td>
+</tr>
+<tr>
+<td>socbar</td>
+<td>base</td>
+<td>nottoo</td>
+<td>several/year</td>
+<td>5</td>
+<td>0.397</td>
+<td>-1.289</td>
+<td>2.082</td>
+<td>13.385</td>
+<td>11.343</td>
+</tr>
+<tr>
+<td>socbar</td>
+<td>+health</td>
+<td>very</td>
+<td>almost daily</td>
+<td>1</td>
+<td>2.472</td>
+<td>-3.330</td>
+<td>8.274</td>
+<td>1.142</td>
+<td>31.430</td>
+</tr>
+<tr>
+<td>socbar</td>
+<td>+health</td>
+<td>very</td>
+<td>monthly</td>
+<td>4</td>
+<td>0.509</td>
+<td>-2.379</td>
+<td>3.398</td>
+<td>10.934</td>
+<td>29.467</td>
+</tr>
+<tr>
+<td>socbar</td>
+<td>+health</td>
+<td>very</td>
+<td>never</td>
+<td>7</td>
+<td>4.495</td>
+<td>2.011</td>
+<td>6.979</td>
+<td>46.756</td>
+<td>33.453</td>
+</tr>
+<tr>
+<td>socbar</td>
+<td>+health</td>
+<td>nottoo</td>
+<td>several/month</td>
+<td>3</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>7.461</td>
+<td>12.786</td>
+</tr>
+<tr>
+<td>socbar</td>
+<td>+health</td>
+<td>nottoo</td>
+<td>yearly</td>
+<td>6</td>
+<td>-0.000</td>
+<td>-2.294</td>
+<td>2.294</td>
+<td>12.709</td>
+<td>12.786</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 3th row of 140 shown; full file: <a href="gss_social_freq.csv">gss_social_freq.csv</a>.</em></p>
+<h3><code>atus_social_dose_bins.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>y</th>
+<th>x</th>
+<th>spec</th>
+<th>bin</th>
+<th>coef</th>
+<th>lo</th>
+<th>hi</th>
+<th>n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cantril</td>
+<td>socializing</td>
+<td>base</td>
+<td>0</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>15899</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>socializing</td>
+<td>base</td>
+<td>31-60</td>
+<td>-0.006</td>
+<td>-0.123</td>
+<td>0.111</td>
+<td>2326</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>socializing</td>
+<td>base</td>
+<td>121-180</td>
+<td>0.155</td>
+<td>0.022</td>
+<td>0.289</td>
+<td>1555</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>socializing</td>
+<td>base</td>
+<td>241-360</td>
+<td>0.116</td>
+<td>-0.089</td>
+<td>0.321</td>
+<td>940</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>socializing</td>
+<td>base</td>
+<td>480+</td>
+<td>0.270</td>
+<td>-0.136</td>
+<td>0.676</td>
+<td>210</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>socializing</td>
+<td>+health</td>
+<td>1-30</td>
+<td>0.009</td>
+<td>-0.088</td>
+<td>0.105</td>
+<td>2796</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>socializing</td>
+<td>+health</td>
+<td>61-120</td>
+<td>0.040</td>
+<td>-0.056</td>
+<td>0.136</td>
+<td>2597</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>socializing</td>
+<td>+health</td>
+<td>181-240</td>
+<td>0.191</td>
+<td>0.017</td>
+<td>0.366</td>
+<td>956</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>socializing</td>
+<td>+health</td>
+<td>361-480</td>
+<td>-0.035</td>
+<td>-0.282</td>
+<td>0.212</td>
+<td>361</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_nonhh</td>
+<td>base</td>
+<td>0</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>13375</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_nonhh</td>
+<td>base</td>
+<td>31-60</td>
+<td>-0.021</td>
+<td>-0.176</td>
+<td>0.135</td>
+<td>1274</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_nonhh</td>
+<td>base</td>
+<td>121-180</td>
+<td>0.154</td>
+<td>0.028</td>
+<td>0.280</td>
+<td>1781</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_nonhh</td>
+<td>base</td>
+<td>241-360</td>
+<td>0.156</td>
+<td>0.031</td>
+<td>0.281</td>
+<td>2394</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_nonhh</td>
+<td>base</td>
+<td>480+</td>
+<td>0.268</td>
+<td>0.144</td>
+<td>0.392</td>
+<td>2371</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_nonhh</td>
+<td>+health</td>
+<td>1-30</td>
+<td>-0.059</td>
+<td>-0.200</td>
+<td>0.082</td>
+<td>1157</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_nonhh</td>
+<td>+health</td>
+<td>61-120</td>
+<td>0.050</td>
+<td>-0.055</td>
+<td>0.154</td>
+<td>2134</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_nonhh</td>
+<td>+health</td>
+<td>181-240</td>
+<td>-0.017</td>
+<td>-0.151</td>
+<td>0.117</td>
+<td>1632</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_nonhh</td>
+<td>+health</td>
+<td>361-480</td>
+<td>0.219</td>
+<td>0.089</td>
+<td>0.349</td>
+<td>1522</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_anyone</td>
+<td>base</td>
+<td>0</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>4112</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_anyone</td>
+<td>base</td>
+<td>31-60</td>
+<td>-0.131</td>
+<td>-0.335</td>
+<td>0.072</td>
+<td>785</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_anyone</td>
+<td>base</td>
+<td>121-180</td>
+<td>0.062</td>
+<td>-0.083</td>
+<td>0.206</td>
+<td>1778</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_anyone</td>
+<td>base</td>
+<td>241-360</td>
+<td>0.122</td>
+<td>-0.004</td>
+<td>0.249</td>
+<td>3846</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_anyone</td>
+<td>base</td>
+<td>480+</td>
+<td>0.305</td>
+<td>0.177</td>
+<td>0.433</td>
+<td>9877</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_anyone</td>
+<td>+health</td>
+<td>1-30</td>
+<td>-0.181</td>
+<td>-0.383</td>
+<td>0.020</td>
+<td>679</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_anyone</td>
+<td>+health</td>
+<td>61-120</td>
+<td>0.039</td>
+<td>-0.108</td>
+<td>0.185</td>
+<td>1592</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_anyone</td>
+<td>+health</td>
+<td>181-240</td>
+<td>0.018</td>
+<td>-0.119</td>
+<td>0.156</td>
+<td>1992</td>
+</tr>
+<tr>
+<td>cantril</td>
+<td>with_anyone</td>
+<td>+health</td>
+<td>361-480</td>
+<td>0.066</td>
+<td>-0.071</td>
+<td>0.203</td>
+<td>2979</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>socializing</td>
+<td>base</td>
+<td>0</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>22707</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>socializing</td>
+<td>base</td>
+<td>31-60</td>
+<td>0.071</td>
+<td>-0.031</td>
+<td>0.173</td>
+<td>3335</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>socializing</td>
+<td>base</td>
+<td>121-180</td>
+<td>0.239</td>
+<td>0.121</td>
+<td>0.356</td>
+<td>2217</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>socializing</td>
+<td>base</td>
+<td>241-360</td>
+<td>0.301</td>
+<td>0.134</td>
+<td>0.467</td>
+<td>1362</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>socializing</td>
+<td>base</td>
+<td>480+</td>
+<td>0.560</td>
+<td>0.243</td>
+<td>0.878</td>
+<td>300</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>socializing</td>
+<td>+health</td>
+<td>1-30</td>
+<td>-0.050</td>
+<td>-0.139</td>
+<td>0.039</td>
+<td>4229</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>socializing</td>
+<td>+health</td>
+<td>61-120</td>
+<td>0.091</td>
+<td>0.001</td>
+<td>0.181</td>
+<td>3789</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>socializing</td>
+<td>+health</td>
+<td>181-240</td>
+<td>0.058</td>
+<td>-0.099</td>
+<td>0.216</td>
+<td>1344</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>socializing</td>
+<td>+health</td>
+<td>361-480</td>
+<td>0.212</td>
+<td>-0.024</td>
+<td>0.447</td>
+<td>534</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_nonhh</td>
+<td>base</td>
+<td>0</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>18711</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_nonhh</td>
+<td>base</td>
+<td>31-60</td>
+<td>-0.024</td>
+<td>-0.151</td>
+<td>0.104</td>
+<td>1873</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_nonhh</td>
+<td>base</td>
+<td>121-180</td>
+<td>0.164</td>
+<td>0.055</td>
+<td>0.273</td>
+<td>2663</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_nonhh</td>
+<td>base</td>
+<td>241-360</td>
+<td>0.302</td>
+<td>0.203</td>
+<td>0.401</td>
+<td>3540</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_nonhh</td>
+<td>base</td>
+<td>480+</td>
+<td>0.586</td>
+<td>0.488</td>
+<td>0.683</td>
+<td>3602</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_nonhh</td>
+<td>+health</td>
+<td>1-30</td>
+<td>-0.134</td>
+<td>-0.276</td>
+<td>0.008</td>
+<td>1751</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_nonhh</td>
+<td>+health</td>
+<td>61-120</td>
+<td>0.094</td>
+<td>-0.003</td>
+<td>0.190</td>
+<td>3117</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_nonhh</td>
+<td>+health</td>
+<td>181-240</td>
+<td>0.135</td>
+<td>0.026</td>
+<td>0.245</td>
+<td>2322</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_nonhh</td>
+<td>+health</td>
+<td>361-480</td>
+<td>0.336</td>
+<td>0.213</td>
+<td>0.458</td>
+<td>2238</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_anyone</td>
+<td>base</td>
+<td>0</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>5680</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_anyone</td>
+<td>base</td>
+<td>31-60</td>
+<td>0.026</td>
+<td>-0.165</td>
+<td>0.216</td>
+<td>1085</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_anyone</td>
+<td>base</td>
+<td>121-180</td>
+<td>0.405</td>
+<td>0.272</td>
+<td>0.537</td>
+<td>2506</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_anyone</td>
+<td>base</td>
+<td>241-360</td>
+<td>0.580</td>
+<td>0.467</td>
+<td>0.693</td>
+<td>5645</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_anyone</td>
+<td>base</td>
+<td>480+</td>
+<td>0.857</td>
+<td>0.741</td>
+<td>0.973</td>
+<td>14470</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_anyone</td>
+<td>+health</td>
+<td>1-30</td>
+<td>0.231</td>
+<td>0.048</td>
+<td>0.414</td>
+<td>1014</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_anyone</td>
+<td>+health</td>
+<td>61-120</td>
+<td>0.318</td>
+<td>0.181</td>
+<td>0.455</td>
+<td>2268</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_anyone</td>
+<td>+health</td>
+<td>181-240</td>
+<td>0.448</td>
+<td>0.322</td>
+<td>0.574</td>
+<td>2834</td>
+</tr>
+<tr>
+<td>net_affect</td>
+<td>with_anyone</td>
+<td>+health</td>
+<td>361-480</td>
+<td>0.562</td>
+<td>0.440</td>
+<td>0.684</td>
+<td>4315</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 2th row of 108 shown; full file: <a href="atus_social_dose_bins.csv">atus_social_dose_bins.csv</a>.</em></p>
+<h2>Notes and caveats</h2>
+<h1>Caveats: how much socializing is enough?</h1>
+<ul>
+<li><strong>Correlational.</strong> Both datasets are cross-sectional. Happier, healthier and more extraverted people socialize
+  more, and depression or illness cuts social life, so the gaps are not the causal effect of socializing. Adding
+  self-rated health as a control barely changes either panel.</li>
+<li><strong>Panel A (GSS) frequencies are self-reported</strong> on a 7-point scale ("almost every day" to "never") about social
+  <em>evenings</em>, not total social time. Only about 2.6% of adults are in the yearly/never groups, so those
+  estimates are the least precise. "Never" is noisy enough that its "very happy" share is not lower than "yearly".</li>
+<li><strong>Panel B (ATUS) uses one diary day per person.</strong> A single day is a noisy measure of someone's usual social life,
+  which flattens the curve and blurs any peak. Social time counts non-work activities with friends, non-household
+  family, neighbours and other non-household people. Time with a spouse or children at home is excluded.</li>
+<li><strong>Mood vs life satisfaction.</strong> Same-day mood (happy minus sad/stressed in three random moments) rises much more
+  steeply with social time than the life-satisfaction ladder does, but part of that is mechanical because social
+  moments themselves get rated happier. Restricted to non-social moments, the mood gain is small and appears
+  only after about 4 hours.</li>
+<li><strong>Averages.</strong> Introverts and extraverts may have different curves. These data do not test personality.</li>
+<li><strong>Literature agrees on shape, not a number.</strong> Ren, Stavrova &amp; Loh (2022, JPSP; six studies, n = 161,836) find
+  diminishing returns, not an inverted U. Gallup (Rath &amp; Harter) puts the good-day benchmark near six hours a
+  day, but counts work, phone and email.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>gss_social_freq.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Frequency of social evenings vs happiness, GSS 1974-2024.
+
+Data: GSS cumulative file (gss7224_r2.dta). Items SOCREL / SOCFREND / SOCOMMUN / SOCBAR: &quot;How often do
+you spend a social evening with relatives / friends who live outside the neighborhood / someone who
+lives in your neighborhood / at a bar or tavern?&quot; 1 almost daily, 2 once or twice a week, 3 several
+times a month, 4 about once a month, 5 several times a year, 6 about once a year, 7 never.
+'any_social' takes the most frequent of relatives, friends and neighbours.
+Outcomes: HAPPY (very happy = 1 / not too happy = 1, linear probability models, percentage points).
+Controls: age (cubic), sex, race, marital status, degree, log real family income (REALINC), year
+fixed effects; a second spec adds self-rated health. Weight: WTSSALL (WTSSPS where WTSSALL missing).
+Reference category: &quot;several times a month&quot;. adj_pct = covariate-standardised % (everyone set to that
+frequency, averaged over the sample). Cross-sectional: reverse causation and confounding
+(extraversion, health, unemployment) are not removed.
+&quot;&quot;&quot;
+import numpy as np, pandas as pd, statsmodels.formula.api as smf
+from pathlib import Path
+
+D = Path(__file__).resolve().parents[1] / &quot;us_public_data&quot;
+cols = [&quot;year&quot;, &quot;socrel&quot;, &quot;socfrend&quot;, &quot;socommun&quot;, &quot;socbar&quot;, &quot;happy&quot;, &quot;age&quot;, &quot;sex&quot;, &quot;race&quot;, &quot;marital&quot;,
+        &quot;degree&quot;, &quot;realinc&quot;, &quot;health&quot;, &quot;wtssall&quot;, &quot;wtssps&quot;]
+g = pd.read_stata(D/&quot;gss7224_r2.dta&quot;, columns=cols, convert_categoricals=False)
+for c in cols:
+    g[c] = pd.to_numeric(g[c], errors=&quot;coerce&quot;)
+g = g[g.happy.between(1, 3)]
+for c in [&quot;socrel&quot;, &quot;socfrend&quot;, &quot;socommun&quot;, &quot;socbar&quot;]:
+    g[c] = g[c].where(g[c].between(1, 7))
+g[&quot;any_social&quot;] = g[[&quot;socrel&quot;, &quot;socfrend&quot;, &quot;socommun&quot;]].min(axis=1, skipna=False)
+g[&quot;very&quot;] = (g.happy == 1) * 100.0
+g[&quot;nottoo&quot;] = (g.happy == 3) * 100.0
+g[&quot;linc&quot;] = np.log(g.realinc.clip(lower=1000))
+g[&quot;w&quot;] = g.wtssall.fillna(g.wtssps)
+g[&quot;w&quot;] = g.w / g.w.mean()
+LAB = {1: &quot;almost daily&quot;, 2: &quot;1-2x/week&quot;, 3: &quot;several/month&quot;, 4: &quot;monthly&quot;, 5: &quot;several/year&quot;,
+       6: &quot;yearly&quot;, 7: &quot;never&quot;}
+CTRL = &quot;age + I(age**2) + I(age**3) + C(sex) + C(race) + C(marital) + C(degree) + linc + C(year)&quot;
+
+out = []
+for x in [&quot;any_social&quot;, &quot;socfrend&quot;, &quot;socrel&quot;, &quot;socommun&quot;, &quot;socbar&quot;]:
+    for spec, extra in [(&quot;base&quot;, &quot;&quot;), (&quot;+health&quot;, &quot; + C(health)&quot;)]:
+        d = g.dropna(subset=[x, &quot;age&quot;, &quot;sex&quot;, &quot;race&quot;, &quot;marital&quot;, &quot;degree&quot;, &quot;linc&quot;, &quot;w&quot;] +
+                     ([&quot;health&quot;] if extra else []))
+        d = d.assign(**{x: d[x].astype(int)})
+        if extra:
+            d = d[d.health.between(1, 4)]
+        print(f&quot;\n== {x} [{spec}] n={len(d)}&quot;)
+        for y in [&quot;very&quot;, &quot;nottoo&quot;]:
+            m = smf.wls(f&quot;{y} ~ C({x}, Treatment(3)) + {CTRL}{extra}&quot;, d, weights=d.w).fit(cov_type=&quot;HC1&quot;)
+            for k in range(1, 8):
+                t = f&quot;C({x}, Treatment(3))[T.{k}]&quot;
+                c, lo, hi = (0, 0, 0) if k == 3 else (m.params[t], *m.conf_int().loc[t])
+                share = np.average(d[x] == k, weights=d.w) * 100
+                adj = np.average(m.predict(d.assign(**{x: k})), weights=d.w)  # everyone set to level k
+                out.append(dict(x=x, spec=spec, y=y, level=LAB[k], code=k, coef=c, lo=lo, hi=hi, share=share,
+                                adj_pct=adj))
+        t = pd.DataFrame([r for r in out if r[&quot;x&quot;] == x and r[&quot;spec&quot;] == spec])
+        print(t.pivot_table(index=&quot;level&quot;, columns=&quot;y&quot;, values=&quot;coef&quot;, sort=False)
+              .join(t.drop_duplicates(&quot;level&quot;).set_index(&quot;level&quot;)[[&quot;share&quot;]]).round(1).to_string())
+pd.DataFrame(out).to_csv(Path(__file__).resolve().parent/&quot;gss_social_freq.csv&quot;, index=False)
+</code></pre>
+<h3><code>atus_social_dose.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Dose-response of daily social time on well-being, ATUS Well-Being Module.
+
+Data: American Time Use Survey 2003-2024 (activity, who, respondent, roster, CPS files) joined to the
+ATUS Well-Being Module (2010, 2012, 2013, 2021). Each respondent keeps a 24-hour diary of one day.
+
+Exposures (minutes on the diary day):
+  socializing  activity codes 1201xx-1202xx (socializing &amp; communicating, attending/hosting social
+               events) plus 1601xx (phone calls)
+  with_nonhh   non-work minutes in the company of friends, non-household family, neighbours or
+               other non-household people (who codes 40, 51-54, 56-58)
+  with_anyone  non-work minutes with anyone (household members included); work = codes 05xxxx and
+               who codes 55, 59-62 are not counted as social
+Outcomes:
+  cantril      Cantril ladder 0-10 (2012, 2013, 2021 only)
+  net_affect   mean over the 3 randomly sampled diary episodes of happy minus mean(sad, stress), 0-6
+               scales (a day-level measure of how the day felt)
+Model: weighted OLS (module final weight WUFINLWGT), outcome ~ bins or a natural cubic spline of the
+exposure + age (spline), sex, spouse present, number of children, labour-force status, education,
+family income band, weekend/holiday diary day, year, work minutes. A second spec adds self-rated
+health. The peak of the spline is bootstrapped (200 resamples).
+Limitations: one diary day per person measures habitual social time with large noise (attenuates
+slopes, blurs the peak); cross-sectional, so reverse causation (happier people socialise more) and
+confounding (health, personality) are not removed.
+&quot;&quot;&quot;
+import numpy as np, pandas as pd, statsmodels.formula.api as smf
+from pathlib import Path
+
+D = Path(__file__).resolve().parents[1] / &quot;us_public_data&quot;
+OUT = Path(__file__).resolve().parent
+
+wb = pd.concat([pd.read_csv(D/&quot;atus_wb/wbresp_1013/wbresp_1013.dat&quot;),
+                pd.read_csv(D/&quot;atus_wb/wbresp-2021/wbresp_2021.dat&quot;)])
+ids = set(wb.TUCASEID)
+wa = pd.concat([pd.read_csv(D/&quot;atus_wb/wbact_1013/wbact_1013.dat&quot;),
+                pd.read_csv(D/&quot;atus_wb/wbact-2021/wbact_2021.dat&quot;)])
+
+act = pd.read_csv(D/&quot;atus_0324/atusact-0324/atusact_0324.dat&quot;,
+                  usecols=[&quot;TUCASEID&quot;, &quot;TUACTIVITY_N&quot;, &quot;TUACTDUR24&quot;, &quot;TRCODEP&quot;])
+act = act[act.TUCASEID.isin(ids)]
+who = pd.read_csv(D/&quot;atus_0324/atuswho-0324/atuswho_0324.dat&quot;)
+who = who[who.TUCASEID.isin(ids)]
+resp = pd.read_csv(D/&quot;atus_0324/atusresp-0324/atusresp_0324.dat&quot;,
+                   usecols=[&quot;TUCASEID&quot;, &quot;TUYEAR&quot;, &quot;TUDIARYDAY&quot;, &quot;TRCHILDNUM&quot;, &quot;TRSPPRES&quot;, &quot;TELFS&quot;, &quot;TRHOLIDAY&quot;])
+rost = pd.read_csv(D/&quot;atus_0324/atusrost-0324/atusrost_0324.dat&quot;, usecols=[&quot;TUCASEID&quot;, &quot;TULINENO&quot;, &quot;TEAGE&quot;, &quot;TESEX&quot;])
+rost = rost[rost.TULINENO == 1].drop(columns=&quot;TULINENO&quot;)
+cps = pd.read_csv(D/&quot;atus_0324/atuscps-0324/atuscps_0324.dat&quot;, usecols=[&quot;TUCASEID&quot;, &quot;TULINENO&quot;, &quot;HEFAMINC&quot;, &quot;PEEDUCA&quot;])
+cps = cps[cps.TULINENO == 1].drop(columns=&quot;TULINENO&quot;)
+
+code = act.TRCODEP
+act[&quot;work&quot;] = (code // 10000 == 5)
+act[&quot;soc&quot;] = code.between(120100, 120299) | (code // 100 == 1601)
+w = who.assign(nonhh=who.TUWHO_CODE.isin([40, 51, 52, 53, 54, 56, 57, 58]),
+               anyone=who.TUWHO_CODE.isin(list(range(20, 31)) + [40, 51, 52, 53, 54, 56, 57, 58]))
+w = w.groupby([&quot;TUCASEID&quot;, &quot;TUACTIVITY_N&quot;])[[&quot;nonhh&quot;, &quot;anyone&quot;]].any().reset_index()
+act = act.merge(w, on=[&quot;TUCASEID&quot;, &quot;TUACTIVITY_N&quot;], how=&quot;left&quot;).fillna({&quot;nonhh&quot;: False, &quot;anyone&quot;: False})
+dur = act.TUACTDUR24
+day = pd.DataFrame({
+    &quot;TUCASEID&quot;: act.TUCASEID,
+    &quot;socializing&quot;: dur * act.soc,
+    &quot;with_nonhh&quot;: dur * (act.nonhh &amp; ~act.work),
+    &quot;with_anyone&quot;: dur * (act.anyone &amp; ~act.work),
+    &quot;work_min&quot;: dur * act.work,
+}).groupby(&quot;TUCASEID&quot;).sum().reset_index()
+
+wa = wa[(wa.WUHAPPY &gt;= 0) &amp; (wa.WUSAD &gt;= 0) &amp; (wa.WUSTRESS &gt;= 0)]
+wa[&quot;net&quot;] = wa.WUHAPPY - (wa.WUSAD + wa.WUSTRESS) / 2
+aff = wa.groupby(&quot;TUCASEID&quot;).agg(net_affect=(&quot;net&quot;, &quot;mean&quot;), happy=(&quot;WUHAPPY&quot;, &quot;mean&quot;)).reset_index()
+
+df = (wb[[&quot;TUCASEID&quot;, &quot;WECANTRIL&quot;, &quot;WEGENHTH&quot;, &quot;WUFINLWGT&quot;]]
+      .merge(day, on=&quot;TUCASEID&quot;).merge(resp, on=&quot;TUCASEID&quot;).merge(rost, on=&quot;TUCASEID&quot;)
+      .merge(cps, on=&quot;TUCASEID&quot;).merge(aff, on=&quot;TUCASEID&quot;, how=&quot;left&quot;))
+df[&quot;cantril&quot;] = df.WECANTRIL.where(df.WECANTRIL &gt;= 0)
+df[&quot;health&quot;] = df.WEGENHTH.where(df.WEGENHTH &gt; 0)
+df[&quot;weekend&quot;] = (df.TUDIARYDAY.isin([1, 7]) | (df.TRHOLIDAY == 1)).astype(int)
+df[&quot;inc&quot;] = df.HEFAMINC.where(df.HEFAMINC &gt; 0, 0)
+df[&quot;educ&quot;] = pd.cut(df.PEEDUCA, [0, 38, 39, 42, 43, 99], labels=[&quot;&lt;HS&quot;, &quot;HS&quot;, &quot;some&quot;, &quot;BA&quot;, &quot;grad&quot;])
+df[&quot;w&quot;] = df.WUFINLWGT / df.WUFINLWGT.mean()
+df = df[df.TEAGE &gt;= 18]
+
+CTRL = (&quot;cr(TEAGE, df=4) + C(TESEX) + C(TRSPPRES) + TRCHILDNUM + C(TELFS) + C(educ) + C(inc) + weekend&quot;
+        &quot; + C(TUYEAR) + work_min&quot;)
+BINS = [-1, 0, 30, 60, 120, 180, 240, 360, 480, 2000]
+LAB = [&quot;0&quot;, &quot;1-30&quot;, &quot;31-60&quot;, &quot;61-120&quot;, &quot;121-180&quot;, &quot;181-240&quot;, &quot;241-360&quot;, &quot;361-480&quot;, &quot;480+&quot;]
+GRID = np.arange(0, 601, 10)
+
+
+def binned(y, x, data, extra=&quot;&quot;):
+    d = data.dropna(subset=[y]).copy()
+    d[&quot;b&quot;] = pd.cut(d[x], BINS, labels=LAB)
+    m = smf.wls(f&quot;{y} ~ C(b, Treatment('0')) + {CTRL}{extra}&quot;, d, weights=d.w).fit(cov_type=&quot;HC1&quot;)
+    rows = [(&quot;0&quot;, 0.0, 0.0, 0.0, int((d.b == &quot;0&quot;).sum()))]
+    for l in LAB[1:]:
+        k = f&quot;C(b, Treatment('0'))[T.{l}]&quot;
+        rows.append((l, m.params[k], *m.conf_int().loc[k], int((d.b == l).sum())))
+    return pd.DataFrame(rows, columns=[&quot;bin&quot;, &quot;coef&quot;, &quot;lo&quot;, &quot;hi&quot;, &quot;n&quot;])
+
+
+def spline_peak(y, x, data, extra=&quot;&quot;, boot=200, seed=0):
+    d = data.dropna(subset=[y]).copy()
+    d[x] = d[x].clip(upper=600)
+    f = f&quot;{y} ~ cr({x}, df=5) + {CTRL}{extra}&quot;
+
+    def peak(dd):
+        m = smf.wls(f, dd, weights=dd.w).fit()
+        g = dd.iloc[[0] * len(GRID)].copy(); g[x] = GRID
+        p = m.predict(g).values
+        return GRID[p.argmax()], p - p[0]
+    pk, curve = peak(d)
+    rng = np.random.default_rng(seed)
+    bs = [peak(d.sample(len(d), replace=True, random_state=rng.integers(1e9)))[0] for _ in range(boot)]
+    return pk, np.percentile(bs, [5, 95]), curve
+
+
+if __name__ == &quot;__main__&quot;:
+    res = []
+    print(f&quot;N adults: {len(df)}  with Cantril: {df.cantril.notna().sum()}  with affect: {df.net_affect.notna().sum()}&quot;)
+    print(df[[&quot;socializing&quot;, &quot;with_nonhh&quot;, &quot;with_anyone&quot;]].describe(percentiles=[.25, .5, .75, .9]).round(0))
+    for y in [&quot;cantril&quot;, &quot;net_affect&quot;]:
+        for x in [&quot;socializing&quot;, &quot;with_nonhh&quot;, &quot;with_anyone&quot;]:
+            for spec, extra in [(&quot;base&quot;, &quot;&quot;), (&quot;+health&quot;, &quot; + C(health)&quot;)]:
+                b = binned(y, x, df, extra)
+                pk, ci, curve = spline_peak(y, x, df, extra, boot=100)
+                print(f&quot;\n== {y} ~ {x} [{spec}]  spline peak {pk} min (90% boot {ci[0]:.0f}-{ci[1]:.0f}); &quot;
+                      f&quot;gain at peak {curve.max():.3f}, at 600 {curve[-1]:.3f}&quot;)
+                print(b.round(3).to_string(index=False))
+                b.insert(0, &quot;spec&quot;, spec); b.insert(0, &quot;x&quot;, x); b.insert(0, &quot;y&quot;, y)
+                res.append(b)
+    pd.concat(res).to_csv(OUT/&quot;atus_social_dose_bins.csv&quot;, index=False)
+</code></pre>
+<h3><code>social_dose_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;How much socializing is enough? Isolation, not a lack of extra socializing, carries the happiness gap.
+
+Run:  uv run --with pandas,statsmodels,patsy,matplotlib,pillow,fonttools python notebooks/socializing/social_dose_chart.py
+(after gss_social_freq.py and atus_social_dose.py, which write the two CSVs this reads)
+
+Panel A, GSS 1974-2024 (n = 39,908 adults): share saying they are &quot;not too happy&quot; (vs pretty/very happy), by how
+often they spend a social evening with relatives, friends or neighbours (the most frequent of the three). Linear
+probability model with age (cubic), sex, race, marital status, degree, log real family income and survey-year
+fixed effects, WTSSALL weights; bars are covariate-standardised percentages (everyone set to that frequency,
+averaged over the sample), whiskers 95% CIs (HC1) of the contrast with &quot;several times a month&quot;.
+Panel B, ATUS Well-Being Module 2012, 2013, 2021 (n = 27,640 adults with a Cantril ladder): difference in life
+satisfaction (0-10 ladder) by minutes on the diary day spent, outside work, with friends, non-household family,
+neighbours or other non-household people, relative to days with none. Weighted OLS (WUFINLWGT) with an age spline,
+sex, spouse present, number of children, labour-force status, education, family income band, weekend/holiday,
+year and work minutes; 95% CIs (HC1).
+Both are cross-sectional: happier and healthier people socialize more, so neither panel is causal, and one diary
+day is a noisy measure of a person's usual social time (which flattens panel B).
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/:
+  social_dose.png
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+pb.apply()
+INK, INK2, MUTED, GRID, SURFACE = pb.INK, pb.INK2, pb.MUTED, pb.GRID, pb.SURFACE
+
+GSS_LAB = [&quot;Almost\ndaily&quot;, &quot;1–2×\na week&quot;, &quot;Several×\na month&quot;, &quot;About\nmonthly&quot;, &quot;Several×\na year&quot;,
+           &quot;About\nyearly&quot;, &quot;Never&quot;]
+ATUS_LAB = [&quot;None&quot;, &quot;&lt;½h&quot;, &quot;½–1h&quot;, &quot;1–2h&quot;, &quot;2–3h&quot;, &quot;3–4h&quot;, &quot;4–6h&quot;, &quot;6–8h&quot;, &quot;8h+&quot;]
+
+FOOTNOTE = (
+    &quot;A: General Social Survey 1974–2024, n = 39,908 adults. \&quot;How often do you spend a social evening with relatives / &quot;
+    &quot;friends outside the neighborhood / someone in your neighborhood?\&quot;; the most frequent of the three.\nAdjusted for &quot;
+    &quot;age, sex, race, marital status, education, family income and survey year; whiskers are 95% CIs vs \&quot;several &quot;
+    &quot;times a month\&quot;. Below each bar: share of adults at that frequency.\n&quot;
+    &quot;B: American Time Use Survey Well-Being Module 2012, 2013, 2021, n = 27,640 adults. Non-work time on the diary day &quot;
+    &quot;with friends, family outside the household, neighbours or other non-household people;\nlife satisfaction on the &quot;
+    &quot;0–10 Cantril ladder, vs days with none. Same kinds of controls plus children, employment, weekend and hours worked. &quot;
+    &quot;Correlational: happier, healthier people also socialize more.&quot;
+)
+
+
+def main():
+    g = pd.read_csv(HERE / &quot;gss_social_freq.csv&quot;)
+    g = g[(g.x == &quot;any_social&quot;) &amp; (g.spec == &quot;base&quot;) &amp; (g.y == &quot;nottoo&quot;)].sort_values(&quot;code&quot;)
+    a = pd.read_csv(HERE / &quot;atus_social_dose_bins.csv&quot;)
+    a = a[(a.y == &quot;cantril&quot;) &amp; (a.x == &quot;with_nonhh&quot;) &amp; (a.spec == &quot;base&quot;)]
+
+    fig = plt.figure(figsize=(13.5, 7.2), facecolor=SURFACE)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1, 1.08], wspace=0.16, left=0.055, right=0.985, top=0.74, bottom=0.27)
+    ax, bx = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
+
+    # --- A: GSS, % not too happy by social-evening frequency
+    xs = range(len(g))
+    cols = [pb.RED if c &gt;= 6 else pb.MUTE for c in g.code]
+    ax.bar(xs, g.adj_pct, width=0.66, color=cols)
+    half = (g.hi - g.lo) / 2
+    ax.errorbar(xs, g.adj_pct, yerr=half.where(g.code != 3, 0), fmt=&quot;none&quot;, ecolor=INK2, elinewidth=1, capsize=0)
+    for x, v, h, s in zip(xs, g.adj_pct, half, g.share):
+        ax.text(x, v + h + 0.8, f&quot;{v:.0f}%&quot;, ha=&quot;center&quot;, fontsize=12.5, fontweight=&quot;bold&quot;, color=INK)
+        ax.text(x, -3.6, f&quot;{s:.0f}%&quot; if s &gt;= 1.5 else f&quot;{s:.1f}%&quot;, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=9, color=MUTED)
+    ax.set_xticks(list(xs))
+    ax.set_xticklabels(GSS_LAB, fontsize=10, color=INK)
+    ax.tick_params(axis=&quot;x&quot;, pad=4)
+    ax.set_ylim(0, 35)
+    ax.set_yticks([0, 10, 20, 30])
+    ax.set_yticklabels([&quot;0%&quot;, &quot;10%&quot;, &quot;20%&quot;, &quot;30%&quot;], fontsize=10)
+    ax.set_title(&quot;A   Share \&quot;not too happy\&quot;, by how often they spend a social evening with\n&quot;
+                 &quot;      friends, relatives or neighbours&quot;, fontsize=11.5, color=INK, loc=&quot;left&quot;, pad=12,
+                 fontweight=&quot;bold&quot;, x=-0.07)
+    ax.annotate(&quot;Several evenings a month already\ngets nearly all of the benefit&quot;, xy=(2, 12.5), xytext=(2.6, 24),
+                fontsize=10, color=INK2, ha=&quot;left&quot;, arrowprops=dict(arrowstyle=&quot;-&quot;, color=MUTED, lw=0.8))
+
+    # --- B: ATUS, life satisfaction by daily minutes with non-household people
+    xs = range(len(a))
+    bx.axhline(0, color=INK2, linewidth=1)
+    bx.errorbar(xs, a.coef, yerr=[a.coef - a.lo, a.hi - a.coef], fmt=&quot;o&quot;, color=pb.NAVY, ecolor=pb.NAVY_RAMP[0],
+                elinewidth=2, markersize=8, capsize=0, markeredgecolor=SURFACE, markeredgewidth=1.5)
+    for x, v, hi in zip(xs, a.coef, a.hi):
+        if x:
+            bx.text(x, hi + 0.03, f&quot;{v:+.2f}&quot;, ha=&quot;center&quot;, fontsize=11, fontweight=&quot;bold&quot;, color=INK)
+    bx.set_xticks(list(xs))
+    bx.set_xticklabels(ATUS_LAB, fontsize=10, color=INK)
+    bx.set_ylim(-0.3, 0.55)
+    bx.set_yticks([-0.2, 0, 0.2, 0.4])
+    bx.set_yticklabels([&quot;−0.2&quot;, &quot;0&quot;, &quot;+0.2&quot;, &quot;+0.4&quot;], fontsize=10)
+    bx.set_xlabel(&quot;Time with friends and family outside the household that day (excluding work)&quot;, fontsize=10,
+                  color=INK2, labelpad=8)
+    bx.set_title(&quot;B   Life satisfaction (0–10) vs days with no time with friends or family,\n&quot;
+                 &quot;      by time spent with them that day&quot;, fontsize=11.5, color=INK, loc=&quot;left&quot;, pad=12,
+                 fontweight=&quot;bold&quot;, x=-0.07)
+    bx.annotate(&quot;No point where more\nstarts to hurt&quot;, xy=(8, 0.38), xytext=(5.6, 0.45), fontsize=10, color=INK2,
+                ha=&quot;left&quot;, va=&quot;bottom&quot;, arrowprops=dict(arrowstyle=&quot;-&quot;, color=MUTED, lw=0.8))
+
+    fig.text(0.025, 0.93, &quot;The happiness cost of socializing too little is mostly the cost of isolation&quot;, fontsize=18,
+             fontweight=&quot;bold&quot;, color=INK)
+    fig.text(0.025, 0.885, &quot;Americans who get a social evening with friends, family or neighbours only once a year or &quot;
+             &quot;never are about twice as likely to say they're \&quot;not too happy\&quot;.\nAbove a few evenings a month the extra &quot;
+             &quot;gain is small, and even very social days show no downside.&quot;, fontsize=11, color=INK2, va=&quot;top&quot;)
+    fig.text(0.025, 0.03, FOOTNOTE, fontsize=7.8, color=MUTED, linespacing=1.55)
+
+    out = NOTES / &quot;Unwatermarked graphs&quot; / &quot;social_dose.png&quot;
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=200, facecolor=SURFACE)
+    plt.close(fig)
+    wm = NOTES / (out.stem + &quot;_wm.png&quot;)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(out), str(wm)], check=True)
+    print(out, wm, sep=&quot;\n&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>
