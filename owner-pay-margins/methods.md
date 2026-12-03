@@ -102,6 +102,24 @@ Unwatermarked graphs/Economics/).
 | partnership | Utilities | 0.830 | 1.000 |
 | partnership | Wholesale trade | 3.010 | 3.230 |
 
+## Notes and caveats
+
+# Caveats: small-business margins with owners' pay counted as profit
+
+- **Margin is not value capture.** Profit / revenue says how much of each sales dollar the firm keeps. It is not
+  the share of the value the firm creates for customers (as in Nordhaus's 2.2% estimate), which has a much larger
+  denominator.
+- **Upper bound.** All compensation of officers is added back as profit. Most of it pays owners for their work
+  (what they'd earn as employees elsewhere), and some officers aren't owners.
+- **S corporations only on the chart.** They are the usual form for owner-run small and mid-sized firms. C
+  corporations (large public companies) and sole proprietorships are not shown. Partnerships are in the footnote.
+- **Partnerships work differently.** Partners' profit shares aren't deducted on Form 1065, so reported ordinary
+  income already includes the "year-end bonus" of a law or accounting partnership. Only guaranteed payments are
+  added back.
+- **Receipts concepts differ by sector.** Finance receipts include interest; real estate includes rents. Holding
+  companies are dropped because their receipts are mostly dividends from subsidiaries.
+- **One year (2023).** The tidy file holds 2017–2023 for checking stability.
+
 ## Code
 
 Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.
