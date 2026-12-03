@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Where each sex&#x27;s own top 10%, 5%, 3% and 1% of income begins: CPS ASEC 2024, ACS 2024, PSID 2021</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Where each sex's own top 10%, 5%, 3% and 1% of income begins: CPS ASEC 2024, ACS 2024, PSID 2021</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-03.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/top-income-by-sex/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>top_income_by_sex.py</code></h3>
+<pre><code class="language-text">Where each sex's own top 10%, 5%, 3% and 1% of income begins, in three US surveys.
+
+Question: the &quot;top 1%&quot; line usually quoted (around $500k) is one line for everyone. Men and women have very
+different income distributions, so what income puts a man in the top 1% of men, and a woman in the top 1% of
+women? Same for the top 10%, 5% and 3%.
+
+Data (all in notebooks/us_public_data/)
+  CPS ASEC 2024 (Census/BLS Annual Social and Economic Supplement, public-use person file pppub24.csv):
+    income in calendar 2023, nominal 2023 dollars. Total personal income PTOTVAL; earnings PEARNVAL.
+    Weight MARSUPWT.
+  ACS 2024 1-year PUMS (acs_full/persons/year=2024): income in the past 12 months, put in 2024 dollars with
+    ADJINC. Total personal income PINCP; earnings PERNP (wages plus self-employment). Weight PWGTP.
+  PSID 2021 wave (psid_slim.parquet, from the PSID-SHELF long file): labor earnings of household reference
+    persons and spouses/partners only (EARN_TOT_RD_RP / _SP, real 2024 dollars). Weight IW_CROSS.
+
+Method
+  Population: adults 18 and over with positive income of the measure in question (so the top 1% of women is
+  the top 1% of women who had any income, not of all women). Each sex is ranked against its own sex only.
+  Cutoffs are weighted percentiles (the 90th, 95th, 97th and 99th) by sex; &quot;pooled&quot; ranks both sexes together.
+  Also reported: women's share of the pooled top 1%, weighted.
+
+Known limits (see CAVEATS.md)
+  ACS replaces each income component above a state cap ($398k-$907k for 2024 wages) with one stand-in value per
+  state; about 1.6% of male wage earners sit at it, so the ACS men's 99th percentile falls inside top-coded
+  values and is flagged. CPS answers bunch at round numbers. PSID covers heads and spouses only and has about
+  50 people above each sex's 99th percentile.
+
+Run:  uv run --with pandas,pyarrow python top_income_by_sex.py   (writes top_income_by_sex.csv here)
+</code></pre>
+<h3><code>top_income_by_sex_chart.py</code></h3>
+<pre><code class="language-text">Chart: where each sex's own top 10%, 5%, 3% and 1% of income begins (CPS ASEC 2024, ACS 2024, PSID 2021).
+
+Reads top_income_by_sex.csv, written by top_income_by_sex.py (see that script's docstring for data and method).
+
+Panel A: CPS ASEC 2024, total personal income in calendar 2023 (nominal 2023 dollars), adults 18+ with positive
+  income. Bars are the weighted 90th, 95th, 97th and 99th percentiles for men and for women, each ranked within
+  their own sex.
+Panel B: the 99th-percentile cutoff in every source and measure, for men, women and pooled, against the
+  commonly quoted $500k &quot;top 1%&quot; line. ACS men are drawn hollow: the ACS top-codes income above state caps, and
+  the men's 99th percentile sits inside the top-coded values, so it is likely overstated. CPS is in 2023
+  dollars, ACS and PSID in 2024 dollars (about 3% apart).
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python top_income_by_sex_chart.py
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/Gender differences/ (original in
+Unwatermarked graphs/Gender differences/).
+</code></pre>
+<h2>Results</h2>
+<h3><code>top_income_by_sex.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>source</th>
+<th>measure</th>
+<th>group</th>
+<th>n</th>
+<th>top 10%</th>
+<th>top 5%</th>
+<th>top 3%</th>
+<th>top 1%</th>
+<th>women_share_of_pooled_top1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPS ASEC 2024</td>
+<td>Total personal income</td>
+<td>Men</td>
+<td>49191</td>
+<td>154500.000</td>
+<td>210514.000</td>
+<td>266100.000</td>
+<td>467491.000</td>
+<td>0.261</td>
+</tr>
+<tr>
+<td>CPS ASEC 2024</td>
+<td>Total personal income</td>
+<td>Women</td>
+<td>50860</td>
+<td>110000.000</td>
+<td>150025.000</td>
+<td>184720.000</td>
+<td>300000.000</td>
+<td>0.261</td>
+</tr>
+<tr>
+<td>CPS ASEC 2024</td>
+<td>Total personal income</td>
+<td>Pooled</td>
+<td>100051</td>
+<td>133043.000</td>
+<td>184200.000</td>
+<td>229980.000</td>
+<td>382100.000</td>
+<td>0.261</td>
+</tr>
+<tr>
+<td>CPS ASEC 2024</td>
+<td>Earnings</td>
+<td>Men</td>
+<td>37574</td>
+<td>150000.000</td>
+<td>200000.000</td>
+<td>250000.000</td>
+<td>450000.000</td>
+<td>0.270</td>
+</tr>
+<tr>
+<td>CPS ASEC 2024</td>
+<td>Earnings</td>
+<td>Women</td>
+<td>34301</td>
+<td>111000.000</td>
+<td>150000.000</td>
+<td>182800.000</td>
+<td>300000.000</td>
+<td>0.270</td>
+</tr>
+<tr>
+<td>CPS ASEC 2024</td>
+<td>Earnings</td>
+<td>Pooled</td>
+<td>71875</td>
+<td>135000.000</td>
+<td>180000.000</td>
+<td>224000.000</td>
+<td>400000.000</td>
+<td>0.270</td>
+</tr>
+<tr>
+<td>ACS 2024</td>
+<td>Total personal income</td>
+<td>Men</td>
+<td>1246324</td>
+<td>152287.500</td>
+<td>217263.500</td>
+<td>294422.500</td>
+<td>559808.850</td>
+<td>0.236</td>
+</tr>
+<tr>
+<td>ACS 2024</td>
+<td>Total personal income</td>
+<td>Women</td>
+<td>1270184</td>
+<td>104570.750</td>
+<td>146196.000</td>
+<td>182745.000</td>
+<td>307113.125</td>
+<td>0.236</td>
+</tr>
+<tr>
+<td>ACS 2024</td>
+<td>Total personal income</td>
+<td>Pooled</td>
+<td>2516508</td>
+<td>130256.575</td>
+<td>183760.250</td>
+<td>235131.900</td>
+<td>446710.000</td>
+<td>0.236</td>
+</tr>
+<tr>
+<td>ACS 2024</td>
+<td>Earnings</td>
+<td>Men</td>
+<td>900456</td>
+<td>152287.500</td>
+<td>215233.000</td>
+<td>299498.750</td>
+<td>578692.500</td>
+<td>0.225</td>
+</tr>
+<tr>
+<td>ACS 2024</td>
+<td>Earnings</td>
+<td>Women</td>
+<td>834970</td>
+<td>111677.500</td>
+<td>152287.500</td>
+<td>182745.000</td>
+<td>304575.000</td>
+<td>0.225</td>
+</tr>
+<tr>
+<td>ACS 2024</td>
+<td>Earnings</td>
+<td>Pooled</td>
+<td>1735426</td>
+<td>134013.000</td>
+<td>187821.250</td>
+<td>241629.500</td>
+<td>480213.250</td>
+<td>0.225</td>
+</tr>
+<tr>
+<td>PSID 2021</td>
+<td>Earnings (heads and spouses)</td>
+<td>Men</td>
+<td>4824</td>
+<td>165221.970</td>
+<td>219509.189</td>
+<td>283237.663</td>
+<td>531070.618</td>
+<td>0.171</td>
+</tr>
+<tr>
+<td>PSID 2021</td>
+<td>Earnings (heads and spouses)</td>
+<td>Women</td>
+<td>5178</td>
+<td>112114.908</td>
+<td>147519.616</td>
+<td>176406.317</td>
+<td>244292.484</td>
+<td>0.171</td>
+</tr>
+<tr>
+<td>PSID 2021</td>
+<td>Earnings (heads and spouses)</td>
+<td>Pooled</td>
+<td>10002</td>
+<td>144451.208</td>
+<td>180564.010</td>
+<td>224229.816</td>
+<td>377650.217</td>
+<td>0.171</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: where each sex's top 10/5/3/1% of income begins</h1>
+<ul>
+<li><strong>Ranked within sex, among people with income.</strong> "Top 1% of women" means the top 1% of women 18+ with positive
+  income of that kind, not of all women. Counting everyone (zeros included) lowers every cutoff, and lowers
+  women's more, because more women have no earnings.</li>
+<li><strong>Individuals, not households.</strong> The familiar ~$500k–$650k "top 1%" figures are for tax units or households
+  (IRS AGI, often a couple's combined income, including capital gains). Individual cutoffs are lower: about $380k
+  of total income in CPS with both sexes ranked together.</li>
+<li><strong>ACS top-coding.</strong> The ACS replaces income above a state cap ($398k–$907k for 2024 wages) with one stand-in
+  value per state. About 1.6% of male wage earners (0.5% of women) sit at that value, so the men's 99th
+  percentile in ACS lands inside it and is likely overstated. Use CPS for the men's top 1%; ACS is fine for women
+  and for the 90th–97th percentiles.</li>
+<li><strong>CPS rounding.</strong> Survey answers bunch at round numbers, which is why many CPS cutoffs are exactly $150k or $300k.
+  The CPS also swaps high values among top-coded respondents to protect privacy; this keeps the distribution but
+  adds noise at the very top.</li>
+<li><strong>PSID is thin at the top.</strong> It covers household heads and spouses only (not other adults in the home) and has
+  about 50 people above each sex's 99th percentile, so its top-1% cutoffs, especially women's $244k, are the least
+  certain in the chart.</li>
+<li><strong>Survey income misses some top income.</strong> Surveys under-report capital gains and business income at the top
+  compared with tax records, so all cutoffs here lean low for the very top.</li>
+<li><strong>Different years and dollars.</strong> CPS is calendar 2023 in nominal dollars; ACS (2024) and PSID (2021 earnings
+  in real 2024 dollars) are in 2024 dollars, about 3% higher.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>top_income_by_sex.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Where each sex's own top 10%, 5%, 3% and 1% of income begins, in three US surveys.
+
+Question: the &quot;top 1%&quot; line usually quoted (around $500k) is one line for everyone. Men and women have very
+different income distributions, so what income puts a man in the top 1% of men, and a woman in the top 1% of
+women? Same for the top 10%, 5% and 3%.
+
+Data (all in notebooks/us_public_data/)
+  CPS ASEC 2024 (Census/BLS Annual Social and Economic Supplement, public-use person file pppub24.csv):
+    income in calendar 2023, nominal 2023 dollars. Total personal income PTOTVAL; earnings PEARNVAL.
+    Weight MARSUPWT.
+  ACS 2024 1-year PUMS (acs_full/persons/year=2024): income in the past 12 months, put in 2024 dollars with
+    ADJINC. Total personal income PINCP; earnings PERNP (wages plus self-employment). Weight PWGTP.
+  PSID 2021 wave (psid_slim.parquet, from the PSID-SHELF long file): labor earnings of household reference
+    persons and spouses/partners only (EARN_TOT_RD_RP / _SP, real 2024 dollars). Weight IW_CROSS.
+
+Method
+  Population: adults 18 and over with positive income of the measure in question (so the top 1% of women is
+  the top 1% of women who had any income, not of all women). Each sex is ranked against its own sex only.
+  Cutoffs are weighted percentiles (the 90th, 95th, 97th and 99th) by sex; &quot;pooled&quot; ranks both sexes together.
+  Also reported: women's share of the pooled top 1%, weighted.
+
+Known limits (see CAVEATS.md)
+  ACS replaces each income component above a state cap ($398k-$907k for 2024 wages) with one stand-in value per
+  state; about 1.6% of male wage earners sit at it, so the ACS men's 99th percentile falls inside top-coded
+  values and is flagged. CPS answers bunch at round numbers. PSID covers heads and spouses only and has about
+  50 people above each sex's 99th percentile.
+
+Run:  uv run --with pandas,pyarrow python top_income_by_sex.py   (writes top_income_by_sex.csv here)
+&quot;&quot;&quot;
+import glob
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).parent
+D = HERE.parent / &quot;us_public_data&quot;
+QS = {&quot;top 10%&quot;: 0.90, &quot;top 5%&quot;: 0.95, &quot;top 3%&quot;: 0.97, &quot;top 1%&quot;: 0.99}
+
+
+def wq(x, w, q):
+    o = np.argsort(x, kind=&quot;stable&quot;)
+    x, w = np.asarray(x, float)[o], np.asarray(w, float)[o]
+    return x[np.searchsorted(np.cumsum(w) / w.sum(), q)]
+
+
+def cutoffs(src, measure, df, inc, wt, sex, male, female):
+    d = df[(df.age &gt;= 18) &amp; (df[inc] &gt; 0)]
+    rows = []
+    for lab, z in [(&quot;Men&quot;, d[d[sex] == male]), (&quot;Women&quot;, d[d[sex] == female]), (&quot;Pooled&quot;, d)]:
+        r = dict(source=src, measure=measure, group=lab, n=len(z))
+        r.update({k: wq(z[inc], z[wt], q) for k, q in QS.items()})
+        rows.append(r)
+    top = d[d[inc] &gt;= rows[-1][&quot;top 1%&quot;]]
+    for r in rows:
+        r[&quot;women_share_of_pooled_top1&quot;] = top.loc[top[sex] == female, wt].sum() / top[wt].sum()
+    return rows
+
+
+def main():
+    rows = []
+    c = pd.read_csv(D / &quot;asecpub24csv&quot; / &quot;pppub24.csv&quot;, usecols=[&quot;A_AGE&quot;, &quot;A_SEX&quot;, &quot;MARSUPWT&quot;, &quot;PTOTVAL&quot;, &quot;PEARNVAL&quot;])
+    c = c[c.MARSUPWT &gt; 0].rename(columns={&quot;A_AGE&quot;: &quot;age&quot;})
+    rows += cutoffs(&quot;CPS ASEC 2024&quot;, &quot;Total personal income&quot;, c, &quot;PTOTVAL&quot;, &quot;MARSUPWT&quot;, &quot;A_SEX&quot;, 1, 2)
+    rows += cutoffs(&quot;CPS ASEC 2024&quot;, &quot;Earnings&quot;, c, &quot;PEARNVAL&quot;, &quot;MARSUPWT&quot;, &quot;A_SEX&quot;, 1, 2)
+
+    cols = [&quot;STATE&quot;, &quot;ADJINC&quot;, &quot;PWGTP&quot;, &quot;AGEP&quot;, &quot;SEX&quot;, &quot;WAGP&quot;, &quot;PERNP&quot;, &quot;PINCP&quot;]
+    a = pd.concat(pd.read_parquet(f, columns=cols) for f in glob.glob(str(D / &quot;acs_full/persons/year=2024/*.parquet&quot;)))
+    a = a.dropna(subset=[&quot;PINCP&quot;]).rename(columns={&quot;AGEP&quot;: &quot;age&quot;})
+    a[&quot;SEX&quot;] = a.SEX.astype(int)
+    w = a[(a.age &gt;= 18) &amp; (a.WAGP &gt; 0)]
+    at_cap = w.WAGP == w.groupby(&quot;STATE&quot;).WAGP.transform(&quot;max&quot;)
+    for s, lab in [(1, &quot;men&quot;), (2, &quot;women&quot;)]:
+        print(f&quot;ACS: {100 * w[at_cap &amp; (w.SEX == s)].PWGTP.sum() / w[w.SEX == s].PWGTP.sum():.2f}% of {lab} &quot;
+              &quot;wage earners at their state's wage top-code&quot;)
+    for col in [&quot;WAGP&quot;, &quot;PERNP&quot;, &quot;PINCP&quot;]:
+        a[col] = a[col] * a.ADJINC / 1e6
+    rows += cutoffs(&quot;ACS 2024&quot;, &quot;Total personal income&quot;, a, &quot;PINCP&quot;, &quot;PWGTP&quot;, &quot;SEX&quot;, 1, 2)
+    rows += cutoffs(&quot;ACS 2024&quot;, &quot;Earnings&quot;, a, &quot;PERNP&quot;, &quot;PWGTP&quot;, &quot;SEX&quot;, 1, 2)
+
+    p = pd.read_parquet(D / &quot;psid_slim.parquet&quot;, columns=[&quot;YEAR&quot;, &quot;REL&quot;, &quot;IW_CROSS&quot;, &quot;DEMO_SEX&quot;, &quot;DEMO_AGE_GEN&quot;,
+                                                          &quot;EARN_TOT_RD_RP&quot;, &quot;EARN_TOT_RD_SP&quot;])
+    p = p[(p.YEAR == p.YEAR.max()) &amp; p.REL.isin([1, 2]) &amp; (p.IW_CROSS &gt; 0)].copy()
+    p[&quot;EARN&quot;] = np.where(p.REL == 1, p.EARN_TOT_RD_RP, p.EARN_TOT_RD_SP)
+    p = p.rename(columns={&quot;DEMO_AGE_GEN&quot;: &quot;age&quot;})
+    rows += cutoffs(f&quot;PSID {int(p.YEAR.max())}&quot;, &quot;Earnings (heads and spouses)&quot;, p, &quot;EARN&quot;, &quot;IW_CROSS&quot;, &quot;DEMO_SEX&quot;, 1, 2)
+
+    out = pd.DataFrame(rows)
+    out.round(3).to_csv(HERE / &quot;top_income_by_sex.csv&quot;, index=False)
+    pd.set_option(&quot;display.width&quot;, 200)
+    print(out.round(2).to_string(index=False))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<h3><code>top_income_by_sex_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart: where each sex's own top 10%, 5%, 3% and 1% of income begins (CPS ASEC 2024, ACS 2024, PSID 2021).
+
+Reads top_income_by_sex.csv, written by top_income_by_sex.py (see that script's docstring for data and method).
+
+Panel A: CPS ASEC 2024, total personal income in calendar 2023 (nominal 2023 dollars), adults 18+ with positive
+  income. Bars are the weighted 90th, 95th, 97th and 99th percentiles for men and for women, each ranked within
+  their own sex.
+Panel B: the 99th-percentile cutoff in every source and measure, for men, women and pooled, against the
+  commonly quoted $500k &quot;top 1%&quot; line. ACS men are drawn hollow: the ACS top-codes income above state caps, and
+  the men's 99th percentile sits inside the top-coded values, so it is likely overstated. CPS is in 2023
+  dollars, ACS and PSID in 2024 dollars (about 3% apart).
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python top_income_by_sex_chart.py
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/Gender differences/ (original in
+Unwatermarked graphs/Gender differences/).
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+HERE = Path(__file__).parent
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+OUT_WM = NOTES / &quot;Gender differences&quot;
+OUT_RAW = NOTES / &quot;Unwatermarked graphs&quot; / &quot;Gender differences&quot;
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+pb.apply()
+plt.rcParams[&quot;text.parse_math&quot;] = False  # literal $ signs
+TIERS = [&quot;top 10%&quot;, &quot;top 5%&quot;, &quot;top 3%&quot;, &quot;top 1%&quot;]
+MEN, WOMEN, POOL = pb.NAVY, pb.GRAYS[0], pb.INK
+
+
+def k(v):
+    return f&quot;${v / 1000:,.0f}k&quot;
+
+
+def chart(d):
+    fig, (a, b) = plt.subplots(1, 2, figsize=(12.5, 6.6), dpi=150, gridspec_kw=dict(width_ratios=[1.15, 1], wspace=0.42))
+
+    # --- A: CPS tiers
+    c = d[(d.source == &quot;CPS ASEC 2024&quot;) &amp; (d.measure == &quot;Total personal income&quot;)].set_index(&quot;group&quot;)
+    h = 0.34
+    for i, t in enumerate(TIERS):
+        y = len(TIERS) - 1 - i
+        m, w = c.loc[&quot;Men&quot;, t], c.loc[&quot;Women&quot;, t]
+        a.barh(y + h / 2 + 0.01, m, height=h, color=MEN)
+        a.barh(y - h / 2 - 0.01, w, height=h, color=WOMEN)
+        a.text(m + 8000, y + h / 2, k(m), va=&quot;center&quot;, fontsize=10, fontweight=&quot;bold&quot;, color=pb.INK)
+        a.text(w + 8000, y - h / 2, k(w), va=&quot;center&quot;, fontsize=10, fontweight=&quot;bold&quot;, color=pb.INK)
+        a.text(548000, y, f&quot;women's line\n= {100 * w / m:.0f}% of men's&quot;, va=&quot;center&quot;, ha=&quot;left&quot;,
+               fontsize=8.8, color=pb.INK2, linespacing=1.25)
+        if i == 0:
+            a.text(m * 0.5, y + h / 2, &quot;Men&quot;, va=&quot;center&quot;, ha=&quot;center&quot;, fontsize=9.5, fontweight=&quot;bold&quot;, color=&quot;white&quot;)
+            a.text(w * 0.5, y - h / 2, &quot;Women&quot;, va=&quot;center&quot;, ha=&quot;center&quot;, fontsize=9.5, fontweight=&quot;bold&quot;, color=&quot;white&quot;)
+    a.set_yticks(range(len(TIERS)), [f&quot;Enters the\n{t}&quot; for t in reversed(TIERS)], fontsize=10, color=pb.INK)
+    a.set_xlim(0, 660000)
+    a.set_ylim(-0.6, len(TIERS) - 0.25)
+    a.set_xticks(range(0, 500001, 100000), [k(v) for v in range(0, 500001, 100000)], fontsize=9)
+    a.grid(axis=&quot;y&quot;, visible=False)
+    a.grid(axis=&quot;x&quot;, color=pb.GRID, lw=0.8)
+    a.set_title(&quot;A  Where each sex's top group begins\n     CPS ASEC 2024, total personal income (2023)&quot;,
+                loc=&quot;left&quot;, fontsize=11.5, fontweight=&quot;bold&quot;, color=pb.INK, pad=10, linespacing=1.4)
+
+    # --- B: top 1% by source
+    rows = [(&quot;CPS ASEC 2024&quot;, &quot;Total personal income&quot;, &quot;CPS, total income&quot;),
+            (&quot;CPS ASEC 2024&quot;, &quot;Earnings&quot;, &quot;CPS, earnings&quot;),
+            (&quot;ACS 2024&quot;, &quot;Total personal income&quot;, &quot;ACS, total income&quot;),
+            (&quot;ACS 2024&quot;, &quot;Earnings&quot;, &quot;ACS, earnings&quot;),
+            (&quot;PSID 2021&quot;, &quot;Earnings (heads and spouses)&quot;, &quot;PSID, earnings\n(heads &amp; spouses)&quot;)]
+    b.axvline(500000, color=pb.RED, lw=1.4, ls=(0, (4, 3)), zorder=1)
+    b.text(494000, -0.62, 'the usual &quot;$500k&quot; top-1% line', color=pb.INK, fontsize=8.8, va=&quot;center&quot;, ha=&quot;right&quot;)
+    for i, (src, meas, lab) in enumerate(rows):
+        y = len(rows) - 1 - i
+        s = d[(d.source == src) &amp; (d.measure == meas)].set_index(&quot;group&quot;)[&quot;top 1%&quot;]
+        b.plot([s.Women, s.Men], [y, y], color=pb.GRID, lw=3, zorder=2, solid_capstyle=&quot;round&quot;)
+        hollow = src.startswith(&quot;ACS&quot;)
+        b.scatter(s.Men, y, s=95, zorder=4, color=pb.SURFACE if hollow else MEN, edgecolor=MEN, lw=2)
+        b.scatter(s.Women, y, s=95, zorder=4, color=WOMEN, edgecolor=pb.SURFACE, lw=1.5)
+        b.plot([s.Pooled, s.Pooled], [y - 0.2, y + 0.2], color=POOL, lw=1.6, zorder=3)
+        box = dict(facecolor=pb.SURFACE, edgecolor=&quot;none&quot;, pad=1.2)
+        b.text(s.Women, y - 0.24, k(s.Women), ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=8.8, color=pb.INK, bbox=box, zorder=5)
+        b.text(s.Men, y - 0.24, k(s.Men) + (&quot;*&quot; if hollow else &quot;&quot;), ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=8.8,
+               color=pb.INK, fontweight=&quot;bold&quot;, bbox=box, zorder=5)
+    yt = len(rows) - 1
+    b.text(d.loc[(d.source == &quot;CPS ASEC 2024&quot;) &amp; (d.measure == &quot;Total personal income&quot;) &amp; (d.group == &quot;Women&quot;), &quot;top 1%&quot;].item(),
+           yt + 0.32, &quot;Women&quot;, ha=&quot;center&quot;, fontsize=9, fontweight=&quot;bold&quot;, color=pb.INK)
+    b.text(d.loc[(d.source == &quot;CPS ASEC 2024&quot;) &amp; (d.measure == &quot;Total personal income&quot;) &amp; (d.group == &quot;Men&quot;), &quot;top 1%&quot;].item(),
+           yt + 0.32, &quot;Men&quot;, ha=&quot;center&quot;, fontsize=9, fontweight=&quot;bold&quot;, color=pb.INK)
+    b.set_yticks(range(len(rows)), [r[2] for r in reversed(rows)], fontsize=9.5, color=pb.INK)
+    b.set_xlim(200000, 640000)
+    b.set_ylim(-0.8, len(rows) - 0.3)
+    b.set_xticks(range(200000, 600001, 100000), [k(v) for v in range(200000, 600001, 100000)], fontsize=9)
+    b.grid(axis=&quot;y&quot;, visible=False)
+    b.grid(axis=&quot;x&quot;, color=pb.GRID, lw=0.8)
+    b.set_title(&quot;B  Entry to the top 1%, every source\n     Black tick: both sexes ranked together&quot;,
+                loc=&quot;left&quot;, fontsize=11.5, fontweight=&quot;bold&quot;, color=pb.INK, pad=10, linespacing=1.4)
+
+    cw, cm = c.loc[&quot;Women&quot;, &quot;top 1%&quot;], c.loc[&quot;Men&quot;, &quot;top 1%&quot;]
+    share = c[&quot;women_share_of_pooled_top1&quot;].iloc[0]
+    fig.suptitle(f&quot;A woman reaches the top 1% of women at {k(cw)}. A man needs {k(cm)}.&quot;,
+                 x=0.03, y=0.985, ha=&quot;left&quot;, fontsize=16, fontweight=&quot;bold&quot;, color=pb.INK)
+    fig.text(0.03, 1 - 0.62 / fig.get_figheight(),
+             f&quot;Income at which each sex's own top group begins, adults 18+ with any income. Ranked together, the top 1% &quot;
+             f&quot;starts at {k(c.loc['Pooled', 'top 1%'])} (CPS) and women are {share:.0%} of it.&quot;,
+             ha=&quot;left&quot;, fontsize=10.5, color=pb.INK2)
+    fig.text(0.03, 0.18 / fig.get_figheight(),
+             &quot;Weighted percentiles. CPS ASEC 2024 (income in 2023, nominal $); ACS 2024 1-year PUMS and PSID 2021 &quot;
+             &quot;(2024 $). Earnings = wages + self-employment. PSID covers household heads and spouses only.\n&quot;
+             &quot;* ACS replaces incomes above state caps ($398k–$907k) with one stand-in value per state; the men's 99th &quot;
+             &quot;percentile falls in those values, so it is likely overstated.&quot;,
+             ha=&quot;left&quot;, fontsize=8.2, color=pb.MUTED, linespacing=1.5)
+    fig.subplots_adjust(left=0.115, right=0.975, top=1 - 1.45 / fig.get_figheight(), bottom=0.95 / fig.get_figheight())
+    OUT_RAW.mkdir(parents=True, exist_ok=True)
+    path = OUT_RAW / &quot;top_income_by_sex.png&quot;
+    fig.savefig(path, facecolor=pb.SURFACE)
+    plt.close(fig)
+    return path
+
+
+if __name__ == &quot;__main__&quot;:
+    path = chart(pd.read_csv(HERE / &quot;top_income_by_sex.csv&quot;))
+    OUT_WM.mkdir(parents=True, exist_ok=True)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(path),
+                    str(OUT_WM / f&quot;{path.stem}_wm.png&quot;)], check=True)
+    print(&quot;wrote&quot;, path)
+</code></pre>
+</main></body></html>
