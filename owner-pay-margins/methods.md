@@ -296,8 +296,8 @@ def chart(s, p):
     ax.yaxis.grid(False)
     ax.grid(axis="x", color=pb.GRID, lw=0.8, zorder=0)
     ax.set_ylim(-0.7, len(rows) - 0.3)
-    # key, top right
-    ky = len(rows) - 0.9
+    # key, in the empty lower right
+    ky = 2.0
     ax.scatter(21.5, ky, s=46, facecolor=pb.SURFACE, edgecolor=pb.GRAYS[0], lw=1.8, zorder=3)
     ax.text(22.2, ky, "as reported", va="center", fontsize=9, color=pb.INK2)
     ax.scatter(21.5, ky - 1, s=60, color=pb.GRAYS[0], zorder=3)
@@ -315,10 +315,10 @@ def chart(s, p):
     pr, pp = p.loc["Retail trade", "with_pay"], p.loc["Professional, scientific, and technical services", "with_pay"]
     fig.text(0.03, 0.2 / fig.get_figheight(),
              f"IRS Statistics of Income, Form 1120-S Table 6.1 and partnership Table 1, tax year {YEAR} (sample "
-             "estimates). Holding companies omitted. Adding back all officers' pay is an upper bound:\nmost of it pays "
-             "for owners' work, and some officers aren't owners. Partnerships (most law firms) already count partners' "
-             f"profit shares as income; with guaranteed\npayments added: professional services {pp:.0f}%, retail "
-             f"{pr:.0f}%.",
+             "estimates). Holding companies omitted.\nAdding back all officers' pay is an upper bound: most of it pays "
+             "for owners' work, and some officers aren't owners. Partnerships (most law firms) already\ncount partners' "
+             f"profit shares as income; with guaranteed payments added, professional services reach {pp:.0f}% and "
+             f"retail {pr:.0f}%.",
              ha="left", fontsize=8.3, color=pb.MUTED, linespacing=1.5)
     fig.subplots_adjust(left=0.25, right=0.97, top=1 - 0.95 / fig.get_figheight(),
                         bottom=1.45 / fig.get_figheight())
