@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Small-business margins with owners&#x27; pay counted as profit</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Small-business margins with owners' pay counted as profit</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-03.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/owner-pay-margins/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>irs_soi_to_parquet.py</code></h3>
+<pre><code class="language-text">Tidy IRS Statistics of Income business tables (by industry) into one long parquet file.
+
+Sources (downloaded to notebooks/us_public_data/irs_soi_business/, from https://www.irs.gov/pub/irs-soi/):
+  YYco61ccr.xlsx  Corporation Complete Report Table 6.1, Returns of Active Corporations, Form 1120-S:
+                  balance sheet and income statement items by major industry (sector and subsector columns).
+  YYpa01.xlsx     Partnership Table 1, All Partnerships: total assets, trade or business income and deductions,
+                  portfolio income, rental income and total net income, by industrial group (sector columns).
+Money amounts in the IRS files are thousands of dollars; this script keeps them in thousands.
+
+Output: us_public_data/irs_soi_business/soi_business_by_industry.parquet, one row per
+  year, form ('1120S' or 'partnership'), sector, subsector ('Total' for the sector line), item, value.
+Item labels are the IRS row labels, stripped of footnote marks; where a label repeats in a table
+(e.g. 'Net income' under several headings), the heading it sits under is prefixed: 'Total net income: Net income'.
+
+Run:  uv run --with pandas,openpyxl,pyarrow python irs_soi_to_parquet.py
+</code></pre>
+<h3><code>owner_pay_margins_chart.py</code></h3>
+<pre><code class="language-text">Small-business profit margins by industry, as reported and with every dollar of officers' pay counted as profit.
+
+Question: a reader argued that owner-run firms zero out their books with year-end bonuses, so reported profit
+hides what owners really take. This tests that directly with IRS data for S corporations, the legal form most
+owner-run small and mid-sized firms use, and where owners pay themselves as officers.
+
+Data
+  IRS Statistics of Income, Corporation Complete Report Table 6.1, Returns of Active Corporations, Form 1120-S,
+  tax year 2023 (irs.gov/pub/irs-soi/23co61ccr.xlsx), tidied by notebooks/irs_soi_to_parquet.py into
+  us_public_data/irs_soi_business/soi_business_by_industry.parquet. Estimates from the IRS sample of returns.
+  Partnership Table 1 (23pa01.xlsx) for the partnership comparison in the footnote.
+
+Method
+  Reported margin = net income (less deficit) from a trade or business / total receipts.
+  Owner-inclusive margin = (net income + compensation of officers) / total receipts.
+  Adding back all officers' pay is deliberately generous to the reader's argument: most of it is pay for work
+  owners would earn elsewhere, and some officers are not owners. Sectors are IRS major industries; holding
+  companies are dropped (their receipts are mostly dividends from subsidiaries, so a margin is meaningless).
+  Partnerships are not added back the same way: partners' profit shares are not deducted on Form 1065, so
+  ordinary business income already includes them; guaranteed payments to partners are added back.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas,pyarrow python owner_pay_margins_chart.py
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/Economics/ (original in
+Unwatermarked graphs/Economics/).
+</code></pre>
+<h2>Results</h2>
+<h3><code>owner_pay_margins.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>sector</th>
+<th>reported</th>
+<th>with_pay</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1120S</td>
+<td>Accommodation and food services</td>
+<td>5.200</td>
+<td>8.050</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Administrative and support and waste management and remediation services</td>
+<td>7.430</td>
+<td>10.440</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Agriculture, forestry, fishing, and hunting</td>
+<td>4.080</td>
+<td>5.550</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>All industries</td>
+<td>7.500</td>
+<td>10.740</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Arts, entertainment, and recreation</td>
+<td>12.400</td>
+<td>21.020</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Construction</td>
+<td>6.690</td>
+<td>9.090</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Educational services</td>
+<td>12.120</td>
+<td>18.880</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Finance and insurance</td>
+<td>20.170</td>
+<td>29.960</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Health care and social assistance</td>
+<td>11.630</td>
+<td>21.310</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Information</td>
+<td>11.590</td>
+<td>18.890</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Manufacturing</td>
+<td>9.020</td>
+<td>10.990</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Mining</td>
+<td>22.390</td>
+<td>24.680</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Other services</td>
+<td>8.380</td>
+<td>14.160</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Professional, scientific, and technical services</td>
+<td>13.180</td>
+<td>20.870</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Real estate and rental and leasing</td>
+<td>12.880</td>
+<td>20.680</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Retail trade</td>
+<td>3.700</td>
+<td>4.860</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Transportation and warehousing</td>
+<td>4.070</td>
+<td>6.270</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Utilities</td>
+<td>9.640</td>
+<td>10.710</td>
+</tr>
+<tr>
+<td>1120S</td>
+<td>Wholesale trade</td>
+<td>5.150</td>
+<td>6.680</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Accommodation and food services</td>
+<td>1.180</td>
+<td>1.560</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Administrative and support and waste management and remediation services</td>
+<td>6.130</td>
+<td>6.870</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Agriculture, forestry, fishing, and hunting</td>
+<td>-0.620</td>
+<td>0.450</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>All industries</td>
+<td>8.510</td>
+<td>9.490</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Arts, entertainment, and recreation</td>
+<td>-0.420</td>
+<td>0.490</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Construction</td>
+<td>5.770</td>
+<td>6.320</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Educational and Other services</td>
+<td>3.480</td>
+<td>4.680</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Finance and insurance</td>
+<td>20.830</td>
+<td>22.920</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Health care and social assistance</td>
+<td>9.040</td>
+<td>10.760</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Information</td>
+<td>9.830</td>
+<td>10.730</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Manufacturing</td>
+<td>5.560</td>
+<td>5.720</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Mining</td>
+<td>34.020</td>
+<td>34.120</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Nature of business not allocable</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Professional, scientific, and technical services</td>
+<td>17.880</td>
+<td>21.400</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Real estate and rental and leasing</td>
+<td>1.010</td>
+<td>2.360</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Retail trade</td>
+<td>2.860</td>
+<td>3.100</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Transportation and warehousing</td>
+<td>8.970</td>
+<td>9.270</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Utilities</td>
+<td>0.830</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>partnership</td>
+<td>Wholesale trade</td>
+<td>3.010</td>
+<td>3.230</td>
+</tr>
+</tbody>
+</table>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>irs_soi_to_parquet.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Tidy IRS Statistics of Income business tables (by industry) into one long parquet file.
+
+Sources (downloaded to notebooks/us_public_data/irs_soi_business/, from https://www.irs.gov/pub/irs-soi/):
+  YYco61ccr.xlsx  Corporation Complete Report Table 6.1, Returns of Active Corporations, Form 1120-S:
+                  balance sheet and income statement items by major industry (sector and subsector columns).
+  YYpa01.xlsx     Partnership Table 1, All Partnerships: total assets, trade or business income and deductions,
+                  portfolio income, rental income and total net income, by industrial group (sector columns).
+Money amounts in the IRS files are thousands of dollars; this script keeps them in thousands.
+
+Output: us_public_data/irs_soi_business/soi_business_by_industry.parquet, one row per
+  year, form ('1120S' or 'partnership'), sector, subsector ('Total' for the sector line), item, value.
+Item labels are the IRS row labels, stripped of footnote marks; where a label repeats in a table
+(e.g. 'Net income' under several headings), the heading it sits under is prefixed: 'Total net income: Net income'.
+
+Run:  uv run --with pandas,openpyxl,pyarrow python irs_soi_to_parquet.py
+&quot;&quot;&quot;
+import re
+from pathlib import Path
+
+import pandas as pd
+
+DIR = Path(__file__).parent / &quot;us_public_data&quot; / &quot;irs_soi_business&quot;
+
+
+def clean(s):
+    s = re.sub(r&quot;\[\d+\]|\(\d+\)&quot;, &quot;&quot;, str(s))
+    return re.sub(r&quot;\s+&quot;, &quot; &quot;, s).strip()
+
+
+def items(col0):
+    &quot;&quot;&quot;Row labels, with the nearest heading (a row ending in ':' or a label seen before) prefixed to repeats.&quot;&quot;&quot;
+    out, heading, seen = [], &quot;&quot;, set()
+    for raw in col0:
+        lab = clean(raw)
+        if lab in (&quot;&quot;, &quot;nan&quot;):
+            out.append(None)
+            continue
+        if lab.endswith(&quot;:&quot;):
+            heading = lab.rstrip(&quot;:&quot;)
+            out.append(None)
+            continue
+        name = lab if lab not in seen else f&quot;{heading}: {lab}&quot;
+        seen.add(lab)
+        out.append(name)
+    return out
+
+
+def scorp(path, year):
+    x = pd.read_excel(path, header=None)
+    hdr = next(i for i in range(15) if clean(x.iat[i, 0]) == &quot;Item&quot;)
+    sector = x.iloc[hdr].ffill().map(clean)
+    sub = x.iloc[hdr + 1].map(clean).replace({&quot;nan&quot;: &quot;Total&quot;})
+    start = next(i for i in range(hdr, hdr + 8) if clean(x.iat[i, 0]) == &quot;Number of returns&quot;)
+    labs = items(x.iloc[start:, 0])
+    rows = []
+    for j in range(1, x.shape[1]):
+        for lab, v in zip(labs, x.iloc[start:, j]):
+            if lab and pd.notna(v) and not isinstance(v, str):
+                rows.append((year, &quot;1120S&quot;, sector[j], &quot;Total&quot; if j == 1 else sub[j], lab, float(v)))
+    return rows
+
+
+def partnership(path, year):
+    x = pd.read_excel(path, header=None)
+    hdr = next(i for i in range(15) if clean(x.iat[i, 0]) == &quot;Item&quot;)
+    sector = x.iloc[hdr].map(clean)
+    start = next(i for i in range(hdr, hdr + 15) if clean(x.iat[i, 0]) == &quot;Number of partnerships&quot;)
+    labs = items(x.iloc[start:, 0])
+    rows = []
+    for j in range(1, x.shape[1]):
+        for lab, v in zip(labs, x.iloc[start:, j]):
+            if lab and pd.notna(v) and not isinstance(v, str):
+                rows.append((year, &quot;partnership&quot;, sector[j], &quot;Total&quot;, lab, float(v)))
+    return rows
+
+
+if __name__ == &quot;__main__&quot;:
+    rows = []
+    for f in sorted(DIR.glob(&quot;*co61ccr.xlsx&quot;)):
+        rows += scorp(f, 2000 + int(f.name[:2]))
+    for f in sorted(DIR.glob(&quot;*pa01.xlsx&quot;)):
+        rows += partnership(f, 2000 + int(f.name[:2]))
+    df = pd.DataFrame(rows, columns=[&quot;year&quot;, &quot;form&quot;, &quot;sector&quot;, &quot;subsector&quot;, &quot;item&quot;, &quot;value&quot;])
+    df[&quot;sector&quot;] = df[&quot;sector&quot;].str.replace(&quot;All industries&quot;, &quot;All industries&quot;, regex=False)
+    df.to_parquet(DIR / &quot;soi_business_by_industry.parquet&quot;, index=False)
+    print(df.groupby([&quot;form&quot;, &quot;year&quot;]).size().to_string())
+    print(df[df.year == 2023].groupby(&quot;form&quot;)[&quot;sector&quot;].unique().to_string())
+</code></pre>
+<h3><code>owner_pay_margins_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Small-business profit margins by industry, as reported and with every dollar of officers' pay counted as profit.
+
+Question: a reader argued that owner-run firms zero out their books with year-end bonuses, so reported profit
+hides what owners really take. This tests that directly with IRS data for S corporations, the legal form most
+owner-run small and mid-sized firms use, and where owners pay themselves as officers.
+
+Data
+  IRS Statistics of Income, Corporation Complete Report Table 6.1, Returns of Active Corporations, Form 1120-S,
+  tax year 2023 (irs.gov/pub/irs-soi/23co61ccr.xlsx), tidied by notebooks/irs_soi_to_parquet.py into
+  us_public_data/irs_soi_business/soi_business_by_industry.parquet. Estimates from the IRS sample of returns.
+  Partnership Table 1 (23pa01.xlsx) for the partnership comparison in the footnote.
+
+Method
+  Reported margin = net income (less deficit) from a trade or business / total receipts.
+  Owner-inclusive margin = (net income + compensation of officers) / total receipts.
+  Adding back all officers' pay is deliberately generous to the reader's argument: most of it is pay for work
+  owners would earn elsewhere, and some officers are not owners. Sectors are IRS major industries; holding
+  companies are dropped (their receipts are mostly dividends from subsidiaries, so a margin is meaningless).
+  Partnerships are not added back the same way: partners' profit shares are not deducted on Form 1065, so
+  ordinary business income already includes them; guaranteed payments to partners are added back.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas,pyarrow python owner_pay_margins_chart.py
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/Economics/ (original in
+Unwatermarked graphs/Economics/).
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).parent
+PARQUET = HERE.parent / &quot;us_public_data&quot; / &quot;irs_soi_business&quot; / &quot;soi_business_by_industry.parquet&quot;
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+OUT_WM = NOTES / &quot;Economics&quot;
+OUT_RAW = NOTES / &quot;Unwatermarked graphs&quot; / &quot;Economics&quot;
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+pb.apply()
+
+YEAR = 2023
+FOCUS = [&quot;Retail trade&quot;, &quot;Wholesale trade&quot;]  # the &quot;connect local demand to bigger supply&quot; businesses
+DROP = [&quot;Management of companies (holding companies)&quot;]
+SHORT = {
+    &quot;Agriculture, forestry, fishing, and hunting&quot;: &quot;Agriculture&quot;,
+    &quot;Administrative and support and waste management and remediation services&quot;: &quot;Admin. &amp; support services&quot;,
+    &quot;Professional, scientific, and technical services&quot;: &quot;Professional &amp; technical services&quot;,
+    &quot;Health care and social assistance&quot;: &quot;Health care&quot;,
+    &quot;Arts, entertainment, and recreation&quot;: &quot;Arts &amp; recreation&quot;,
+    &quot;Accommodation and food services&quot;: &quot;Hotels &amp; restaurants&quot;,
+    &quot;Real estate and rental and leasing&quot;: &quot;Real estate &amp; leasing&quot;,
+    &quot;Transportation and warehousing&quot;: &quot;Transportation &amp; warehousing&quot;,
+}
+
+
+def margins(d, form, rev, net, pay):
+    s = d[(d[&quot;form&quot;] == form) &amp; (d[&quot;year&quot;] == YEAR) &amp; (d[&quot;subsector&quot;] == &quot;Total&quot;) &amp; d[&quot;item&quot;].isin([rev, net, pay])]
+    t = s.pivot_table(index=&quot;sector&quot;, columns=&quot;item&quot;, values=&quot;value&quot;)
+    t[&quot;reported&quot;] = t[net] / t[rev] * 100
+    t[&quot;with_pay&quot;] = (t[net] + t[pay]) / t[rev] * 100
+    return t.drop(index=DROP, errors=&quot;ignore&quot;)
+
+
+def chart(s, p):
+    s = s.sort_values(&quot;with_pay&quot;)
+    allrow = s.loc[&quot;All industries&quot;]
+    rows = list(s.index)
+    fig, ax = plt.subplots(figsize=(11, 0.38 * len(rows) + 2.9), dpi=150)
+    y = np.arange(len(rows))
+    for yi, name in zip(y, rows):
+        r = s.loc[name]
+        c = pb.RED if name in FOCUS else (pb.NAVY if name == &quot;All industries&quot; else pb.GRAYS[0])
+        ax.plot([r[&quot;reported&quot;], r[&quot;with_pay&quot;]], [yi, yi], color=c, lw=2, alpha=0.55, zorder=2,
+                solid_capstyle=&quot;round&quot;)
+        ax.scatter(r[&quot;reported&quot;], yi, s=46, facecolor=pb.SURFACE, edgecolor=c, lw=1.8, zorder=3)
+        ax.scatter(r[&quot;with_pay&quot;], yi, s=60, color=c, edgecolor=pb.SURFACE, lw=1.2, zorder=4)
+        bold = name in FOCUS or name == &quot;All industries&quot;
+        ax.text(r[&quot;with_pay&quot;] + 0.7, yi, f&quot;{r['with_pay']:.0f}%&quot;, va=&quot;center&quot;, ha=&quot;left&quot;, fontsize=9.5,
+                color=pb.INK, fontweight=&quot;bold&quot; if bold else &quot;normal&quot;)
+    ax.set_yticks(y)
+    ax.set_yticklabels([SHORT.get(n, n) for n in rows], fontsize=10, color=pb.INK)
+    for lab, n in zip(ax.get_yticklabels(), rows):
+        if n in FOCUS or n == &quot;All industries&quot;:
+            lab.set_fontweight(&quot;bold&quot;)
+    ax.set_xlim(0, 33)
+    ax.set_xticks([0, 5, 10, 15, 20, 25, 30])
+    ax.set_xticklabels([f&quot;{v}%&quot; for v in [0, 5, 10, 15, 20, 25, 30]], color=pb.INK2)
+    ax.tick_params(length=0)
+    ax.yaxis.grid(False)
+    ax.grid(axis=&quot;x&quot;, color=pb.GRID, lw=0.8, zorder=0)
+    ax.set_ylim(-0.7, len(rows) - 0.3)
+    # key, top right
+    ky = len(rows) - 0.9
+    ax.scatter(21.5, ky, s=46, facecolor=pb.SURFACE, edgecolor=pb.GRAYS[0], lw=1.8, zorder=3)
+    ax.text(22.2, ky, &quot;as reported&quot;, va=&quot;center&quot;, fontsize=9, color=pb.INK2)
+    ax.scatter(21.5, ky - 1, s=60, color=pb.GRAYS[0], zorder=3)
+    ax.text(22.2, ky - 1, &quot;plus all officers' pay&quot;, va=&quot;center&quot;, fontsize=9, color=pb.INK2)
+    ax.set_xlabel(&quot;Profit as a share of total receipts&quot;, color=pb.INK2, fontsize=10, labelpad=8)
+
+    ret, wh = s.loc[&quot;Retail trade&quot;, &quot;with_pay&quot;], s.loc[&quot;Wholesale trade&quot;, &quot;with_pay&quot;]
+    fig.suptitle(f&quot;Count every dollar of owners' pay as profit, and retailers still keep {ret:.0f}¢ per dollar of &quot;
+                 f&quot;sales; wholesalers {wh:.0f}¢&quot;,
+                 x=0.03, y=0.985, ha=&quot;left&quot;, fontsize=14.5, fontweight=&quot;bold&quot;, color=pb.INK)
+    fig.text(0.03, 1 - 0.6 / fig.get_figheight(),
+             f&quot;S corporations, {YEAR}: trade-or-business net income as a share of total receipts, as reported (open) &quot;
+             f&quot;and with all compensation of officers added back (filled).&quot;,
+             ha=&quot;left&quot;, fontsize=10.5, color=pb.INK2)
+    pr, pp = p.loc[&quot;Retail trade&quot;, &quot;with_pay&quot;], p.loc[&quot;Professional, scientific, and technical services&quot;, &quot;with_pay&quot;]
+    fig.text(0.03, 0.2 / fig.get_figheight(),
+             f&quot;IRS Statistics of Income, Form 1120-S Table 6.1 and partnership Table 1, tax year {YEAR} (sample &quot;
+             &quot;estimates). Holding companies omitted. Adding back all officers' pay is an upper bound:\nmost of it pays &quot;
+             &quot;for owners' work, and some officers aren't owners. Partnerships (most law firms) already count partners' &quot;
+             f&quot;profit shares as income; with guaranteed\npayments added: professional services {pp:.0f}%, retail &quot;
+             f&quot;{pr:.0f}%.&quot;,
+             ha=&quot;left&quot;, fontsize=8.3, color=pb.MUTED, linespacing=1.5)
+    fig.subplots_adjust(left=0.25, right=0.97, top=1 - 0.95 / fig.get_figheight(),
+                        bottom=1.45 / fig.get_figheight())
+    OUT_RAW.mkdir(parents=True, exist_ok=True)
+    path = OUT_RAW / &quot;owner_pay_margins.png&quot;
+    fig.savefig(path, facecolor=pb.SURFACE)
+    plt.close(fig)
+    return path
+
+
+if __name__ == &quot;__main__&quot;:
+    d = pd.read_parquet(PARQUET)
+    s = margins(d, &quot;1120S&quot;, &quot;Total receipts&quot;, &quot;Net income (less deficit) from a trade or business&quot;,
+                &quot;Compensation of officers&quot;)
+    p = margins(d, &quot;partnership&quot;, &quot;Total income&quot;, &quot;Ordinary business income (loss)&quot;,
+                &quot;Guaranteed payments to partners&quot;)
+    out = pd.concat({&quot;1120S&quot;: s[[&quot;reported&quot;, &quot;with_pay&quot;]], &quot;partnership&quot;: p[[&quot;reported&quot;, &quot;with_pay&quot;]]})
+    out.round(2).to_csv(HERE / &quot;owner_pay_margins.csv&quot;)
+    print(out.round(1).to_string())
+    path = chart(s, p)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(path),
+                    str(OUT_WM / f&quot;{path.stem}_wm.png&quot;)], check=True)
+    print(&quot;wrote&quot;, path)
+</code></pre>
+</main></body></html>

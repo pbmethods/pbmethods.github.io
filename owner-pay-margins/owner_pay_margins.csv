@@ -1,0 +1,39 @@
+,sector,reported,with_pay
+1120S,Accommodation and food services,5.2,8.05
+1120S,Administrative and support and waste management and remediation services,7.43,10.44
+1120S,"Agriculture, forestry, fishing, and hunting",4.08,5.55
+1120S,All industries,7.5,10.74
+1120S,"Arts, entertainment, and recreation",12.4,21.02
+1120S,Construction,6.69,9.09
+1120S,Educational services,12.12,18.88
+1120S,Finance and insurance,20.17,29.96
+1120S,Health care and social assistance,11.63,21.31
+1120S,Information,11.59,18.89
+1120S,Manufacturing,9.02,10.99
+1120S,Mining,22.39,24.68
+1120S,Other services,8.38,14.16
+1120S,"Professional, scientific, and technical services",13.18,20.87
+1120S,Real estate and rental and leasing,12.88,20.68
+1120S,Retail trade,3.7,4.86
+1120S,Transportation and warehousing,4.07,6.27
+1120S,Utilities,9.64,10.71
+1120S,Wholesale trade,5.15,6.68
+partnership,Accommodation and food services,1.18,1.56
+partnership,Administrative and support and waste management and remediation services,6.13,6.87
+partnership,"Agriculture, forestry, fishing, and hunting",-0.62,0.45
+partnership,All industries,8.51,9.49
+partnership,"Arts, entertainment, and recreation",-0.42,0.49
+partnership,Construction,5.77,6.32
+partnership,Educational and Other services,3.48,4.68
+partnership,Finance and insurance,20.83,22.92
+partnership,Health care and social assistance,9.04,10.76
+partnership,Information,9.83,10.73
+partnership,Manufacturing,5.56,5.72
+partnership,Mining,34.02,34.12
+partnership,Nature of business not allocable,,
+partnership,"Professional, scientific, and technical services",17.88,21.4
+partnership,Real estate and rental and leasing,1.01,2.36
+partnership,Retail trade,2.86,3.1
+partnership,Transportation and warehousing,8.97,9.27
+partnership,Utilities,0.83,1.0
+partnership,Wholesale trade,3.01,3.23

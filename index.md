@@ -2,6 +2,7 @@
 
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
+- [Small-business margins with owners' pay counted as profit](owner-pay-margins/) (2026-12-03)
 - [How much socializing is enough? Isolation vs extra social time, GSS 1974-2024 and ATUS 2012-2021](socializing-dose/) (2026-12-02)
 - [Do older husbands divorce more? 10-year divorce by age gap, his remarriage and his earnings (PSID 1968–2021)](age-gap-divorce/) (2026-11-30)
 - [How good could a digital twin of you get at choosing for you? A Monte Carlo by domain](digital-twin-ceiling/) (2026-11-30)
