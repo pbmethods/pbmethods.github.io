@@ -807,7 +807,7 @@ def main():
                             alpha=0.13, lw=0)
             ax.plot(d.bin, d[var], color=col[sex], marker=&quot;o&quot;, ms=3.6, lw=2)
             ends[sex] = d[var].iloc[-1]
-        span = (7 if var == &quot;afm&quot; else 45 if src == &quot;wealth_sipp&quot; else 50) * 0.045
+        span = (7 if var == &quot;afm&quot; else 45 if src == &quot;wealth_sipp&quot; else 50) * 0.075
         if abs(ends[&quot;Men&quot;] - ends[&quot;Women&quot;]) &lt; span:  # nudge overlapping end labels apart
             mid = (ends[&quot;Men&quot;] + ends[&quot;Women&quot;]) / 2
             hi, lo = (&quot;Men&quot;, &quot;Women&quot;) if ends[&quot;Men&quot;] &gt;= ends[&quot;Women&quot;] else (&quot;Women&quot;, &quot;Men&quot;)
