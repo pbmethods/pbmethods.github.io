@@ -1,0 +1,39 @@
+panel,item,lo,hi,value,unit
+A,bin,-0.5227,-0.4728,0.611,% of accelerators
+A,bin,-0.4728,-0.4227,0.611,% of accelerators
+A,bin,-0.4227,-0.3727,1.835,% of accelerators
+A,bin,-0.3727,-0.3227,5.504,% of accelerators
+A,bin,-0.3227,-0.2727,6.728,% of accelerators
+A,bin,-0.2727,-0.2227,9.48,% of accelerators
+A,bin,-0.2227,-0.1727,10.397,% of accelerators
+A,bin,-0.1727,-0.1227,15.29,% of accelerators
+A,bin,-0.1227,-0.0727,14.679,% of accelerators
+A,bin,-0.0727,-0.0227,10.397,% of accelerators
+A,bin,-0.0227,0.0273,7.951,% of accelerators
+A,bin,0.0273,0.0773,2.446,% of accelerators
+A,bin,0.0773,0.1273,2.752,% of accelerators
+A,bin,0.1273,0.1773,3.058,% of accelerators
+A,bin,0.1773,0.2273,1.223,% of accelerators
+A,bin,0.2273,0.2773,2.14,% of accelerators
+A,bin,0.2773,0.3273,1.528,% of accelerators
+A,bin,0.3273,0.3773,0.611,% of accelerators
+A,bin,0.3773,0.4273,0.917,% of accelerators
+A,bin,0.4273,0.4773,1.223,% of accelerators
+A,bin,0.5273,0.5773,0.305,% of accelerators
+A,bin,0.7773,0.8273,0.305,% of accelerators
+A,SOSV,-0.084,-0.084,,AVA $M (marker)
+A,IndieBio,-0.037,-0.037,,AVA $M (marker)
+A,500 Global,-0.012,-0.012,,AVA $M (marker)
+A,MassChallenge,-0.009,-0.009,,AVA $M (marker)
+A,Endless Frontier Labs,0.159,0.159,,AVA $M (marker)
+A,ERA,0.253,0.253,,AVA $M (marker)
+A,Y Combinator,0.429,0.429,,AVA $M (marker)
+A,Techstars,0.434,0.434,,AVA $M (marker)
+B,"Successful acquisition, not accelerated",,,4.48,%
+B,"Successful acquisition, accelerated",,,9.600000000000001,%
+B,"Closure, not accelerated",,,7.95,%
+B,"Closure, accelerated",,,12.93,%
+C,"Successful acquisition, mean",,,7.96,%
+C,"Successful acquisition, +0.2 log AVA",,,11.68,%
+C,"Closure, mean",,,11.61,%
+C,"Closure, +0.2 log AVA",,,14.09,%

@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Startup accelerator value added (re-drawn from Baek &amp; Hegde 2026, NBER w35063)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Startup accelerator value added (re-drawn from Baek &amp; Hegde 2026, NBER w35063)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-06.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/accelerator-value-added/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>accelerator_value_added_chart.py</code></h3>
+<pre><code class="language-text">Most startup accelerators add negative value; the good ones speed up both exits and shutdowns.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas,pymupdf python notebooks/accelerators/accelerator_value_added_chart.py
+Source: Baek &amp; Hegde (2026), &quot;Beyond Demo Day: Sorting and Value Added in Startup Accelerators&quot;, NBER Working Paper
+  35063 (April 2026), https://www.nber.org/papers/w35063. Local copy: papers/w35063.pdf.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/:
+  accelerator_value_added.png   (+ accelerator_value_added.csv next to the _wm copy: every value plotted)
+
+What the paper did. About 750,000 US startups founded 2001-2024 (Crunchbase via API, Sept 2025, linked to PitchBook
+  via WRDS, July 2025, plus LinkedIn founder profiles) and 329 US accelerators with cohorts 2005-2022. Accelerator
+  value added (AVA) is estimated with the teacher value-added model of Chetty, Friedman &amp; Rockoff (2014; Stata `vam`,
+  drift allowed over 9 years): the outcome is log venture funding raised within two years of entry (+$150k before
+  logs, accelerator's own deal money excluded), conditional on the startup's pre-entry funding, founder traits
+  (team size, women, serial, MBA, STEM, immigrant, university rank, experience), industry, state and year fixed
+  effects. Non-accelerated startups enter as the benchmark (AVA = 0, &quot;no accelerator&quot;), entropy-balanced on
+  observables. The authors validate AVA against admitted-vs-runner-up comparisons at one non-equity accelerator and
+  with placebo tests on pre-entry funding momentum and classmates' funding.
+
+Panel A. The paper's Figure 5(b): the distribution of AVA averaged across each accelerator's cohorts, 2005-2022, in
+  millions of USD (the paper converts log AVA to dollars by multiplying mean post-accelerator funding by the
+  exponentiated log AVA). I did not have the estimates, so the bars were read from the PDF's vector drawing
+  (page 46): bar heights are exact to the drawing (every height is a multiple of 1/327 accelerators), and bin edges
+  and the named accelerators' marker lines come from their x positions against the axis ticks (-0.5, 0, 0.5, 1),
+  accurate to about +-$0.005M. The bin that straddles zero (-$0.023M to +$0.027M) is drawn split at zero.
+  &quot;About 80% of accelerators have negative value added&quot; and &quot;65% of startups joined value-destroying accelerators&quot;
+  are the paper's own numbers (Section 5.6; Figure B.7).
+
+Panel B. Table 1: raw rates for non-accelerated startups (N = 589,578), and non-accelerated rate + the paper's
+  adjusted difference for accelerated startups (N = 29,255; OLS with founding-year and state fixed effects only).
+  Successful acquisition = an acquisition priced above twice total venture funding raised. These are descriptive:
+  they mix who gets in with what the program does.
+
+Panel C. Table 7, column 2 (all startup controls and fixed effects, N = 63,418 accelerated startups): each 1.0 log
+  point of AVA adds 18.62 pp to the probability of a successful acquisition (mean 7.96%) and 12.39 pp to closure
+  (mean 11.61%). The bars show the mean and the mean + 0.2 x coefficient; the paper describes a 0.2 log-point
+  increase as &quot;roughly the boost from joining Y Combinator relative to no accelerator&quot;. IPO (coefficient 0.46,
+  SE 0.52) and patents (about zero) show no effect and are not drawn.
+</code></pre>
+<h2>Results</h2>
+<h3><code>accelerator_value_added.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>panel</th>
+<th>item</th>
+<th>lo</th>
+<th>hi</th>
+<th>value</th>
+<th>unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>-0.523</td>
+<td>-0.473</td>
+<td>0.611</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>-0.473</td>
+<td>-0.423</td>
+<td>0.611</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>-0.423</td>
+<td>-0.373</td>
+<td>1.835</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>-0.373</td>
+<td>-0.323</td>
+<td>5.504</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>-0.323</td>
+<td>-0.273</td>
+<td>6.728</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>-0.273</td>
+<td>-0.223</td>
+<td>9.480</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>-0.223</td>
+<td>-0.173</td>
+<td>10.397</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>-0.173</td>
+<td>-0.123</td>
+<td>15.290</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>-0.123</td>
+<td>-0.073</td>
+<td>14.679</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>-0.073</td>
+<td>-0.023</td>
+<td>10.397</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>-0.023</td>
+<td>0.027</td>
+<td>7.951</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>0.027</td>
+<td>0.077</td>
+<td>2.446</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>0.077</td>
+<td>0.127</td>
+<td>2.752</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>0.127</td>
+<td>0.177</td>
+<td>3.058</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>0.177</td>
+<td>0.227</td>
+<td>1.223</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>0.227</td>
+<td>0.277</td>
+<td>2.140</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>0.277</td>
+<td>0.327</td>
+<td>1.528</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>0.327</td>
+<td>0.377</td>
+<td>0.611</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>0.377</td>
+<td>0.427</td>
+<td>0.917</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>0.427</td>
+<td>0.477</td>
+<td>1.223</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>0.527</td>
+<td>0.577</td>
+<td>0.305</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>bin</td>
+<td>0.777</td>
+<td>0.827</td>
+<td>0.305</td>
+<td>% of accelerators</td>
+</tr>
+<tr>
+<td>A</td>
+<td>SOSV</td>
+<td>-0.084</td>
+<td>-0.084</td>
+<td></td>
+<td>AVA $M (marker)</td>
+</tr>
+<tr>
+<td>A</td>
+<td>IndieBio</td>
+<td>-0.037</td>
+<td>-0.037</td>
+<td></td>
+<td>AVA $M (marker)</td>
+</tr>
+<tr>
+<td>A</td>
+<td>500 Global</td>
+<td>-0.012</td>
+<td>-0.012</td>
+<td></td>
+<td>AVA $M (marker)</td>
+</tr>
+<tr>
+<td>A</td>
+<td>MassChallenge</td>
+<td>-0.009</td>
+<td>-0.009</td>
+<td></td>
+<td>AVA $M (marker)</td>
+</tr>
+<tr>
+<td>A</td>
+<td>Endless Frontier Labs</td>
+<td>0.159</td>
+<td>0.159</td>
+<td></td>
+<td>AVA $M (marker)</td>
+</tr>
+<tr>
+<td>A</td>
+<td>ERA</td>
+<td>0.253</td>
+<td>0.253</td>
+<td></td>
+<td>AVA $M (marker)</td>
+</tr>
+<tr>
+<td>A</td>
+<td>Y Combinator</td>
+<td>0.429</td>
+<td>0.429</td>
+<td></td>
+<td>AVA $M (marker)</td>
+</tr>
+<tr>
+<td>A</td>
+<td>Techstars</td>
+<td>0.434</td>
+<td>0.434</td>
+<td></td>
+<td>AVA $M (marker)</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Successful acquisition, not accelerated</td>
+<td></td>
+<td></td>
+<td>4.480</td>
+<td>%</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Successful acquisition, accelerated</td>
+<td></td>
+<td></td>
+<td>9.600</td>
+<td>%</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Closure, not accelerated</td>
+<td></td>
+<td></td>
+<td>7.950</td>
+<td>%</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Closure, accelerated</td>
+<td></td>
+<td></td>
+<td>12.930</td>
+<td>%</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Successful acquisition, mean</td>
+<td></td>
+<td></td>
+<td>7.960</td>
+<td>%</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Successful acquisition, +0.2 log AVA</td>
+<td></td>
+<td></td>
+<td>11.680</td>
+<td>%</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Closure, mean</td>
+<td></td>
+<td></td>
+<td>11.610</td>
+<td>%</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Closure, +0.2 log AVA</td>
+<td></td>
+<td></td>
+<td>14.090</td>
+<td>%</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: accelerator value added chart</h1>
+<ul>
+<li><strong>Not my estimates.</strong> Every number comes from Baek &amp; Hegde (2026), NBER Working Paper 35063, an unrefereed working
+  paper. Panel A is re-drawn from the paper's Figure 5(b) by reading the bars out of the PDF's vector drawing; bar
+  heights are exact to the drawing, x positions (bin edges, the named accelerators' values) to about +-$5k.</li>
+<li><strong>"Worse off" means less funding.</strong> Value added is measured on one outcome: venture funding raised within two years
+  of entering the accelerator, relative to comparable non-accelerated startups. It is not profit, survival or
+  founder wealth. The paper shows it predicts acquisitions, employment, revenue and valuation, but the 80% figure is
+  about funding.</li>
+<li><strong>Dollar conversion.</strong> The paper converts log value added to dollars by multiplying mean post-accelerator funding
+  by the exponentiated log value added; I keep their dollar axis as drawn.</li>
+<li><strong>Selection.</strong> Value added comes from a teacher-value-added model that conditions on observables (prior funding,
+  founder traits, industry, state, year). The authors validate it against admitted vs runner-up finalists at one
+  non-equity accelerator and with placebo tests, but unobserved startup quality could still leak into it.</li>
+<li><strong>Panel B is descriptive.</strong> Raw outcome rates with only founding-year and state adjustment: they mix selection and
+  program effects. Panel C is the controlled estimate (Table 7, col. 2), scaled to 0.2 log points, which the paper
+  calls roughly the Y Combinator boost relative to no accelerator.</li>
+<li><strong>Higher closure is not necessarily bad.</strong> The paper reads it as "up or out": better programs help founders learn
+  faster and shut weak ventures down sooner (Table 9).</li>
+<li><strong>Conflict of interest.</strong> Hegde is founding director of Endless Frontier Labs, which the paper places in the right
+  tail, and EFL funds Baek's position. The paper discloses this.</li>
+<li><strong>Coverage.</strong> Crunchbase and PitchBook under-cover very small and non-venture startups; 2023-24 cohorts are excluded.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>accelerator_value_added_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Most startup accelerators add negative value; the good ones speed up both exits and shutdowns.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas,pymupdf python notebooks/accelerators/accelerator_value_added_chart.py
+Source: Baek &amp; Hegde (2026), &quot;Beyond Demo Day: Sorting and Value Added in Startup Accelerators&quot;, NBER Working Paper
+  35063 (April 2026), https://www.nber.org/papers/w35063. Local copy: papers/w35063.pdf.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/:
+  accelerator_value_added.png   (+ accelerator_value_added.csv next to the _wm copy: every value plotted)
+
+What the paper did. About 750,000 US startups founded 2001-2024 (Crunchbase via API, Sept 2025, linked to PitchBook
+  via WRDS, July 2025, plus LinkedIn founder profiles) and 329 US accelerators with cohorts 2005-2022. Accelerator
+  value added (AVA) is estimated with the teacher value-added model of Chetty, Friedman &amp; Rockoff (2014; Stata `vam`,
+  drift allowed over 9 years): the outcome is log venture funding raised within two years of entry (+$150k before
+  logs, accelerator's own deal money excluded), conditional on the startup's pre-entry funding, founder traits
+  (team size, women, serial, MBA, STEM, immigrant, university rank, experience), industry, state and year fixed
+  effects. Non-accelerated startups enter as the benchmark (AVA = 0, &quot;no accelerator&quot;), entropy-balanced on
+  observables. The authors validate AVA against admitted-vs-runner-up comparisons at one non-equity accelerator and
+  with placebo tests on pre-entry funding momentum and classmates' funding.
+
+Panel A. The paper's Figure 5(b): the distribution of AVA averaged across each accelerator's cohorts, 2005-2022, in
+  millions of USD (the paper converts log AVA to dollars by multiplying mean post-accelerator funding by the
+  exponentiated log AVA). I did not have the estimates, so the bars were read from the PDF's vector drawing
+  (page 46): bar heights are exact to the drawing (every height is a multiple of 1/327 accelerators), and bin edges
+  and the named accelerators' marker lines come from their x positions against the axis ticks (-0.5, 0, 0.5, 1),
+  accurate to about +-$0.005M. The bin that straddles zero (-$0.023M to +$0.027M) is drawn split at zero.
+  &quot;About 80% of accelerators have negative value added&quot; and &quot;65% of startups joined value-destroying accelerators&quot;
+  are the paper's own numbers (Section 5.6; Figure B.7).
+
+Panel B. Table 1: raw rates for non-accelerated startups (N = 589,578), and non-accelerated rate + the paper's
+  adjusted difference for accelerated startups (N = 29,255; OLS with founding-year and state fixed effects only).
+  Successful acquisition = an acquisition priced above twice total venture funding raised. These are descriptive:
+  they mix who gets in with what the program does.
+
+Panel C. Table 7, column 2 (all startup controls and fixed effects, N = 63,418 accelerated startups): each 1.0 log
+  point of AVA adds 18.62 pp to the probability of a successful acquisition (mean 7.96%) and 12.39 pp to closure
+  (mean 11.61%). The bars show the mean and the mean + 0.2 x coefficient; the paper describes a 0.2 log-point
+  increase as &quot;roughly the boost from joining Y Combinator relative to no accelerator&quot;. IPO (coefficient 0.46,
+  SE 0.52) and patents (about zero) show no effect and are not drawn.
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+SN = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+OUT, RAW = SN, SN / &quot;Unwatermarked graphs&quot;
+NAME = &quot;accelerator_value_added&quot;
+PDF = HERE.parent.parent / &quot;papers&quot; / &quot;w35063.pdf&quot;
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+pb.apply()
+INK, INK2, MUTED, GRID = pb.INK, pb.INK2, pb.MUTED, pb.GRID
+
+# Named accelerators in Figure 5(b), matched to their marker line by the label set just right of each line.
+NAMED = [&quot;SOSV&quot;, &quot;IndieBio&quot;, &quot;500 Global&quot;, &quot;MassChallenge&quot;, &quot;Endless Frontier Labs&quot;, &quot;ERA&quot;, &quot;Y Combinator&quot;, &quot;Techstars&quot;]
+
+
+def digitize():
+    &quot;&quot;&quot;Read Figure 5(b) from the PDF's vector drawing: bars and named-accelerator lines, in $M.&quot;&quot;&quot;
+    import fitz  # pymupdf
+
+    page = fitz.open(PDF)[45]
+    draws = page.get_drawings()
+    ticks = sorted({round(d[&quot;rect&quot;].x0, 2) for d in draws
+                    if d.get(&quot;color&quot;) == (0.0, 0.0, 0.0) and d[&quot;rect&quot;].width &lt; 0.5 and 598 &lt; d[&quot;rect&quot;].y0 &lt; 605})
+    # axis ticks at -0.5, 0, 0.5, 1 (the 169.5 one is the y-axis itself)
+    ticks = [t for t in ticks if t &gt; 170][:4]
+    x0, per = ticks[1], (ticks[3] - ticks[0]) / 1.5
+    base = 598.34
+    pct_per_pt = 5 / (598.34 - 534.79)
+    bars = [(round((d[&quot;rect&quot;].x0 - x0) / per, 4), round((d[&quot;rect&quot;].x1 - x0) / per, 4),
+             round((base - d[&quot;rect&quot;].y0) * pct_per_pt, 3))
+            for d in draws if d.get(&quot;fill&quot;) == (0.0, 0.0, 1.0) and 380 &lt; d[&quot;rect&quot;].y0 &lt; 600]
+    green = (0.3333300054073334, 0.4588199853897095, 0.18431000411510468)
+    lines = sorted({round(d[&quot;rect&quot;].x0, 1) for d in draws if d.get(&quot;color&quot;) == green and 380 &lt; d[&quot;rect&quot;].y0 &lt; 610})
+    marks = dict(zip(NAMED, [round((x - x0) / per, 3) for x in lines]))
+    return sorted(bars), marks
+
+
+def main():
+    bars, marks = digitize()
+    n_acc = round(100 / min(b[2] for b in bars))
+    tot = sum(b[2] for b in bars)
+    neg = sum(h for lo, hi, h in bars if hi &lt;= 0) + sum(h * (-lo) / (hi - lo) for lo, hi, h in bars if lo &lt; 0 &lt; hi)
+    print(f&quot;bars sum to {tot:.1f}%, ~{n_acc} accelerators; area below zero {neg:.1f}% (paper: ~80%)&quot;)
+    print(marks)
+
+    # Panel B: Table 1. Panel C: Table 7 col 2, at +0.2 log AVA.
+    acq0, clo0 = 4.48, 7.95
+    acq1, clo1 = acq0 + 5.12, clo0 + 4.98
+    acq_m, clo_m = 7.96, 11.61
+    acq_v, clo_v = acq_m + 0.2 * 18.62, clo_m + 0.2 * 12.39
+
+    rows = [dict(panel=&quot;A&quot;, item=&quot;bin&quot;, lo=lo, hi=hi, value=h, unit=&quot;% of accelerators&quot;) for lo, hi, h in bars]
+    rows += [dict(panel=&quot;A&quot;, item=k, lo=v, hi=v, value=np.nan, unit=&quot;AVA $M (marker)&quot;) for k, v in marks.items()]
+    rows += [dict(panel=&quot;B&quot;, item=i, lo=np.nan, hi=np.nan, value=v, unit=&quot;%&quot;) for i, v in [
+        (&quot;Successful acquisition, not accelerated&quot;, acq0), (&quot;Successful acquisition, accelerated&quot;, acq1),
+        (&quot;Closure, not accelerated&quot;, clo0), (&quot;Closure, accelerated&quot;, clo1)]]
+    rows += [dict(panel=&quot;C&quot;, item=i, lo=np.nan, hi=np.nan, value=round(v, 2), unit=&quot;%&quot;) for i, v in [
+        (&quot;Successful acquisition, mean&quot;, acq_m), (&quot;Successful acquisition, +0.2 log AVA&quot;, acq_v),
+        (&quot;Closure, mean&quot;, clo_m), (&quot;Closure, +0.2 log AVA&quot;, clo_v)]]
+    pd.DataFrame(rows).to_csv(OUT / f&quot;{NAME}.csv&quot;, index=False)
+
+    fig = plt.figure(figsize=(13, 11.2))
+    gs = fig.add_gridspec(2, 2, left=0.085, right=0.97, top=0.84, bottom=0.14, hspace=0.42, wspace=0.28,
+                          height_ratios=[1.35, 1])
+    a = fig.add_subplot(gs[0, :])
+    b, c = fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])
+
+    fig.text(0.085, 0.955, &quot;Four in five startup accelerators leave their startups with less funding than going it alone&quot;,
+             fontsize=19, fontweight=&quot;bold&quot;, ha=&quot;left&quot;)
+    fig.text(0.085, 0.922, &quot;Value added by 329 US accelerators (2005–2022 cohorts) to the venture funding their &quot;
+             &quot;startups raise in the two years after joining, net of who they admit.&quot;, fontsize=11.5, color=INK2)
+    fig.text(0.085, 0.898, &quot;65% of accelerated startups went through one that subtracted value. The good ones push &quot;
+             &quot;startups to a decisive result faster: more big exits, and more shutdowns.&quot;, fontsize=11.5, color=INK2)
+
+    # ---- A: distribution
+    for lo, hi, h in bars:
+        if hi &lt;= 0:
+            a.bar(lo, h, width=hi - lo, align=&quot;edge&quot;, color=pb.RED, ec=pb.SURFACE, lw=0.8)
+        elif lo &gt;= 0:
+            a.bar(lo, h, width=hi - lo, align=&quot;edge&quot;, color=pb.MUTE, ec=pb.SURFACE, lw=0.8)
+        else:
+            a.bar(lo, h, width=-lo, align=&quot;edge&quot;, color=pb.RED, ec=pb.SURFACE, lw=0.8)
+            a.bar(0, h, width=hi, align=&quot;edge&quot;, color=pb.MUTE, ec=pb.SURFACE, lw=0.8)
+    a.axvline(0, color=INK, lw=1.4, zorder=4)
+    a.text(0.008, 21.2, &quot;No accelerator&quot;, fontsize=10.5, fontweight=&quot;bold&quot;, color=INK, va=&quot;center&quot;)
+    a.text(-0.545, 13.2, &quot;About 80% of\naccelerators\nbelow zero&quot;, fontsize=13, fontweight=&quot;bold&quot;, color=INK,
+           ha=&quot;left&quot;, va=&quot;center&quot;, linespacing=1.15)
+    a.text(0.62, 6.0, &quot;A small right tail\nadds a lot&quot;, fontsize=11, color=INK2, ha=&quot;left&quot;, va=&quot;center&quot;)
+
+    # named accelerators: short ticks at top of the axis with labels, stacked to avoid overlap
+    lab_y = {&quot;SOSV&quot;: 21.0, &quot;IndieBio&quot;: 19.6, &quot;500 Global&quot;: 18.2, &quot;MassChallenge&quot;: 16.8,
+             &quot;Endless Frontier Labs&quot;: 13.4, &quot;ERA&quot;: 11.9, &quot;Y Combinator&quot;: 10.4, &quot;Techstars&quot;: 8.9}
+    for k, v in marks.items():
+        y = lab_y[k]
+        txt = f&quot;{k}  {'+' if v &gt;= 0 else '−'}${abs(v) * 1000:.0f}k&quot;
+        if v &lt; 0:  # labels stacked left of the cluster, joined to their line by a short rule
+            ym = y + 0.35
+            a.plot([v, v], [0, ym], color=MUTED, lw=0.8, ls=(0, (2, 2)), zorder=3)
+            a.plot([-0.098, v], [ym, ym], color=MUTED, lw=0.8, zorder=3)
+            a.plot(v, ym, &quot;o&quot;, ms=3.5, color=INK2, zorder=5)
+            a.text(-0.104, ym, txt, fontsize=9.5, color=INK, ha=&quot;right&quot;, va=&quot;center&quot;)
+        else:
+            a.plot([v, v], [0, y - 0.45], color=MUTED, lw=0.8, ls=(0, (2, 2)), zorder=3)
+            a.plot(v, y - 0.45, &quot;o&quot;, ms=3.5, color=INK2, zorder=5)
+            a.text(v + 0.008, y, txt, fontsize=9.5, color=INK, ha=&quot;left&quot;, va=&quot;bottom&quot;)
+    a.set_xlim(-0.56, 0.86)
+    a.set_ylim(0, 22.5)
+    a.set_yticks([0, 5, 10, 15])
+    a.set_yticklabels([&quot;0&quot;, &quot;5&quot;, &quot;10&quot;, &quot;15%&quot;])
+    xt = [-0.5, -0.25, 0, 0.25, 0.5, 0.75]
+    a.set_xticks(xt)
+    a.set_xticklabels([(&quot;−&quot; if v &lt; 0 else &quot;+&quot; if v &gt; 0 else &quot;&quot;) + f&quot;${abs(v) * 1000:.0f}k&quot; for v in xt])
+    a.set_xlabel(&quot;Accelerator's value added to startup funding raised within 2 years ($, vs. no accelerator)&quot;,
+                  color=INK2, fontsize=10)
+    a.set_ylabel(&quot;Share of accelerators&quot;, color=INK2, fontsize=10)
+    a.spines[&quot;left&quot;].set_visible(False)
+    a.grid(axis=&quot;x&quot;, visible=False)
+    a.set_title(&quot;A  Accelerators by estimated value added&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=&quot;bold&quot;, pad=10)
+
+    # ---- B, C: paired bars
+    def pairs(ax, vals, labels, title, sub):
+        y = np.array([1.0, 0.0])
+        h = 0.34
+        for i, (v0, v1) in enumerate(vals):
+            ax.barh(y[i] + h / 2 + 0.02, v0, height=h, color=pb.NAVY)
+            ax.barh(y[i] - h / 2 - 0.02, v1, height=h, color=pb.GRAYS[2])
+            for v, yy, lab in ((v0, y[i] + h / 2 + 0.02, labels[0]), (v1, y[i] - h / 2 - 0.02, labels[1])):
+                ax.annotate(f&quot;{v:.1f}%&quot;, (v, yy), xytext=(5, 0), textcoords=&quot;offset points&quot;, va=&quot;center&quot;,
+                            fontsize=10.5, fontweight=&quot;bold&quot;)
+                if i == 0:
+                    ax.annotate(lab, (v, yy), xytext=(50, 0), textcoords=&quot;offset points&quot;, va=&quot;center&quot;,
+                                fontsize=10, color=INK2)
+        ax.set_yticks(y)
+        ax.set_yticklabels([&quot;Successful\nacquisition&quot;, &quot;Shut down&quot;], fontsize=11)
+        ax.tick_params(axis=&quot;y&quot;, length=0)
+        ax.set_xlim(0, 21)
+        ax.set_xticks([0, 5, 10, 15])
+        ax.set_xticklabels([&quot;0&quot;, &quot;5&quot;, &quot;10&quot;, &quot;15%&quot;])
+        ax.set_ylim(-0.55, 1.55)
+        ax.spines[&quot;left&quot;].set_visible(False)
+        ax.grid(axis=&quot;y&quot;, visible=False)
+        ax.set_title(title, loc=&quot;left&quot;, fontsize=12.5, fontweight=&quot;bold&quot;, pad=24)
+        ax.text(0, 1.0, sub, transform=ax.transAxes, fontsize=9.8, color=INK2, va=&quot;bottom&quot;)
+
+    pairs(b, [(acq0, acq1), (clo0, clo1)], [&quot;Not accelerated&quot;, &quot;Accelerated&quot;],
+          &quot;B  Accelerated startups exit and fail more often&quot;,
+          &quot;Raw rates, adjusted for founding year and state only&quot;)
+    pairs(c, [(acq_m, acq_v), (clo_m, clo_v)], [&quot;Average accelerated startup&quot;, &quot;With a YC-sized boost&quot;],
+          &quot;C  Better accelerators raise both&quot;,
+          &quot;Effect of 0.2 log points more value added, with full controls&quot;)
+
+    fig.text(0.085, 0.055,
+             &quot;Value added is a teacher-value-added style estimate: each accelerator's effect on log funding raised &quot;
+             &quot;within 2 years of entry, conditional on the startup's prior funding, founders,&quot;, fontsize=9, color=MUTED)
+    fig.text(0.085, 0.038,
+             &quot;industry, state and year; averaged over each accelerator's cohorts. Panel A re-drawn from the paper's &quot;
+             &quot;Figure 5(b). Successful acquisition = sold for more than 2x the venture funding raised.&quot;,
+             fontsize=9, color=MUTED)
+    fig.text(0.085, 0.021,
+             &quot;Source: Baek &amp; Hegde (2026), \&quot;Beyond Demo Day\&quot;, NBER Working Paper 35063; ~750,000 US startups &quot;
+             &quot;(Crunchbase, PitchBook, LinkedIn). Hegde directs Endless Frontier Labs.&quot;, fontsize=9, color=MUTED)
+
+    raw = RAW / f&quot;{NAME}.png&quot;
+    fig.savefig(raw, dpi=200, facecolor=pb.SURFACE)
+    print(&quot;wrote&quot;, raw)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(raw),
+                    str(OUT / f&quot;{NAME}_wm.png&quot;)], check=True)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>

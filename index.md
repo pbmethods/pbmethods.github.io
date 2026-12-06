@@ -3,6 +3,7 @@
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
 - [Sex frequency by age: married vs unmarried, US (GSS) and Britain (Natsal-3)](sex-by-age-marital/) (2026-12-06)
+- [Startup accelerator value added (re-drawn from Baek & Hegde 2026, NBER w35063)](accelerator-value-added/) (2026-12-06)
 - [Small-business margins with owners' pay counted as profit](owner-pay-margins/) (2026-12-03)
 - [Where each sex's own top 10%, 5%, 3% and 1% of income begins: CPS ASEC 2024, ACS 2024, PSID 2021](top-income-by-sex/) (2026-12-03)
 - [How much socializing is enough? Isolation vs extra social time, GSS 1974-2024 and ATUS 2012-2021](socializing-dose/) (2026-12-02)
