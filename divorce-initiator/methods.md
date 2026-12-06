@@ -19,7 +19,7 @@ Data (all already in notebooks/us_public_data/):
     marriages that ended in divorce or separation (M101M, M106T02M..M106T05M). Weight AWEIGHT.
   * NSFH wave 2 (1992-94), form SE-3, item MT301, asked of respondents separated since wave 1
     (separations roughly 1988-94). Sex MA7, weight MUFIND93.
-  * NSFH wave 3 (2001-03), item RT301 (+ RT301A follow-up), respondents and spouses separated since
+  * NSFH wave 3 (2001-03), item RT301 (three-way), respondents and spouses separated since
     wave 2 (separations roughly 1993-2002, checked against marhist sepdat). Wave 3 has no
     survey weight, so it is unweighted. Sex from the wave 1 roster (M2DP01); spouse rows get the
     opposite sex of the wave 1 respondent.
@@ -113,7 +113,7 @@ Data (all already in notebooks/us_public_data/):
     marriages that ended in divorce or separation (M101M, M106T02M..M106T05M). Weight AWEIGHT.
   * NSFH wave 2 (1992-94), form SE-3, item MT301, asked of respondents separated since wave 1
     (separations roughly 1988-94). Sex MA7, weight MUFIND93.
-  * NSFH wave 3 (2001-03), item RT301 (+ RT301A follow-up), respondents and spouses separated since
+  * NSFH wave 3 (2001-03), item RT301 (three-way), respondents and spouses separated since
     wave 2 (separations roughly 1993-2002, checked against marhist sepdat). Wave 3 has no
     survey weight, so it is unweighted. Sex from the wave 1 roster (M2DP01); spouse rows get the
     opposite sex of the wave 1 respondent.
