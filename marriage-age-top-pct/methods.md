@@ -298,12 +298,19 @@ def main():
               ("wealth_sipp", "never", "D   By household net worth: never married at 40–59 (%)", axes[1, 1])]
     for src, var, title, ax in panels:
         ax.axvspan(17.5, 21.5, color="#f0efec", zorder=0, lw=0)
+        ends = {}
         for sex in ["Men", "Women"]:
             d = res[(res.source == src) & (res.sex == sex)].sort_values("bin")
             ax.fill_between(d.bin, d[var] - d[var + "_ci"], d[var] + d[var + "_ci"], color=col[sex],
                             alpha=0.13, lw=0)
             ax.plot(d.bin, d[var], color=col[sex], marker="o", ms=3.6, lw=2)
-            yv = d[var].iloc[-1]
+            ends[sex] = d[var].iloc[-1]
+        span = (7 if var == "afm" else 45 if src == "wealth_sipp" else 50) * 0.045
+        if abs(ends["Men"] - ends["Women"]) < span:  # nudge overlapping end labels apart
+            mid = (ends["Men"] + ends["Women"]) / 2
+            hi, lo = ("Men", "Women") if ends["Men"] >= ends["Women"] else ("Women", "Men")
+            ends[hi], ends[lo] = mid + span / 2, mid - span / 2
+        for sex, yv in ends.items():
             ax.text(21.7, yv, sex, color=INK, fontsize=10.5, fontweight="bold", va="center")
         ax.set_title(title, loc="left", fontsize=11.5, fontweight="bold", color=INK, pad=10)
         ax.set_xlim(-0.6, 21.6)
@@ -311,15 +318,16 @@ def main():
         if var == "afm":
             ax.set_ylim(24, 31)
         else:
-            ax.set_ylim(0, 50 if src == "income_acs" else 35)
+            ax.set_ylim(0, 50 if src == "income_acs" else 45)
         ax.tick_params(labelsize=9.5)
+        ax.text(19.5, ax.get_ylim()[0] + 0.97 * (ax.get_ylim()[1] - ax.get_ylim()[0]), "top 10%",
+                ha="center", va="top", fontsize=8.6, color=MUTED)
     for ax in axes[1]:
         ax.set_xticks(x)
         ax.set_xticklabels([l if (i % 2 == 0 or i >= 18) else "" for i, l in enumerate(LABELS)],
                            rotation=0, fontsize=8.6)
         ax.set_xlabel("Percentile within sex and age (5-point bins; top decile split finer)",
                       fontsize=9.5, color=INK2)
-        ax.text(19.5, ax.get_ylim()[1] * 0.97, "top 10%", ha="center", va="top", fontsize=8.6, color=MUTED)
     # spread the crowded top-decile labels
     for ax in axes[1]:
         for lab in ax.get_xticklabels()[18:]:
@@ -329,7 +337,7 @@ def main():
         d = res[(res.source == src) & (res.sex == sex)].set_index("bin")
         return d.loc[21, "afm"] - d.loc[[9, 10], "afm"].mean()
 
-    fig.text(0.04, 0.935, "Top earners marry a little later, mostly if they're women; mainly they marry more",
+    fig.text(0.04, 0.935, "The rich marry a little later, mostly if they're women. Mainly, they marry more",
              fontsize=17.5, fontweight="bold", color=INK)
     fig.text(0.04, 0.905,
              f"Mean age at first marriage among the ever-married, and share never married, by income and wealth "
