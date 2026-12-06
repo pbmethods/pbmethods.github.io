@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sex frequency by age: married vs unmarried, US (GSS) and Britain (Natsal-3)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Sex frequency by age: married vs unmarried, US (GSS) and Britain (Natsal-3)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-06.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/sex-by-age-marital/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>sexfreq_data.py</code></h3>
+<pre><code class="language-text">Sex frequency extracts from the GSS (US) and Natsal-3 (Britain), for the married-vs-single and years-married charts.
+
+Run:  uv run --with pandas,pyarrow python notebooks/sexfreq/sexfreq_data.py
+Reads: notebooks/us_public_data/GSS_stata/gss7224_r3a.dta (GSS 1972-2024 cumulative, R3a)
+       notebooks/us_public_data/NATSAL/UKDA-7799-stata/stata/stata11/eul_natsal_2010_for_archive.dta (Natsal-3, 2010-12)
+Writes: gss_sexfreq.parquet, natsal_sexfreq.parquet (next to this script)
+
+GSS
+  sexfreq  past-year frequency in 7 bands (asked 1989-2024, self-completion). Mapped to times/year at the usual
+           midpoints 0, 2, 12, 30, 52, 130, 208: banded, so means are only as good as the midpoints, and the top
+           band (&quot;more than 3 times a week&quot;) is open-ended.
+  partners numwomen + nummen, partners since age 18 (asked 1989-2022, not 2024). 989 = &quot;989 or more&quot;; codes above
+           are missing. &quot;Body count&quot; here = all partners since 18, both sexes.
+  dur      years in the current marriage = age - agewed, kept only for the married who were never divorced/separated
+           (divorce == 2) or widowed (widowed == 2), so the first marriage is the current one. agewed was asked only
+           in 1988-94 and 2006, so dur exists for those years only; it is whole years and can be off by one.
+  conrinc  respondent's own income, constant 2000 $ (rescaled to 2024 $). Used as the income control because family
+           income (coninc) mechanically counts a spouse's pay, which would soak up part of the married effect.
+  w        wtssps (person post-stratification weight) scaled to mean 1 within each year.
+Natsal-3
+  sex4wks  occasions of heterosexual sex in the past 4 weeks: a count, not a band (995+ = missing).
+  dur      years married to the current spouse = interview year - year married, for &quot;married &amp; living with spouse&quot;
+           whose most recent live-in partner is the spouse: year cohabitation began if they were married at the start
+           (pp1ms == 1), otherwise the year they later married (pp1mar == 1, pp1ymar). Whole years, off by up to one.
+  frequent &quot;would you like to have sex more often, less often, or is it about right&quot;: 1-2 = wants more.
+  sffsatis &quot;I feel satisfied with my sex life&quot;: 1-2 agree, 4-5 disagree.
+  totlife  lifetime partners, both sexes (9995+ missing). income: household, 8 bands, top band 50,000+.
+  w        total_wt (core + boost samples).
+</code></pre>
+<h3><code>sexfreq_by_age_marital_chart.py</code></h3>
+<pre><code class="language-text">Sex frequency by age, married vs unmarried, in the US (GSS) and Britain (Natsal-3).
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas,pyarrow python notebooks/sexfreq/sexfreq_by_age_marital_chart.py
+Data: gss_sexfreq.parquet and natsal_sexfreq.parquet, built by sexfreq_data.py.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/:
+  sexfreq_by_age_marital.png   (+ sexfreq_by_age_marital.csv next to the _wm copy: every cell plotted)
+
+Method. Plain weighted means by 5-year age band, no controls: this is a descriptive cut, not a causal one.
+  GSS 1989-2024 pooled (all 20 waves with SEXFREQ), ages 18-89, both sexes. Times a year = midpoints of the 7
+    past-year bands (0, 2, 12, 30, 52, 130, 208); the top band is open-ended. &quot;No sex&quot; = none in the past year.
+    Married = MARITAL 1. Unmarried = never married (5) + divorced (3), separated (4), widowed (2). The GSS has no
+    cohabitation item across these years, so cohabiting couples sit inside &quot;never married&quot; / &quot;divorced&quot;.
+    Weight: wtssps scaled to mean 1 within each year.
+  Natsal-3 2010-12, ages 16-74, both sexes. Times a year = occasions of heterosexual sex in the past 4 weeks
+    x 365/28. &quot;No sex&quot; = none in the past 4 weeks (a stricter test than the GSS year, so its levels run higher).
+    Married = marstat 2 (married) or 3 (civil partnership). Unmarried = everyone else, split by whether a partner
+    lives in the household (partnerhh). Weight: total_wt.
+  Bands: 18/16-24, 25-29, ..., 70-74, and 75-89 (GSS only). Cells with fewer than 40 respondents are not drawn.
+  Shaded bands on the two main lines are +-1.96 weighted standard errors (Kish effective n), ignoring the
+  survey designs' clustering, so they are a little too narrow.
+</code></pre>
+<h2>Results</h2>
+<h3><code>sexfreq_by_age_marital.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>survey</th>
+<th>group</th>
+<th>age_lo</th>
+<th>age_hi</th>
+<th>band</th>
+<th>x</th>
+<th>n</th>
+<th>times</th>
+<th>times_se</th>
+<th>none</th>
+<th>none_se</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GSS</td>
+<td>married</td>
+<td>18</td>
+<td>24</td>
+<td>18–24</td>
+<td>21.500</td>
+<td>464</td>
+<td>112.528</td>
+<td>3.445</td>
+<td>0.009</td>
+<td>0.005</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>married</td>
+<td>25</td>
+<td>29</td>
+<td>25–29</td>
+<td>27.500</td>
+<td>1288</td>
+<td>90.867</td>
+<td>1.951</td>
+<td>0.008</td>
+<td>0.003</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>married</td>
+<td>30</td>
+<td>34</td>
+<td>30–34</td>
+<td>32.500</td>
+<td>1996</td>
+<td>84.386</td>
+<td>1.478</td>
+<td>0.006</td>
+<td>0.002</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>married</td>
+<td>35</td>
+<td>39</td>
+<td>35–39</td>
+<td>37.500</td>
+<td>2131</td>
+<td>75.478</td>
+<td>1.371</td>
+<td>0.007</td>
+<td>0.002</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>married</td>
+<td>40</td>
+<td>44</td>
+<td>40–44</td>
+<td>42.500</td>
+<td>2073</td>
+<td>69.998</td>
+<td>1.457</td>
+<td>0.015</td>
+<td>0.003</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>married</td>
+<td>45</td>
+<td>49</td>
+<td>45–49</td>
+<td>47.500</td>
+<td>1838</td>
+<td>64.260</td>
+<td>1.528</td>
+<td>0.018</td>
+<td>0.004</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>married</td>
+<td>50</td>
+<td>54</td>
+<td>50–54</td>
+<td>52.500</td>
+<td>1624</td>
+<td>54.025</td>
+<td>1.463</td>
+<td>0.050</td>
+<td>0.006</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>married</td>
+<td>55</td>
+<td>59</td>
+<td>55–59</td>
+<td>57.500</td>
+<td>1424</td>
+<td>41.304</td>
+<td>1.433</td>
+<td>0.097</td>
+<td>0.009</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>married</td>
+<td>60</td>
+<td>64</td>
+<td>60–64</td>
+<td>62.500</td>
+<td>1282</td>
+<td>33.196</td>
+<td>1.283</td>
+<td>0.123</td>
+<td>0.011</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>married</td>
+<td>65</td>
+<td>69</td>
+<td>65–69</td>
+<td>67.500</td>
+<td>1159</td>
+<td>25.746</td>
+<td>1.171</td>
+<td>0.206</td>
+<td>0.013</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>married</td>
+<td>70</td>
+<td>74</td>
+<td>70–74</td>
+<td>72.500</td>
+<td>860</td>
+<td>19.673</td>
+<td>1.167</td>
+<td>0.281</td>
+<td>0.017</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>married</td>
+<td>75</td>
+<td>89</td>
+<td>75+</td>
+<td>77.500</td>
+<td>908</td>
+<td>12.009</td>
+<td>0.981</td>
+<td>0.508</td>
+<td>0.018</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>never</td>
+<td>18</td>
+<td>24</td>
+<td>18–24</td>
+<td>21.500</td>
+<td>2765</td>
+<td>59.639</td>
+<td>1.624</td>
+<td>0.223</td>
+<td>0.010</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>never</td>
+<td>25</td>
+<td>29</td>
+<td>25–29</td>
+<td>27.500</td>
+<td>1932</td>
+<td>68.515</td>
+<td>1.971</td>
+<td>0.157</td>
+<td>0.010</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>never</td>
+<td>30</td>
+<td>34</td>
+<td>30–34</td>
+<td>32.500</td>
+<td>1345</td>
+<td>61.311</td>
+<td>2.252</td>
+<td>0.192</td>
+<td>0.014</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>never</td>
+<td>35</td>
+<td>39</td>
+<td>35–39</td>
+<td>37.500</td>
+<td>919</td>
+<td>54.473</td>
+<td>2.651</td>
+<td>0.196</td>
+<td>0.016</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>never</td>
+<td>40</td>
+<td>44</td>
+<td>40–44</td>
+<td>42.500</td>
+<td>622</td>
+<td>43.969</td>
+<td>2.804</td>
+<td>0.280</td>
+<td>0.021</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>never</td>
+<td>45</td>
+<td>49</td>
+<td>45–49</td>
+<td>47.500</td>
+<td>455</td>
+<td>32.147</td>
+<td>2.982</td>
+<td>0.364</td>
+<td>0.027</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>never</td>
+<td>50</td>
+<td>54</td>
+<td>50–54</td>
+<td>52.500</td>
+<td>397</td>
+<td>22.607</td>
+<td>2.742</td>
+<td>0.525</td>
+<td>0.030</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>never</td>
+<td>55</td>
+<td>59</td>
+<td>55–59</td>
+<td>57.500</td>
+<td>296</td>
+<td>15.057</td>
+<td>2.842</td>
+<td>0.573</td>
+<td>0.040</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>never</td>
+<td>60</td>
+<td>64</td>
+<td>60–64</td>
+<td>62.500</td>
+<td>221</td>
+<td>11.431</td>
+<td>2.416</td>
+<td>0.609</td>
+<td>0.039</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>never</td>
+<td>65</td>
+<td>69</td>
+<td>65–69</td>
+<td>67.500</td>
+<td>146</td>
+<td>7.805</td>
+<td>1.981</td>
+<td>0.672</td>
+<td>0.049</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>never</td>
+<td>70</td>
+<td>74</td>
+<td>70–74</td>
+<td>72.500</td>
+<td>120</td>
+<td>4.009</td>
+<td>1.656</td>
+<td>0.818</td>
+<td>0.041</td>
+</tr>
+<tr>
+<td>GSS</td>
+<td>never</td>
+<td>75</td>
+<td>89</td>
+<td>75+</td>
+<td>77.500</td>
+<td>100</td>
+<td>7.473</td>
+<td>3.243</td>
+<td>0.842</td>
+<td>0.047</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>married</td>
+<td>16</td>
+<td>24</td>
+<td>16–24</td>
+<td>20.500</td>
+<td>105</td>
+<td>92.827</td>
+<td>8.938</td>
+<td>0.072</td>
+<td>0.026</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>married</td>
+<td>25</td>
+<td>29</td>
+<td>25–29</td>
+<td>27.500</td>
+<td>560</td>
+<td>74.050</td>
+<td>3.121</td>
+<td>0.109</td>
+<td>0.014</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>married</td>
+<td>30</td>
+<td>34</td>
+<td>30–34</td>
+<td>32.500</td>
+<td>747</td>
+<td>60.430</td>
+<td>3.010</td>
+<td>0.121</td>
+<td>0.013</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>married</td>
+<td>35</td>
+<td>39</td>
+<td>35–39</td>
+<td>37.500</td>
+<td>533</td>
+<td>51.954</td>
+<td>2.234</td>
+<td>0.136</td>
+<td>0.016</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>married</td>
+<td>40</td>
+<td>44</td>
+<td>40–44</td>
+<td>42.500</td>
+<td>545</td>
+<td>48.234</td>
+<td>2.248</td>
+<td>0.167</td>
+<td>0.017</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>married</td>
+<td>45</td>
+<td>49</td>
+<td>45–49</td>
+<td>47.500</td>
+<td>493</td>
+<td>47.983</td>
+<td>2.612</td>
+<td>0.188</td>
+<td>0.019</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>married</td>
+<td>50</td>
+<td>54</td>
+<td>50–54</td>
+<td>52.500</td>
+<td>427</td>
+<td>44.860</td>
+<td>4.056</td>
+<td>0.205</td>
+<td>0.021</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>married</td>
+<td>55</td>
+<td>59</td>
+<td>55–59</td>
+<td>57.500</td>
+<td>435</td>
+<td>33.477</td>
+<td>2.058</td>
+<td>0.336</td>
+<td>0.024</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>married</td>
+<td>60</td>
+<td>64</td>
+<td>60–64</td>
+<td>62.500</td>
+<td>500</td>
+<td>27.334</td>
+<td>2.589</td>
+<td>0.482</td>
+<td>0.023</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>married</td>
+<td>65</td>
+<td>69</td>
+<td>65–69</td>
+<td>67.500</td>
+<td>474</td>
+<td>20.856</td>
+<td>1.950</td>
+<td>0.568</td>
+<td>0.024</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>married</td>
+<td>70</td>
+<td>74</td>
+<td>70–74</td>
+<td>72.500</td>
+<td>294</td>
+<td>8.706</td>
+<td>1.183</td>
+<td>0.698</td>
+<td>0.028</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>alone</td>
+<td>16</td>
+<td>24</td>
+<td>16–24</td>
+<td>20.500</td>
+<td>2561</td>
+<td>61.980</td>
+<td>2.037</td>
+<td>0.316</td>
+<td>0.011</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>alone</td>
+<td>25</td>
+<td>29</td>
+<td>25–29</td>
+<td>27.500</td>
+<td>1044</td>
+<td>54.183</td>
+<td>2.735</td>
+<td>0.350</td>
+<td>0.018</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>alone</td>
+<td>30</td>
+<td>34</td>
+<td>30–34</td>
+<td>32.500</td>
+<td>591</td>
+<td>47.227</td>
+<td>3.203</td>
+<td>0.435</td>
+<td>0.024</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>alone</td>
+<td>35</td>
+<td>39</td>
+<td>35–39</td>
+<td>37.500</td>
+<td>291</td>
+<td>49.474</td>
+<td>5.904</td>
+<td>0.497</td>
+<td>0.035</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>alone</td>
+<td>40</td>
+<td>44</td>
+<td>40–44</td>
+<td>42.500</td>
+<td>329</td>
+<td>30.867</td>
+<td>3.642</td>
+<td>0.577</td>
+<td>0.031</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>alone</td>
+<td>45</td>
+<td>49</td>
+<td>45–49</td>
+<td>47.500</td>
+<td>393</td>
+<td>32.679</td>
+<td>3.628</td>
+<td>0.582</td>
+<td>0.028</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>alone</td>
+<td>50</td>
+<td>54</td>
+<td>50–54</td>
+<td>52.500</td>
+<td>353</td>
+<td>27.851</td>
+<td>3.243</td>
+<td>0.594</td>
+<td>0.029</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>alone</td>
+<td>55</td>
+<td>59</td>
+<td>55–59</td>
+<td>57.500</td>
+<td>317</td>
+<td>13.918</td>
+<td>2.418</td>
+<td>0.771</td>
+<td>0.026</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>alone</td>
+<td>60</td>
+<td>64</td>
+<td>60–64</td>
+<td>62.500</td>
+<td>335</td>
+<td>15.503</td>
+<td>3.163</td>
+<td>0.804</td>
+<td>0.024</td>
+</tr>
+<tr>
+<td>Natsal-3</td>
+<td>alone</td>
+<td>65</td>
+<td>69</td>
+<td>65–69</td>
+<td>67.500</td>
+<td>313</td>
+<td>3.807</td>
+<td>0.968</td>
+<td>0.912</td>
+<td>0.017</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 2th row of 90 shown; full file: <a href="sexfreq_by_age_marital.csv">sexfreq_by_age_marital.csv</a>.</em></p>
+<h2>Notes and caveats</h2>
+<ul>
+<li><strong>Descriptive, not causal.</strong> These are plain weighted means by age band with no controls. Who marries, and who stays
+  married, is selected on health, income, looks, relationship quality and age gap, so the married–unmarried gap is not
+  the effect of marriage itself.</li>
+<li><strong>The two surveys measure different things.</strong> GSS asks for past-year frequency in 7 bands, scored at midpoints
+  (0, 2, 12, 30, 52, 130, 208). The top band ("more than 3 times a week") is open-ended, which caps the highest-frequency
+  groups, mostly the young married. Natsal-3 asks for a count of occasions of heterosexual sex in the past 4 weeks, scaled
+  to a year (× 365/28). Natsal's "no sex" uses that 4-week window, so its levels run well above the GSS past-year share
+  and the two bottom panels can't be compared directly.</li>
+<li><strong>"Unmarried" is mixed.</strong> The GSS has no cohabitation item across 1989–2024, so its unmarried lines include people
+  living with a partner. Natsal can separate them out, and they look more like the married than like singles. That is
+  most of why Britain's unmarried line draws level with the married in the 30s.</li>
+<li><strong>Pooled years.</strong> The GSS line pools 20 waves from 1989 to 2024 (about 36,000 respondents). Married sex has fallen
+  over that period while unmarried middle-aged people's has risen slightly, so the gap has narrowed. At 35–39 it was 79 vs
+  60 times a year in 1989–2004, against 67 vs 62 in 2010–24. The married still lead in every age band in both periods.
+  Natsal-3 is one wave, 2010–12.</li>
+<li><strong>Small cells.</strong> Married 16–24-year-olds in Britain (n = 105) and divorced, separated or widowed 18–24-year-olds in the
+  US (n = 98) are thin. Cells with fewer than 40 respondents are not drawn, which is why Britain's cohabiting line stops
+  at 60–64.</li>
+<li><strong>Confidence intervals are a little too narrow.</strong> They use the weighted standard error with Kish's effective sample
+  size and ignore each survey's clustering and stratification.</li>
+<li>Natsal "married" includes civil partnerships. Natsal counts heterosexual sex only, while the GSS question covers all
+  sex.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>sexfreq_data.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Sex frequency extracts from the GSS (US) and Natsal-3 (Britain), for the married-vs-single and years-married charts.
+
+Run:  uv run --with pandas,pyarrow python notebooks/sexfreq/sexfreq_data.py
+Reads: notebooks/us_public_data/GSS_stata/gss7224_r3a.dta (GSS 1972-2024 cumulative, R3a)
+       notebooks/us_public_data/NATSAL/UKDA-7799-stata/stata/stata11/eul_natsal_2010_for_archive.dta (Natsal-3, 2010-12)
+Writes: gss_sexfreq.parquet, natsal_sexfreq.parquet (next to this script)
+
+GSS
+  sexfreq  past-year frequency in 7 bands (asked 1989-2024, self-completion). Mapped to times/year at the usual
+           midpoints 0, 2, 12, 30, 52, 130, 208: banded, so means are only as good as the midpoints, and the top
+           band (&quot;more than 3 times a week&quot;) is open-ended.
+  partners numwomen + nummen, partners since age 18 (asked 1989-2022, not 2024). 989 = &quot;989 or more&quot;; codes above
+           are missing. &quot;Body count&quot; here = all partners since 18, both sexes.
+  dur      years in the current marriage = age - agewed, kept only for the married who were never divorced/separated
+           (divorce == 2) or widowed (widowed == 2), so the first marriage is the current one. agewed was asked only
+           in 1988-94 and 2006, so dur exists for those years only; it is whole years and can be off by one.
+  conrinc  respondent's own income, constant 2000 $ (rescaled to 2024 $). Used as the income control because family
+           income (coninc) mechanically counts a spouse's pay, which would soak up part of the married effect.
+  w        wtssps (person post-stratification weight) scaled to mean 1 within each year.
+Natsal-3
+  sex4wks  occasions of heterosexual sex in the past 4 weeks: a count, not a band (995+ = missing).
+  dur      years married to the current spouse = interview year - year married, for &quot;married &amp; living with spouse&quot;
+           whose most recent live-in partner is the spouse: year cohabitation began if they were married at the start
+           (pp1ms == 1), otherwise the year they later married (pp1mar == 1, pp1ymar). Whole years, off by up to one.
+  frequent &quot;would you like to have sex more often, less often, or is it about right&quot;: 1-2 = wants more.
+  sffsatis &quot;I feel satisfied with my sex life&quot;: 1-2 agree, 4-5 disagree.
+  totlife  lifetime partners, both sexes (9995+ missing). income: household, 8 bands, top band 50,000+.
+  w        total_wt (core + boost samples).
+&quot;&quot;&quot;
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parent / &quot;us_public_data&quot;
+GSS = DATA / &quot;GSS_stata&quot; / &quot;gss7224_r3a.dta&quot;
+NATSAL = DATA / &quot;NATSAL&quot; / &quot;UKDA-7799-stata&quot; / &quot;stata&quot; / &quot;stata11&quot; / &quot;eul_natsal_2010_for_archive.dta&quot;
+CPI_2000_TO_2024 = 313.689 / 172.2
+TIMES_PER_YEAR = {0: 0, 1: 2, 2: 12, 3: 30, 4: 52, 5: 130, 6: 208}
+
+
+def gss():
+    cols = [&quot;year&quot;, &quot;age&quot;, &quot;sex&quot;, &quot;marital&quot;, &quot;sexfreq&quot;, &quot;numwomen&quot;, &quot;nummen&quot;, &quot;agewed&quot;, &quot;divorce&quot;, &quot;widowed&quot;,
+            &quot;degree&quot;, &quot;conrinc&quot;, &quot;coninc&quot;, &quot;wtssps&quot;, &quot;hapmar&quot;, &quot;sexornt&quot;]
+    d = pd.read_stata(GSS, columns=cols, convert_categoricals=False)
+    d = d[(d.year &gt;= 1989) &amp; d.sexfreq.isin(TIMES_PER_YEAR) &amp; d.age.between(18, 89) &amp; d.wtssps.notna()
+          &amp; d.marital.isin([1, 2, 3, 4, 5])].copy()
+    d[&quot;female&quot;] = (d.sex == 2).astype(int)
+    d[&quot;times&quot;] = d.sexfreq.map(TIMES_PER_YEAR).astype(float)
+    d[&quot;weekly&quot;] = (d.sexfreq &gt;= 4).astype(float)
+    d[&quot;sexless&quot;] = (d.sexfreq == 0).astype(float)
+    for c in (&quot;numwomen&quot;, &quot;nummen&quot;):
+        d.loc[d[c] &gt; 989, c] = np.nan
+    d[&quot;partners&quot;] = d.numwomen + d.nummen
+    d[&quot;inc_own&quot;] = d.conrinc * CPI_2000_TO_2024
+    d[&quot;inc_fam&quot;] = d.coninc * CPI_2000_TO_2024
+    first = (d.marital == 1) &amp; (d.divorce == 2) &amp; (d.widowed == 2)
+    d[&quot;dur&quot;] = np.where(first &amp; d.agewed.between(12, 80), d.age - d.agewed, np.nan)
+    d.loc[d.dur &lt; 0, &quot;dur&quot;] = np.nan
+    d[&quot;w&quot;] = d.wtssps / d.groupby(&quot;year&quot;).wtssps.transform(&quot;mean&quot;)
+    keep = [&quot;year&quot;, &quot;age&quot;, &quot;female&quot;, &quot;marital&quot;, &quot;sexfreq&quot;, &quot;times&quot;, &quot;weekly&quot;, &quot;sexless&quot;, &quot;numwomen&quot;, &quot;nummen&quot;,
+            &quot;partners&quot;, &quot;degree&quot;, &quot;inc_own&quot;, &quot;inc_fam&quot;, &quot;agewed&quot;, &quot;divorce&quot;, &quot;widowed&quot;, &quot;dur&quot;, &quot;hapmar&quot;, &quot;sexornt&quot;, &quot;w&quot;]
+    return d[keep].reset_index(drop=True)
+
+
+def natsal():
+    cols = [&quot;rsex&quot;, &quot;dage&quot;, &quot;dateyoi&quot;, &quot;marstat&quot;, &quot;partnerhh&quot;, &quot;pp1ms&quot;, &quot;pp1mar&quot;, &quot;pp1ystrt&quot;, &quot;pp1ymar&quot;, &quot;sex4wks&quot;,
+            &quot;frequent&quot;, &quot;sffsatis&quot;, &quot;sfrint&quot;, &quot;relsat&quot;, &quot;totlife&quot;, &quot;hetlife&quot;, &quot;educ3&quot;, &quot;income&quot;, &quot;total_wt&quot;]
+    d = pd.read_stata(NATSAL, columns=cols, convert_categoricals=False)
+    d = d[(d.total_wt &gt; 0) &amp; (d.sex4wks &lt; 995)].copy()
+    d[&quot;female&quot;] = (d.rsex == 2).astype(int)
+    d[&quot;age&quot;] = d.dage
+    d[&quot;sex4wks&quot;] = d.sex4wks.astype(float)
+    for c in (&quot;totlife&quot;, &quot;hetlife&quot;):
+        d[c] = d[c].where(d[c] &lt; 9995).astype(float)
+    for c in (&quot;frequent&quot;, &quot;sffsatis&quot;, &quot;sfrint&quot;, &quot;relsat&quot;):
+        d[c] = d[c].where(d[c].between(1, 7)).astype(float)
+    d[&quot;educ3&quot;] = d.educ3.where(d.educ3.between(1, 5))
+    d[&quot;income&quot;] = d.income.where(d.income.between(1, 8))
+    married = d.marstat == 2
+    yr = np.where((d.pp1ms == 1) &amp; d.pp1ystrt.between(1930, 2012), d.pp1ystrt,
+                  np.where((d.pp1mar == 1) &amp; d.pp1ymar.between(1930, 2012), d.pp1ymar, np.nan))
+    d[&quot;year_married&quot;] = np.where(married, yr, np.nan)
+    d[&quot;dur&quot;] = d.dateyoi - d.year_married
+    d.loc[d.dur &lt; 0, &quot;dur&quot;] = np.nan
+    d[&quot;w&quot;] = d.total_wt / d.total_wt.mean()
+    keep = [&quot;age&quot;, &quot;female&quot;, &quot;dateyoi&quot;, &quot;marstat&quot;, &quot;partnerhh&quot;, &quot;year_married&quot;, &quot;dur&quot;, &quot;sex4wks&quot;, &quot;frequent&quot;,
+            &quot;sffsatis&quot;, &quot;sfrint&quot;, &quot;relsat&quot;, &quot;totlife&quot;, &quot;hetlife&quot;, &quot;educ3&quot;, &quot;income&quot;, &quot;w&quot;]
+    return d[keep].reset_index(drop=True)
+
+
+def main():
+    g = gss()
+    g.to_parquet(HERE / &quot;gss_sexfreq.parquet&quot;, index=False)
+    print(f&quot;GSS {g.year.min()}-{g.year.max()}: {len(g):,} rows; partners known {g.partners.notna().sum():,}; &quot;
+          f&quot;married with duration {g.dur.notna().sum():,} (years {sorted(g[g.dur.notna()].year.unique())})&quot;)
+    n = natsal()
+    n.to_parquet(HERE / &quot;natsal_sexfreq.parquet&quot;, index=False)
+    print(f&quot;Natsal-3: {len(n):,} rows; married {(n.marstat == 2).sum():,}, with duration {n.dur.notna().sum():,}&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<h3><code>sexfreq_by_age_marital_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Sex frequency by age, married vs unmarried, in the US (GSS) and Britain (Natsal-3).
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas,pyarrow python notebooks/sexfreq/sexfreq_by_age_marital_chart.py
+Data: gss_sexfreq.parquet and natsal_sexfreq.parquet, built by sexfreq_data.py.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/:
+  sexfreq_by_age_marital.png   (+ sexfreq_by_age_marital.csv next to the _wm copy: every cell plotted)
+
+Method. Plain weighted means by 5-year age band, no controls: this is a descriptive cut, not a causal one.
+  GSS 1989-2024 pooled (all 20 waves with SEXFREQ), ages 18-89, both sexes. Times a year = midpoints of the 7
+    past-year bands (0, 2, 12, 30, 52, 130, 208); the top band is open-ended. &quot;No sex&quot; = none in the past year.
+    Married = MARITAL 1. Unmarried = never married (5) + divorced (3), separated (4), widowed (2). The GSS has no
+    cohabitation item across these years, so cohabiting couples sit inside &quot;never married&quot; / &quot;divorced&quot;.
+    Weight: wtssps scaled to mean 1 within each year.
+  Natsal-3 2010-12, ages 16-74, both sexes. Times a year = occasions of heterosexual sex in the past 4 weeks
+    x 365/28. &quot;No sex&quot; = none in the past 4 weeks (a stricter test than the GSS year, so its levels run higher).
+    Married = marstat 2 (married) or 3 (civil partnership). Unmarried = everyone else, split by whether a partner
+    lives in the household (partnerhh). Weight: total_wt.
+  Bands: 18/16-24, 25-29, ..., 70-74, and 75-89 (GSS only). Cells with fewer than 40 respondents are not drawn.
+  Shaded bands on the two main lines are +-1.96 weighted standard errors (Kish effective n), ignoring the
+  survey designs' clustering, so they are a little too narrow.
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+SN = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+OUT, RAW = SN, SN / &quot;Unwatermarked graphs&quot;
+NAME = &quot;sexfreq_by_age_marital&quot;
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+pb.apply()
+INK, INK2, MUTED, GRID = pb.INK, pb.INK2, pb.MUTED, pb.GRID
+MIN_N = 40
+BINS = [16, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 90]
+
+# group -&gt; (label, color, linestyle, linewidth, main line?)
+STYLE = {
+    &quot;married&quot;: (&quot;Married&quot;, pb.NAVY, &quot;-&quot;, 2.6, True),
+    &quot;unmarried&quot;: (&quot;All unmarried&quot;, pb.GRAYS[2], &quot;-&quot;, 2.6, True),
+    &quot;never&quot;: (&quot;Never married&quot;, pb.GRAYS[0], (0, (4, 2.5)), 1.4, False),
+    &quot;prev&quot;: (&quot;Divorced, separated\nor widowed&quot;, pb.GRAYS[0], (0, (1, 2)), 1.6, False),
+    &quot;cohab&quot;: (&quot;Unmarried, living\nwith a partner&quot;, pb.GRAYS[0], (0, (4, 2.5)), 1.4, False),
+    &quot;alone&quot;: (&quot;Unmarried, no\nlive-in partner&quot;, pb.GRAYS[0], (0, (1, 2)), 1.6, False),
+}
+
+
+def gss():
+    g = pd.read_parquet(HERE / &quot;gss_sexfreq.parquet&quot;)
+    g[&quot;main&quot;] = np.where(g.marital == 1, &quot;married&quot;, &quot;unmarried&quot;)
+    g[&quot;sub&quot;] = np.select([g.marital == 1, g.marital == 5], [&quot;married&quot;, &quot;never&quot;], &quot;prev&quot;)
+    g[&quot;none&quot;] = (g.sexfreq == 0).astype(float)
+    return g
+
+
+def natsal():
+    n = pd.read_parquet(HERE / &quot;natsal_sexfreq.parquet&quot;)
+    n = n[n.marstat.isin([1, 2, 3, 4, 5, 6])].copy()
+    married = n.marstat.isin([2, 3])
+    n[&quot;main&quot;] = np.where(married, &quot;married&quot;, &quot;unmarried&quot;)
+    n[&quot;sub&quot;] = np.select([married, n.partnerhh == 1], [&quot;married&quot;, &quot;cohab&quot;], &quot;alone&quot;)
+    n[&quot;times&quot;] = n.sex4wks * 365 / 28
+    n[&quot;none&quot;] = (n.sex4wks == 0).astype(float)
+    return n
+
+
+def wstats(s, y):
+    w = s.w.to_numpy()
+    x = s[y].to_numpy()
+    m = np.average(x, weights=w)
+    neff = w.sum() ** 2 / (w ** 2).sum()
+    se = np.sqrt(np.average((x - m) ** 2, weights=w) / neff)
+    return m, se
+
+
+def table(d, survey):
+    d = d.assign(band=pd.cut(d.age, BINS, right=False))
+    rows = []
+    for col in (&quot;main&quot;, &quot;sub&quot;):
+        for (band, grp), s in d.groupby([&quot;band&quot;, col], observed=True):
+            if col == &quot;sub&quot; and grp == &quot;married&quot;:
+                continue
+            tm, tse = wstats(s, &quot;times&quot;)
+            zm, zse = wstats(s, &quot;none&quot;)
+            lo = max(int(band.left), int(d.age.min()))
+            hi = int(band.right) - 1
+            rows.append(dict(survey=survey, group=grp, age_lo=lo, age_hi=hi,
+                             band=f&quot;{lo}–{hi}&quot; if hi &lt; 89 else f&quot;{lo}+&quot;,
+                             x=(lo + min(hi, 79)) / 2 + 0.5, n=len(s),
+                             times=tm, times_se=tse, none=zm, none_se=zse))
+    t = pd.DataFrame(rows)
+    return t[t.n &gt;= MIN_N]
+
+
+def draw(ax, t, y, groups, scale=1.0):
+    for grp in groups:
+        lab, col, ls, lw, main = STYLE[grp]
+        s = t[t.group == grp].sort_values(&quot;x&quot;)
+        v, se = s[y] * scale, s[f&quot;{y}_se&quot;] * scale
+        if main:
+            ax.fill_between(s.x, v - 1.96 * se, v + 1.96 * se, color=col, alpha=0.13, lw=0, zorder=1)
+        ax.plot(s.x, v, color=col, ls=ls, lw=lw, zorder=3 if main else 2,
+                marker=&quot;o&quot; if main else None, ms=4.5, mec=pb.SURFACE, mew=0.8)
+
+
+def style_ax(ax, title, ymax, step, pct=False, xmax=86):
+    ax.set_title(title, loc=&quot;left&quot;, fontsize=12.5, fontweight=&quot;bold&quot;, pad=10)
+    ax.set_xlim(17, xmax)
+    ax.set_ylim(0, ymax)
+    ax.set_xticks([20, 30, 40, 50, 60, 70, 80])
+    yt = np.arange(0, ymax + 0.001, step)
+    ax.set_yticks(yt)
+    ax.set_yticklabels([f&quot;{v:.0f}%&quot; if pct else f&quot;{v:.0f}&quot; for v in yt])
+    ax.spines[&quot;left&quot;].set_visible(False)
+    ax.set_xlabel(&quot;Age&quot;, color=INK2, fontsize=10)
+
+
+def main():
+    tg, tn = table(gss(), &quot;GSS&quot;), table(natsal(), &quot;Natsal-3&quot;)
+    t = pd.concat([tg, tn], ignore_index=True)
+    with pd.option_context(&quot;display.width&quot;, 200):
+        print(t.round(2).to_string())
+
+    fig = plt.figure(figsize=(14, 11.4))
+    gs = fig.add_gridspec(2, 2, left=0.055, right=0.86, top=0.85, bottom=0.135, wspace=0.32, hspace=0.36)
+    a, b = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])
+    c, d = fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])
+
+    def at(tt, grp, lo, y=&quot;times&quot;):
+        return tt[(tt.group == grp) &amp; (tt.age_lo == lo)][y].iloc[0]
+
+    fig.text(0.055, 0.955, &quot;Married people have more sex than unmarried people at almost every age&quot;,
+             fontsize=19, fontweight=&quot;bold&quot;, ha=&quot;left&quot;)
+    fig.text(0.055, 0.922,
+             f&quot;US: the married lead at every age (45–49: {at(tg, 'married', 45):.0f} times a year vs &quot;
+             f&quot;{at(tg, 'unmarried', 45):.0f}). Britain: the unmarried draw level in their 30s, and unmarried people &quot;
+             f&quot;living with a partner&quot;,
+             fontsize=11.5, color=INK2, ha=&quot;left&quot;)
+    fig.text(0.055, 0.898,
+             &quot;have more sex than the married at most ages. The widest gap is sexlessness: from the mid-50s, half or &quot;
+             &quot;more of unmarried people report none.&quot;,
+             fontsize=11.5, color=INK2, ha=&quot;left&quot;)
+
+    us_groups = [&quot;never&quot;, &quot;prev&quot;, &quot;unmarried&quot;, &quot;married&quot;]
+    uk_groups = [&quot;cohab&quot;, &quot;alone&quot;, &quot;unmarried&quot;, &quot;married&quot;]
+    draw(a, tg, &quot;times&quot;, us_groups)
+    draw(b, tn, &quot;times&quot;, uk_groups)
+    draw(c, tg, &quot;none&quot;, us_groups, 100)
+    draw(d, tn, &quot;none&quot;, uk_groups, 100)
+    style_ax(a, &quot;A  US (GSS): times a year&quot;, 125, 25)
+    style_ax(b, &quot;B  Britain (Natsal-3): times a year&quot;, 125, 25, xmax=77)
+    style_ax(c, &quot;C  US: no sex in the past year&quot;, 100, 25, pct=True)
+    style_ax(d, &quot;D  Britain: no sex in the past 4 weeks&quot;, 100, 25, pct=True, xmax=77)
+    a.set_ylabel(&quot;Times a year&quot;, color=INK2)
+    c.set_ylabel(&quot;Share of respondents&quot;, color=INK2)
+
+    # main lines: direct labels at the right end (placed by hand so they clear each other)
+    for ax, grp, x, y in [(a, &quot;married&quot;, 79.5, 16), (a, &quot;unmarried&quot;, 79.5, 3),
+                          (b, &quot;married&quot;, 73.8, 13), (b, &quot;unmarried&quot;, 73.8, 1),
+                          (c, &quot;married&quot;, 79.5, 51), (c, &quot;unmarried&quot;, 79.5, 92),
+                          (d, &quot;married&quot;, 73.8, 70), (d, &quot;unmarried&quot;, 73.8, 88)]:
+        lab, col, *_ = STYLE[grp]
+        ax.text(x, y, lab, color=col, fontsize=10.5, fontweight=&quot;bold&quot;, va=&quot;center&quot;, ha=&quot;left&quot;)
+    # sub-groups: a small line-style key per survey (applies to the panel below too)
+    from matplotlib.lines import Line2D
+    for ax, subs in [(a, [&quot;never&quot;, &quot;prev&quot;]), (b, [&quot;cohab&quot;, &quot;alone&quot;])]:
+        hs = [Line2D([], [], color=STYLE[g][1], ls=STYLE[g][2], lw=STYLE[g][3]) for g in subs]
+        ax.legend(hs, [STYLE[g][0].replace(&quot;\n&quot;, &quot; &quot;) for g in subs], loc=&quot;upper right&quot;, frameon=False,
+                  fontsize=9.5, handlelength=2.6, labelcolor=INK2, title=&quot;Unmarried, split:&quot;,
+                  title_fontproperties=dict(size=9.5, weight=&quot;bold&quot;), alignment=&quot;left&quot;)
+
+    fig.text(0.055, 0.035,
+             &quot;Sources: General Social Survey 1989–2024 pooled (US), ages 18–89, weighted (wtssps). Natsal-3 2010–12 &quot;
+             &quot;(Britain), ages 16–74, weighted. Plain weighted means by 5-year age band (first band 18–24 / 16–24; last &quot;
+             &quot;US band 75–89),\nno controls. Shading = 95% CI on the two main lines. GSS \&quot;times a year\&quot; are midpoints &quot;
+             &quot;of 7 past-year bands (0, 2, 12, 30, 52, 130, 208); the top band is open-ended. Natsal = occasions of &quot;
+             &quot;heterosexual sex in the past 4 weeks × 365/28,\nso its \&quot;no sex\&quot; share uses a 4-week window and runs &quot;
+             &quot;higher. Married includes UK civil partnerships. The GSS cannot separate cohabiting couples from other &quot;
+             f&quot;unmarried people. Cells with fewer than {MIN_N} respondents are omitted.&quot;,
+             fontsize=8.6, color=MUTED, ha=&quot;left&quot;, va=&quot;bottom&quot;, linespacing=1.5)
+
+    RAW.mkdir(parents=True, exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
+    orig, wm = RAW / f&quot;{NAME}.png&quot;, OUT / f&quot;{NAME}_wm.png&quot;
+    t.round(3).to_csv(OUT / f&quot;{NAME}.csv&quot;, index=False)
+    fig.savefig(orig, dpi=200)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(orig), str(wm)],
+                   check=True)
+    print(&quot;wrote&quot;, orig, &quot;and&quot;, wm)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>
