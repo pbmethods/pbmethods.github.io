@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Age at first marriage across the income and wealth distribution (ACS 2012-2024, SIPP 2018-2025)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Age at first marriage across the income and wealth distribution (ACS 2012-2024, SIPP 2018-2025)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-06.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/marriage-age-top-pct/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>sipp_marriage_wealth_extract.py</code></h3>
+<pre><code class="language-text">Extract a slim person-year SIPP file for age-at-first-marriage vs income/wealth.
+
+Reads every SIPP public-use file (pu2018..pu2025, reference years 2017..2024) and keeps one row per
+person per file: December (MONTHCODE 12) values of demographics, marital history (EXMAR, TMAR1_YR; called TYRFIRSTMARR in the 2018-2020 files),
+person and household net worth, plus annual earnings and total personal income (sum of the 12
+monthly values). Output: us_public_data/sipp/sipp_marr_wealth.parquet
+</code></pre>
+<h3><code>marriage_age_by_pct_chart.py</code></h3>
+<pre><code class="language-text">Age at first marriage and never-married share across the full income and wealth distribution.
+
+Method
+------
+Income panels (A, C): ACS 1-year PUMS 2012-2024 (no 2020 1-year file), people aged 40-54 at the
+survey. Each person is ranked by personal income (PINCP) as a weighted percentile (PWGTP) within
+survey year x sex x single year of age, so cohort trends in marriage timing and life-cycle income
+growth don't enter the comparison. Ties (mostly zero income) are broken at random, so the lowest
+bins mix people with no income. Age at first marriage = year of most recent marriage (MARHYP) minus
+birth year (survey year - AGEP), for people married exactly once (MARHT = 1): the ACS records no
+first-marriage year for people married 2+ times. Never married = MAR 5.
+
+Wealth panels (B, D): SIPP public-use files 2018-2025 (reference years 2017-2024), people aged 40-59
+in December, one observation per person (latest file). Ranked by household net worth (THNETWORTH)
+as a weighted percentile (WPFINWGT) within reference year x sex x 5-year age band. Age at first
+marriage = year of first marriage (TMAR1_YR; TYRFIRSTMARR in the 2018-2020 files) minus birth year,
+for everyone ever married, including the remarried. Never married = EMS 6. The slim SIPP file comes
+from sipp_marriage_wealth_extract.py.
+
+Bins: 5-point percentile bins up to P90, then P90-95, P95-97, P97-99 and the top 1%, plotted at
+equal spacing. Points are weighted means; bands are +/- 1.96 x weighted standard error (effective-n
+approximation). Men and women are ranked and shown separately.
+
+Assumptions and limits: income and wealth are measured in midlife, after marriage, so marriage can
+move people across percentiles (children lowering women's earnings, the male marriage premium,
+pooled household wealth). SIPP under-covers the very wealthy (its top-1% household floor is ~$4M).
+Age at first marriage is recorded in whole years.
+</code></pre>
+<h2>Results</h2>
+<h3><code>marriage_age_by_pct_bins.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>source</th>
+<th>sex</th>
+<th>bin</th>
+<th>label</th>
+<th>n</th>
+<th>n_afm</th>
+<th>afm</th>
+<th>afm_ci</th>
+<th>never</th>
+<th>never_ci</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>income_acs</td>
+<td>Men</td>
+<td>0</td>
+<td>0</td>
+<td>205974</td>
+<td>90780</td>
+<td>29.052</td>
+<td>0.065</td>
+<td>40.031</td>
+<td>0.287</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Men</td>
+<td>2</td>
+<td>10</td>
+<td>177691</td>
+<td>78774</td>
+<td>28.823</td>
+<td>0.068</td>
+<td>40.118</td>
+<td>0.307</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Men</td>
+<td>4</td>
+<td>20</td>
+<td>165267</td>
+<td>92017</td>
+<td>28.765</td>
+<td>0.062</td>
+<td>27.148</td>
+<td>0.282</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Men</td>
+<td>6</td>
+<td>30</td>
+<td>166639</td>
+<td>99498</td>
+<td>28.726</td>
+<td>0.058</td>
+<td>22.049</td>
+<td>0.261</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Men</td>
+<td>8</td>
+<td>40</td>
+<td>173236</td>
+<td>108349</td>
+<td>28.470</td>
+<td>0.055</td>
+<td>18.034</td>
+<td>0.238</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Men</td>
+<td>10</td>
+<td>50</td>
+<td>178528</td>
+<td>115622</td>
+<td>28.208</td>
+<td>0.051</td>
+<td>15.241</td>
+<td>0.218</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Men</td>
+<td>12</td>
+<td>60</td>
+<td>180882</td>
+<td>121783</td>
+<td>28.121</td>
+<td>0.047</td>
+<td>12.699</td>
+<td>0.199</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Men</td>
+<td>14</td>
+<td>70</td>
+<td>181646</td>
+<td>126511</td>
+<td>28.085</td>
+<td>0.044</td>
+<td>10.950</td>
+<td>0.185</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Men</td>
+<td>16</td>
+<td>80</td>
+<td>183149</td>
+<td>133798</td>
+<td>28.158</td>
+<td>0.040</td>
+<td>9.343</td>
+<td>0.168</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Men</td>
+<td>18</td>
+<td>90–95</td>
+<td>188057</td>
+<td>146213</td>
+<td>28.330</td>
+<td>0.036</td>
+<td>7.604</td>
+<td>0.149</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Men</td>
+<td>20</td>
+<td>97–99</td>
+<td>76870</td>
+<td>61664</td>
+<td>28.027</td>
+<td>0.053</td>
+<td>5.975</td>
+<td>0.210</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Women</td>
+<td>0</td>
+<td>0</td>
+<td>183885</td>
+<td>130210</td>
+<td>26.133</td>
+<td>0.048</td>
+<td>10.697</td>
+<td>0.182</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Women</td>
+<td>2</td>
+<td>10</td>
+<td>186902</td>
+<td>129845</td>
+<td>26.276</td>
+<td>0.047</td>
+<td>11.761</td>
+<td>0.189</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Women</td>
+<td>4</td>
+<td>20</td>
+<td>184061</td>
+<td>107475</td>
+<td>26.125</td>
+<td>0.054</td>
+<td>21.166</td>
+<td>0.245</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Women</td>
+<td>6</td>
+<td>30</td>
+<td>181387</td>
+<td>109520</td>
+<td>26.165</td>
+<td>0.054</td>
+<td>19.177</td>
+<td>0.237</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Women</td>
+<td>8</td>
+<td>40</td>
+<td>179657</td>
+<td>112360</td>
+<td>26.133</td>
+<td>0.053</td>
+<td>17.077</td>
+<td>0.227</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Women</td>
+<td>10</td>
+<td>50</td>
+<td>181903</td>
+<td>113418</td>
+<td>26.139</td>
+<td>0.052</td>
+<td>16.007</td>
+<td>0.220</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Women</td>
+<td>12</td>
+<td>60</td>
+<td>184299</td>
+<td>116818</td>
+<td>26.251</td>
+<td>0.050</td>
+<td>14.977</td>
+<td>0.212</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Women</td>
+<td>14</td>
+<td>70</td>
+<td>188030</td>
+<td>122074</td>
+<td>26.482</td>
+<td>0.046</td>
+<td>14.346</td>
+<td>0.204</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Women</td>
+<td>16</td>
+<td>80</td>
+<td>189112</td>
+<td>125560</td>
+<td>26.917</td>
+<td>0.044</td>
+<td>13.765</td>
+<td>0.198</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Women</td>
+<td>18</td>
+<td>90–95</td>
+<td>191459</td>
+<td>130863</td>
+<td>27.531</td>
+<td>0.042</td>
+<td>13.361</td>
+<td>0.191</td>
+</tr>
+<tr>
+<td>income_acs</td>
+<td>Women</td>
+<td>20</td>
+<td>97–99</td>
+<td>79662</td>
+<td>57081</td>
+<td>28.206</td>
+<td>0.061</td>
+<td>12.492</td>
+<td>0.284</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Men</td>
+<td>0</td>
+<td>0</td>
+<td>1085</td>
+<td>889</td>
+<td>28.224</td>
+<td>0.661</td>
+<td>20.130</td>
+<td>2.935</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Men</td>
+<td>2</td>
+<td>10</td>
+<td>1056</td>
+<td>688</td>
+<td>27.522</td>
+<td>0.704</td>
+<td>37.205</td>
+<td>3.657</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Men</td>
+<td>4</td>
+<td>20</td>
+<td>1101</td>
+<td>845</td>
+<td>28.311</td>
+<td>0.656</td>
+<td>24.379</td>
+<td>3.127</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Men</td>
+<td>6</td>
+<td>30</td>
+<td>1135</td>
+<td>906</td>
+<td>27.709</td>
+<td>0.578</td>
+<td>21.010</td>
+<td>2.900</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Men</td>
+<td>8</td>
+<td>40</td>
+<td>1134</td>
+<td>933</td>
+<td>28.133</td>
+<td>0.563</td>
+<td>17.815</td>
+<td>2.687</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Men</td>
+<td>10</td>
+<td>50</td>
+<td>1133</td>
+<td>950</td>
+<td>27.758</td>
+<td>0.519</td>
+<td>17.596</td>
+<td>2.636</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Men</td>
+<td>12</td>
+<td>60</td>
+<td>1099</td>
+<td>935</td>
+<td>28.086</td>
+<td>0.527</td>
+<td>15.045</td>
+<td>2.528</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Men</td>
+<td>14</td>
+<td>70</td>
+<td>1084</td>
+<td>945</td>
+<td>28.421</td>
+<td>0.505</td>
+<td>14.426</td>
+<td>2.469</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Men</td>
+<td>16</td>
+<td>80</td>
+<td>1094</td>
+<td>961</td>
+<td>28.450</td>
+<td>0.461</td>
+<td>13.371</td>
+<td>2.326</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Men</td>
+<td>18</td>
+<td>90–95</td>
+<td>1106</td>
+<td>991</td>
+<td>28.936</td>
+<td>0.447</td>
+<td>11.175</td>
+<td>2.123</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Men</td>
+<td>20</td>
+<td>97–99</td>
+<td>449</td>
+<td>395</td>
+<td>28.799</td>
+<td>0.739</td>
+<td>12.080</td>
+<td>3.446</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Women</td>
+<td>0</td>
+<td>0</td>
+<td>1161</td>
+<td>954</td>
+<td>25.361</td>
+<td>0.596</td>
+<td>20.066</td>
+<td>2.921</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Women</td>
+<td>2</td>
+<td>10</td>
+<td>1164</td>
+<td>771</td>
+<td>26.420</td>
+<td>0.696</td>
+<td>34.062</td>
+<td>3.300</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Women</td>
+<td>4</td>
+<td>20</td>
+<td>1177</td>
+<td>911</td>
+<td>26.289</td>
+<td>0.621</td>
+<td>23.468</td>
+<td>2.948</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Women</td>
+<td>6</td>
+<td>30</td>
+<td>1272</td>
+<td>1051</td>
+<td>25.368</td>
+<td>0.570</td>
+<td>20.124</td>
+<td>2.701</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Women</td>
+<td>8</td>
+<td>40</td>
+<td>1236</td>
+<td>1044</td>
+<td>26.047</td>
+<td>0.552</td>
+<td>16.871</td>
+<td>2.528</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Women</td>
+<td>10</td>
+<td>50</td>
+<td>1233</td>
+<td>1078</td>
+<td>26.146</td>
+<td>0.501</td>
+<td>12.611</td>
+<td>2.196</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Women</td>
+<td>12</td>
+<td>60</td>
+<td>1214</td>
+<td>1067</td>
+<td>26.295</td>
+<td>0.505</td>
+<td>12.755</td>
+<td>2.240</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Women</td>
+<td>14</td>
+<td>70</td>
+<td>1211</td>
+<td>1062</td>
+<td>26.472</td>
+<td>0.480</td>
+<td>12.340</td>
+<td>2.156</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Women</td>
+<td>16</td>
+<td>80</td>
+<td>1184</td>
+<td>1089</td>
+<td>26.854</td>
+<td>0.463</td>
+<td>6.990</td>
+<td>1.660</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Women</td>
+<td>18</td>
+<td>90–95</td>
+<td>1167</td>
+<td>1092</td>
+<td>27.159</td>
+<td>0.449</td>
+<td>5.993</td>
+<td>1.556</td>
+</tr>
+<tr>
+<td>wealth_sipp</td>
+<td>Women</td>
+<td>20</td>
+<td>97–99</td>
+<td>484</td>
+<td>453</td>
+<td>27.402</td>
+<td>0.680</td>
+<td>5.925</td>
+<td>2.400</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 2th row of 88 shown; full file: <a href="marriage_age_by_pct_bins.csv">marriage_age_by_pct_bins.csv</a>.</em></p>
+<h2>Notes and caveats</h2>
+<h1>Caveats: age at first marriage by income and wealth percentile</h1>
+<ul>
+<li><strong>Timing of measurement.</strong> Income and wealth are measured at ages 40–59, years after most first marriages. Marriage moves people between percentiles: early marriage and children lower many women's earnings, married men earn more than unmarried men, and couples pool household wealth. The chart describes who ends up at each percentile; it doesn't show that income or wealth causes later marriage.</li>
+<li><strong>ACS covers only the married-once.</strong> The ACS records the year of the most recent marriage, so the first-marriage year is known only for people married exactly once. The SIPP panels include everyone ever married and show the same pattern.</li>
+<li><strong>Top wealth.</strong> SIPP under-covers the very wealthy and top-codes asset values. Its top 1% by household net worth starts at about $4M, well below the Survey of Consumer Finances' top 1%.</li>
+<li><strong>Bottom income bins.</strong> Many people have zero personal income. Ties are broken at random, so the lowest income bins mix people with no income.</li>
+<li><strong>Whole years.</strong> Ages at marriage are recorded in whole years, and years are self-reported recall.</li>
+<li><strong>Sample size.</strong> In SIPP each top-percentile bin holds about 220–250 people per sex. The ACS top-1% bins hold about 40,000 per sex.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>sipp_marriage_wealth_extract.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Extract a slim person-year SIPP file for age-at-first-marriage vs income/wealth.
+
+Reads every SIPP public-use file (pu2018..pu2025, reference years 2017..2024) and keeps one row per
+person per file: December (MONTHCODE 12) values of demographics, marital history (EXMAR, TMAR1_YR; called TYRFIRSTMARR in the 2018-2020 files),
+person and household net worth, plus annual earnings and total personal income (sum of the 12
+monthly values). Output: us_public_data/sipp/sipp_marr_wealth.parquet
+&quot;&quot;&quot;
+import subprocess, io, sys
+from pathlib import Path
+import pyarrow as pa, pyarrow.csv as pc, pyarrow.compute as pcc
+import pandas as pd
+
+D = Path(__file__).parent / &quot;us_public_data&quot; / &quot;sipp&quot;
+COLS = [&quot;SSUID&quot;, &quot;PNUM&quot;, &quot;SPANEL&quot;, &quot;SWAVE&quot;, &quot;MONTHCODE&quot;, &quot;TAGE&quot;, &quot;TDOB_BYEAR&quot;, &quot;ESEX&quot;, &quot;WPFINWGT&quot;,
+        &quot;EMS&quot;, &quot;EXMAR&quot;, &quot;TMAR1_YR&quot;, &quot;EEDUC&quot;, &quot;TPEARN&quot;, &quot;TPTOTINC&quot;, &quot;TNETWORTH&quot;, &quot;THNETWORTH&quot;]
+out = []
+for y in range(2018, 2026):
+    z = D / f&quot;pu{y}_csv.zip&quot;
+    if z.exists():
+        src = subprocess.Popen([&quot;unzip&quot;, &quot;-p&quot;, str(z)], stdout=subprocess.PIPE).stdout
+    else:
+        src = open(D / &quot;raw&quot; / f&quot;pu{y}.csv&quot;, &quot;rb&quot;)
+    cols = COLS if y &gt;= 2021 else [c if c != &quot;TMAR1_YR&quot; else &quot;TYRFIRSTMARR&quot; for c in COLS]
+    reader = pc.open_csv(src, parse_options=pc.ParseOptions(delimiter=&quot;|&quot;),
+                         read_options=pc.ReadOptions(block_size=64 &lt;&lt; 20),
+                         convert_options=pc.ConvertOptions(include_columns=cols,
+                             column_types={&quot;SSUID&quot;: pa.string()}))
+    parts = []
+    for b in reader:
+        parts.append(pa.Table.from_batches([b]).to_pandas())
+    df = pd.concat(parts, ignore_index=True)
+    df = df.rename(columns={&quot;TYRFIRSTMARR&quot;: &quot;TMAR1_YR&quot;})
+    df[&quot;TPEARN&quot;] = df[&quot;TPEARN&quot;].fillna(0); df[&quot;TPTOTINC&quot;] = df[&quot;TPTOTINC&quot;].fillna(0)
+    ann = df.groupby([&quot;SSUID&quot;, &quot;PNUM&quot;])[[&quot;TPEARN&quot;, &quot;TPTOTINC&quot;]].sum().rename(
+        columns={&quot;TPEARN&quot;: &quot;earn_ann&quot;, &quot;TPTOTINC&quot;: &quot;inc_ann&quot;})
+    nmonths = df.groupby([&quot;SSUID&quot;, &quot;PNUM&quot;]).size().rename(&quot;nmonths&quot;)
+    dec = df[df.MONTHCODE == 12].set_index([&quot;SSUID&quot;, &quot;PNUM&quot;])
+    dec = dec.join(ann).join(nmonths).reset_index()
+    dec[&quot;file_year&quot;] = y
+    dec[&quot;ref_year&quot;] = y - 1
+    print(y, len(df), len(dec), flush=True)
+    out.append(dec.drop(columns=[&quot;TPEARN&quot;, &quot;TPTOTINC&quot;, &quot;MONTHCODE&quot;]))
+res = pd.concat(out, ignore_index=True)
+res.to_parquet(D / &quot;sipp_marr_wealth.parquet&quot;, index=False)
+print(res.shape)
+</code></pre>
+<h3><code>marriage_age_by_pct_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Age at first marriage and never-married share across the full income and wealth distribution.
+
+Method
+------
+Income panels (A, C): ACS 1-year PUMS 2012-2024 (no 2020 1-year file), people aged 40-54 at the
+survey. Each person is ranked by personal income (PINCP) as a weighted percentile (PWGTP) within
+survey year x sex x single year of age, so cohort trends in marriage timing and life-cycle income
+growth don't enter the comparison. Ties (mostly zero income) are broken at random, so the lowest
+bins mix people with no income. Age at first marriage = year of most recent marriage (MARHYP) minus
+birth year (survey year - AGEP), for people married exactly once (MARHT = 1): the ACS records no
+first-marriage year for people married 2+ times. Never married = MAR 5.
+
+Wealth panels (B, D): SIPP public-use files 2018-2025 (reference years 2017-2024), people aged 40-59
+in December, one observation per person (latest file). Ranked by household net worth (THNETWORTH)
+as a weighted percentile (WPFINWGT) within reference year x sex x 5-year age band. Age at first
+marriage = year of first marriage (TMAR1_YR; TYRFIRSTMARR in the 2018-2020 files) minus birth year,
+for everyone ever married, including the remarried. Never married = EMS 6. The slim SIPP file comes
+from sipp_marriage_wealth_extract.py.
+
+Bins: 5-point percentile bins up to P90, then P90-95, P95-97, P97-99 and the top 1%, plotted at
+equal spacing. Points are weighted means; bands are +/- 1.96 x weighted standard error (effective-n
+approximation). Men and women are ranked and shown separately.
+
+Assumptions and limits: income and wealth are measured in midlife, after marriage, so marriage can
+move people across percentiles (children lowering women's earnings, the male marriage premium,
+pooled household wealth). SIPP under-covers the very wealthy (its top-1% household floor is ~$4M).
+Age at first marriage is recorded in whole years.
+&quot;&quot;&quot;
+import subprocess, sys
+from pathlib import Path
+import numpy as np, pandas as pd
+import matplotlib.pyplot as plt
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+HERE = Path(__file__).parent
+DATA = HERE / &quot;us_public_data&quot;
+CACHE = HERE / &quot;marriage_age_by_pct_bins.csv&quot;
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+SUBDIR = &quot;Marriage&quot;
+EDGES = [*range(0, 95, 5), 95, 97, 99, 100.0001]
+LABELS = [f&quot;{a}&quot; for a in range(0, 90, 5)] + [&quot;90–95&quot;, &quot;95–97&quot;, &quot;97–99&quot;, &quot;Top 1%&quot;]
+rng = np.random.default_rng(0)
+
+
+def wpct(x, w):
+    x = x + rng.uniform(0, 1, len(x))
+    o = np.argsort(x); c = np.cumsum(w[o]); r = np.empty(len(x))
+    r[o] = 100 * (c - w[o] / 2) / c[-1]
+    return r
+
+
+def rank(df, val, wt, keys):
+    out = pd.Series(np.nan, index=df.index)
+    for _, g in df.groupby(keys):
+        out[g.index] = wpct(g[val].values.astype(float), g[wt].values.astype(float))
+    return out
+
+
+def wstats(v, w):
+    m = np.average(v, weights=w)
+    neff = w.sum() ** 2 / (w ** 2).sum()
+    sd = np.sqrt(np.average((v - m) ** 2, weights=w))
+    return m, 1.96 * sd / np.sqrt(neff)
+
+
+def bin_stats(df, src, pct, wt, sexcol):
+    rows = []
+    df = df.assign(bin=pd.cut(df[pct], EDGES, right=False, labels=False))
+    for (sex, b), q in df.groupby([sexcol, &quot;bin&quot;]):
+        m = q[q.afm.notna()]
+        afm, afm_ci = wstats(m.afm.values, m[wt].values)
+        nv, nv_ci = wstats(q.never.values.astype(float), q[wt].values)
+        rows.append(dict(source=src, sex=&quot;Men&quot; if sex == 1 else &quot;Women&quot;, bin=int(b), label=LABELS[int(b)],
+                         n=len(q), n_afm=len(m), afm=afm, afm_ci=afm_ci,
+                         never=100 * nv, never_ci=100 * nv_ci))
+    return rows
+
+
+def compute():
+    import pyarrow.dataset as ds
+    fr = []
+    for y in [*range(2012, 2020), *range(2021, 2025)]:
+        t = ds.dataset(DATA / &quot;acs_full/persons&quot; / f&quot;year={y}&quot;).to_table(
+            columns=[&quot;AGEP&quot;, &quot;SEX&quot;, &quot;MAR&quot;, &quot;MARHT&quot;, &quot;MARHYP&quot;, &quot;PINCP&quot;, &quot;PWGTP&quot;],
+            filter=(ds.field(&quot;AGEP&quot;) &gt;= 40) &amp; (ds.field(&quot;AGEP&quot;) &lt;= 54)).to_pandas()
+        for c in [&quot;SEX&quot;, &quot;MAR&quot;, &quot;MARHT&quot;]:
+            t[c] = pd.to_numeric(t[c], errors=&quot;coerce&quot;)
+        t[&quot;year&quot;] = y
+        fr.append(t)
+    a = pd.concat(fr, ignore_index=True)
+    a[&quot;pct&quot;] = rank(a, &quot;PINCP&quot;, &quot;PWGTP&quot;, [&quot;year&quot;, &quot;SEX&quot;, &quot;AGEP&quot;])
+    a[&quot;never&quot;] = a.MAR == 5
+    a[&quot;afm&quot;] = np.where((a.MARHT == 1) &amp; (a.MARHYP &gt; 1900), a.MARHYP - (a.year - a.AGEP), np.nan)
+    a.loc[(a.afm &lt; 14) | (a.afm &gt; 54), &quot;afm&quot;] = np.nan
+
+    s = pd.read_parquet(DATA / &quot;sipp/sipp_marr_wealth.parquet&quot;)
+    s = s[(s.TAGE &gt;= 40) &amp; (s.TAGE &lt;= 59) &amp; (s.WPFINWGT &gt; 0)]
+    s = s.sort_values(&quot;file_year&quot;).drop_duplicates([&quot;SSUID&quot;, &quot;PNUM&quot;], keep=&quot;last&quot;).copy()
+    s[&quot;ageband&quot;] = s.TAGE // 5
+    s[&quot;pct&quot;] = rank(s, &quot;THNETWORTH&quot;, &quot;WPFINWGT&quot;, [&quot;ref_year&quot;, &quot;ESEX&quot;, &quot;ageband&quot;])
+    s[&quot;never&quot;] = s.EMS == 6
+    s[&quot;afm&quot;] = s.TMAR1_YR - s.TDOB_BYEAR
+    s.loc[(s.afm &lt; 14) | (s.afm &gt; 59) | s.TMAR1_YR.isna(), &quot;afm&quot;] = np.nan
+
+    res = pd.DataFrame(bin_stats(a, &quot;income_acs&quot;, &quot;pct&quot;, &quot;PWGTP&quot;, &quot;SEX&quot;)
+                       + bin_stats(s, &quot;wealth_sipp&quot;, &quot;pct&quot;, &quot;WPFINWGT&quot;, &quot;ESEX&quot;))
+    res.to_csv(CACHE, index=False)
+    return res
+
+
+def main():
+    res = compute() if (&quot;--recompute&quot; in sys.argv or not CACHE.exists()) else pd.read_csv(CACHE)
+    pal = pb.apply()
+    INK, INK2, MUTED, GRID = pal[&quot;INK&quot;], pal[&quot;INK2&quot;], pal[&quot;MUTED&quot;], pal[&quot;GRID&quot;]
+    col = {&quot;Men&quot;: pb.NAVY, &quot;Women&quot;: pb.RED}
+    fig, axes = plt.subplots(2, 2, figsize=(13, 9.6), sharex=True)
+    fig.subplots_adjust(left=0.065, right=0.93, top=0.80, bottom=0.15, hspace=0.32, wspace=0.16)
+    x = np.arange(len(LABELS))
+    panels = [(&quot;income_acs&quot;, &quot;afm&quot;, &quot;A   By personal income: age at first marriage&quot;, axes[0, 0]),
+              (&quot;wealth_sipp&quot;, &quot;afm&quot;, &quot;B   By household net worth: age at first marriage&quot;, axes[0, 1]),
+              (&quot;income_acs&quot;, &quot;never&quot;, &quot;C   By personal income: never married at 40–54 (%)&quot;, axes[1, 0]),
+              (&quot;wealth_sipp&quot;, &quot;never&quot;, &quot;D   By household net worth: never married at 40–59 (%)&quot;, axes[1, 1])]
+    for src, var, title, ax in panels:
+        ax.axvspan(17.5, 21.5, color=&quot;#f0efec&quot;, zorder=0, lw=0)
+        for sex in [&quot;Men&quot;, &quot;Women&quot;]:
+            d = res[(res.source == src) &amp; (res.sex == sex)].sort_values(&quot;bin&quot;)
+            ax.fill_between(d.bin, d[var] - d[var + &quot;_ci&quot;], d[var] + d[var + &quot;_ci&quot;], color=col[sex],
+                            alpha=0.13, lw=0)
+            ax.plot(d.bin, d[var], color=col[sex], marker=&quot;o&quot;, ms=3.6, lw=2)
+            yv = d[var].iloc[-1]
+            ax.text(21.7, yv, sex, color=INK, fontsize=10.5, fontweight=&quot;bold&quot;, va=&quot;center&quot;)
+        ax.set_title(title, loc=&quot;left&quot;, fontsize=11.5, fontweight=&quot;bold&quot;, color=INK, pad=10)
+        ax.set_xlim(-0.6, 21.6)
+        ax.yaxis.grid(True, color=GRID, linewidth=0.8)
+        if var == &quot;afm&quot;:
+            ax.set_ylim(24, 31)
+        else:
+            ax.set_ylim(0, 50 if src == &quot;income_acs&quot; else 35)
+        ax.tick_params(labelsize=9.5)
+    for ax in axes[1]:
+        ax.set_xticks(x)
+        ax.set_xticklabels([l if (i % 2 == 0 or i &gt;= 18) else &quot;&quot; for i, l in enumerate(LABELS)],
+                           rotation=0, fontsize=8.6)
+        ax.set_xlabel(&quot;Percentile within sex and age (5-point bins; top decile split finer)&quot;,
+                      fontsize=9.5, color=INK2)
+        ax.text(19.5, ax.get_ylim()[1] * 0.97, &quot;top 10%&quot;, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=8.6, color=MUTED)
+    # spread the crowded top-decile labels
+    for ax in axes[1]:
+        for lab in ax.get_xticklabels()[18:]:
+            lab.set_rotation(35); lab.set_ha(&quot;right&quot;)
+
+    def gap(src, sex):
+        d = res[(res.source == src) &amp; (res.sex == sex)].set_index(&quot;bin&quot;)
+        return d.loc[21, &quot;afm&quot;] - d.loc[[9, 10], &quot;afm&quot;].mean()
+
+    fig.text(0.04, 0.935, &quot;Top earners marry a little later, mostly if they're women; mainly they marry more&quot;,
+             fontsize=17.5, fontweight=&quot;bold&quot;, color=INK)
+    fig.text(0.04, 0.905,
+             f&quot;Mean age at first marriage among the ever-married, and share never married, by income and wealth &quot;
+             f&quot;percentile. Top-1% vs median: men\n+{gap('income_acs','Men'):.1f} yr by income, &quot;
+             f&quot;+{gap('wealth_sipp','Men'):.1f} by wealth; women +{gap('income_acs','Women'):.1f} by income, &quot;
+             f&quot;+{gap('wealth_sipp','Women'):.1f} by wealth. The rise happens by the top decile and flattens after.&quot;,
+             fontsize=11, color=INK2, va=&quot;top&quot;)
+    foot = (&quot;Sources: income, ACS 1-year PUMS 2012–2024 (no 2020), ages 40–54, ranked by personal income within year × sex × &quot;
+            &quot;age; age at first marriage for people married once\n(the ACS has no first-marriage year for the remarried). &quot;
+            &quot;Wealth, SIPP 2018–2025 files, ages 40–59, ranked by household net worth within year × sex × 5-year age band; &quot;
+            &quot;all ever-married.\nBands: 95% CIs. Income and wealth are measured in midlife, after marriage, so marriage itself &quot;
+            &quot;moves people between percentiles. SIPP under-covers the very rich (top-1% floor ≈ $4M).&quot;)
+    fig.text(0.04, 0.035, foot, fontsize=7.8, color=MUTED, linespacing=1.55)
+
+    out = NOTES / &quot;Unwatermarked graphs&quot; / SUBDIR / &quot;marriage_age_by_income_wealth_pct.png&quot;
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=200, facecolor=pal[&quot;SURFACE&quot;])
+    plt.close(fig)
+    wm = NOTES / SUBDIR / (out.stem + &quot;_wm.png&quot;)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(out), str(wm)],
+                   check=True)
+    print(out, wm, sep=&quot;\n&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>
