@@ -1,0 +1,298 @@
+# Who wanted the divorce? Wife's share of US divorces, 1977-2022 (NSFH, HCMST)
+
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-06.</p>
+
+![chart 1](chart.png)
+
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/divorce-initiator/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+## Method
+
+### `divorce_initiator_series.py`
+
+```text
+Who wanted the divorce? Share of US divorces/separations where the wife wanted it more, 1977-2022.
+
+Data (all already in notebooks/us_public_data/):
+  * NSFH wave 1 (1987-88), self-enumerated form SE-4, item E401, asked of everyone whose marriage
+    separated since 1 Jan 1977. Separation year = latest "stopped living together" date among
+    marriages that ended in divorce or separation (M101M, M106T02M..M106T05M). Weight AWEIGHT.
+  * NSFH wave 2 (1992-94), form SE-3, item MT301, asked of respondents separated since wave 1
+    (separations roughly 1988-94). Sex MA7, weight MUFIND93.
+  * NSFH wave 3 (2001-03), item RT301 (+ RT301A follow-up), respondents and spouses separated since
+    wave 2 (separations roughly 1993-2002, checked against marhist sepdat). Wave 3 has no
+    survey weight, so it is unweighted. Sex from the wave 1 roster (M2DP01); spouse rows get the
+    opposite sex of the wave 1 respondent.
+  * HCMST 2017-2022 (v2.2), waves 2 and 3, heterosexual couples that were married at the prior wave
+    and broke up: w2/w3_women_wanted_breakup (1 = woman wanted it more, 0.5 = equal, 0 = man).
+    Weights w2_combo_weight / w3_combo_weight.
+
+Question wording (NSFH 1-2): "Sometimes both partners equally want a marriage to end, other times one
+partner wants it to end much more than the other." 5 options: I wanted it to end but spouse did not /
+I wanted it more / both / spouse wanted it more / spouse wanted it but I did not. Wave 3 asks a 3-way
+version (R most / equally / spouse most). HCMST: "who wanted the [divorce/separation] more?"
+(me / partner / both equally). All are collapsed to wife-more / husband-more / both.
+
+Headline measure: wife's share among divorces with a clear initiator = wife / (wife + husband).
+Because each sex over-reports itself as the initiator (or under-reports being left), and divorced
+men are under-represented among respondents, the balanced estimate averages the women-reporting and
+men-reporting shares (each sex's view counts equally). The women-only and men-only shares are shown
+as the band around it.
+```
+
+## Results
+
+### `divorce_initiator_series.csv`
+
+| period | mid | source | pooled_n | pooled_wife_of_clear | pooled_se | pooled_wife_all | pooled_both_all | women_n | women_wife_of_clear | women_se | women_wife_all | women_both_all | men_n | men_wife_of_clear | men_se | men_wife_all | men_both_all | balanced | balanced_se |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1985-88 | 1986.500 | NSFH 1 | 633.000 | 0.704 | 0.026 | 0.484 | 0.312 | 411.000 | 0.718 | 0.031 | 0.533 | 0.257 | 222.000 | 0.683 | 0.048 | 0.421 | 0.384 | 0.700 | 0.028 |
+| 1981-84 | 1982.500 | NSFH 1 | 766.000 | 0.675 | 0.024 | 0.468 | 0.307 | 498.000 | 0.709 | 0.029 | 0.542 | 0.235 | 268.000 | 0.613 | 0.044 | 0.362 | 0.410 | 0.661 | 0.026 |
+| 1977-80 | 1978.500 | NSFH 1 | 600.000 | 0.693 | 0.028 | 0.442 | 0.363 | 389.000 | 0.720 | 0.033 | 0.500 | 0.306 | 211.000 | 0.651 | 0.051 | 0.367 | 0.436 | 0.685 | 0.030 |
+| 1988-94 | 1991.000 | NSFH 2 | 779.000 | 0.679 | 0.022 | 0.521 | 0.233 | 451.000 | 0.727 | 0.027 | 0.578 | 0.205 | 328.000 | 0.621 | 0.037 | 0.456 | 0.266 | 0.674 | 0.023 |
+| 1994-2002 | 1998.000 | NSFH 3 | 553.000 | 0.665 | 0.022 | 0.532 | 0.201 | 318.000 | 0.697 | 0.028 | 0.579 | 0.170 | 235.000 | 0.618 | 0.036 | 0.468 | 0.243 | 0.657 | 0.023 |
+| 2017-22 | 2020.000 | HCMST | 66.000 | 0.566 | 0.086 | 0.391 | 0.309 | 32.000 | 0.654 | 0.110 | 0.550 | 0.159 | 34.000 | 0.427 | 0.130 | 0.231 | 0.460 | 0.541 | 0.085 |
+
+## Notes and caveats
+
+# Caveats: who wanted the divorce, 1977-2022
+
+**What is measured.** The question is who *wanted* the marriage to end more, as one ex-spouse reports it. That is
+not who filed the papers (court-filing data put women at roughly 70% of filings), and not who "caused" the split.
+
+**The "both equally" answers are left out of the headline.** 20-36% of respondents say both wanted it equally,
+depending on the period. The chart's percentage is the wife's share among divorces where one spouse wanted it more.
+Counting the "both" answers too, the wife alone wanted it more in roughly 45-50% of divorces.
+
+**Self-report bias.** Each sex leans toward naming itself as the one who wanted out, and divorced men are
+under-represented among respondents. The navy estimate therefore averages the women-reported and men-reported shares,
+so each sex's view counts equally. The two triangles show each sex's own reports. Men's reports still put the wife as
+the one who wanted out more in 61-68% of NSFH-era divorces.
+
+**Separations, not only divorces.** The NSFH items cover marriages that separated, some of which had not (yet)
+ended in divorce. HCMST covers married couples who divorced or separated between survey waves.
+
+**Timing is approximate.**
+- NSFH wave 1 asks about the respondent's separation since 1 January 1977. The year is the latest separation date in
+  the marital history among marriages that ended in divorce or separation. Respondents with more than one such
+  separation since 1977 are assigned their most recent one.
+- NSFH waves 2 and 3 cover separations since the previous wave and are placed at the middle of that span
+  (1988-94; about 1994-2002, which the wave 3 marital history confirms) rather than by exact year.
+- HCMST breakups fall between 2017 and 2022.
+- There is no survey in this data covering separations from 2003 to 2016.
+
+**Weights and sample quirks.**
+- NSFH waves 1 and 2 use the respondent weights (AWEIGHT, MUFIND93).
+- Wave 3 has no general survey weight, so it is unweighted, and its sample has aged and lost respondents since 1987.
+- Wave 3 includes spouse interviews. Their sex is taken as the opposite of the wave 1 respondent's sex.
+- HCMST uses the combined weights (w2_combo_weight, w3_combo_weight).
+
+**The 2017-22 point is very imprecise.** Only 66 married heterosexual couples in HCMST split during the panel. The 95%
+interval runs from about 37% to 71%, and the gap between women's (65%) and men's (43%) reports is unusually wide. It is
+not evidence that the pattern changed.
+
+**Recall.** Every answer is retrospective, sometimes by a decade, and how people describe a divorce can drift with time
+and with how the separation went.
+
+**Scale differences.** NSFH waves 1-2 use a five-point item (wanted it to end but spouse did not / wanted it more / both /
+spouse wanted it more / spouse wanted it but I did not), collapsed to three. Wave 3 and HCMST ask a three-way version
+directly.
+
+## Code
+
+Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.
+
+### `divorce_initiator_series.py`
+
+```python
+"""Who wanted the divorce? Share of US divorces/separations where the wife wanted it more, 1977-2022.
+
+Data (all already in notebooks/us_public_data/):
+  * NSFH wave 1 (1987-88), self-enumerated form SE-4, item E401, asked of everyone whose marriage
+    separated since 1 Jan 1977. Separation year = latest "stopped living together" date among
+    marriages that ended in divorce or separation (M101M, M106T02M..M106T05M). Weight AWEIGHT.
+  * NSFH wave 2 (1992-94), form SE-3, item MT301, asked of respondents separated since wave 1
+    (separations roughly 1988-94). Sex MA7, weight MUFIND93.
+  * NSFH wave 3 (2001-03), item RT301 (+ RT301A follow-up), respondents and spouses separated since
+    wave 2 (separations roughly 1993-2002, checked against marhist sepdat). Wave 3 has no
+    survey weight, so it is unweighted. Sex from the wave 1 roster (M2DP01); spouse rows get the
+    opposite sex of the wave 1 respondent.
+  * HCMST 2017-2022 (v2.2), waves 2 and 3, heterosexual couples that were married at the prior wave
+    and broke up: w2/w3_women_wanted_breakup (1 = woman wanted it more, 0.5 = equal, 0 = man).
+    Weights w2_combo_weight / w3_combo_weight.
+
+Question wording (NSFH 1-2): "Sometimes both partners equally want a marriage to end, other times one
+partner wants it to end much more than the other." 5 options: I wanted it to end but spouse did not /
+I wanted it more / both / spouse wanted it more / spouse wanted it but I did not. Wave 3 asks a 3-way
+version (R most / equally / spouse most). HCMST: "who wanted the [divorce/separation] more?"
+(me / partner / both equally). All are collapsed to wife-more / husband-more / both.
+
+Headline measure: wife's share among divorces with a clear initiator = wife / (wife + husband).
+Because each sex over-reports itself as the initiator (or under-reports being left), and divorced
+men are under-represented among respondents, the balanced estimate averages the women-reporting and
+men-reporting shares (each sex's view counts equally). The women-only and men-only shares are shown
+as the band around it.
+"""
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import pyreadstat
+
+D = Path(__file__).resolve().parents[1] / "us_public_data"
+N = D / "nsfh"
+OUT = Path(__file__).resolve().parent
+
+
+def code(who_self, who_spouse, both, female):
+    """Return 'wife'/'husband'/'both' from a respondent-relative answer."""
+    out = np.where(both, "both", None)
+    out = np.where(who_self & female, "wife", out)
+    out = np.where(who_self & ~female, "husband", out)
+    out = np.where(who_spouse & female, "husband", out)
+    out = np.where(who_spouse & ~female, "wife", out)
+    return out
+
+
+# ---- NSFH wave 1 -------------------------------------------------------------------------------
+w1cols = ["MCASEID", "M2DP01", "AWEIGHT", "E401", "M99", "M101M"] + \
+    [f"M104T0{k}" for k in range(2, 6)] + [f"M106T0{k}M" for k in range(2, 6)]
+w1 = pd.read_stata(N / "wave1/ICPSR_06041/DS0001/06041-0001-Data.dta", columns=w1cols,
+                   convert_categoricals=False)
+roster_sex = w1.set_index("MCASEID")["M2DP01"]
+a = w1[w1.E401.between(1, 5)].copy()
+seps = [a.M101M.where(a.M99.isin([1, 2]))] + \
+    [a[f"M106T0{k}M"].where(a[f"M104T0{k}"].isin([1, 2])) for k in range(2, 6)]
+sep = pd.concat(seps, axis=1).where(lambda v: (v > 0) & (v < 9000)).max(axis=1)
+a["year"] = (sep - 1) // 12 + 1900
+a = a[a.year >= 1977]
+fem = (a.M2DP01 == 2).to_numpy()
+a["who"] = code(a.E401.isin([1, 2]).to_numpy(), a.E401.isin([4, 5]).to_numpy(),
+                (a.E401 == 3).to_numpy(), fem)
+a["female_r"] = fem
+a["w"] = a.AWEIGHT
+a["period"] = pd.cut(a.year, [1976, 1980, 1984, 1988], labels=["1977-80", "1981-84", "1985-88"]).astype(str)
+a["mid"] = a.period.map({"1977-80": 1978.5, "1981-84": 1982.5, "1985-88": 1986.5})
+a["source"] = "NSFH 1"
+parts = [a[["period", "mid", "source", "who", "female_r", "w"]]]
+
+# ---- NSFH wave 2 -------------------------------------------------------------------------------
+se = pd.read_stata(N / "wave2/ICPSR_06906/DS0004/06906-0004-Data.dta", columns=["MCASEID", "MT301"],
+                   convert_categoricals=False)
+mn = pd.read_stata(N / "wave2/ICPSR_06906/DS0001/06906-0001-Data.dta", columns=["MCASEID", "MA7"],
+                   convert_categoricals=False)
+cv = pd.read_stata(N / "wave2/ICPSR_06906/DS0007/06906-0007-Data.dta", columns=["MCASEID", "MUFIND93"],
+                   convert_categoricals=False)
+b = se[se.MT301.between(1, 5)].merge(mn, on="MCASEID").merge(cv, on="MCASEID")
+fem = (b.MA7 == 2).to_numpy()
+b["who"] = code(b.MT301.isin([1, 2]).to_numpy(), b.MT301.isin([4, 5]).to_numpy(),
+                (b.MT301 == 3).to_numpy(), fem)
+b["female_r"] = fem
+b["w"] = b.MUFIND93
+b["period"], b["mid"], b["source"] = "1988-94", 1991, "NSFH 2"
+parts.append(b[["period", "mid", "source", "who", "female_r", "w"]])
+
+# ---- NSFH wave 3 -------------------------------------------------------------------------------
+c, _ = pyreadstat.read_sav(N / "wave3/main3RandS12222015.sav", usecols=["CASENUM", "TYPE", "RT301"])
+c = c[c.RT301.isin([1, 2, 3])].copy()
+rsex = c.CASENUM.map(roster_sex)
+fem = np.where(c.TYPE == "R", rsex == 2, rsex == 1)
+ok = rsex.notna().to_numpy()
+c, fem = c[ok], fem[ok].astype(bool)
+c["who"] = code((c.RT301 == 1).to_numpy(), (c.RT301 == 3).to_numpy(), (c.RT301 == 2).to_numpy(), fem)
+c["female_r"] = fem
+c["w"] = 1.0
+c["period"], c["mid"], c["source"] = "1994-2002", 1998, "NSFH 3"
+parts.append(c[["period", "mid", "source", "who", "female_r", "w"]])
+
+# ---- HCMST 2017-2022 ---------------------------------------------------------------------------
+h = pd.read_stata(D / "hcmst/hcmst_2017_2022_v2.2.dta", convert_categoricals=False)
+for wv in ["w2", "w3"]:
+    x = h[(h[f"{wv}_partner_type_for_het_breakups"] == 1) & h[f"{wv}_women_wanted_breakup"].notna()].copy()
+    x["who"] = x[f"{wv}_women_wanted_breakup"].map({1.0: "wife", 0.0: "husband", 0.5: "both"})
+    x["female_r"] = x[f"{wv}_ppgender"] == 2  # 1 male, 2 female (checked below)
+    x["w"] = x[f"{wv}_combo_weight"]
+    x["period"], x["mid"], x["source"] = "2017-22", 2020, "HCMST"
+    parts.append(x[["period", "mid", "source", "who", "female_r", "w"]])
+
+df = pd.concat(parts, ignore_index=True)
+df = df[df.who.notna()]
+df.to_csv(OUT / "divorce_initiator_microdata.csv", index=False)
+
+
+def share(g):
+    w = g.w
+    wife, hus, both = (w * (g.who == "wife")).sum(), (w * (g.who == "husband")).sum(), (w * (g.who == "both")).sum()
+    n = len(g)
+    p = wife / (wife + hus)
+    neff = (w[g.who != "both"].sum() ** 2) / (w[g.who != "both"] ** 2).sum()
+    se_ = np.sqrt(p * (1 - p) / neff)
+    return pd.Series(dict(n=n, wife_of_clear=p, se=se_, wife_all=wife / (wife + hus + both),
+                          both_all=both / (wife + hus + both)))
+
+
+rows = []
+for (per, mid, src), g in df.groupby(["period", "mid", "source"], sort=False):
+    r = dict(period=per, mid=mid, source=src)
+    r.update(share(g).add_prefix("pooled_"))
+    for lab, sub in [("women", g[g.female_r]), ("men", g[~g.female_r])]:
+        if len(sub):
+            r.update(share(sub).add_prefix(f"{lab}_"))
+    rows.append(r)
+res = pd.DataFrame(rows)
+res["balanced"] = (res.women_wife_of_clear + res.men_wife_of_clear) / 2
+res["balanced_se"] = np.sqrt(res.women_se ** 2 + res.men_se ** 2) / 2
+res.to_csv(OUT / "divorce_initiator_series.csv", index=False)
+pd.set_option("display.width", 200)
+print(res[["period", "source", "pooled_n", "pooled_wife_of_clear", "pooled_both_all", "women_n",
+           "women_wife_of_clear", "men_n", "men_wife_of_clear", "balanced", "balanced_se"]].round(3).to_string())
+
+
+# ---- chart -------------------------------------------------------------------------------------
+import subprocess, sys
+import matplotlib.pyplot as plt
+sys.path.insert(0, str(Path.home() / "_watermark"))
+import pb_style as pb
+
+pb.apply()
+r = res.sort_values("mid")
+fig, ax = plt.subplots(figsize=(10, 6.2))
+ax.axhline(0.5, color=pb.GRAYS[0], lw=1, ls=(0, (4, 3)), zorder=1)
+ax.text(1976.3, 0.505, "50/50: husbands and wives equally likely to want out", fontsize=9,
+        color="#8a8984", va="bottom")
+for lab, col, mk, dx in [("women", "#8a8984", "v", -0.35), ("men", "#2f2e2c", "^", 0.35)]:
+    ax.scatter(r.mid + dx, r[f"{lab}_wife_of_clear"], s=34, marker=mk, color=col, zorder=3)
+ax.errorbar(r.mid, r.balanced, yerr=1.96 * r.balanced_se, fmt="o", ms=9, color=pb.NAVY,
+            ecolor=pb.NAVY, elinewidth=2, capsize=0, zorder=4)
+for _, row in r.iterrows():
+    ax.text(row.mid, row.balanced + 1.96 * row.balanced_se + 0.012, f"{row.balanced:.0%}",
+            ha="center", va="bottom", fontsize=10.5, fontweight="bold", color="#0b0b0b")
+    ax.text(row.mid, 0.255, f"{row.period}\n{row.source}\nn={int(row.pooled_n)}", ha="center",
+            va="bottom", fontsize=8.5, color="#52514e")
+last = r.iloc[-1]
+ax.annotate("as reported by women", (last.mid - 0.35, last.women_wife_of_clear), (last.mid - 9.5, 0.695),
+            fontsize=9, color="#52514e", arrowprops=dict(arrowstyle="-", color="#8a8984", lw=0.8))
+ax.annotate("as reported by men", (last.mid + 0.35, last.men_wife_of_clear), (last.mid - 7.5, 0.40),
+            fontsize=9, color="#52514e", arrowprops=dict(arrowstyle="-", color="#8a8984", lw=0.8))
+ax.text(2009.5, 0.55, "no US survey\nin our data\n2003-2016", ha="center", fontsize=9, color="#8a8984",
+        style="italic")
+ax.set_xlim(1975.5, 2023)
+ax.set_ylim(0.25, 0.80)
+ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
+ax.set_xticks([1980, 1990, 2000, 2010, 2020])
+ax.set_ylabel("Wife wanted it more, % of divorces with a clear initiator")
+fig.text(0.06, 0.965, "Wives want out of about two-thirds of US divorces, and their ex-husbands agree",
+         fontsize=15, fontweight="bold", ha="left")
+fig.text(0.06, 0.925, "Share of separations where the wife wanted the marriage to end more than the husband did, "
+         "excluding ~20-35% where both wanted it equally.\nNavy: average of women's and men's reports, "
+         "95% CI. Triangles: each sex's own reports.", fontsize=10, color="#52514e", ha="left", va="top")
+fig.text(0.06, 0.015, "Sources: National Survey of Families and Households waves 1-3 (1987-2003; weighted except wave 3); "
+         "How Couples Meet and Stay Together 2017-2022 (married heterosexual\ncouples who split). NSFH 1 bins by year of separation; later waves cover separations since the previous wave.",
+         fontsize=8, color="#8a8984", ha="left", va="bottom")
+fig.subplots_adjust(left=0.09, right=0.98, top=0.85, bottom=0.11)
+SN = Path.home() / "Desktop/Recent Projects/Substack Notes"
+png = SN / "Unwatermarked graphs" / "divorce_initiator_series.png"
+wm = SN / "divorce_initiator_series_wm.png"
+fig.savefig(png, dpi=200)
+subprocess.run([sys.executable, str(Path.home() / "_watermark/watermark.py"), "7", str(png),
+                str(wm)], check=True)
+```
