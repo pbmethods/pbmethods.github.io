@@ -399,12 +399,12 @@ text = (RUN / "model_output.txt").read_text()
 scen = {m.group(1): float(m.group(2)) for m in re.finditer(r"SCENARIO ([^:]+):.*P\(elite>street\) ([\d.]+)", text)}
 
 fig = plt.figure(figsize=(11, 6.6))
-gs = fig.add_gridspec(1, 3, left=0.06, right=0.98, top=0.76, bottom=0.17, wspace=0.42, width_ratios=[1, 1, 1.25])
+gs = fig.add_gridspec(1, 3, left=0.115, right=0.97, top=0.74, bottom=0.17, wspace=0.18, width_ratios=[1, 1, 1.05])
 LBL = ["Street\npsychopaths", "Elite\npsychopaths"]
 COL = [pb.NAVY, pb.GRAYS[1]]
 
 
-def interval_panel(ax, keys, scale, unit, title, fmt):
+def interval_panel(ax, keys, scale, unit, title, fmt, show_labels=True):
     for i, k in enumerate(keys):
         lo, md, hi = summ.loc[k, ["p5", "p50", "p95"]] / scale
         y = 1 - i
@@ -412,7 +412,7 @@ def interval_panel(ax, keys, scale, unit, title, fmt):
         ax.plot(md, y, "o", color=COL[i], ms=11)
         ax.text(md, y + 0.2, fmt(md), ha="center", va="bottom", fontweight="bold", fontsize=12, color=pb.INK)
         ax.text(hi, y - 0.2, f"to {fmt(hi)}", ha="right", va="top", fontsize=8.5, color=pb.MUTED)
-    ax.set_yticks([1, 0], LBL)
+    ax.set_yticks([1, 0], LBL if show_labels else ["", ""])
     ax.set_ylim(-0.6, 1.6)
     ax.set_xlim(0, None)
     ax.set_xlabel(unit)
@@ -425,34 +425,37 @@ interval_panel(axA, ["street", "elite"], 1e9, "$ billion per year (dot = median,
                "A  Total incremental harm", lambda x: f"${x:,.0f}B")
 axB = fig.add_subplot(gs[1])
 interval_panel(axB, ["per_street", "per_elite"], 1e3, "$ thousand per psychopath per year",
-               "B  Harm per psychopath", lambda x: f"${x:,.0f}k")
+               "B  Harm per psychopath", lambda x: f"${x:,.0f}k", show_labels=False)
 
 axC = fig.add_subplot(gs[2])
 rows = [("Base case", "base"),
-        ("Elite traits at the high end\n(4% prevalence, RR 5, little displacement)", "elite-favourable"),
-        ("Street traits at the low end\n(0.5% prevalence, RR 8, $0.8T crime cost)", "street-unfavourable"),
-        ("Purdue counted as elite harm\n(10% of OxyContin's share)", "Purdue counted")]
+        ("Elite traits high (4% prevalence, RR 5, low displacement)", "elite-favourable"),
+        ("Street traits low (0.5% prevalence, RR 8, $0.8T crime cost)", "street-unfavourable"),
+        ("Purdue counted (10% of OxyContin's estimated share)", "Purdue counted")]
 vals = [next(v for k, v in scen.items() if k.startswith(key)) for _, key in rows]
 ys = list(range(len(rows)))[::-1]
 for (lab, _), v, y in zip(rows, vals, ys):
     ax_col = pb.RED if lab.startswith("Base") else pb.MUTE
-    axC.barh(y, v * 100, color=ax_col, height=0.55)
+    axC.barh(y, v * 100, color=ax_col, height=0.42)
     axC.text(v * 100 + 1, y, f"{v*100:.1f}%" if v < 0.05 else f"{v*100:.0f}%", va="center",
              fontweight="bold", fontsize=11)
-axC.set_yticks(ys, [r[0] for r in rows], fontsize=9)
+for (lab, _), y in zip(rows, ys):
+    axC.text(0, y + 0.33, lab.replace("\n", " "), fontsize=8.5, color=pb.INK2, va="bottom", ha="left")
+axC.set_yticks([])
+axC.set_ylim(-0.5, len(rows) - 0.2)
 axC.set_xlim(0, 50)
 axC.set_xlabel("% of simulations where elites do more total harm")
 axC.grid(axis="y", visible=False)
 axC.set_title("C  What it takes for elites to win", loc="left", fontweight="bold", fontsize=11.5)
 
-fig.text(0.06, 0.94, "Street psychopaths do ~10x more total harm; elite psychopaths do ~8x more each",
+fig.text(0.035, 0.94, "Street psychopaths do ~10x more total harm; elite psychopaths do ~8x more each",
          fontsize=17, fontweight="bold", ha="left")
-fig.text(0.06, 0.885,
+fig.text(0.035, 0.885,
          "US harm attributable to psychopathy itself, i.e. beyond what a non-psychopath in the same role would do. "
          "Monte Carlo Fermi model, 200,000 draws.\nElites = senior executives and finance principals; excludes "
          "incentive-gradient harms (leaded petrol, tobacco), Purdue (base case) and political leaders.",
          fontsize=10, color=pb.INK2, ha="left", va="top")
-fig.text(0.06, 0.035,
+fig.text(0.035, 0.035,
          "Sources: crime costs scaled from McCollister et al. 2010; prevalence Neumann & Hare 2008, Coid et al. 2009, "
          "Babiak, Neumann & Hare 2010; fraud losses Dyck, Morse & Zingales 2024;\nOxyContin share Alpert et al. 2022 (QJE). "
          "Risk ratios, displacement and tail parameters are assumptions; elite risk ratio and prevalence drive most of the uncertainty.",
