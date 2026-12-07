@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reach beats persuasiveness, and rivalrous persuasion spend mostly cancels out</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Reach beats persuasiveness, and rivalrous persuasion spend mostly cancels out</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-07.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/reach-vs-persuasion/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>model.py</code></h3>
+<pre><code class="language-text">Reach vs persuasiveness, and how much rivalrous persuasion spend cancels out: Monte Carlo.
+
+Method
+------
+Part A: reach vs persuasiveness (after Tappin 2025, &quot;For digital mass persuasion, exposure matters
+more than persuasiveness&quot;, benmtappin.substack.com, preprint osf.io/preprints/psyarxiv/5ewbu_v1).
+
+A message's total impact = (people exposed) x (share persuaded per person exposed). Across a body of
+content both factors are modelled as lognormal. Their spread comes from the ratio of the 90th
+percentile to the median that Tappin compiles:
+  - reach: 10x to 100x (random YouTube sample, McGrady et al. 2023: P90/median 30-60x; political
+    YouTube, Munger et al. 2025: 10-100x; podcasts, Buzzsprout: &gt;15x; Facebook ad campaigns,
+    Gordon et al. 2019/2023: 10-60x largest/median; Meta campaign spend, Wernerfelt et al. 2025: 15x;
+    US political committees' digital spend, Sheingate et al. 2022: 20x).
+  - persuasiveness: 2x to 10x (megastudies: Hewitt et al. 2024, 617 real campaign ads, P95/median
+    2-3x; Vlasceanu et al. 2024 max/median 4-5x; Voelkel et al. 2024 P95 2x, max 4x; Zickfeld et
+    al. 2025 P90 1.5-2x; Allen et al. 2024 P95 7x, max 10x). Using 2-10x at the 90th percentile is
+    generous to persuasiveness: most megastudies show ~2x at the 90th-95th percentile.
+Uncertainty draws (N_DRAWS): R_reach ~ log-uniform(10, 100), R_pers ~ log-uniform(2, 10),
+correlation of log reach with log persuasiveness rho ~ uniform(-0.3, 0.3) (the elaboration-likelihood
+idea that viral content is shallower would make it negative). sigma = ln(R)/z_0.9.
+Output per draw: share of all persuasion (sum of impact over messages) delivered by the top 10% of
+messages ranked by reach, and by the top 10% ranked by persuasiveness. For a bivariate lognormal the
+share of E[XY] held by the top q of X is Phi(cov(log X, log XY)/sigma_X - z_{1-q}); this is checked
+against brute-force simulation of 2 million messages.
+
+Part B: rivalry. In a two-sided contest (two candidates, two brands fighting over share) one side's
+persuasion is the other's loss, and both sides buy it. Per domain:
+  r  = share of the persuasive effect that is zero-sum against a rival who is also advertising
+  b  = spend of the smaller side / spend of the larger side (0..1)
+  k  = curvature of the response to spend, effect = spend^k (k=1 linear; k&lt;1 diminishing returns;
+       Shapiro, Hitsch &amp; Tuchman 2021 find small, concave TV ad elasticities)
+Net effect of the contest = 1 - b^k (larger side's spend normalised to 1). The same net outcome
+could have been bought by the larger side alone spending (1-b^k)^(1/k). So the share of rivalrous
+spend that bought nothing net is 1 - (1-b^k)^(1/k)/(1+b), and the domain's wasted share is r times
+that. The non-rivalrous part (1-r: category growth, turnout and civic information, new-product
+information) is treated as not wasted. &quot;Wasted&quot; is social, not private: each side is rational to
+spend given the other does (a prisoner's dilemma), and stopping alone would lose.
+Parameter ranges (uniform):
+  politics   r 0.85-1.00 (vote share in a two-way race is zero-sum; a small slice for turnout and
+             civic information), b 0.40-1.00 (contested races, where most money goes, are the
+             closely matched ones), k 0.50-1.00
+  marketing  r 0.50-0.85 (in mature categories most ad effect is share-shifting: ~65% of revenue
+             change from share in a 189-brand CPG study as reported secondhand; 83% of IPA cases show
+             no category growth), b 0.20-1.00 (rivals often but not always match share of voice),
+             k 0.50-1.00
+  self-help  r 0.00-0.30 (motivation, health, habit messaging: the &quot;rival&quot; is inertia and the
+             attention economy, which mostly do not target the same message), b 0.10-1.00, k 0.5-1
+Dollar figure: politics wasted share x $11.1bn, AdImpact's tally of 2023-24 US political ad spend.
+
+Reference effect sizes (shown, not simulated): political ads in surveys 0.7pp on vote choice per
+forced exposure (Coppock, Hill &amp; Vavreck 2020, 59 experiments); campaign contact in general-election
+field experiments, best estimate zero (Kalla &amp; Broockman 2018); nudges at scale 1.4pp (8% relative)
+vs 8.7pp in academic journals (DellaVigna &amp; Linos 2022, 126 trials by two US nudge units).
+
+Run: uv run --with numpy,scipy,pandas python model.py
+Writes: data/part_a_draws.csv, data/summary.csv
+</code></pre>
+<h3><code>chart.py</code></h3>
+<pre><code class="language-text">Chart for the reach-vs-persuasiveness and rivalry Monte Carlo (see model.py for the full method).
+
+Panel A: share of all persuasion delivered by the top 10% of messages ranked by reach vs ranked by
+persuasiveness (median and 80% interval over parameter uncertainty).
+Panel B: share of persuasion spending the rival side cancels out, by domain (median, 80% interval).
+Panel C: per-exposure effect sizes from the literature, to anchor how small &quot;persuasion&quot; is.
+
+Run: uv run --with numpy,scipy,pandas,matplotlib,pillow,fonttools python model.py &amp;&amp; ... python chart.py
+Writes the unmarked PNG to Substack Notes/Unwatermarked graphs/Persuasion/ and the watermarked
+copy (watermark style 7, methods page reach-vs-persuasion) to Substack Notes/Persuasion/.
+</code></pre>
+<h2>Results</h2>
+<h3><code>summary.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>quantity</th>
+<th>p10</th>
+<th>p50</th>
+<th>p90</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Share of all persuasion from top 10% of messages by reach</td>
+<td>0.745</td>
+<td>0.920</td>
+<td>0.985</td>
+</tr>
+<tr>
+<td>Share of all persuasion from top 10% of messages by persuasiveness</td>
+<td>0.181</td>
+<td>0.455</td>
+<td>0.754</td>
+</tr>
+<tr>
+<td>Top-decile spread: reach multiplier / persuasiveness multiplier</td>
+<td>2.370</td>
+<td>7.016</td>
+<td>21.099</td>
+</tr>
+<tr>
+<td>Share of variance in log impact owed to reach</td>
+<td>0.677</td>
+<td>0.845</td>
+<td>0.961</td>
+</tr>
+<tr>
+<td>Wasted share of persuasion spend: Politics</td>
+<td>0.684</td>
+<td>0.847</td>
+<td>0.944</td>
+</tr>
+<tr>
+<td>Wasted share of persuasion spend: Brand marketing</td>
+<td>0.375</td>
+<td>0.557</td>
+<td>0.742</td>
+</tr>
+<tr>
+<td>Wasted share of persuasion spend: Self-help / health</td>
+<td>0.021</td>
+<td>0.108</td>
+<td>0.229</td>
+</tr>
+<tr>
+<td>2024 US political ad spend cancelled by the other side ($bn)</td>
+<td>7.596</td>
+<td>9.405</td>
+<td>10.479</td>
+</tr>
+</tbody>
+</table>
+<h3><code>sensitivity.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>domain</th>
+<th>param</th>
+<th>base</th>
+<th>at_low</th>
+<th>at_high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Politics</td>
+<td>r</td>
+<td>0.846</td>
+<td>0.778</td>
+<td>0.915</td>
+</tr>
+<tr>
+<td>Politics</td>
+<td>b</td>
+<td>0.846</td>
+<td>0.665</td>
+<td>0.925</td>
+</tr>
+<tr>
+<td>Politics</td>
+<td>k</td>
+<td>0.846</td>
+<td>0.910</td>
+<td>0.762</td>
+</tr>
+<tr>
+<td>Brand marketing</td>
+<td>r</td>
+<td>0.583</td>
+<td>0.432</td>
+<td>0.735</td>
+</tr>
+<tr>
+<td>Brand marketing</td>
+<td>b</td>
+<td>0.583</td>
+<td>0.325</td>
+<td>0.675</td>
+</tr>
+<tr>
+<td>Brand marketing</td>
+<td>k</td>
+<td>0.583</td>
+<td>0.654</td>
+<td>0.506</td>
+</tr>
+<tr>
+<td>Self-help / health</td>
+<td>r</td>
+<td>0.125</td>
+<td>0.000</td>
+<td>0.250</td>
+</tr>
+<tr>
+<td>Self-help / health</td>
+<td>b</td>
+<td>0.125</td>
+<td>0.045</td>
+<td>0.150</td>
+</tr>
+<tr>
+<td>Self-help / health</td>
+<td>k</td>
+<td>0.125</td>
+<td>0.144</td>
+<td>0.106</td>
+</tr>
+<tr>
+<td>PartA</td>
+<td>Re=10,Rp=2,rho=-0.3</td>
+<td>0.638</td>
+<td>0.100</td>
+<td></td>
+</tr>
+<tr>
+<td>PartA</td>
+<td>Re=10,Rp=10,rho=-0.3</td>
+<td>0.490</td>
+<td>0.490</td>
+<td></td>
+</tr>
+<tr>
+<td>PartA</td>
+<td>Re=100,Rp=2,rho=-0.3</td>
+<td>0.984</td>
+<td>0.034</td>
+<td></td>
+</tr>
+<tr>
+<td>PartA</td>
+<td>Re=100,Rp=10,rho=-0.3</td>
+<td>0.962</td>
+<td>0.287</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats</h1>
+<ul>
+<li><strong>Reach and persuasiveness ranges are Tappin's compilation, not new data.</strong> Reach spreads come from YouTube, podcast, Facebook/Meta ad-campaign and political-committee spending distributions; persuasiveness spreads come from five survey megastudies. The persuasiveness range (top decile 2-10x the median) is generous: most megastudies show ~2x at the 90th-95th percentile, which would make reach's lead larger.</li>
+<li><strong>Survey persuasion is forced attention.</strong> Effects per real-world view are smaller and may differ systematically between high- and low-reach content. The model lets log reach and log persuasiveness correlate between -0.3 and +0.3; reach still dominates unless its spread shrinks to persuasiveness's (at equal 10x spreads the two deciles tie at ~49%).</li>
+<li><strong>Heavy tails.</strong> With reach spreads near 100x, total persuasion is driven by a handful of messages; brute-force simulation of 2M messages matches the analytic shares to within ~3 points.</li>
+<li><strong>Rivalry parameters are judgment calls.</strong> r (zero-sum share of the effect), b (spend balance between rivals) and k (diminishing returns) are ranges informed by, not estimated from, the literature: two-way races are zero-sum in vote share; brand-switching studies (65% of revenue change from share shifts in one 189-brand CPG study, reported secondhand; 83% of IPA award cases with no category growth) and Shapiro, Hitsch &amp; Tuchman (2021, small concave TV ad elasticities, negative marginal ROI for &gt;80% of brands). Sensitivity: politics stays 67-93% across one-at-a-time extremes, marketing 33-74%, self-help 0-25%.</li>
+<li><strong>"Wasted" is social, not private.</strong> Each side is rational to spend given the other does; unilateral disarmament loses. The figure is the share of spend that buys no net change in outcomes.</li>
+<li><strong>Rivalry is not the only waste.</strong> Political persuasion that decays before election day, or never works (Kalla &amp; Broockman 2018 put general-election field effects at about zero), adds to it. The model counts only cancellation, so it understates total waste.</li>
+<li><strong>The $9bn figure</strong> applies the politics waste share to all 2023-24 US political ad spend (AdImpact, $11.1bn), including mobilization and fundraising ads whose outcome effects are also zero-sum.</li>
+<li><strong>Panel C mixes outcomes.</strong> Nudge effects are take-up of a behaviour (often reminders, not persuasion); political effects are vote choice. They are shown only to anchor scale: about 1pp at scale, consistent with the hypothesis that unopposed self-improvement messaging moves about 1pp or less.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>model.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Reach vs persuasiveness, and how much rivalrous persuasion spend cancels out: Monte Carlo.
+
+Method
+------
+Part A: reach vs persuasiveness (after Tappin 2025, &quot;For digital mass persuasion, exposure matters
+more than persuasiveness&quot;, benmtappin.substack.com, preprint osf.io/preprints/psyarxiv/5ewbu_v1).
+
+A message's total impact = (people exposed) x (share persuaded per person exposed). Across a body of
+content both factors are modelled as lognormal. Their spread comes from the ratio of the 90th
+percentile to the median that Tappin compiles:
+  - reach: 10x to 100x (random YouTube sample, McGrady et al. 2023: P90/median 30-60x; political
+    YouTube, Munger et al. 2025: 10-100x; podcasts, Buzzsprout: &gt;15x; Facebook ad campaigns,
+    Gordon et al. 2019/2023: 10-60x largest/median; Meta campaign spend, Wernerfelt et al. 2025: 15x;
+    US political committees' digital spend, Sheingate et al. 2022: 20x).
+  - persuasiveness: 2x to 10x (megastudies: Hewitt et al. 2024, 617 real campaign ads, P95/median
+    2-3x; Vlasceanu et al. 2024 max/median 4-5x; Voelkel et al. 2024 P95 2x, max 4x; Zickfeld et
+    al. 2025 P90 1.5-2x; Allen et al. 2024 P95 7x, max 10x). Using 2-10x at the 90th percentile is
+    generous to persuasiveness: most megastudies show ~2x at the 90th-95th percentile.
+Uncertainty draws (N_DRAWS): R_reach ~ log-uniform(10, 100), R_pers ~ log-uniform(2, 10),
+correlation of log reach with log persuasiveness rho ~ uniform(-0.3, 0.3) (the elaboration-likelihood
+idea that viral content is shallower would make it negative). sigma = ln(R)/z_0.9.
+Output per draw: share of all persuasion (sum of impact over messages) delivered by the top 10% of
+messages ranked by reach, and by the top 10% ranked by persuasiveness. For a bivariate lognormal the
+share of E[XY] held by the top q of X is Phi(cov(log X, log XY)/sigma_X - z_{1-q}); this is checked
+against brute-force simulation of 2 million messages.
+
+Part B: rivalry. In a two-sided contest (two candidates, two brands fighting over share) one side's
+persuasion is the other's loss, and both sides buy it. Per domain:
+  r  = share of the persuasive effect that is zero-sum against a rival who is also advertising
+  b  = spend of the smaller side / spend of the larger side (0..1)
+  k  = curvature of the response to spend, effect = spend^k (k=1 linear; k&lt;1 diminishing returns;
+       Shapiro, Hitsch &amp; Tuchman 2021 find small, concave TV ad elasticities)
+Net effect of the contest = 1 - b^k (larger side's spend normalised to 1). The same net outcome
+could have been bought by the larger side alone spending (1-b^k)^(1/k). So the share of rivalrous
+spend that bought nothing net is 1 - (1-b^k)^(1/k)/(1+b), and the domain's wasted share is r times
+that. The non-rivalrous part (1-r: category growth, turnout and civic information, new-product
+information) is treated as not wasted. &quot;Wasted&quot; is social, not private: each side is rational to
+spend given the other does (a prisoner's dilemma), and stopping alone would lose.
+Parameter ranges (uniform):
+  politics   r 0.85-1.00 (vote share in a two-way race is zero-sum; a small slice for turnout and
+             civic information), b 0.40-1.00 (contested races, where most money goes, are the
+             closely matched ones), k 0.50-1.00
+  marketing  r 0.50-0.85 (in mature categories most ad effect is share-shifting: ~65% of revenue
+             change from share in a 189-brand CPG study as reported secondhand; 83% of IPA cases show
+             no category growth), b 0.20-1.00 (rivals often but not always match share of voice),
+             k 0.50-1.00
+  self-help  r 0.00-0.30 (motivation, health, habit messaging: the &quot;rival&quot; is inertia and the
+             attention economy, which mostly do not target the same message), b 0.10-1.00, k 0.5-1
+Dollar figure: politics wasted share x $11.1bn, AdImpact's tally of 2023-24 US political ad spend.
+
+Reference effect sizes (shown, not simulated): political ads in surveys 0.7pp on vote choice per
+forced exposure (Coppock, Hill &amp; Vavreck 2020, 59 experiments); campaign contact in general-election
+field experiments, best estimate zero (Kalla &amp; Broockman 2018); nudges at scale 1.4pp (8% relative)
+vs 8.7pp in academic journals (DellaVigna &amp; Linos 2022, 126 trials by two US nudge units).
+
+Run: uv run --with numpy,scipy,pandas python model.py
+Writes: data/part_a_draws.csv, data/summary.csv
+&quot;&quot;&quot;
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.stats import norm
+
+SEED = 20261207
+N_DRAWS = 20_000
+Z90 = norm.ppf(0.9)
+OUT = Path(__file__).resolve().parent / &quot;data&quot;
+
+POL_SPEND_BN = 11.1  # AdImpact, 2023-24 cycle, US political advertising
+
+DOMAINS = {
+    &quot;Politics&quot;: dict(r=(0.85, 1.00), b=(0.40, 1.00), k=(0.50, 1.00)),
+    &quot;Brand marketing&quot;: dict(r=(0.50, 0.85), b=(0.20, 1.00), k=(0.50, 1.00)),
+    &quot;Self-help / health&quot;: dict(r=(0.00, 0.30), b=(0.10, 1.00), k=(0.50, 1.00)),
+}
+
+
+def top_share(sig_x, sig_y, rho, q=0.10):
+    &quot;&quot;&quot;Share of E[XY] from the top q of X, X,Y bivariate lognormal (log-sd sig_x, sig_y, corr rho).&quot;&quot;&quot;
+    cov = sig_x**2 + rho * sig_x * sig_y  # cov(log X, log X + log Y)
+    return norm.cdf(cov / sig_x - norm.ppf(1 - q))
+
+
+def wasted_share(r, b, k):
+    &quot;&quot;&quot;Share of spend that buys nothing net, given rivalrous share r, spend ratio b, curvature k.&quot;&quot;&quot;
+    alone = (1 - b**k) ** (1 / k)  # spend that would buy the same net effect unopposed
+    return r * (1 - alone / (1 + b))
+
+
+def part_a(rng):
+    loguni = lambda lo, hi, n: np.exp(rng.uniform(np.log(lo), np.log(hi), n))
+    R_e, R_p = loguni(10, 100, N_DRAWS), loguni(2, 10, N_DRAWS)
+    rho = rng.uniform(-0.3, 0.3, N_DRAWS)
+    s_e, s_p = np.log(R_e) / Z90, np.log(R_p) / Z90
+    df = pd.DataFrame(dict(R_reach=R_e, R_pers=R_p, rho=rho, sig_reach=s_e, sig_pers=s_p))
+    df[&quot;top10_reach_share&quot;] = top_share(s_e, s_p, rho)
+    df[&quot;top10_pers_share&quot;] = top_share(s_p, s_e, rho)
+    df[&quot;ratio_spread&quot;] = R_e / R_p
+    # share of variance in log impact owed to reach (independence part + half the covariance)
+    df[&quot;var_share_reach&quot;] = (s_e**2 + rho * s_e * s_p) / (s_e**2 + s_p**2 + 2 * rho * s_e * s_p)
+    return df
+
+
+def brute_force_check(rng, s_e=np.log(31.6) / Z90, s_p=np.log(4.47) / Z90, rho=0.0, n=2_000_000):
+    cov = np.array([[s_e**2, rho * s_e * s_p], [rho * s_e * s_p, s_p**2]])
+    le, lp = rng.multivariate_normal([0, 0], cov, n).T
+    imp = np.exp(le + lp)
+    top_e = imp[le &gt;= np.quantile(le, 0.9)].sum() / imp.sum()
+    top_p = imp[lp &gt;= np.quantile(lp, 0.9)].sum() / imp.sum()
+    return top_e, top_share(s_e, s_p, rho), top_p, top_share(s_p, s_e, rho)
+
+
+def part_b(rng):
+    rows = {}
+    for name, p in DOMAINS.items():
+        r, b, k = (rng.uniform(*p[x], N_DRAWS) for x in &quot;rbk&quot;)
+        rows[name] = wasted_share(r, b, k)
+    return pd.DataFrame(rows)
+
+
+def q(s):
+    return s.quantile([0.1, 0.5, 0.9]).to_numpy()
+
+
+def main():
+    rng = np.random.default_rng(SEED)
+    OUT.mkdir(exist_ok=True)
+    a = part_a(rng)
+    b = part_b(rng)
+    a.to_csv(OUT / &quot;part_a_draws.csv&quot;, index=False)
+
+    recs = []
+    for col, lab in [(&quot;top10_reach_share&quot;, &quot;Share of all persuasion from top 10% of messages by reach&quot;),
+                     (&quot;top10_pers_share&quot;, &quot;Share of all persuasion from top 10% of messages by persuasiveness&quot;),
+                     (&quot;ratio_spread&quot;, &quot;Top-decile spread: reach multiplier / persuasiveness multiplier&quot;),
+                     (&quot;var_share_reach&quot;, &quot;Share of variance in log impact owed to reach&quot;)]:
+        recs.append((lab, *q(a[col])))
+    for name in DOMAINS:
+        recs.append((f&quot;Wasted share of persuasion spend: {name}&quot;, *q(b[name])))
+    recs.append((&quot;2024 US political ad spend cancelled by the other side ($bn)&quot;, *q(b[&quot;Politics&quot;] * POL_SPEND_BN)))
+    summ = pd.DataFrame(recs, columns=[&quot;quantity&quot;, &quot;p10&quot;, &quot;p50&quot;, &quot;p90&quot;])
+    summ.to_csv(OUT / &quot;summary.csv&quot;, index=False)
+    pd.set_option(&quot;display.width&quot;, 160)
+    print(summ.round(3).to_string(index=False))
+
+    e_sim, e_an, p_sim, p_an = brute_force_check(np.random.default_rng(SEED + 1))
+    print(f&quot;\nbrute force vs analytic (mid params, rho=0): reach top10 {e_sim:.3f} vs {e_an:.3f}; &quot;
+          f&quot;persuasion top10 {p_sim:.3f} vs {p_an:.3f}&quot;)
+    e_sim, e_an, p_sim, p_an = brute_force_check(np.random.default_rng(SEED + 2), rho=-0.3)
+    print(f&quot;brute force vs analytic (rho=-0.3):          reach top10 {e_sim:.3f} vs {e_an:.3f}; &quot;
+          f&quot;persuasion top10 {p_sim:.3f} vs {p_an:.3f}&quot;)
+    # limiting cases of the waste formula
+    assert abs(wasted_share(1, 1e-12, 1.0)) &lt; 1e-9          # unopposed: nothing cancelled
+    assert abs(wasted_share(1, 1.0, 0.7) - 1) &lt; 1e-9         # perfectly matched: all cancelled
+    assert abs(wasted_share(0, 0.8, 0.7)) &lt; 1e-12            # nothing rivalrous: nothing cancelled
+    assert abs(wasted_share(1, 0.5, 1.0) - (1 - 0.5 / 1.5)) &lt; 1e-12  # linear case = 2b/(1+b)
+    print(&quot;limiting-case asserts passed&quot;)
+
+    # one-at-a-time sensitivity: each parameter at its low / high end, others at midpoints
+    sens = []
+    for name, p in DOMAINS.items():
+        mid = {x: np.mean(p[x]) for x in &quot;rbk&quot;}
+        base = wasted_share(**mid)
+        for x in &quot;rbk&quot;:
+            lo, hi = (wasted_share(**{**mid, x: v}) for v in p[x])
+            sens.append((name, x, base, lo, hi))
+    for lo_e, hi_e in [(10, 10), (100, 100)]:
+        for lo_p, hi_p in [(2, 2), (10, 10)]:
+            se, sp = np.log(lo_e) / Z90, np.log(lo_p) / Z90
+            sens.append((&quot;PartA&quot;, f&quot;Re={lo_e},Rp={lo_p},rho=-0.3&quot;, top_share(se, sp, -0.3),
+                         top_share(sp, se, -0.3), np.nan))
+    sens = pd.DataFrame(sens, columns=[&quot;domain&quot;, &quot;param&quot;, &quot;base&quot;, &quot;at_low&quot;, &quot;at_high&quot;])
+    sens.to_csv(OUT / &quot;sensitivity.csv&quot;, index=False)
+    print(&quot;\n&quot; + sens.round(3).to_string(index=False))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<h3><code>chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart for the reach-vs-persuasiveness and rivalry Monte Carlo (see model.py for the full method).
+
+Panel A: share of all persuasion delivered by the top 10% of messages ranked by reach vs ranked by
+persuasiveness (median and 80% interval over parameter uncertainty).
+Panel B: share of persuasion spending the rival side cancels out, by domain (median, 80% interval).
+Panel C: per-exposure effect sizes from the literature, to anchor how small &quot;persuasion&quot; is.
+
+Run: uv run --with numpy,scipy,pandas,matplotlib,pillow,fonttools python model.py &amp;&amp; ... python chart.py
+Writes the unmarked PNG to Substack Notes/Unwatermarked graphs/Persuasion/ and the watermarked
+copy (watermark style 7, methods page reach-vs-persuasion) to Substack Notes/Persuasion/.
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+RAW = NOTES / &quot;Unwatermarked graphs/Persuasion/persuasion_reach_rivalry.png&quot;
+WM = NOTES / &quot;Persuasion/persuasion_reach_rivalry_wm.png&quot;
+
+pal = pb.apply()
+s = pd.read_csv(HERE / &quot;data/summary.csv&quot;).set_index(&quot;quantity&quot;)
+
+
+def row(key):
+    r = s.loc[[i for i in s.index if i.startswith(key)][0]]
+    return r.p10 * 100, r.p50 * 100, r.p90 * 100
+
+
+fig = plt.figure(figsize=(13, 8.6))
+gs = fig.add_gridspec(2, 2, height_ratios=[1.25, 1], hspace=0.62, wspace=0.42,
+                      left=0.035, right=0.975, top=0.80, bottom=0.10)
+axA, axB, axC = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, :])
+
+fig.text(0.035, 0.955, &quot;Reach beats persuasiveness, and most persuasion money is spent cancelling the other side&quot;,
+         fontsize=17.5, fontweight=700, color=pal[&quot;INK&quot;])
+fig.text(0.035, 0.912, &quot;Monte Carlo over the reach and persuasiveness ranges compiled by Tappin (2025), plus a model of &quot;
+         &quot;two rivals buying the same audience.\nBars are medians; whiskers are 80% intervals over parameter uncertainty &quot;
+         &quot;(20,000 draws).&quot;, fontsize=11, color=pal[&quot;INK2&quot;], va=&quot;top&quot;, linespacing=1.45)
+
+
+def hbars(ax, labels, vals, colors, title, xlab):
+    ys = range(len(labels))[::-1]
+    for y, (lo, mid, hi), c in zip(ys, vals, colors):
+        ax.barh(y, 100, height=0.56, color=pal[&quot;GRID&quot;], zorder=1)
+        ax.barh(y, mid, height=0.56, color=c, zorder=2)
+        ax.plot([lo, hi], [y, y], color=pal[&quot;INK&quot;], lw=1.3, zorder=3)
+        for x in (lo, hi):
+            ax.plot([x, x], [y - 0.1, y + 0.1], color=pal[&quot;INK&quot;], lw=1.3, zorder=3)
+        ax.text(mid - 1.5, y, f&quot;{mid:.0f}%&quot;, ha=&quot;right&quot;, va=&quot;center&quot;, color=&quot;white&quot;,
+                fontsize=12.5, fontweight=700, zorder=4)
+    ax.set_yticks(list(ys), labels, fontsize=11.5, color=pal[&quot;INK&quot;])
+    ax.set_xlim(0, 100)
+    ax.set_xticks([0, 25, 50, 75, 100], [&quot;0&quot;, &quot;25&quot;, &quot;50&quot;, &quot;75&quot;, &quot;100%&quot;], fontsize=10)
+    ax.grid(False)
+    ax.set_title(title, loc=&quot;left&quot;, fontsize=13, fontweight=700, pad=12)
+    ax.set_xlabel(xlab, fontsize=10, color=pal[&quot;INK2&quot;], labelpad=6)
+
+
+# --- A
+hbars(axA, [&quot;Top 10% of\nmessages\nby reach&quot;, &quot;Top 10% of\nmessages by\npersuasiveness&quot;],
+      [row(&quot;Share of all persuasion from top 10% of messages by reach&quot;),
+       row(&quot;Share of all persuasion from top 10% of messages by persuasiveness&quot;)],
+      [pal[&quot;RED&quot;], pal[&quot;GRAYS&quot;][1]],
+      &quot;A  Who delivers the persuasion?&quot;, &quot;Share of all persuasion (people x effect) delivered&quot;)
+axA.text(0, -0.95, &quot;Top-decile messages get 10-100x the median's views, but are only 2-10x as persuasive per view.&quot;,
+         fontsize=9.5, color=pal[&quot;INK2&quot;], transform=axA.transData, va=&quot;top&quot;)
+
+# --- B
+pol = row(&quot;Wasted share of persuasion spend: Politics&quot;)
+bn = s.loc[&quot;2024 US political ad spend cancelled by the other side ($bn)&quot;]
+hbars(axB, [&quot;Politics&quot;, &quot;Brand\nmarketing&quot;, &quot;Self-help /\nhealth&quot;],
+      [pol, row(&quot;Wasted share of persuasion spend: Brand marketing&quot;),
+       row(&quot;Wasted share of persuasion spend: Self-help&quot;)],
+      [pal[&quot;RED&quot;], pal[&quot;GRAYS&quot;][1], pal[&quot;GRAYS&quot;][0]],
+      &quot;B  Share of persuasion spend the other side cancels out&quot;, &quot;Share of spend that buys no net change&quot;)
+axB.text(0, -0.95, f&quot;Politics: ~\\${bn.p50:.1f}bn (80%: {bn.p10:.1f}-{bn.p90:.1f}) of the \\$11.1bn spent on US political &quot;
+         &quot;ads in 2023-24.&quot;, fontsize=9.5, color=pal[&quot;INK2&quot;], transform=axB.transData, va=&quot;top&quot;)
+
+# --- C: per-exposure effects
+items = [(&quot;Nudges in academic journals&quot;, 8.7, &quot;DellaVigna &amp; Linos 2022 (inflated by publication bias)&quot;),
+         (&quot;Nudges run at scale by govt. nudge units&quot;, 1.4, &quot;DellaVigna &amp; Linos 2022, 126 trials&quot;),
+         (&quot;Political TV ad, forced viewing in a survey&quot;, 0.7, &quot;Coppock, Hill &amp; Vavreck 2020, 59 experiments&quot;),
+         (&quot;Campaign contact in general-election field experiments&quot;, 0.0, &quot;Kalla &amp; Broockman 2018, best estimate&quot;)]
+ys = range(len(items))[::-1]
+for y, (lab, v, src) in zip(ys, items):
+    c = pal[&quot;RED&quot;] if &quot;at scale&quot; in lab else pal[&quot;NAVY&quot;]
+    axC.plot([0, v], [y, y], color=pal[&quot;GRID&quot;], lw=2.2, zorder=1)
+    axC.scatter([v], [y], s=95, color=c, zorder=3)
+    axC.text(v + 0.18, y + 0.02, f&quot;{v:g}pp&quot;, va=&quot;center&quot;, fontsize=11.5, fontweight=700)
+    axC.text(9.9, y, src, va=&quot;center&quot;, ha=&quot;right&quot;, fontsize=9.5, color=pal[&quot;MUTED&quot;])
+axC.axvline(1, color=pal[&quot;MUTED&quot;], lw=1, ls=(0, (3, 3)), zorder=0)
+axC.text(1.08, len(items) - 0.45, &quot;1pp&quot;, fontsize=9.5, color=pal[&quot;INK2&quot;])
+axC.set_yticks(list(ys), [i[0] for i in items], fontsize=11.5, color=pal[&quot;INK&quot;])
+axC.set_xlim(-0.2, 10)
+axC.set_ylim(-0.6, len(items) - 0.3)
+axC.set_xticks([0, 2, 4, 6, 8, 10], [&quot;0&quot;, &quot;2&quot;, &quot;4&quot;, &quot;6&quot;, &quot;8&quot;, &quot;10pp&quot;], fontsize=10)
+axC.grid(False)
+axC.set_title(&quot;C  Even unopposed, the per-person effect is small: about 1 percentage point at scale&quot;,
+              loc=&quot;left&quot;, fontsize=13, fontweight=700, pad=12)
+
+fig.text(0.035, 0.03,
+         &quot;Sources: Tappin (2025), benmtappin.substack.com, and the studies it compiles (YouTube, podcast, Facebook and Meta &quot;
+         &quot;ad-campaign reach; Hewitt et al. 2024 and four other persuasion megastudies). Rivalry model: wasted = r x &quot;
+         &quot;[1 - (1-b^k)^(1/k) / (1+b)],\nr = zero-sum share of the effect, b = smaller/larger side's spend, k = diminishing &quot;
+         &quot;returns; ranges are judgment calls informed by Shapiro, Hitsch &amp; Tuchman 2021 and brand-switching studies. &quot;
+         &quot;\&quot;Wasted\&quot; is social: each side is rational to spend given the other does. AdImpact 2024 spend tally.&quot;,
+         fontsize=8.3, color=pal[&quot;MUTED&quot;], va=&quot;bottom&quot;, linespacing=1.5)
+
+RAW.parent.mkdir(parents=True, exist_ok=True)
+WM.parent.mkdir(parents=True, exist_ok=True)
+fig.savefig(RAW, dpi=200)
+print(&quot;wrote&quot;, RAW)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(RAW), str(WM)], check=True)
+print(&quot;wrote&quot;, WM)
+</code></pre>
+</main></body></html>

@@ -1,0 +1,9 @@
+quantity,p10,p50,p90
+Share of all persuasion from top 10% of messages by reach,0.7454712822241117,0.9200938009563875,0.9845498706794462
+Share of all persuasion from top 10% of messages by persuasiveness,0.1812752685615677,0.45471087318456327,0.7536038121145662
+Top-decile spread: reach multiplier / persuasiveness multiplier,2.370429860181586,7.015967768992536,21.09935840215199
+Share of variance in log impact owed to reach,0.6767529509202365,0.8448769944358168,0.9614695579141396
+Wasted share of persuasion spend: Politics,0.6843248436797218,0.8472585403312161,0.9440754643219325
+Wasted share of persuasion spend: Brand marketing,0.3750028408921738,0.5573679696853506,0.742167020368752
+Wasted share of persuasion spend: Self-help / health,0.021176330328593913,0.10796336160314594,0.22889850895080724
+2024 US political ad spend cancelled by the other side ($bn),7.596005764844911,9.404569797676498,10.47923765397345
