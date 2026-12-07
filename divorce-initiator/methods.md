@@ -113,8 +113,8 @@ Brinig & Allen describe the current national level as "slightly above two-thirds
   gives slightly different 2023 totals (352,403 vs 111,251, also 76%).
 - The 2010-2014 "about 70%" is a rounded figure from a Ministry of Religious Affairs research report as described in a
   news article. It is drawn as a flat bar because no yearly breakdown was given.
-- Cerai gugat covers every wife-filed case, including ones where the husband had already left, so it overstates how
-  often the wife alone wanted out.
+- Cerai gugat counts every case a wife brings, whatever the circumstances. The source paper itself cautions that its
+  dominance should not simply be read as women's choice, so treat it as who files, not who wanted out.
 
 **Turkey.** This is one Istanbul courthouse (Gaziosmanpasa), 552 decided cases, from a 2017 master's study known here
 only through a later thesis citing it. It is not a national figure, and TÜİK, Turkey's statistics office, does not
