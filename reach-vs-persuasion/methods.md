@@ -382,8 +382,8 @@ def hbars(ax, labels, vals, colors, title, xlab):
         ax.text(0, y + 0.27, lab, ha="left", va="bottom", fontsize=11.5, color=pal["INK"])
         ax.text(100, y + 0.27, f"{mid:.0f}%", ha="right", va="bottom", fontsize=13, fontweight=700,
                 color=pal["INK"])
-        ax.text(100, y + 0.27 + 0.0, f"80%: {lo:.0f}-{hi:.0f}   ", ha="right", va="bottom", fontsize=9.5,
-                color=pal["MUTED"], transform=ax.transData)
+        ax.annotate(f"80% interval {lo:.0f}-{hi:.0f}", xy=(100, y + 0.27), xytext=(-50, 1),
+                    textcoords="offset points", ha="right", va="bottom", fontsize=9.5, color=pal["MUTED"])
     ax.set_yticks([])
     ax.set_ylim(-0.4, n - 0.2)
     ax.set_xlim(0, 100)
@@ -424,8 +424,8 @@ for i, (lab, v, src) in enumerate(items):
     axC.plot([0, 10], [y, y], color=pal["GRID"], lw=1.2, zorder=1)
     axC.plot([0, v], [y, y], color=c, lw=2.4, zorder=2)
     axC.scatter([v], [y], s=80, color=c, zorder=3)
-    axC.text(0, y + 0.2, lab, va="bottom", fontsize=11.5, color=pal["INK"])
-    axC.text(v + 0.15, y, f"{v:g}pp", va="center", fontsize=11.5, fontweight=700)
+    axC.text(0, y + 0.2, lab, va="bottom", fontsize=11.5, color=pal["INK"], bbox=dict(facecolor=pal["SURFACE"], edgecolor="none", pad=1.5), zorder=4)
+    axC.text(v + 0.15, y, f"{v:g}pp", va="center", fontsize=11.5, fontweight=700, bbox=dict(facecolor=pal["SURFACE"], edgecolor="none", pad=1.5), zorder=4)
     axC.text(10, y + 0.2, src, va="bottom", ha="right", fontsize=9.5, color=pal["MUTED"])
 axC.axvline(1, color=pal["MUTED"], lw=1, ls=(0, (3, 3)), zorder=0)
 axC.text(1.08, -0.55, "1pp", fontsize=9.5, color=pal["INK2"])
@@ -442,7 +442,7 @@ FOOT = ("Sources: Tappin (2025), benmtappin.substack.com, and the studies it com
         "[1 - (1-b^k)^(1/k) / (1+b)], with r = zero-sum share of the effect, b = smaller/larger side's spend, k = diminishing returns; "
         "ranges are judgment calls informed by Shapiro, Hitsch & Tuchman 2021 and brand-switching studies. \"Wasted\" is social: "
         "each side is rational to spend given the other does.")
-fig.text(0.035, 0.025, textwrap.fill(FOOT, 190), fontsize=8.3, color=pal["MUTED"], va="bottom", linespacing=1.5)
+fig.text(0.035, 0.025, textwrap.fill(FOOT, 232), fontsize=8.3, color=pal["MUTED"], va="bottom", linespacing=1.5)
 
 RAW.parent.mkdir(parents=True, exist_ok=True)
 WM.parent.mkdir(parents=True, exist_ok=True)

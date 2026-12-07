@@ -522,8 +522,8 @@ def hbars(ax, labels, vals, colors, title, xlab):
         ax.text(0, y + 0.27, lab, ha=&quot;left&quot;, va=&quot;bottom&quot;, fontsize=11.5, color=pal[&quot;INK&quot;])
         ax.text(100, y + 0.27, f&quot;{mid:.0f}%&quot;, ha=&quot;right&quot;, va=&quot;bottom&quot;, fontsize=13, fontweight=700,
                 color=pal[&quot;INK&quot;])
-        ax.text(100, y + 0.27 + 0.0, f&quot;80%: {lo:.0f}-{hi:.0f}   &quot;, ha=&quot;right&quot;, va=&quot;bottom&quot;, fontsize=9.5,
-                color=pal[&quot;MUTED&quot;], transform=ax.transData)
+        ax.annotate(f&quot;80% interval {lo:.0f}-{hi:.0f}&quot;, xy=(100, y + 0.27), xytext=(-50, 1),
+                    textcoords=&quot;offset points&quot;, ha=&quot;right&quot;, va=&quot;bottom&quot;, fontsize=9.5, color=pal[&quot;MUTED&quot;])
     ax.set_yticks([])
     ax.set_ylim(-0.4, n - 0.2)
     ax.set_xlim(0, 100)
@@ -564,8 +564,8 @@ for i, (lab, v, src) in enumerate(items):
     axC.plot([0, 10], [y, y], color=pal[&quot;GRID&quot;], lw=1.2, zorder=1)
     axC.plot([0, v], [y, y], color=c, lw=2.4, zorder=2)
     axC.scatter([v], [y], s=80, color=c, zorder=3)
-    axC.text(0, y + 0.2, lab, va=&quot;bottom&quot;, fontsize=11.5, color=pal[&quot;INK&quot;])
-    axC.text(v + 0.15, y, f&quot;{v:g}pp&quot;, va=&quot;center&quot;, fontsize=11.5, fontweight=700)
+    axC.text(0, y + 0.2, lab, va=&quot;bottom&quot;, fontsize=11.5, color=pal[&quot;INK&quot;], bbox=dict(facecolor=pal[&quot;SURFACE&quot;], edgecolor=&quot;none&quot;, pad=1.5), zorder=4)
+    axC.text(v + 0.15, y, f&quot;{v:g}pp&quot;, va=&quot;center&quot;, fontsize=11.5, fontweight=700, bbox=dict(facecolor=pal[&quot;SURFACE&quot;], edgecolor=&quot;none&quot;, pad=1.5), zorder=4)
     axC.text(10, y + 0.2, src, va=&quot;bottom&quot;, ha=&quot;right&quot;, fontsize=9.5, color=pal[&quot;MUTED&quot;])
 axC.axvline(1, color=pal[&quot;MUTED&quot;], lw=1, ls=(0, (3, 3)), zorder=0)
 axC.text(1.08, -0.55, &quot;1pp&quot;, fontsize=9.5, color=pal[&quot;INK2&quot;])
@@ -582,7 +582,7 @@ FOOT = (&quot;Sources: Tappin (2025), benmtappin.substack.com, and the studies i
         &quot;[1 - (1-b^k)^(1/k) / (1+b)], with r = zero-sum share of the effect, b = smaller/larger side's spend, k = diminishing returns; &quot;
         &quot;ranges are judgment calls informed by Shapiro, Hitsch &amp; Tuchman 2021 and brand-switching studies. \&quot;Wasted\&quot; is social: &quot;
         &quot;each side is rational to spend given the other does.&quot;)
-fig.text(0.035, 0.025, textwrap.fill(FOOT, 190), fontsize=8.3, color=pal[&quot;MUTED&quot;], va=&quot;bottom&quot;, linespacing=1.5)
+fig.text(0.035, 0.025, textwrap.fill(FOOT, 232), fontsize=8.3, color=pal[&quot;MUTED&quot;], va=&quot;bottom&quot;, linespacing=1.5)
 
 RAW.parent.mkdir(parents=True, exist_ok=True)
 WM.parent.mkdir(parents=True, exist_ok=True)
