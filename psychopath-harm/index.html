@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Street vs elite psychopaths: incremental US harm per year (Monte Carlo Fermi model)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Street vs elite psychopaths: incremental US harm per year (Monte Carlo Fermi model)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-07.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/psychopath-harm/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>psychopath_harm_sim.py</code></h3>
+<pre><code class="language-text">Street vs elite psychopaths: who does more incremental harm in the US? (Monte Carlo Fermi model)
+
+Question
+    Per year in the US, how much harm is attributable to psychopathy itself among (a) street offenders and
+    (b) elites (senior corporate executives and finance principals)? Compared in aggregate and per psychopath.
+
+Method
+    Only *incremental* harm counts: harm a psychopath does beyond what a non-psychopath in the same role would
+    do. We get it with the population attributable fraction,
+
+        PAF(p, RR) = p (RR - 1) / (1 + p (RR - 1)),
+
+    where p is psychopathy prevalence in the arm's population and RR is the risk ratio for the harmful
+    behaviour (psychopath vs non-psychopath). Attributable harm = total harm pool x PAF x (1 - displacement),
+    where displacement is the share that someone else would have done anyway (e.g. &quot;scammers always exist&quot;).
+
+    Street arm
+        pool = social cost of US crime (victim tangible + intangible costs, criminal-justice costs; excludes
+        private prevention spending), 90% range $0.8-2.0T/yr, scaled from McCollister et al. (2010) per-crime
+        costs. p = 0.5-1.5% (Neumann &amp; Hare 2008; Coid et al. 2009). RR = 8-30, consistent with psychopaths
+        being ~15-25% of prisoners at ~1% prevalence. Displacement 0-15%.
+
+    Elite arm
+        Body: corporate fraud destroys ~1.6% of equity value a year (Dyck, Morse &amp; Zingales 2024, Review of
+        Accounting Studies; 95% CI 1.2-2.2%), applied to $55-70T of US listed equity. Only part of that is a
+        social cost rather than a transfer (20-60%). Plus other elite misconduct (safety, consumer,
+        environmental), $50-500B/yr. Incentive-gradient megaharms (leaded petrol, tobacco, asbestos) are
+        excluded by design: no individual's psychopathy is the but-for cause.
+        p = 1-4% (Babiak, Neumann &amp; Hare 2010; n=203, non-random). RR = 1.5-5 (floored at 1). Displacement 10-60%.
+        Tail: rare non-fraud &quot;lone villain&quot; mega-harms, Poisson rate 0.03-0.3/yr, size Pareto(xm=$5B,
+        alpha 1.1-1.6) capped at $500B, with 10-50% of each attributable to the villain's psychopathy.
+        Purdue Pharma is not in the base case (its net effect vs the counterfactual is disputed); it enters
+        only as a sensitivity scenario.
+
+    Uncertainty: ranges are 90% intervals of lognormals (uniform where marked). 200,000 draws, seed 20261207.
+    Parameters are epistemic (fixed per draw); tail events are aleatory. The 10-year view keeps parameters
+    fixed and draws Poisson(10 x rate) tail events.
+
+    Second routes
+        Street: share of homicide offenders who are psychopaths (15-30%, Woodworth &amp; Porter 2002 range) vs the
+        model's PAF; and Kiehl &amp; Hoffman (2011) $250-460B benchmark (total, not incremental, crime by
+        psychopaths at ~2000 crime levels).
+        Elite: a catalogue of major US lone-villain frauds 2000-2025 (gross losses, approximate), annualised.
+
+Outputs (runs/2026-12-07-psychopath-harm/): model_output.txt, sensitivity.csv, sim_summary.csv
+Run:  uv run --with numpy,pandas python notebooks/psychopath_harm/psychopath_harm_sim.py
+</code></pre>
+<h3><code>psychopath_harm_chart.py</code></h3>
+<pre><code class="language-text">Chart for psychopath_harm_sim.py: street vs elite psychopaths, incremental US harm per year.
+
+Reads runs/2026-12-07-psychopath-harm/{sim_summary.csv, model_output.txt} (run the sim first), draws a
+three-panel house-style chart, then watermarks it. Method: see psychopath_harm_sim.py's docstring.
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/psychopath_harm/psychopath_harm_chart.py
+</code></pre>
+<h2>Results</h2>
+<h3><code>sim_summary.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>p5</th>
+<th>p50</th>
+<th>p95</th>
+<th>mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>street</td>
+<td>49748696998.356</td>
+<td>129479107190.503</td>
+<td>312562386075.701</td>
+<td>148607572934.843</td>
+</tr>
+<tr>
+<td>elite</td>
+<td>2697636564.752</td>
+<td>12395678238.255</td>
+<td>43345235629.501</td>
+<td>16391306006.910</td>
+</tr>
+<tr>
+<td>elite_body</td>
+<td>2556358628.271</td>
+<td>11904652145.770</td>
+<td>42036646167.223</td>
+<td>15787598800.105</td>
+</tr>
+<tr>
+<td>elite_tail</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>2946554249.134</td>
+<td>603707206.805</td>
+</tr>
+<tr>
+<td>per_street</td>
+<td>25333.619</td>
+<td>56741.344</td>
+<td>121576.291</td>
+<td>62938.228</td>
+</tr>
+<tr>
+<td>per_elite</td>
+<td>106765.594</td>
+<td>439667.220</td>
+<td>1350793.246</td>
+<td>551127.069</td>
+</tr>
+</tbody>
+</table>
+<h3><code>sensitivity.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>input</th>
+<th>low</th>
+<th>high</th>
+<th>ratio_at_low</th>
+<th>ratio_at_high</th>
+<th>swing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RR_elite</td>
+<td>1.500</td>
+<td>5.000</td>
+<td>32.701</td>
+<td>4.649</td>
+<td>1.951</td>
+</tr>
+<tr>
+<td>p_elite</td>
+<td>0.010</td>
+<td>0.040</td>
+<td>20.133</td>
+<td>5.525</td>
+<td>1.293</td>
+</tr>
+<tr>
+<td>RR_street</td>
+<td>8.000</td>
+<td>30.000</td>
+<td>5.408</td>
+<td>18.866</td>
+<td>1.249</td>
+</tr>
+<tr>
+<td>p_street</td>
+<td>0.005</td>
+<td>0.015</td>
+<td>6.432</td>
+<td>16.838</td>
+<td>0.962</td>
+</tr>
+<tr>
+<td>C_street</td>
+<td>800000000000.000</td>
+<td>2000000000000.000</td>
+<td>6.671</td>
+<td>16.676</td>
+<td>0.916</td>
+</tr>
+<tr>
+<td>d_elite</td>
+<td>0.100</td>
+<td>0.600</td>
+<td>7.465</td>
+<td>16.392</td>
+<td>0.787</td>
+</tr>
+<tr>
+<td>s_fraud</td>
+<td>0.200</td>
+<td>0.600</td>
+<td>15.717</td>
+<td>7.689</td>
+<td>0.715</td>
+</tr>
+<tr>
+<td>O_elite</td>
+<td>50000000000.000</td>
+<td>500000000000.000</td>
+<td>13.702</td>
+<td>6.817</td>
+<td>0.698</td>
+</tr>
+<tr>
+<td>fraud_rate</td>
+<td>0.012</td>
+<td>0.022</td>
+<td>12.799</td>
+<td>8.541</td>
+<td>0.404</td>
+</tr>
+<tr>
+<td>d_street</td>
+<td>0.000</td>
+<td>0.150</td>
+<td>11.380</td>
+<td>9.673</td>
+<td>0.163</td>
+</tr>
+<tr>
+<td>equity</td>
+<td>55000000000000.000</td>
+<td>70000000000000.000</td>
+<td>11.395</td>
+<td>9.714</td>
+<td>0.160</td>
+</tr>
+<tr>
+<td>tail_rate</td>
+<td>0.030</td>
+<td>0.300</td>
+<td>10.823</td>
+<td>9.967</td>
+<td>0.082</td>
+</tr>
+<tr>
+<td>tail_attr</td>
+<td>0.100</td>
+<td>0.500</td>
+<td>10.775</td>
+<td>10.317</td>
+<td>0.043</td>
+</tr>
+<tr>
+<td>tail_alpha</td>
+<td>1.100</td>
+<td>1.600</td>
+<td>10.458</td>
+<td>10.574</td>
+<td>0.011</td>
+</tr>
+<tr>
+<td>N_elite</td>
+<td>1000000.000</td>
+<td>2000000.000</td>
+<td>10.526</td>
+<td>10.526</td>
+<td>0.000</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: street vs elite psychopath harm</h1>
+<ul>
+<li><strong>Incremental harm only.</strong> Harm is counted only beyond what a non-psychopath in the same role would do
+  (population attributable fraction). Total harm committed by psychopaths is much larger on both sides.</li>
+<li><strong>The elite inputs are the weakest.</strong> Elite psychopathy prevalence (1-4%) rests mainly on one non-random
+  study of 203 managers (Babiak et al. 2010), and no study measures the elite risk ratio for misconduct
+  directly. These two inputs drive most of the uncertainty.</li>
+<li><strong>Scope choices decide a lot.</strong> Excluded by design: incentive-gradient harms (leaded petrol, tobacco,
+  asbestos) where no individual's psychopathy is the but-for cause; political leaders (including them would
+  flip the result); Purdue Pharma (its net effect vs the counterfactual is disputed). Counting Purdue at
+  10% psychopathy share of OxyContin's estimated contribution raises P(elite &gt; street) from ~1% to ~22%.</li>
+<li><strong>Fraud is partly a transfer.</strong> Only 20-60% of equity value lost to fraud is treated as social cost.</li>
+<li><strong>Displacement.</strong> 10-60% of elite harm is assumed to happen anyway ("scammers always exist"); 0-15% for street crime.</li>
+<li><strong>US only, current crime levels.</strong> Crime was much higher around 2000, when Kiehl &amp; Hoffman's $250-460B
+  estimate was made.</li>
+<li><strong>Psychopathy as a category</strong> (PCL-R &gt;= 30), not a continuous trait.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>psychopath_harm_sim.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Street vs elite psychopaths: who does more incremental harm in the US? (Monte Carlo Fermi model)
+
+Question
+    Per year in the US, how much harm is attributable to psychopathy itself among (a) street offenders and
+    (b) elites (senior corporate executives and finance principals)? Compared in aggregate and per psychopath.
+
+Method
+    Only *incremental* harm counts: harm a psychopath does beyond what a non-psychopath in the same role would
+    do. We get it with the population attributable fraction,
+
+        PAF(p, RR) = p (RR - 1) / (1 + p (RR - 1)),
+
+    where p is psychopathy prevalence in the arm's population and RR is the risk ratio for the harmful
+    behaviour (psychopath vs non-psychopath). Attributable harm = total harm pool x PAF x (1 - displacement),
+    where displacement is the share that someone else would have done anyway (e.g. &quot;scammers always exist&quot;).
+
+    Street arm
+        pool = social cost of US crime (victim tangible + intangible costs, criminal-justice costs; excludes
+        private prevention spending), 90% range $0.8-2.0T/yr, scaled from McCollister et al. (2010) per-crime
+        costs. p = 0.5-1.5% (Neumann &amp; Hare 2008; Coid et al. 2009). RR = 8-30, consistent with psychopaths
+        being ~15-25% of prisoners at ~1% prevalence. Displacement 0-15%.
+
+    Elite arm
+        Body: corporate fraud destroys ~1.6% of equity value a year (Dyck, Morse &amp; Zingales 2024, Review of
+        Accounting Studies; 95% CI 1.2-2.2%), applied to $55-70T of US listed equity. Only part of that is a
+        social cost rather than a transfer (20-60%). Plus other elite misconduct (safety, consumer,
+        environmental), $50-500B/yr. Incentive-gradient megaharms (leaded petrol, tobacco, asbestos) are
+        excluded by design: no individual's psychopathy is the but-for cause.
+        p = 1-4% (Babiak, Neumann &amp; Hare 2010; n=203, non-random). RR = 1.5-5 (floored at 1). Displacement 10-60%.
+        Tail: rare non-fraud &quot;lone villain&quot; mega-harms, Poisson rate 0.03-0.3/yr, size Pareto(xm=$5B,
+        alpha 1.1-1.6) capped at $500B, with 10-50% of each attributable to the villain's psychopathy.
+        Purdue Pharma is not in the base case (its net effect vs the counterfactual is disputed); it enters
+        only as a sensitivity scenario.
+
+    Uncertainty: ranges are 90% intervals of lognormals (uniform where marked). 200,000 draws, seed 20261207.
+    Parameters are epistemic (fixed per draw); tail events are aleatory. The 10-year view keeps parameters
+    fixed and draws Poisson(10 x rate) tail events.
+
+    Second routes
+        Street: share of homicide offenders who are psychopaths (15-30%, Woodworth &amp; Porter 2002 range) vs the
+        model's PAF; and Kiehl &amp; Hoffman (2011) $250-460B benchmark (total, not incremental, crime by
+        psychopaths at ~2000 crime levels).
+        Elite: a catalogue of major US lone-villain frauds 2000-2025 (gross losses, approximate), annualised.
+
+Outputs (runs/2026-12-07-psychopath-harm/): model_output.txt, sensitivity.csv, sim_summary.csv
+Run:  uv run --with numpy,pandas python notebooks/psychopath_harm/psychopath_harm_sim.py
+&quot;&quot;&quot;
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+SEED = 20261207
+N = 200_000
+Z90 = 1.6448536269514722
+RUN = Path(__file__).resolve().parents[2] / &quot;runs&quot; / &quot;2026-12-07-psychopath-harm&quot;
+
+ADULTS = 262e6
+
+# name: (kind, low, high)   lognormal ranges are 90% intervals; uniform are bounds
+PARAMS = {
+    &quot;C_street&quot;:   (&quot;logn&quot;, 0.8e12, 2.0e12),   # $/yr
+    &quot;p_street&quot;:   (&quot;logn&quot;, 0.005, 0.015),
+    &quot;RR_street&quot;:  (&quot;logn&quot;, 8, 30),
+    &quot;d_street&quot;:   (&quot;unif&quot;, 0.0, 0.15),
+    &quot;equity&quot;:     (&quot;logn&quot;, 55e12, 70e12),     # $
+    &quot;fraud_rate&quot;: (&quot;logn&quot;, 0.012, 0.022),     # share of equity destroyed per yr
+    &quot;s_fraud&quot;:    (&quot;unif&quot;, 0.2, 0.6),
+    &quot;O_elite&quot;:    (&quot;logn&quot;, 50e9, 500e9),      # $/yr
+    &quot;N_elite&quot;:    (&quot;logn&quot;, 1.0e6, 2.0e6),
+    &quot;p_elite&quot;:    (&quot;logn&quot;, 0.01, 0.04),
+    &quot;RR_elite&quot;:   (&quot;logn&quot;, 1.5, 5.0),
+    &quot;d_elite&quot;:    (&quot;unif&quot;, 0.1, 0.6),
+    &quot;tail_rate&quot;:  (&quot;logn&quot;, 0.03, 0.3),        # events/yr
+    &quot;tail_alpha&quot;: (&quot;unif&quot;, 1.1, 1.6),
+    &quot;tail_attr&quot;:  (&quot;unif&quot;, 0.1, 0.5),
+}
+TAIL_XM, TAIL_CAP = 5e9, 500e9
+
+# Approximate gross losses ($B) of US frauds with a plausible single driving villain, 2000-2025.
+# Market-cap or investor-principal losses; rough, from public reporting. [assumed]
+CASE_CATALOG = {
+    &quot;Enron (Skilling/Fastow)&quot;: 74, &quot;WorldCom (Ebbers)&quot;: 180, &quot;Madoff&quot;: 20, &quot;Stanford&quot;: 7,
+    &quot;Petters&quot;: 3.7, &quot;Theranos (Holmes)&quot;: 1, &quot;FTX (Bankman-Fried)&quot;: 8, &quot;Adelphia (Rigas)&quot;: 2.3,
+}
+
+
+def paf(p, rr):
+    x = p * (rr - 1)
+    return x / (1 + x)
+
+
+def draw(kind, lo, hi, rng, n):
+    if kind == &quot;unif&quot;:
+        return rng.uniform(lo, hi, n)
+    mu, sig = (np.log(lo) + np.log(hi)) / 2, (np.log(hi) - np.log(lo)) / (2 * Z90)
+    return rng.lognormal(mu, sig, n)
+
+
+def median_of(kind, lo, hi):
+    return (lo + hi) / 2 if kind == &quot;unif&quot; else float(np.sqrt(lo * hi))
+
+
+def tail_draws(rate, alpha, attr, rng, years=1):
+    &quot;&quot;&quot;Attributable tail harm per draw over `years`: sum of Poisson events, each Pareto-sized, capped.&quot;&quot;&quot;
+    n_ev = rng.poisson(rate * years)
+    total = np.zeros(len(rate))
+    for k in range(1, n_ev.max() + 1 if n_ev.size and n_ev.max() &gt; 0 else 1):
+        idx = n_ev &gt;= k
+        u = rng.uniform(size=idx.sum())
+        size = np.minimum(TAIL_XM * u ** (-1 / alpha[idx]), TAIL_CAP)
+        total[idx] += size
+    return total * attr
+
+
+def model(v, rng, years=1):
+    &quot;&quot;&quot;v: dict of arrays. Returns dict of arrays ($ over `years`).&quot;&quot;&quot;
+    # RR floored at 1: psychopathy is not assumed protective (lognormal draws can dip below 1)
+    street_paf = paf(v[&quot;p_street&quot;], np.maximum(v[&quot;RR_street&quot;], 1.0))
+    street = v[&quot;C_street&quot;] * street_paf * (1 - v[&quot;d_street&quot;]) * years
+    pool_elite = v[&quot;equity&quot;] * v[&quot;fraud_rate&quot;] * v[&quot;s_fraud&quot;] + v[&quot;O_elite&quot;]
+    elite_paf = paf(v[&quot;p_elite&quot;], np.maximum(v[&quot;RR_elite&quot;], 1.0))
+    elite_body = pool_elite * elite_paf * (1 - v[&quot;d_elite&quot;]) * years
+    elite_tail = tail_draws(v[&quot;tail_rate&quot;], v[&quot;tail_alpha&quot;], v[&quot;tail_attr&quot;], rng, years)
+    elite = elite_body + elite_tail
+    n_street = ADULTS * v[&quot;p_street&quot;]
+    n_elite = v[&quot;N_elite&quot;] * v[&quot;p_elite&quot;]
+    return dict(street=street, elite=elite, elite_body=elite_body, elite_tail=elite_tail,
+                street_paf=street_paf, elite_paf=elite_paf, pool_elite=pool_elite,
+                per_street=street / years / n_street, per_elite=elite / years / n_elite,
+                n_street=n_street, n_elite=n_elite)
+
+
+def sample(rng, n=N, pin=None):
+    v = {k: draw(*spec, rng, n) for k, spec in PARAMS.items()}
+    for k, val in (pin or {}).items():
+        v[k] = np.full(n, val)
+    return v
+
+
+def q(x, ps=(5, 50, 95)):
+    return np.percentile(x, ps)
+
+
+def fmt(x):
+    return f&quot;${x/1e9:,.0f}B&quot; if abs(x) &gt;= 1e9 else f&quot;${x/1e3:,.0f}k&quot;
+
+
+def main():
+    rng = np.random.default_rng(SEED)
+    v = sample(rng)
+    out = model(v, rng, years=1)
+    out10 = model(v, rng, years=10)
+
+    lines = []
+    P = lines.append
+    P(f&quot;seed={SEED} N={N}&quot;)
+    for k in [&quot;street&quot;, &quot;elite&quot;, &quot;elite_body&quot;, &quot;elite_tail&quot;]:
+        lo, md, hi = q(out[k])
+        P(f&quot;annual {k:11s} 5/50/95: {fmt(lo)} / {fmt(md)} / {fmt(hi)}   mean {fmt(out[k].mean())}&quot;)
+    for k in [&quot;per_street&quot;, &quot;per_elite&quot;]:
+        lo, md, hi = q(out[k])
+        P(f&quot;{k:11s} per psychopath/yr 5/50/95: {fmt(lo)} / {fmt(md)} / {fmt(hi)}&quot;)
+    for k in [&quot;n_street&quot;, &quot;n_elite&quot;]:
+        lo, md, hi = q(out[k])
+        P(f&quot;{k} 5/50/95: {lo:,.0f} / {md:,.0f} / {hi:,.0f}&quot;)
+    ratio = out[&quot;street&quot;] / np.maximum(out[&quot;elite&quot;], 1.0)  # $1 floor: RR=1 draws give elite=0
+    pratio = out[&quot;per_elite&quot;] / np.maximum(out[&quot;per_street&quot;], 1e-9)
+    P(f&quot;street/elite aggregate ratio 5/50/95: {q(ratio)[0]:.2f} / {q(ratio)[1]:.2f} / {q(ratio)[2]:.2f}&quot;)
+    P(f&quot;elite/street per-head ratio 5/50/95: {q(pratio)[0]:.2f} / {q(pratio)[1]:.2f} / {q(pratio)[2]:.2f}&quot;)
+    P(f&quot;P(elite &gt; street), 1 year:  {np.mean(out['elite'] &gt; out['street']):.3f}&quot;)
+    P(f&quot;P(elite &gt; street), 10 years: {np.mean(out10['elite'] &gt; out10['street']):.3f}&quot;)
+    P(f&quot;P(per-head elite &gt; street): {np.mean(pratio &gt; 1):.3f}&quot;)
+    P(f&quot;tail share of elite mean: {out['elite_tail'].mean()/out['elite'].mean():.3f}&quot;)
+    P(f&quot;street PAF 5/50/95: {q(out['street_paf'])[0]:.3f} / {q(out['street_paf'])[1]:.3f} / {q(out['street_paf'])[2]:.3f}&quot;)
+    P(f&quot;elite PAF 5/50/95: {q(out['elite_paf'])[0]:.3f} / {q(out['elite_paf'])[1]:.3f} / {q(out['elite_paf'])[2]:.3f}&quot;)
+
+    # --- second routes
+    # Street: homicide offenders who are psychopaths, 15-30% (excess share ~ share - p), vs PAF
+    P(&quot;ROUTE2 street: psychopath share of homicide offenders 0.15-0.30 vs model PAF (median above);&quot;
+      &quot; Kiehl &amp; Hoffman total-crime benchmark $250-460B (2000-era crime, not incremental)&quot;)
+    # Elite: case catalogue
+    gross = sum(CASE_CATALOG.values()) * 1e9
+    per_yr = gross / 26
+    P(f&quot;ROUTE2 elite: catalogue gross {fmt(gross)} over 2000-2025 = {fmt(per_yr)}/yr gross;&quot;
+      f&quot; x social share 0.2-0.6 = {fmt(per_yr*0.2)}-{fmt(per_yr*0.6)}/yr (total harm by these villains,&quot;
+      f&quot; an upper bound on their incremental harm, lower bound on all elite psychopath harm)&quot;)
+    body_fraud_attr = v[&quot;equity&quot;] * v[&quot;fraud_rate&quot;] * v[&quot;s_fraud&quot;] * out[&quot;elite_paf&quot;] * (1 - v[&quot;d_elite&quot;])
+    P(f&quot;model fraud-only attributable 5/50/95: {' / '.join(fmt(x) for x in q(body_fraud_attr))}&quot;)
+
+    # --- scenarios
+    def scen(name, pin=None, extra_elite=0.0, years=1):
+        r = np.random.default_rng(SEED + 1)
+        vv = sample(r, 50_000, pin)
+        o = model(vv, r, years)
+        e = o[&quot;elite&quot;] + extra_elite * years
+        P(f&quot;SCENARIO {name}: street med {fmt(np.median(o['street']))}, elite med {fmt(np.median(e))},&quot;
+          f&quot; P(elite&gt;street) {np.mean(e &gt; o['street']):.3f}&quot;)
+    scen(&quot;base&quot;)
+    scen(&quot;elite-favourable (p_elite 4%, RR_elite 5, d_elite 0.1)&quot;,
+         dict(p_elite=0.04, RR_elite=5.0, d_elite=0.1))
+    # Purdue: opioid burden ~$1.5T/yr; Alpert et al. imply ~45% of opioid deaths due to OxyContin exposure;
+    # psychopathy-specific share of that 5-20% (another firm/ doctors' demand fills most of it).
+    # Use 1.5T * 0.45 * 0.1 = ~$68B/yr as an add-on.
+    scen(&quot;Purdue counted (+$68B/yr elite)&quot;, extra_elite=1.5e12 * 0.45 * 0.10)
+    scen(&quot;street-unfavourable (C_street 0.8T, p 0.5%, RR 8)&quot;, dict(C_street=0.8e12, p_street=0.005, RR_street=8))
+
+    text = &quot;\n&quot;.join(lines)
+    print(text)
+    RUN.mkdir(parents=True, exist_ok=True)
+    (RUN / &quot;model_output.txt&quot;).write_text(text + &quot;\n&quot;)
+
+    # --- one-at-a-time sensitivity: pin each input at its 5th/95th pct (others vary); report median ratio
+    rows = []
+    for k, (kind, lo, hi) in PARAMS.items():
+        meds = []
+        for val in (lo, hi):
+            r = np.random.default_rng(SEED + 2)
+            o = model(sample(r, 50_000, {k: val}), r)
+            meds.append(np.median(o[&quot;street&quot;] / np.maximum(o[&quot;elite&quot;], 1.0)))
+        rows.append(dict(input=k, low=lo, high=hi, ratio_at_low=meds[0], ratio_at_high=meds[1],
+                         swing=abs(np.log(meds[1] / meds[0]))))
+    sens = pd.DataFrame(rows).sort_values(&quot;swing&quot;, ascending=False)
+    sens.to_csv(RUN / &quot;sensitivity.csv&quot;, index=False)
+    print(sens.to_string(index=False))
+
+    summ = pd.DataFrame({k: q(out[k]) for k in [&quot;street&quot;, &quot;elite&quot;, &quot;elite_body&quot;, &quot;elite_tail&quot;,
+                                                 &quot;per_street&quot;, &quot;per_elite&quot;]}, index=[&quot;p5&quot;, &quot;p50&quot;, &quot;p95&quot;]).T
+    summ[&quot;mean&quot;] = [out[k].mean() for k in summ.index]
+    summ.to_csv(RUN / &quot;sim_summary.csv&quot;)
+    # also save the draws for the chart (thinned)
+    pd.DataFrame({k: out[k][:20000] for k in [&quot;street&quot;, &quot;elite&quot;, &quot;per_street&quot;, &quot;per_elite&quot;]}).to_parquet(
+        RUN / &quot;draws.parquet&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<h3><code>psychopath_harm_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart for psychopath_harm_sim.py: street vs elite psychopaths, incremental US harm per year.
+
+Reads runs/2026-12-07-psychopath-harm/{sim_summary.csv, model_output.txt} (run the sim first), draws a
+three-panel house-style chart, then watermarks it. Method: see psychopath_harm_sim.py's docstring.
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/psychopath_harm/psychopath_harm_chart.py
+&quot;&quot;&quot;
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+RUN = Path(__file__).resolve().parents[2] / &quot;runs&quot; / &quot;2026-12-07-psychopath-harm&quot;
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+OUT = NOTES / &quot;Unwatermarked graphs&quot; / &quot;Psychopathy&quot; / &quot;psychopath_harm_street_vs_elite.png&quot;
+OUT_WM = NOTES / &quot;Psychopathy&quot; / &quot;psychopath_harm_street_vs_elite_wm.png&quot;
+
+pb.apply()
+summ = pd.read_csv(RUN / &quot;sim_summary.csv&quot;, index_col=0)
+text = (RUN / &quot;model_output.txt&quot;).read_text()
+scen = {m.group(1): float(m.group(2)) for m in re.finditer(r&quot;SCENARIO ([^:]+):.*P\(elite&gt;street\) ([\d.]+)&quot;, text)}
+
+fig = plt.figure(figsize=(11, 6.6))
+gs = fig.add_gridspec(1, 3, left=0.06, right=0.98, top=0.76, bottom=0.17, wspace=0.42, width_ratios=[1, 1, 1.25])
+LBL = [&quot;Street\npsychopaths&quot;, &quot;Elite\npsychopaths&quot;]
+COL = [pb.NAVY, pb.GRAYS[1]]
+
+
+def interval_panel(ax, keys, scale, unit, title, fmt):
+    for i, k in enumerate(keys):
+        lo, md, hi = summ.loc[k, [&quot;p5&quot;, &quot;p50&quot;, &quot;p95&quot;]] / scale
+        y = 1 - i
+        ax.plot([lo, hi], [y, y], color=COL[i], lw=7, alpha=0.35, solid_capstyle=&quot;round&quot;)
+        ax.plot(md, y, &quot;o&quot;, color=COL[i], ms=11)
+        ax.text(md, y + 0.2, fmt(md), ha=&quot;center&quot;, va=&quot;bottom&quot;, fontweight=&quot;bold&quot;, fontsize=12, color=pb.INK)
+        ax.text(hi, y - 0.2, f&quot;to {fmt(hi)}&quot;, ha=&quot;right&quot;, va=&quot;top&quot;, fontsize=8.5, color=pb.MUTED)
+    ax.set_yticks([1, 0], LBL)
+    ax.set_ylim(-0.6, 1.6)
+    ax.set_xlim(0, None)
+    ax.set_xlabel(unit)
+    ax.grid(axis=&quot;y&quot;, visible=False)
+    ax.set_title(title, loc=&quot;left&quot;, fontweight=&quot;bold&quot;, fontsize=11.5)
+
+
+axA = fig.add_subplot(gs[0])
+interval_panel(axA, [&quot;street&quot;, &quot;elite&quot;], 1e9, &quot;$ billion per year (dot = median, bar = 90% range)&quot;,
+               &quot;A  Total incremental harm&quot;, lambda x: f&quot;${x:,.0f}B&quot;)
+axB = fig.add_subplot(gs[1])
+interval_panel(axB, [&quot;per_street&quot;, &quot;per_elite&quot;], 1e3, &quot;$ thousand per psychopath per year&quot;,
+               &quot;B  Harm per psychopath&quot;, lambda x: f&quot;${x:,.0f}k&quot;)
+
+axC = fig.add_subplot(gs[2])
+rows = [(&quot;Base case&quot;, &quot;base&quot;),
+        (&quot;Elite traits at the high end\n(4% prevalence, RR 5, little displacement)&quot;, &quot;elite-favourable&quot;),
+        (&quot;Street traits at the low end\n(0.5% prevalence, RR 8, $0.8T crime cost)&quot;, &quot;street-unfavourable&quot;),
+        (&quot;Purdue counted as elite harm\n(10% of OxyContin's share)&quot;, &quot;Purdue counted&quot;)]
+vals = [next(v for k, v in scen.items() if k.startswith(key)) for _, key in rows]
+ys = list(range(len(rows)))[::-1]
+for (lab, _), v, y in zip(rows, vals, ys):
+    ax_col = pb.RED if lab.startswith(&quot;Base&quot;) else pb.MUTE
+    axC.barh(y, v * 100, color=ax_col, height=0.55)
+    axC.text(v * 100 + 1, y, f&quot;{v*100:.1f}%&quot; if v &lt; 0.05 else f&quot;{v*100:.0f}%&quot;, va=&quot;center&quot;,
+             fontweight=&quot;bold&quot;, fontsize=11)
+axC.set_yticks(ys, [r[0] for r in rows], fontsize=9)
+axC.set_xlim(0, 50)
+axC.set_xlabel(&quot;% of simulations where elites do more total harm&quot;)
+axC.grid(axis=&quot;y&quot;, visible=False)
+axC.set_title(&quot;C  What it takes for elites to win&quot;, loc=&quot;left&quot;, fontweight=&quot;bold&quot;, fontsize=11.5)
+
+fig.text(0.06, 0.94, &quot;Street psychopaths do ~10x more total harm; elite psychopaths do ~8x more each&quot;,
+         fontsize=17, fontweight=&quot;bold&quot;, ha=&quot;left&quot;)
+fig.text(0.06, 0.885,
+         &quot;US harm attributable to psychopathy itself, i.e. beyond what a non-psychopath in the same role would do. &quot;
+         &quot;Monte Carlo Fermi model, 200,000 draws.\nElites = senior executives and finance principals; excludes &quot;
+         &quot;incentive-gradient harms (leaded petrol, tobacco), Purdue (base case) and political leaders.&quot;,
+         fontsize=10, color=pb.INK2, ha=&quot;left&quot;, va=&quot;top&quot;)
+fig.text(0.06, 0.035,
+         &quot;Sources: crime costs scaled from McCollister et al. 2010; prevalence Neumann &amp; Hare 2008, Coid et al. 2009, &quot;
+         &quot;Babiak, Neumann &amp; Hare 2010; fraud losses Dyck, Morse &amp; Zingales 2024;\nOxyContin share Alpert et al. 2022 (QJE). &quot;
+         &quot;Risk ratios, displacement and tail parameters are assumptions; elite risk ratio and prevalence drive most of the uncertainty.&quot;,
+         fontsize=8, color=pb.MUTED, ha=&quot;left&quot;, va=&quot;bottom&quot;)
+
+OUT.parent.mkdir(parents=True, exist_ok=True)
+OUT_WM.parent.mkdir(parents=True, exist_ok=True)
+fig.savefig(OUT, dpi=200, facecolor=pb.SURFACE)
+print(&quot;wrote&quot;, OUT)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(OUT), str(OUT_WM)],
+               check=True, env=os.environ.copy())
+print(&quot;wrote&quot;, OUT_WM)
+</code></pre>
+</main></body></html>
