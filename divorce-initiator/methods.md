@@ -383,7 +383,7 @@ bx.annotate(f"Indonesia, wife-filed (cerai gugat):\n~70% in 2010-14, {ind.share.
 tr = fc[fc.country == "Turkey"].iloc[0]
 bx.plot(tr.year, tr.share, "D", color=pb.GRAYS[0], ms=7, zorder=4)
 bx.annotate(f"Turkey, wife filed: {tr.share:.0%}\n(one Istanbul courthouse,\n552 cases)", (tr.year, tr.share),
-            (2003, 0.565), fontsize=8.5, color=INK2, ha="center",
+            (1988, 0.585), fontsize=8.5, color=INK2, ha="center",
             arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.8))
 bx.set_xlim(1858, 2030)
 bx.set_ylim(0.45, 0.88)
