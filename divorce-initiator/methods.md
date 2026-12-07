@@ -374,8 +374,8 @@ bx.text(1867, 0.62 - 0.035, "62%\n(1867)", fontsize=8.5, color=INK2, ha="center"
 ind = fc[(fc.country == "Indonesia") & fc.year_end.isna()]
 ind0 = fc[(fc.country == "Indonesia") & fc.year_end.notna()].iloc[0]
 bx.plot([ind0.year, ind0.year_end], [ind0.share] * 2, color=pb.GRAYS[2], lw=3, solid_capstyle="round", zorder=3)
-bx.text((ind0.year + ind0.year_end) / 2, ind0.share - 0.008, "Indonesia\n2010-14", fontsize=8, color=INK2,
-        ha="center", va="top")
+bx.text((ind0.year + ind0.year_end) / 2, ind0.share + 0.008, "Indonesia\n2010-14", fontsize=8, color=INK2,
+        ha="center", va="bottom")
 bx.plot(ind.year, ind.share, "-o", color=pb.GRAYS[2], lw=2, ms=6, zorder=3)
 bx.annotate(f"Indonesia, wife-filed (cerai gugat):\n~70% in 2010-14, {ind.share.iloc[-1]:.0%} in 2024",
             (ind.year.iloc[0], ind.share.iloc[0]), (1993, 0.80), fontsize=9.5, color=INK, ha="center",
