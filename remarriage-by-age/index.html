@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Remarriage after divorce by age at separation and sex</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Remarriage after divorce by age at separation and sex</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-07.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/remarriage-by-age/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>remarriage_by_age.py</code></h3>
+<pre><code class="language-text">Remarriage after divorce, by sex and age when the first marriage broke up (US).
+
+Question
+    A commenter's advice: &quot;if you're going to divorce, do it young, because you're much more likely to
+    remarry&quot;. How much more likely, for men and for women?
+
+Data
+    Main: SIPP 2025 file (Census Survey of Income and Program Participation, panels 2022-2025, reference
+    month December 2024, interviewed in 2025), marital-history module, via the local extract
+    `us_public_data/sipp/sipp2025_marhist.parquet`. One row per person, weight WPFINWGT.
+    Cross-check: CPS June 1990 Fertility and Marital History supplement (IPUMS CPS), women only (men were
+    not asked marriage dates in 1990), weight FRSUPPWT.
+
+Sample (spells)
+    People whose FIRST marriage ended in divorce (SIPP EWIDIV1 == 2; CPS: once-married and now
+    separated/divorced, or married 2+ times with first marriage ended by divorce, MHMAR1WIDIV == 2).
+    The clock starts at the year of SEPARATION from the first spouse (SIPP TSEP1_YR, CPS MHMAR1SEPY or, for
+    the once-married, MHMARLSEPY), which is when people actually become single; legal divorce usually
+    comes about a year later. The event is the year of second marriage (SIPP TMAR2_YR; CPS MHMAR2Y,
+    month-precise in CPS). Main SIPP sample: separations 1990-2024, so the figures describe roughly the
+    last three decades rather than the 1960s-70s remarriage boom. Results for separations 1970-1989 are
+    written too, for comparison.
+
+Age at separation
+    SIPP reports age (TAGE) in December 2024 and event years only, so age at separation =
+    TAGE - (2024.96 - (TSEP1_YR + 0.5)), i.e. mid-year events, accurate to about +/- 1 year. CPS has the
+    age at separation in months (MHAGESEP1 / MHAGESEPL), used directly.
+    Bands: under 25, 25-29, 30-34, 35-39, 40-44, 45-49, 50-59.
+
+Estimator
+    Weighted Kaplan-Meier on years since separation. People still unremarried at interview are
+    right-censored at the interview (SIPP: 2025.3 - (TSEP1_YR + 0.5); CPS: June 1990). The reported
+    quantity is 1 - S(t), the share remarried within t = 5 and 10 years of separation, for the people
+    who survive to be interviewed (so mortality is not a competing risk here: these are survivors'
+    histories). SIPP years are whole years, so &quot;within 5 years&quot; means a second-marriage year no more than
+    5 calendar years after the separation year. 95% intervals: 400 bootstrap resamples of households
+    (SIPP SSUID; CPS person), since the public extract lacks the SIPP replicate weights.
+
+Not counted
+    Cohabitation. Younger divorcees increasingly re-partner without remarrying, so &quot;remarriage&quot; undercounts
+    re-partnering, more so for recent separations.
+
+Outputs (data/): remarriage_by_age.csv (all estimates), km_curves.csv (SIPP 1990-2024 curves by band).
+</code></pre>
+<h3><code>chart.py</code></h3>
+<pre><code class="language-text">Chart: share remarried within 10 years of separating from a first spouse, by age at separation and sex.
+
+Reads data/remarriage_by_age.csv from remarriage_by_age.py (see that docstring for the full method:
+SIPP 2025 marital histories, separations 1990-2024, weighted Kaplan-Meier, household bootstrap 95% CIs;
+CPS June 1990 women, separations 1970-1989, as the historical comparison line).
+Writes the unmarked PNG to Substack Notes/Unwatermarked graphs/Divorce/ and the watermarked copy to
+Substack Notes/Divorce/.
+</code></pre>
+<h2>Results</h2>
+<h3><code>remarriage_by_age.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>source</th>
+<th>period</th>
+<th>sex</th>
+<th>band</th>
+<th>horizon</th>
+<th>pct</th>
+<th>lo</th>
+<th>hi</th>
+<th>n</th>
+<th>n_event_by_h</th>
+<th>n_observed_full</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPS June 1990</td>
+<td>Separated 1970-1989</td>
+<td>Women</td>
+<td>Under 25</td>
+<td>5</td>
+<td>51.900</td>
+<td>50.000</td>
+<td>54.000</td>
+<td>3103</td>
+<td>1485</td>
+<td>2691</td>
+</tr>
+<tr>
+<td>CPS June 1990</td>
+<td>Separated 1970-1989</td>
+<td>Women</td>
+<td>30-34</td>
+<td>5</td>
+<td>31.000</td>
+<td>28.400</td>
+<td>33.800</td>
+<td>1531</td>
+<td>422</td>
+<td>1165</td>
+</tr>
+<tr>
+<td>CPS June 1990</td>
+<td>Separated 1970-1989</td>
+<td>Women</td>
+<td>40-44</td>
+<td>5</td>
+<td>21.500</td>
+<td>17.700</td>
+<td>25.500</td>
+<td>629</td>
+<td>126</td>
+<td>478</td>
+</tr>
+<tr>
+<td>CPS June 1990</td>
+<td>Separated 1970-1989</td>
+<td>Women</td>
+<td>50-59</td>
+<td>5</td>
+<td>12.200</td>
+<td>6.800</td>
+<td>17.700</td>
+<td>175</td>
+<td>19</td>
+<td>99</td>
+</tr>
+<tr>
+<td>CPS June 1990</td>
+<td>Separated 1970-1989</td>
+<td>Women</td>
+<td>Under 25</td>
+<td>10</td>
+<td>73.300</td>
+<td>71.100</td>
+<td>75.200</td>
+<td>3103</td>
+<td>1952</td>
+<td>2423</td>
+</tr>
+<tr>
+<td>CPS June 1990</td>
+<td>Separated 1970-1989</td>
+<td>Women</td>
+<td>30-34</td>
+<td>10</td>
+<td>48.900</td>
+<td>45.600</td>
+<td>52.200</td>
+<td>1531</td>
+<td>581</td>
+<td>898</td>
+</tr>
+<tr>
+<td>CPS June 1990</td>
+<td>Separated 1970-1989</td>
+<td>Women</td>
+<td>40-44</td>
+<td>10</td>
+<td>34.300</td>
+<td>29.100</td>
+<td>39.300</td>
+<td>629</td>
+<td>170</td>
+<td>336</td>
+</tr>
+<tr>
+<td>CPS June 1990</td>
+<td>Separated 1970-1989</td>
+<td>Women</td>
+<td>50-59</td>
+<td>10</td>
+<td>13.700</td>
+<td>8.000</td>
+<td>19.600</td>
+<td>175</td>
+<td>20</td>
+<td>41</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1970-1989</td>
+<td>Men</td>
+<td>Under 25</td>
+<td>5</td>
+<td>50.900</td>
+<td>44.200</td>
+<td>57.100</td>
+<td>284</td>
+<td>153</td>
+<td>311</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1970-1989</td>
+<td>Men</td>
+<td>30-34</td>
+<td>5</td>
+<td>36.000</td>
+<td>27.700</td>
+<td>44.300</td>
+<td>182</td>
+<td>56</td>
+<td>190</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1970-1989</td>
+<td>Men</td>
+<td>40-44</td>
+<td>5</td>
+<td>24.100</td>
+<td>11.600</td>
+<td>37.200</td>
+<td>59</td>
+<td>12</td>
+<td>60</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1970-1989</td>
+<td>Men</td>
+<td>50-59</td>
+<td>5</td>
+<td>76.300</td>
+<td>0.000</td>
+<td>100.000</td>
+<td>2</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1970-1989</td>
+<td>Women</td>
+<td>Under 25</td>
+<td>5</td>
+<td>47.800</td>
+<td>42.600</td>
+<td>52.800</td>
+<td>512</td>
+<td>260</td>
+<td>566</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1970-1989</td>
+<td>Women</td>
+<td>30-34</td>
+<td>5</td>
+<td>27.600</td>
+<td>21.700</td>
+<td>33.400</td>
+<td>279</td>
+<td>77</td>
+<td>293</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1970-1989</td>
+<td>Women</td>
+<td>40-44</td>
+<td>5</td>
+<td>26.100</td>
+<td>13.900</td>
+<td>39.300</td>
+<td>57</td>
+<td>14</td>
+<td>60</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1970-1989</td>
+<td>Women</td>
+<td>50-59</td>
+<td>5</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1970-1989</td>
+<td>Men</td>
+<td>Under 25</td>
+<td>10</td>
+<td>72.600</td>
+<td>64.200</td>
+<td>78.900</td>
+<td>284</td>
+<td>210</td>
+<td>293</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1970-1989</td>
+<td>Men</td>
+<td>30-34</td>
+<td>10</td>
+<td>67.800</td>
+<td>60.100</td>
+<td>74.800</td>
+<td>182</td>
+<td>123</td>
+<td>190</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1970-1989</td>
+<td>Men</td>
+<td>40-44</td>
+<td>10</td>
+<td>35.100</td>
+<td>21.500</td>
+<td>48.600</td>
+<td>59</td>
+<td>19</td>
+<td>59</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1970-1989</td>
+<td>Men</td>
+<td>50-59</td>
+<td>10</td>
+<td>100.000</td>
+<td>100.000</td>
+<td>100.000</td>
+<td>2</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1970-1989</td>
+<td>Women</td>
+<td>Under 25</td>
+<td>10</td>
+<td>69.700</td>
+<td>65.000</td>
+<td>73.900</td>
+<td>512</td>
+<td>358</td>
+<td>524</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1970-1989</td>
+<td>Women</td>
+<td>30-34</td>
+<td>10</td>
+<td>50.900</td>
+<td>44.200</td>
+<td>57.600</td>
+<td>279</td>
+<td>143</td>
+<td>289</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1970-1989</td>
+<td>Women</td>
+<td>40-44</td>
+<td>10</td>
+<td>37.800</td>
+<td>23.500</td>
+<td>53.900</td>
+<td>57</td>
+<td>20</td>
+<td>58</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1970-1989</td>
+<td>Women</td>
+<td>50-59</td>
+<td>10</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1990-2024</td>
+<td>Men</td>
+<td>Under 25</td>
+<td>5</td>
+<td>50.600</td>
+<td>42.800</td>
+<td>58.400</td>
+<td>217</td>
+<td>97</td>
+<td>231</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1990-2024</td>
+<td>Men</td>
+<td>30-34</td>
+<td>5</td>
+<td>29.800</td>
+<td>23.500</td>
+<td>37.100</td>
+<td>334</td>
+<td>90</td>
+<td>329</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1990-2024</td>
+<td>Men</td>
+<td>40-44</td>
+<td>5</td>
+<td>26.400</td>
+<td>19.300</td>
+<td>33.200</td>
+<td>235</td>
+<td>59</td>
+<td>231</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1990-2024</td>
+<td>Men</td>
+<td>50-59</td>
+<td>5</td>
+<td>14.700</td>
+<td>7.800</td>
+<td>22.400</td>
+<td>177</td>
+<td>20</td>
+<td>152</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1990-2024</td>
+<td>Women</td>
+<td>Under 25</td>
+<td>5</td>
+<td>41.400</td>
+<td>34.700</td>
+<td>47.500</td>
+<td>325</td>
+<td>132</td>
+<td>358</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1990-2024</td>
+<td>Women</td>
+<td>30-34</td>
+<td>5</td>
+<td>24.700</td>
+<td>18.600</td>
+<td>30.700</td>
+<td>348</td>
+<td>81</td>
+<td>343</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1990-2024</td>
+<td>Women</td>
+<td>40-44</td>
+<td>5</td>
+<td>21.100</td>
+<td>14.900</td>
+<td>27.000</td>
+<td>260</td>
+<td>50</td>
+<td>243</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1990-2024</td>
+<td>Women</td>
+<td>50-59</td>
+<td>5</td>
+<td>7.800</td>
+<td>3.200</td>
+<td>12.300</td>
+<td>157</td>
+<td>10</td>
+<td>139</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1990-2024</td>
+<td>Men</td>
+<td>Under 25</td>
+<td>10</td>
+<td>70.900</td>
+<td>64.600</td>
+<td>77.800</td>
+<td>217</td>
+<td>136</td>
+<td>205</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1990-2024</td>
+<td>Men</td>
+<td>30-34</td>
+<td>10</td>
+<td>60.000</td>
+<td>53.200</td>
+<td>66.700</td>
+<td>334</td>
+<td>187</td>
+<td>309</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1990-2024</td>
+<td>Men</td>
+<td>40-44</td>
+<td>10</td>
+<td>42.400</td>
+<td>34.800</td>
+<td>49.500</td>
+<td>235</td>
+<td>91</td>
+<td>201</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1990-2024</td>
+<td>Men</td>
+<td>50-59</td>
+<td>10</td>
+<td>29.600</td>
+<td>19.900</td>
+<td>39.500</td>
+<td>177</td>
+<td>38</td>
+<td>109</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1990-2024</td>
+<td>Women</td>
+<td>Under 25</td>
+<td>10</td>
+<td>69.700</td>
+<td>63.100</td>
+<td>75.500</td>
+<td>325</td>
+<td>212</td>
+<td>320</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1990-2024</td>
+<td>Women</td>
+<td>30-34</td>
+<td>10</td>
+<td>56.100</td>
+<td>48.900</td>
+<td>62.600</td>
+<td>348</td>
+<td>172</td>
+<td>321</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1990-2024</td>
+<td>Women</td>
+<td>40-44</td>
+<td>10</td>
+<td>29.200</td>
+<td>22.400</td>
+<td>36.200</td>
+<td>260</td>
+<td>71</td>
+<td>219</td>
+</tr>
+<tr>
+<td>SIPP 2025</td>
+<td>Separated 1990-2024</td>
+<td>Women</td>
+<td>50-59</td>
+<td>10</td>
+<td>12.200</td>
+<td>6.500</td>
+<td>18.400</td>
+<td>157</td>
+<td>15</td>
+<td>104</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 2th row of 80 shown; full file: <a href="remarriage_by_age.csv">remarriage_by_age.csv</a>.</em></p>
+<h2>Notes and caveats</h2>
+<h1>Caveats: remarriage by age at divorce</h1>
+<ul>
+<li><strong>Separation, not divorce.</strong> The clock starts when the first marriage broke up (the separation year), because
+  that is when people become single. Legal divorce usually follows about a year later, so "age at divorce" runs
+  about a year older than the ages shown, and "within 10 years of divorce" would be somewhat higher than "within
+  10 years of separation" would suggest.</li>
+<li><strong>Remarriage only.</strong> Cohabiting with a new partner is not counted. Re-partnering without remarrying has grown,
+  especially among younger divorcees, so these figures understate how many people find a new partner.</li>
+<li><strong>Survivors.</strong> These are histories reported by people alive at interview in 2025. People who died within ten
+  years of separating are not in the data, which matters little before 50.</li>
+<li><strong>Age is approximate in SIPP.</strong> SIPP gives event years and current age, not birth dates, so age at separation is
+  accurate to about ±1 year; a few people fall into the neighbouring age band.</li>
+<li><strong>Small cells at older ages.</strong> About 150–360 people per sex and age band. The intervals are shown; the women's
+  drop between 30–34 and 35–39 (56% to 30%) is sharper than in the 1990 CPS data and is probably partly noise.</li>
+<li><strong>Correlation, not a treatment effect.</strong> "Divorce young and you'll remarry" compares different people. Those who
+  divorce at 25 differ from those who divorce at 45 (children, income, health, how long they were married), and
+  the chart does not tell any one person what waiting would cost them. It describes who remarries, not what a
+  given person would do.</li>
+<li><strong>Comparison line.</strong> The 1990 CPS asked marriage dates of women only, so the historical line is for women.
+  SIPP has no replicate weights in the local extract; intervals are household bootstrap with the final weights.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>remarriage_by_age.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Remarriage after divorce, by sex and age when the first marriage broke up (US).
+
+Question
+    A commenter's advice: &quot;if you're going to divorce, do it young, because you're much more likely to
+    remarry&quot;. How much more likely, for men and for women?
+
+Data
+    Main: SIPP 2025 file (Census Survey of Income and Program Participation, panels 2022-2025, reference
+    month December 2024, interviewed in 2025), marital-history module, via the local extract
+    `us_public_data/sipp/sipp2025_marhist.parquet`. One row per person, weight WPFINWGT.
+    Cross-check: CPS June 1990 Fertility and Marital History supplement (IPUMS CPS), women only (men were
+    not asked marriage dates in 1990), weight FRSUPPWT.
+
+Sample (spells)
+    People whose FIRST marriage ended in divorce (SIPP EWIDIV1 == 2; CPS: once-married and now
+    separated/divorced, or married 2+ times with first marriage ended by divorce, MHMAR1WIDIV == 2).
+    The clock starts at the year of SEPARATION from the first spouse (SIPP TSEP1_YR, CPS MHMAR1SEPY or, for
+    the once-married, MHMARLSEPY), which is when people actually become single; legal divorce usually
+    comes about a year later. The event is the year of second marriage (SIPP TMAR2_YR; CPS MHMAR2Y,
+    month-precise in CPS). Main SIPP sample: separations 1990-2024, so the figures describe roughly the
+    last three decades rather than the 1960s-70s remarriage boom. Results for separations 1970-1989 are
+    written too, for comparison.
+
+Age at separation
+    SIPP reports age (TAGE) in December 2024 and event years only, so age at separation =
+    TAGE - (2024.96 - (TSEP1_YR + 0.5)), i.e. mid-year events, accurate to about +/- 1 year. CPS has the
+    age at separation in months (MHAGESEP1 / MHAGESEPL), used directly.
+    Bands: under 25, 25-29, 30-34, 35-39, 40-44, 45-49, 50-59.
+
+Estimator
+    Weighted Kaplan-Meier on years since separation. People still unremarried at interview are
+    right-censored at the interview (SIPP: 2025.3 - (TSEP1_YR + 0.5); CPS: June 1990). The reported
+    quantity is 1 - S(t), the share remarried within t = 5 and 10 years of separation, for the people
+    who survive to be interviewed (so mortality is not a competing risk here: these are survivors'
+    histories). SIPP years are whole years, so &quot;within 5 years&quot; means a second-marriage year no more than
+    5 calendar years after the separation year. 95% intervals: 400 bootstrap resamples of households
+    (SIPP SSUID; CPS person), since the public extract lacks the SIPP replicate weights.
+
+Not counted
+    Cohabitation. Younger divorcees increasingly re-partner without remarrying, so &quot;remarriage&quot; undercounts
+    re-partnering, more so for recent separations.
+
+Outputs (data/): remarriage_by_age.csv (all estimates), km_curves.csv (SIPP 1990-2024 curves by band).
+&quot;&quot;&quot;
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent
+DATA = Path(__file__).resolve().parents[1] / &quot;us_public_data&quot;
+OUT = ROOT / &quot;data&quot;
+OUT.mkdir(exist_ok=True)
+
+BANDS = [(0, 25, &quot;Under 25&quot;), (25, 30, &quot;25-29&quot;), (30, 35, &quot;30-34&quot;), (35, 40, &quot;35-39&quot;),
+         (40, 45, &quot;40-44&quot;), (45, 50, &quot;45-49&quot;), (50, 60, &quot;50-59&quot;)]
+HORIZONS = (5, 10)
+NBOOT = 400
+rng = np.random.default_rng(20261208)
+
+
+def band_of(age):
+    lab = pd.Series(pd.NA, index=age.index, dtype=&quot;object&quot;)
+    for lo, hi, name in BANDS:
+        lab[(age &gt;= lo) &amp; (age &lt; hi)] = name
+    return lab
+
+
+def km_cdf(t, event, w, horizons):
+    &quot;&quot;&quot;Weighted Kaplan-Meier: share with the event by each horizon (1 - S(h)).&quot;&quot;&quot;
+    order = np.argsort(t, kind=&quot;stable&quot;)
+    t, event, w = t[order], event[order], w[order]
+    times = np.unique(t[event])
+    s, out, hi_iter = 1.0, {}, iter(sorted(horizons))
+    h = next(hi_iter)
+    surv_at = []
+    for u in times:
+        at_risk = w[t &gt;= u].sum()
+        d = w[(t == u) &amp; event].sum()
+        if at_risk &gt; 0:
+            s *= 1 - d / at_risk
+        surv_at.append((u, s))
+    for h in horizons:
+        prior = [sv for u, sv in surv_at if u &lt;= h]
+        out[h] = 1 - (prior[-1] if prior else 1.0)
+    return out, surv_at
+
+
+def estimate(df, horizons=HORIZONS, cluster=&quot;cluster&quot;):
+    t, e, w = df.t.to_numpy(float), df.event.to_numpy(bool), df.w.to_numpy(float)
+    point, _ = km_cdf(t, e, w, horizons)
+    # cluster bootstrap
+    groups = df.groupby(cluster).indices
+    keys = np.array(list(groups))
+    boots = {h: [] for h in horizons}
+    for _ in range(NBOOT):
+        pick = rng.choice(len(keys), len(keys), replace=True)
+        idx = np.concatenate([groups[keys[i]] for i in pick])
+        b, _ = km_cdf(t[idx], e[idx], w[idx], horizons)
+        for h in horizons:
+            boots[h].append(b[h])
+    rows = []
+    for h in horizons:
+        lo, hi = np.percentile(boots[h], [2.5, 97.5])
+        rows.append(dict(horizon=h, pct=100 * point[h], lo=100 * lo, hi=100 * hi,
+                         n=len(df), n_event_by_h=int(((df.t &lt;= h) &amp; df.event).sum()),
+                         n_observed_full=int((df.t &gt;= h).sum() + ((df.t &lt;= h) &amp; df.event).sum())))
+    return rows
+
+
+# ---------------------------------------------------------------- SIPP 2025
+def sipp_spells():
+    d = pd.read_parquet(DATA / &quot;sipp/sipp2025_marhist.parquet&quot;)
+    d = d[(d.EWIDIV1 == 2) &amp; d.TSEP1_YR.notna()].copy()
+    d[&quot;sex&quot;] = d.ESEX.map({1: &quot;Men&quot;, 2: &quot;Women&quot;})
+    d[&quot;age_sep&quot;] = d.TAGE - (2024.96 - (d.TSEP1_YR + 0.5))
+    remarried = (d.EXMAR &gt;= 2) &amp; d.TMAR2_YR.notna()
+    d[&quot;event&quot;] = remarried
+    d[&quot;t&quot;] = np.where(remarried, d.TMAR2_YR - d.TSEP1_YR, 2025.3 - (d.TSEP1_YR + 0.5))
+    d.loc[d.t &lt; 0, &quot;t&quot;] = 0  # a handful report remarriage year before separation year (rounding / coding)
+    d[&quot;w&quot;] = d.WPFINWGT
+    d[&quot;cluster&quot;] = d.SSUID
+    d[&quot;sep_year&quot;] = d.TSEP1_YR
+    d[&quot;band&quot;] = band_of(d.age_sep)
+    return d[[&quot;sex&quot;, &quot;age_sep&quot;, &quot;band&quot;, &quot;event&quot;, &quot;t&quot;, &quot;w&quot;, &quot;cluster&quot;, &quot;sep_year&quot;]]
+
+
+# ---------------------------------------------------------------- CPS June 1990 (women)
+def cps1990_spells():
+    cols = [&quot;SEX&quot;, &quot;AGE&quot;, &quot;MARST&quot;, &quot;MHMARNUM&quot;, &quot;MHMAR1WIDIV&quot;, &quot;MHAGESEP1&quot;, &quot;MHMAR1SEPY&quot;, &quot;MHMAR2Y&quot;,
+            &quot;MHMAR2M&quot;, &quot;MHMAR1SEPM&quot;, &quot;MHAGESEPL&quot;, &quot;MHMARLSEPY&quot;, &quot;MHMARLSEPM&quot;, &quot;FRSUPPWT&quot;, &quot;SERIAL&quot;, &quot;PERNUM&quot;]
+    c = pd.read_parquet(DATA / &quot;ipums/cps_00001/YEAR=1990&quot;, columns=cols)
+    c = c[c.SEX == 2]
+    once = c[(c.MHMARNUM == 1) &amp; c.MARST.isin([3, 4]) &amp; (c.MHMARLSEPY &lt; 9000)].copy()
+    once[&quot;sep_ym&quot;] = once.MHMARLSEPY + (once.MHMARLSEPM.where(once.MHMARLSEPM &lt;= 12, 6) - 0.5) / 12
+    once[&quot;age_sep&quot;] = once.MHAGESEPL / 12
+    once[&quot;event&quot;] = False
+    once[&quot;t&quot;] = 1990 + 5.5 / 12 - once.sep_ym
+    re = c[(c.MHMARNUM &gt;= 2) &amp; (c.MHMAR1WIDIV == 2) &amp; (c.MHMAR1SEPY &lt; 9000) &amp; (c.MHMAR2Y &lt; 9000)].copy()
+    re[&quot;sep_ym&quot;] = re.MHMAR1SEPY + (re.MHMAR1SEPM.where(re.MHMAR1SEPM &lt;= 12, 6) - 0.5) / 12
+    re[&quot;age_sep&quot;] = re.MHAGESEP1 / 12
+    re[&quot;event&quot;] = True
+    re[&quot;t&quot;] = (re.MHMAR2Y + (re.MHMAR2M.where(re.MHMAR2M &lt;= 12, 6) - 0.5) / 12 - re.sep_ym).clip(lower=0)
+    d = pd.concat([once, re])
+    d = d[d.age_sep &lt; 900]
+    d[&quot;sex&quot;] = &quot;Women&quot;
+    d[&quot;w&quot;] = d.FRSUPPWT
+    d[&quot;cluster&quot;] = d.SERIAL.astype(str) + &quot;-&quot; + d.PERNUM.astype(str)
+    d[&quot;sep_year&quot;] = np.floor(d.sep_ym)
+    d[&quot;band&quot;] = band_of(d.age_sep)
+    return d[[&quot;sex&quot;, &quot;age_sep&quot;, &quot;band&quot;, &quot;event&quot;, &quot;t&quot;, &quot;w&quot;, &quot;cluster&quot;, &quot;sep_year&quot;]]
+
+
+def run(spells, source, period, years):
+    s = spells[(spells.sep_year &gt;= years[0]) &amp; (spells.sep_year &lt;= years[1]) &amp; spells.band.notna()]
+    rows = []
+    for (sex, band), g in s.groupby([&quot;sex&quot;, &quot;band&quot;]):
+        for r in estimate(g):
+            rows.append(dict(source=source, period=period, sex=sex, band=band, **r))
+    for sex, g in s.groupby(&quot;sex&quot;):
+        for r in estimate(g):
+            rows.append(dict(source=source, period=period, sex=sex, band=&quot;All ages&quot;, **r))
+    return rows
+
+
+if __name__ == &quot;__main__&quot;:
+    sipp = sipp_spells()
+    cps = cps1990_spells()
+    print(f&quot;SIPP first-marriage divorces: {len(sipp):,}; CPS 1990 women: {len(cps):,}&quot;)
+    rows = []
+    rows += run(sipp, &quot;SIPP 2025&quot;, &quot;Separated 1990-2024&quot;, (1990, 2024))
+    rows += run(sipp, &quot;SIPP 2025&quot;, &quot;Separated 1970-1989&quot;, (1970, 1989))
+    rows += run(cps, &quot;CPS June 1990&quot;, &quot;Separated 1970-1989&quot;, (1970, 1989))
+    res = pd.DataFrame(rows)
+    order = {name: i for i, (_, _, name) in enumerate(BANDS)} | {&quot;All ages&quot;: 99}
+    res = res.sort_values([&quot;source&quot;, &quot;period&quot;, &quot;horizon&quot;, &quot;sex&quot;, &quot;band&quot;], key=lambda s: s.map(order) if s.name == &quot;band&quot; else s)
+    res.round(1).to_csv(OUT / &quot;remarriage_by_age.csv&quot;, index=False)
+
+    # KM curves for the main sample, for the appendix / sanity
+    curves = []
+    main = sipp[(sipp.sep_year &gt;= 1990) &amp; sipp.band.notna()]
+    for (sex, band), g in main.groupby([&quot;sex&quot;, &quot;band&quot;]):
+        _, sa = km_cdf(g.t.to_numpy(float), g.event.to_numpy(bool), g.w.to_numpy(float), [0])
+        curves += [dict(sex=sex, band=band, years=u, pct_remarried=round(100 * (1 - s), 2)) for u, s in sa if u &lt;= 20]
+    pd.DataFrame(curves).to_csv(OUT / &quot;km_curves.csv&quot;, index=False)
+
+    with pd.option_context(&quot;display.width&quot;, 160, &quot;display.max_rows&quot;, 200):
+        for (src, per, h), g in res.groupby([&quot;source&quot;, &quot;period&quot;, &quot;horizon&quot;], sort=False):
+            print(f&quot;\n{src} | {per} | remarried within {h} years (%)&quot;)
+            print(g.pivot(index=&quot;band&quot;, columns=&quot;sex&quot;, values=&quot;pct&quot;).reindex([b[2] for b in BANDS] + [&quot;All ages&quot;]).round(0))
+            print(g.pivot(index=&quot;band&quot;, columns=&quot;sex&quot;, values=&quot;n&quot;).reindex([b[2] for b in BANDS] + [&quot;All ages&quot;]))
+</code></pre>
+<h3><code>chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart: share remarried within 10 years of separating from a first spouse, by age at separation and sex.
+
+Reads data/remarriage_by_age.csv from remarriage_by_age.py (see that docstring for the full method:
+SIPP 2025 marital histories, separations 1990-2024, weighted Kaplan-Meier, household bootstrap 95% CIs;
+CPS June 1990 women, separations 1970-1989, as the historical comparison line).
+Writes the unmarked PNG to Substack Notes/Unwatermarked graphs/Divorce/ and the watermarked copy to
+Substack Notes/Divorce/.
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+RAW = NOTES / &quot;Unwatermarked graphs/Divorce/remarriage_by_age_at_divorce.png&quot;
+WM = NOTES / &quot;Divorce/remarriage_by_age_at_divorce_wm.png&quot;
+RAW.parent.mkdir(parents=True, exist_ok=True)
+WM.parent.mkdir(parents=True, exist_ok=True)
+
+BANDS = [&quot;Under 25&quot;, &quot;25-29&quot;, &quot;30-34&quot;, &quot;35-39&quot;, &quot;40-44&quot;, &quot;45-49&quot;, &quot;50-59&quot;]
+LABELS = [&quot;Under 25&quot;, &quot;25–29&quot;, &quot;30–34&quot;, &quot;35–39&quot;, &quot;40–44&quot;, &quot;45–49&quot;, &quot;50–59&quot;]
+
+pal = pb.apply()
+res = pd.read_csv(ROOT / &quot;data/remarriage_by_age.csv&quot;)
+res = res[(res.horizon == 10) &amp; res.band.isin(BANDS)]
+
+
+def series(source, period, sex):
+    s = res[(res.source == source) &amp; (res.period == period) &amp; (res.sex == sex)].set_index(&quot;band&quot;).reindex(BANDS)
+    return s
+
+
+men = series(&quot;SIPP 2025&quot;, &quot;Separated 1990-2024&quot;, &quot;Men&quot;)
+women = series(&quot;SIPP 2025&quot;, &quot;Separated 1990-2024&quot;, &quot;Women&quot;)
+cps = series(&quot;CPS June 1990&quot;, &quot;Separated 1970-1989&quot;, &quot;Women&quot;)
+
+fig, ax = plt.subplots(figsize=(10, 6.6), dpi=200)
+fig.subplots_adjust(left=0.075, right=0.86, top=0.80, bottom=0.17)
+x = range(len(BANDS))
+
+ax.plot(x, cps.pct, color=pb.GRAYS[0], lw=1.6, ls=(0, (4, 3)), zorder=2)
+for s, col in ((men, pb.NAVY), (women, pb.RED)):
+    ax.fill_between(x, s.lo, s.hi, color=col, alpha=0.10, lw=0, zorder=1)
+    ax.plot(x, s.pct, color=col, lw=2.6, marker=&quot;o&quot;, ms=7, zorder=3)
+
+# value labels: men above, women below where they diverge
+for i in x:
+    m, w = men.pct.iloc[i], women.pct.iloc[i]
+    up, dn = (m, w) if m &gt;= w else (w, m)
+    gap = up - dn
+    ax.annotate(f&quot;{m:.0f}%&quot;, (i, m), xytext=(0, 9 if m &gt;= w else -17), textcoords=&quot;offset points&quot;,
+                ha=&quot;center&quot;, fontsize=10.5, fontweight=&quot;bold&quot;, color=pal[&quot;INK&quot;])
+    if gap &gt;= 4:
+        ax.annotate(f&quot;{w:.0f}%&quot;, (i, w), xytext=(0, -17 if m &gt;= w else 9), textcoords=&quot;offset points&quot;,
+                    ha=&quot;center&quot;, fontsize=10.5, fontweight=&quot;bold&quot;, color=pal[&quot;INK&quot;])
+    else:
+        ax.annotate(f&quot;{w:.0f}%&quot;, (i, w), xytext=(0, -17), textcoords=&quot;offset points&quot;,
+                    ha=&quot;center&quot;, fontsize=10.5, fontweight=&quot;bold&quot;, color=pal[&quot;INK&quot;])
+
+# direct series labels at the right end
+last = len(BANDS) - 1
+ax.text(last + 0.18, men.pct.iloc[-1] + 1, &quot;Men&quot;, color=pal[&quot;INK&quot;], fontsize=12, fontweight=&quot;bold&quot;, va=&quot;center&quot;)
+ax.text(last + 0.18, women.pct.iloc[-1] - 1, &quot;Women&quot;, color=pal[&quot;INK&quot;], fontsize=12, fontweight=&quot;bold&quot;, va=&quot;center&quot;)
+ax.text(last + 0.18, cps.pct.iloc[-1] + 5.5, &quot;Women,\nseparated\n1970–89&quot;, color=pal[&quot;INK2&quot;], fontsize=9.5,
+        va=&quot;center&quot;, linespacing=1.1)
+
+ax.set_xticks(list(x), LABELS, fontsize=11)
+ax.set_xlim(-0.35, last + 0.35)
+ax.set_ylim(0, 85)
+ax.set_yticks(range(0, 81, 20), [f&quot;{v}%&quot; for v in range(0, 81, 20)], fontsize=10.5)
+ax.set_xlabel(&quot;Age when the first marriage broke up (separation)&quot;, fontsize=11, labelpad=8)
+
+fig.text(0.075, 0.935, &quot;Split up young and you’ll probably remarry. After 35, most women don’t&quot;,
+         fontsize=17, fontweight=&quot;bold&quot;, color=pal[&quot;INK&quot;])
+fig.text(0.075, 0.878, &quot;Share of Americans remarried within 10 years of separating from their first spouse, &quot;
+         &quot;by age at separation.\nSeparations 1990–2024. Shading: 95% interval.&quot;,
+         fontsize=11.5, color=pal[&quot;INK2&quot;], va=&quot;top&quot;, linespacing=1.35)
+fig.text(0.075, 0.045,
+         &quot;Source: Census SIPP 2025 marital histories (n = 3,774 first marriages ended by divorce; weighted Kaplan–Meier, &quot;
+         &quot;people not yet remarried are censored at interview).\n&quot;
+         &quot;Dashed: CPS June 1990 supplement, women separated 1970–89 (men not asked). &quot;
+         &quot;Cohabitation not counted. Age at separation ±1 year in SIPP.&quot;,
+         fontsize=8.6, color=pal[&quot;MUTED&quot;], linespacing=1.4)
+
+fig.savefig(RAW)
+print(&quot;wrote&quot;, RAW)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(RAW), str(WM)], check=True)
+print(&quot;wrote&quot;, WM)
+</code></pre>
+</main></body></html>
