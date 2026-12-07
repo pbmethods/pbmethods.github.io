@@ -1,4 +1,4 @@
-# Who wanted the divorce? Wife's share of US divorces, 1977-2022 (NSFH, HCMST)
+# Who wanted the divorce, and who files? Wife's share of divorces in the US (1867-2022), Indonesia and Turkey
 
 <p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-07.</p>
 
@@ -33,6 +33,17 @@ I wanted it more / both / spouse wanted it more / spouse wanted it but I did not
 version (R most / equally / spouse most). HCMST: "who wanted the [divorce/separation] more?"
 (me / partner / both equally). All are collapsed to wife-more / husband-more / both.
 
+Panel B (court filings) reads filing_comps.csv, which gives each figure's source and URL:
+  * United States: share of divorces where the wife was plaintiff, national 1867-1965 and Connecticut 1995,
+    from Brinig & Allen (2000), "These Boots Are Made for Walking", Am. Law & Econ. Rev. 2(1), Table 1.
+  * Indonesia: religious-court divorces filed by the wife (cerai gugat) vs by the husband (cerai talak),
+    2021-2024 counts from Badilag / Statistik Indonesia as tabulated in As-Syar'i 8(4) (2026); "about 70%"
+    for 2010-2014 from the Ministry of Religious Affairs research unit (2015) as reported by NU Online.
+  * Turkey: 71% of 552 decided divorce files at Istanbul's Gaziosmanpasa courthouse (2017 study), as cited
+    in Kilic (2021), Istanbul University medical specialty thesis.
+  Countries where a husband can divorce without a court (talaq in much of the Arab world and Pakistan) are
+  left out: their filing shares count who needs a judge, not who wanted out.
+
 Headline measure: wife's share among divorces with a clear initiator = wife / (wife + husband).
 Because each sex over-reports itself as the initiator (or under-reports being left), and divorced
 men are under-represented among respondents, the balanced estimate averages the women-reporting and
@@ -53,12 +64,63 @@ as the band around it.
 | 1994-2002 | 1998.000 | NSFH 3 | 553.000 | 0.665 | 0.022 | 0.532 | 0.201 | 318.000 | 0.697 | 0.028 | 0.579 | 0.170 | 235.000 | 0.618 | 0.036 | 0.468 | 0.243 | 0.657 | 0.023 |
 | 2017-22 | 2020.000 | HCMST | 66.000 | 0.566 | 0.086 | 0.391 | 0.309 | 32.000 | 0.654 | 0.110 | 0.550 | 0.159 | 34.000 | 0.427 | 0.130 | 0.231 | 0.460 | 0.541 | 0.085 |
 
+### `filing_comps.csv`
+
+| country | year | year_end | wife_share | wife_filed | husband_filed | scope | source | url |
+|---|---|---|---|---|---|---|---|---|
+| United States | 1867 |  | 0.620 |  |  | national | Brinig & Allen 2000, Am. Law & Econ. Rev. 2(1), Table 1 (citing Friedman & Percival 1976) | https://econ586.turchi.sites.oasis.unc.edu/Readings/Brinig.pdf |
+| United States | 1880 |  | 0.670 |  |  | national | Brinig & Allen 2000, Table 1 | https://econ586.turchi.sites.oasis.unc.edu/Readings/Brinig.pdf |
+| United States | 1890 |  | 0.660 |  |  | national | Brinig & Allen 2000, Table 1 | https://econ586.turchi.sites.oasis.unc.edu/Readings/Brinig.pdf |
+| United States | 1900 |  | 0.670 |  |  | national | Brinig & Allen 2000, Table 1 | https://econ586.turchi.sites.oasis.unc.edu/Readings/Brinig.pdf |
+| United States | 1908 |  | 0.670 |  |  | national | Brinig & Allen 2000, Table 1 | https://econ586.turchi.sites.oasis.unc.edu/Readings/Brinig.pdf |
+| United States | 1922 |  | 0.680 |  |  | national | Brinig & Allen 2000, Table 1 | https://econ586.turchi.sites.oasis.unc.edu/Readings/Brinig.pdf |
+| United States | 1931 |  | 0.728 |  |  | national | Brinig & Allen 2000, Table 1 | https://econ586.turchi.sites.oasis.unc.edu/Readings/Brinig.pdf |
+| United States | 1960 |  | 0.703 |  |  | national | Brinig & Allen 2000, Table 1 | https://econ586.turchi.sites.oasis.unc.edu/Readings/Brinig.pdf |
+| United States | 1965 |  | 0.714 |  |  | national | Brinig & Allen 2000, Table 1 | https://econ586.turchi.sites.oasis.unc.edu/Readings/Brinig.pdf |
+| United States | 1995 |  | 0.694 |  |  | Connecticut only | Brinig & Allen 2000, Table 1 | https://econ586.turchi.sites.oasis.unc.edu/Readings/Brinig.pdf |
+| Indonesia | 2010 | 2014 | 0.700 |  |  | national; 'about 70%' of cerai gugat vs cerai talak, Badilag via Ministry of Religious Affairs research unit | NU Online, 28 Oct 2016, reporting Puslitbang Kemenag 2015 | https://nu.or.id/balitbang-kemenag/dibanding-cerai-talak-gugat-cerai-pada-6-tahun-terakhir-jadi-tren-4r5j2 |
+| Indonesia | 2021 |  |  | 337343 | 110400 | national religious courts (Statistik Indonesia) | As-Syar'i 8(4) 2026, 828-841, table citing BPS / Badilag | https://journal-laaroiba.com/ojs/index.php/as/article/download/13543/9833/78680 |
+| Indonesia | 2022 |  |  | 374101 | 122306 | national religious courts (cases decided) | As-Syar'i 8(4) 2026, table citing Badilag case recap | https://journal-laaroiba.com/ojs/index.php/as/article/download/13543/9833/78680 |
+| Indonesia | 2023 |  |  | 340327 | 107278 | national religious courts (cases decided) | As-Syar'i 8(4) 2026, table citing Badilag case recap | https://journal-laaroiba.com/ojs/index.php/as/article/download/13543/9833/78680 |
+| Indonesia | 2024 |  |  | 374484 | 113704 | national religious courts | As-Syar'i 8(4) 2026, table citing Badilag | https://journal-laaroiba.com/ojs/index.php/as/article/download/13543/9833/78680 |
+| Turkey | 2017 |  | 0.710 |  |  | Istanbul, Gaziosmanpasa courthouse; 552 decided divorce files | Kilic 2021, Istanbul University medical specialty thesis, p. 'Bosanma Davasini Acan Taraf' (citing the 2017 Gaziosmanpasa study) | https://nek.istanbul.edu.tr/ekos/TEZ/61907.pdf |
+
 ## Notes and caveats
 
-# Caveats: who wanted the divorce, 1977-2022
+# Caveats: who wanted the divorce, 1977-2022, and who files
 
-**What is measured.** The question is who *wanted* the marriage to end more, as one ex-spouse reports it. That is
-not who filed the papers (court-filing data put women at roughly 70% of filings), and not who "caused" the split.
+**Two different measures.** Panel A is who *wanted* the marriage to end more, as one ex-spouse reports it in a
+survey. Panel B is who *filed* the case in court. Neither is who "caused" the split. The two measures agree in the US,
+but filing can be driven by things other than wanting out: custody and support claims, fault rules, or simply which
+spouse handles the paperwork.
+
+## Panel B: court filings
+
+**Legal systems differ, so filing shares are only comparable where both spouses must go to court.** In Indonesia, a
+Muslim husband's divorce (cerai talak) must also go through the religious courts, so wife-filed versus husband-filed
+cases cover nearly all divorces. Where a husband can divorce by declaration without a judge (talaq in much of the Arab
+world and Pakistan), court records mostly capture wives' petitions, and the filing share says more about legal access
+than about who wanted out. Those countries are left off for that reason, not because data showed something different.
+I found no reliable national figure for them.
+
+**US figures.** These come from Brinig & Allen (2000), Table 1: national figures 1867-1965 (compiled from Friedman &
+Percival 1976) and Connecticut 1995. There is no national US filing figure after 1965 in that table, and none is shown.
+Brinig & Allen describe the current national level as "slightly above two-thirds."
+
+**Indonesia.**
+- 2021-2024 counts are national religious-court totals as tabulated in an Indonesian journal article citing Badilag
+  and Statistik Indonesia. The 2021 figure counts registered divorces; 2022-2023 count cases decided. Another source
+  gives slightly different 2023 totals (352,403 vs 111,251, also 76%).
+- The 2010-2014 "about 70%" is a rounded figure from a Ministry of Religious Affairs research report as described in a
+  news article. It is drawn as a flat bar because no yearly breakdown was given.
+- Cerai gugat covers every wife-filed case, including ones where the husband had already left, so it overstates how
+  often the wife alone wanted out.
+
+**Turkey.** This is one Istanbul courthouse (Gaziosmanpasa), 552 decided cases, from a 2017 master's study known here
+only through a later thesis citing it. It is not a national figure, and TÜİK, Turkey's statistics office, does not
+publish who filed.
+
+## Panel A: survey answers
 
 **The "both equally" answers are left out of the headline.** 20-36% of respondents say both wanted it equally,
 depending on the period. The chart's percentage is the wife's share among divorces where one spouse wanted it more.
@@ -126,6 +188,17 @@ partner wants it to end much more than the other." 5 options: I wanted it to end
 I wanted it more / both / spouse wanted it more / spouse wanted it but I did not. Wave 3 asks a 3-way
 version (R most / equally / spouse most). HCMST: "who wanted the [divorce/separation] more?"
 (me / partner / both equally). All are collapsed to wife-more / husband-more / both.
+
+Panel B (court filings) reads filing_comps.csv, which gives each figure's source and URL:
+  * United States: share of divorces where the wife was plaintiff, national 1867-1965 and Connecticut 1995,
+    from Brinig & Allen (2000), "These Boots Are Made for Walking", Am. Law & Econ. Rev. 2(1), Table 1.
+  * Indonesia: religious-court divorces filed by the wife (cerai gugat) vs by the husband (cerai talak),
+    2021-2024 counts from Badilag / Statistik Indonesia as tabulated in As-Syar'i 8(4) (2026); "about 70%"
+    for 2010-2014 from the Ministry of Religious Affairs research unit (2015) as reported by NU Online.
+  * Turkey: 71% of 552 decided divorce files at Istanbul's Gaziosmanpasa courthouse (2017 study), as cited
+    in Kilic (2021), Istanbul University medical specialty thesis.
+  Countries where a husband can divorce without a court (talaq in much of the Arab world and Pakistan) are
+  left out: their filing shares count who needs a judge, not who wanted out.
 
 Headline measure: wife's share among divorces with a clear initiator = wife / (wife + husband).
 Because each sex over-reports itself as the initiator (or under-reports being left), and divorced
@@ -301,6 +374,8 @@ bx.text(1867, 0.62 - 0.035, "62%\n(1867)", fontsize=8.5, color=INK2, ha="center"
 ind = fc[(fc.country == "Indonesia") & fc.year_end.isna()]
 ind0 = fc[(fc.country == "Indonesia") & fc.year_end.notna()].iloc[0]
 bx.plot([ind0.year, ind0.year_end], [ind0.share] * 2, color=pb.GRAYS[2], lw=3, solid_capstyle="round", zorder=3)
+bx.text((ind0.year + ind0.year_end) / 2, ind0.share - 0.008, "Indonesia\n2010-14", fontsize=8, color=INK2,
+        ha="center", va="top")
 bx.plot(ind.year, ind.share, "-o", color=pb.GRAYS[2], lw=2, ms=6, zorder=3)
 bx.annotate(f"Indonesia, wife-filed (cerai gugat):\n~70% in 2010-14, {ind.share.iloc[-1]:.0%} in 2024",
             (ind.year.iloc[0], ind.share.iloc[0]), (1993, 0.80), fontsize=9.5, color=INK, ha="center",

@@ -3,7 +3,7 @@
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
 - [College grads' fertility and marriage timing by politics (GSS 2010-2024, ACS 2019-2024)](ba-ideology-fertility/) (2026-12-07)
-- [Who wanted the divorce? Wife's share of US divorces, 1977-2022 (NSFH, HCMST)](divorce-initiator/) (2026-12-07)
+- [Who wanted the divorce, and who files? Wife's share of divorces in the US (1867-2022), Indonesia and Turkey](divorce-initiator/) (2026-12-07)
 - [Conservatives have more kids, but their share hasn't grown: GSS 1974-2024 trend and generational projection](ideology-fertility-steady-state/) (2026-12-07)
 - [Street vs elite psychopaths: incremental US harm per year (Monte Carlo Fermi model)](psychopath-harm/) (2026-12-07)
 - [Startup accelerator value added (re-drawn from Baek & Hegde 2026, NBER w35063)](accelerator-value-added/) (2026-12-06)
