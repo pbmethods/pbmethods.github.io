@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Conservatives have more kids, but their share hasn&#x27;t grown: GSS 1974-2024 trend and generational projection</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Conservatives have more kids, but their share hasn't grown: GSS 1974-2024 trend and generational projection</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-07.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/ideology-fertility-steady-state/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>ideology_trend_projection_chart.py</code></h3>
+<pre><code class="language-text">Conservatives out-birth liberals, yet their share of Americans hasn't grown: 50-year GSS trend and a
+generational projection.
+
+Method
+------
+Data: General Social Survey cumulative file 1972-2024 (gss7224_r2.dta). Ideology from POLVIEWS
+(asked from 1974): liberal 1-3, moderate 4, conservative 5-7. College grads = DEGREE &gt;= 3.
+Weights: WTSSPS, or WTSSALL where WTSSPS is missing.
+
+A. Share of adults calling themselves conservative, each survey year, all adults and college grads.
+   Points are single years; lines are 3-survey centered rolling means.
+B. Completed fertility: mean children ever born (CHILDS) at ages 40-59, liberals vs conservatives,
+   by survey decade (1970s = 1974-79; 2020s = 2021-24), all adults.
+C. Toy projection. Each 30-year generation, children are born to each ideology group in proportion to
+   its share x completed fertility (GSS 2010-2024, ages 40-59: liberal 1.89, moderate 2.13,
+   conservative 2.32). A child keeps the parent's ideology with probability s; otherwise their
+   ideology is drawn from a fixed background mix (2020s adult shares), which stands in for everything
+   else that forms politics: education, peers, era. Starting shares: 2020s adults.
+   s = 1 is pure inheritance. Parent-child and twin studies of political ideology suggest that
+   realistic values are around 0.3-0.5 (an assumption from that literature, not estimated here).
+   Moderates are modeled but not drawn.
+</code></pre>
+<h2>Results</h2>
+<h3><code>ideology_trend_results.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>kind</th>
+<th>group</th>
+<th>x</th>
+<th>lib</th>
+<th>mod</th>
+<th>con</th>
+<th>n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1974</td>
+<td>0.305</td>
+<td>0.402</td>
+<td>0.293</td>
+<td>1410</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1975</td>
+<td>0.302</td>
+<td>0.396</td>
+<td>0.301</td>
+<td>1397</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1976</td>
+<td>0.292</td>
+<td>0.394</td>
+<td>0.315</td>
+<td>1401</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1977</td>
+<td>0.299</td>
+<td>0.391</td>
+<td>0.309</td>
+<td>1453</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1978</td>
+<td>0.286</td>
+<td>0.386</td>
+<td>0.328</td>
+<td>1435</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1980</td>
+<td>0.259</td>
+<td>0.408</td>
+<td>0.333</td>
+<td>1429</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1982</td>
+<td>0.266</td>
+<td>0.406</td>
+<td>0.328</td>
+<td>1739</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1983</td>
+<td>0.241</td>
+<td>0.417</td>
+<td>0.342</td>
+<td>770</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1984</td>
+<td>0.236</td>
+<td>0.393</td>
+<td>0.371</td>
+<td>1410</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1985</td>
+<td>0.257</td>
+<td>0.401</td>
+<td>0.342</td>
+<td>1462</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1986</td>
+<td>0.232</td>
+<td>0.409</td>
+<td>0.360</td>
+<td>1401</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1987</td>
+<td>0.282</td>
+<td>0.397</td>
+<td>0.322</td>
+<td>1679</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1988</td>
+<td>0.276</td>
+<td>0.355</td>
+<td>0.369</td>
+<td>1416</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1989</td>
+<td>0.295</td>
+<td>0.381</td>
+<td>0.325</td>
+<td>1442</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1990</td>
+<td>0.276</td>
+<td>0.363</td>
+<td>0.361</td>
+<td>1315</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1991</td>
+<td>0.276</td>
+<td>0.406</td>
+<td>0.319</td>
+<td>1459</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1993</td>
+<td>0.272</td>
+<td>0.372</td>
+<td>0.356</td>
+<td>1548</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1994</td>
+<td>0.270</td>
+<td>0.364</td>
+<td>0.367</td>
+<td>2879</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1996</td>
+<td>0.242</td>
+<td>0.383</td>
+<td>0.375</td>
+<td>2743</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>1998</td>
+<td>0.271</td>
+<td>0.375</td>
+<td>0.354</td>
+<td>2691</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>2000</td>
+<td>0.256</td>
+<td>0.398</td>
+<td>0.346</td>
+<td>2644</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>2002</td>
+<td>0.259</td>
+<td>0.387</td>
+<td>0.354</td>
+<td>1331</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>2004</td>
+<td>0.243</td>
+<td>0.388</td>
+<td>0.369</td>
+<td>1309</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>2006</td>
+<td>0.264</td>
+<td>0.389</td>
+<td>0.347</td>
+<td>4333</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>2008</td>
+<td>0.261</td>
+<td>0.384</td>
+<td>0.355</td>
+<td>1933</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>2010</td>
+<td>0.290</td>
+<td>0.378</td>
+<td>0.331</td>
+<td>1973</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>2012</td>
+<td>0.266</td>
+<td>0.379</td>
+<td>0.355</td>
+<td>1874</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>2014</td>
+<td>0.258</td>
+<td>0.403</td>
+<td>0.339</td>
+<td>2449</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>2016</td>
+<td>0.288</td>
+<td>0.365</td>
+<td>0.347</td>
+<td>2756</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>2018</td>
+<td>0.285</td>
+<td>0.386</td>
+<td>0.329</td>
+<td>2247</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>2021</td>
+<td>0.308</td>
+<td>0.374</td>
+<td>0.318</td>
+<td>3964</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>2022</td>
+<td>0.293</td>
+<td>0.356</td>
+<td>0.351</td>
+<td>3426</td>
+</tr>
+<tr>
+<td>share</td>
+<td>all</td>
+<td>2024</td>
+<td>0.275</td>
+<td>0.375</td>
+<td>0.351</td>
+<td>3160</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1974</td>
+<td>0.421</td>
+<td>0.221</td>
+<td>0.358</td>
+<td>211</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1975</td>
+<td>0.461</td>
+<td>0.222</td>
+<td>0.317</td>
+<td>185</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1976</td>
+<td>0.397</td>
+<td>0.211</td>
+<td>0.391</td>
+<td>208</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1977</td>
+<td>0.389</td>
+<td>0.238</td>
+<td>0.373</td>
+<td>213</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1978</td>
+<td>0.417</td>
+<td>0.250</td>
+<td>0.333</td>
+<td>209</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1980</td>
+<td>0.386</td>
+<td>0.242</td>
+<td>0.372</td>
+<td>225</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1982</td>
+<td>0.291</td>
+<td>0.275</td>
+<td>0.433</td>
+<td>247</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1983</td>
+<td>0.236</td>
+<td>0.284</td>
+<td>0.480</td>
+<td>151</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1984</td>
+<td>0.296</td>
+<td>0.275</td>
+<td>0.429</td>
+<td>249</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1985</td>
+<td>0.354</td>
+<td>0.270</td>
+<td>0.376</td>
+<td>262</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1986</td>
+<td>0.299</td>
+<td>0.244</td>
+<td>0.456</td>
+<td>269</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1987</td>
+<td>0.346</td>
+<td>0.238</td>
+<td>0.416</td>
+<td>317</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1988</td>
+<td>0.336</td>
+<td>0.252</td>
+<td>0.412</td>
+<td>266</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1989</td>
+<td>0.361</td>
+<td>0.249</td>
+<td>0.390</td>
+<td>280</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1990</td>
+<td>0.376</td>
+<td>0.226</td>
+<td>0.398</td>
+<td>281</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1991</td>
+<td>0.342</td>
+<td>0.279</td>
+<td>0.379</td>
+<td>303</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1993</td>
+<td>0.353</td>
+<td>0.236</td>
+<td>0.411</td>
+<td>368</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1994</td>
+<td>0.299</td>
+<td>0.257</td>
+<td>0.444</td>
+<td>704</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1996</td>
+<td>0.331</td>
+<td>0.266</td>
+<td>0.403</td>
+<td>684</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>1998</td>
+<td>0.321</td>
+<td>0.293</td>
+<td>0.386</td>
+<td>669</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>2000</td>
+<td>0.325</td>
+<td>0.289</td>
+<td>0.386</td>
+<td>643</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>2002</td>
+<td>0.314</td>
+<td>0.266</td>
+<td>0.420</td>
+<td>337</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>2004</td>
+<td>0.301</td>
+<td>0.265</td>
+<td>0.434</td>
+<td>354</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>2006</td>
+<td>0.337</td>
+<td>0.290</td>
+<td>0.373</td>
+<td>1153</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>2008</td>
+<td>0.346</td>
+<td>0.293</td>
+<td>0.361</td>
+<td>539</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>2010</td>
+<td>0.353</td>
+<td>0.276</td>
+<td>0.371</td>
+<td>588</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>2012</td>
+<td>0.335</td>
+<td>0.309</td>
+<td>0.356</td>
+<td>554</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>2014</td>
+<td>0.351</td>
+<td>0.280</td>
+<td>0.369</td>
+<td>743</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>2016</td>
+<td>0.411</td>
+<td>0.237</td>
+<td>0.352</td>
+<td>844</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>2018</td>
+<td>0.383</td>
+<td>0.297</td>
+<td>0.320</td>
+<td>699</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>2021</td>
+<td>0.449</td>
+<td>0.278</td>
+<td>0.273</td>
+<td>1783</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>2022</td>
+<td>0.437</td>
+<td>0.283</td>
+<td>0.280</td>
+<td>1200</td>
+</tr>
+<tr>
+<td>share</td>
+<td>ba</td>
+<td>2024</td>
+<td>0.368</td>
+<td>0.316</td>
+<td>0.316</td>
+<td>1178</td>
+</tr>
+<tr>
+<td>fert</td>
+<td>all</td>
+<td>1970</td>
+<td>3.102</td>
+<td>3.122</td>
+<td>3.042</td>
+<td>2216</td>
+</tr>
+<tr>
+<td>fert</td>
+<td>all</td>
+<td>1980</td>
+<td>2.826</td>
+<td>2.993</td>
+<td>2.865</td>
+<td>3616</td>
+</tr>
+<tr>
+<td>fert</td>
+<td>all</td>
+<td>1990</td>
+<td>2.098</td>
+<td>2.416</td>
+<td>2.316</td>
+<td>4232</td>
+</tr>
+<tr>
+<td>fert</td>
+<td>all</td>
+<td>2000</td>
+<td>1.866</td>
+<td>2.090</td>
+<td>2.227</td>
+<td>4387</td>
+</tr>
+<tr>
+<td>fert</td>
+<td>all</td>
+<td>2010</td>
+<td>1.925</td>
+<td>2.177</td>
+<td>2.283</td>
+<td>3993</td>
+</tr>
+<tr>
+<td>fert</td>
+<td>all</td>
+<td>2020</td>
+<td>1.852</td>
+<td>2.061</td>
+<td>2.373</td>
+<td>3161</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 1th row of 72 shown; full file: <a href="ideology_trend_results.csv">ideology_trend_results.csv</a>.</em></p>
+<h2>Notes and caveats</h2>
+<h1>Caveats: ideology trend and the fertility projection</h1>
+<ul>
+<li><strong>Panel C is a toy model, not a forecast.</strong> The inheritance probability s = 0.3–0.5 is an assumption taken from parent-child and twin studies of political ideology, not estimated from these data. The model also holds the background mix and fertility rates fixed, ignores migration, and treats generations as non-overlapping 30-year steps.</li>
+<li><strong>Self-placed labels drift.</strong> What "liberal" and "conservative" mean on the 7-point scale changes over 50 years, so a flat share can hide shifting content.</li>
+<li><strong>Who becomes a college grad changes.</strong> College grads grew as a share of adults and shifted toward women. Part of their falling conservative share is composition.</li>
+<li><strong>Fertility is measured in midlife.</strong> Fertility and ideology are both measured at 40–59, and having children may itself push people's politics rightward.</li>
+<li><strong>Men under-report children</strong> in surveys.</li>
+<li><strong>Single-year shares are noisy.</strong> Survey sizes run about 1,300–4,000 per year (fewer for college grads), so single-year points vary by ±2–4 points.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>ideology_trend_projection_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Conservatives out-birth liberals, yet their share of Americans hasn't grown: 50-year GSS trend and a
+generational projection.
+
+Method
+------
+Data: General Social Survey cumulative file 1972-2024 (gss7224_r2.dta). Ideology from POLVIEWS
+(asked from 1974): liberal 1-3, moderate 4, conservative 5-7. College grads = DEGREE &gt;= 3.
+Weights: WTSSPS, or WTSSALL where WTSSPS is missing.
+
+A. Share of adults calling themselves conservative, each survey year, all adults and college grads.
+   Points are single years; lines are 3-survey centered rolling means.
+B. Completed fertility: mean children ever born (CHILDS) at ages 40-59, liberals vs conservatives,
+   by survey decade (1970s = 1974-79; 2020s = 2021-24), all adults.
+C. Toy projection. Each 30-year generation, children are born to each ideology group in proportion to
+   its share x completed fertility (GSS 2010-2024, ages 40-59: liberal 1.89, moderate 2.13,
+   conservative 2.32). A child keeps the parent's ideology with probability s; otherwise their
+   ideology is drawn from a fixed background mix (2020s adult shares), which stands in for everything
+   else that forms politics: education, peers, era. Starting shares: 2020s adults.
+   s = 1 is pure inheritance. Parent-child and twin studies of political ideology suggest that
+   realistic values are around 0.3-0.5 (an assumption from that literature, not estimated here).
+   Moderates are modeled but not drawn.
+&quot;&quot;&quot;
+import subprocess, sys
+from pathlib import Path
+import numpy as np, pandas as pd
+import matplotlib.pyplot as plt
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parent / &quot;us_public_data&quot;
+CACHE = HERE / &quot;ideology_trend_results.csv&quot;
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+SUBDIR = &quot;Fertility&quot;
+BLUE_P, RED_P = &quot;#1f6fe5&quot;, &quot;#d7261e&quot;
+TFR = np.array([1.89, 2.13, 2.32])  # lib, mod, con; GSS 2010-24 ages 40-59
+
+
+def compute():
+    g = pd.read_stata(DATA / &quot;gss7224_r2.dta&quot;,
+                      columns=[&quot;year&quot;, &quot;degree&quot;, &quot;polviews&quot;, &quot;childs&quot;, &quot;age&quot;, &quot;wtssps&quot;, &quot;wtssall&quot;],
+                      convert_categoricals=False)
+    g[&quot;w&quot;] = g.wtssps.fillna(g.wtssall)
+    g = g[(g.w &gt; 0) &amp; g.polviews.notna()]
+    g[&quot;ideo&quot;] = pd.cut(g.polviews, [0, 3, 4, 7], labels=[&quot;lib&quot;, &quot;mod&quot;, &quot;con&quot;])
+    rows = []
+    for grp, q0 in [(&quot;all&quot;, g), (&quot;ba&quot;, g[g.degree &gt;= 3])]:
+        for y, q in q0.groupby(&quot;year&quot;):
+            t = q.groupby(&quot;ideo&quot;, observed=True).w.sum(); t = t / t.sum()
+            rows.append(dict(kind=&quot;share&quot;, group=grp, x=y, lib=t[&quot;lib&quot;], mod=t[&quot;mod&quot;], con=t[&quot;con&quot;], n=len(q)))
+    f = g[g.age.between(40, 59) &amp; g.childs.notna()].copy()
+    f[&quot;dec&quot;] = f.year // 10 * 10
+    for d, q in f.groupby(&quot;dec&quot;):
+        m = q.groupby(&quot;ideo&quot;, observed=True).apply(lambda x: np.average(x.childs, weights=x.w))
+        rows.append(dict(kind=&quot;fert&quot;, group=&quot;all&quot;, x=d, lib=m[&quot;lib&quot;], mod=m[&quot;mod&quot;], con=m[&quot;con&quot;], n=len(q)))
+    res = pd.DataFrame(rows)
+    res.to_csv(CACHE, index=False)
+    return res
+
+
+def project(p0, s, gens=4):
+    p, out = p0.copy(), [p0.copy()]
+    for _ in range(gens):
+        b = p * TFR; b /= b.sum()
+        p = s * b + (1 - s) * p0
+        out.append(p.copy())
+    return np.array(out)
+
+
+def main():
+    res = compute() if (&quot;--recompute&quot; in sys.argv or not CACHE.exists()) else pd.read_csv(CACHE)
+    pal = pb.apply()
+    INK, INK2, MUTED, GRID = pal[&quot;INK&quot;], pal[&quot;INK2&quot;], pal[&quot;MUTED&quot;], pal[&quot;GRID&quot;]
+    fig, axes = plt.subplots(1, 3, figsize=(15, 6.6), gridspec_kw=dict(width_ratios=[1.15, 0.9, 1.05]))
+    fig.subplots_adjust(left=0.05, right=0.955, top=0.73, bottom=0.2, wspace=0.27)
+
+    # A: conservative share over time
+    ax = axes[0]
+    S = res[res.kind == &quot;share&quot;]
+    for grp, lab, ls, lw in [(&quot;all&quot;, &quot;All adults&quot;, &quot;-&quot;, 2.4), (&quot;ba&quot;, &quot;College grads&quot;, (0, (5, 2.5)), 2)]:
+        d = S[S.group == grp].sort_values(&quot;x&quot;)
+        ax.scatter(d.x, 100 * d.con, s=10, color=RED_P, alpha=0.3, lw=0)
+        r = (100 * d.con).rolling(3, center=True, min_periods=2).mean()
+        ax.plot(d.x, r, color=RED_P, ls=ls, lw=lw)
+        ax.text(2025, r.iloc[-1], lab, fontsize=10, fontweight=&quot;bold&quot;, color=INK, va=&quot;center&quot;)
+    ax.set_ylim(20, 50); ax.set_xlim(1972, 2024)
+    ax.set_xticks([1975, 1985, 1995, 2005, 2015, 2024])
+    ax.set_title(&quot;A   Share calling themselves conservative (%)&quot;, loc=&quot;left&quot;, fontsize=11.5,
+                 fontweight=&quot;bold&quot;, color=INK, pad=10)
+
+    # B: fertility gap by decade
+    ax = axes[1]
+    F = res[res.kind == &quot;fert&quot;].sort_values(&quot;x&quot;)
+    xs = np.arange(len(F)); wd = 0.36
+    ax.bar(xs - wd / 2, F.lib, wd, color=BLUE_P, label=&quot;Liberal&quot;)
+    ax.bar(xs + wd / 2, F.con, wd, color=RED_P, label=&quot;Conservative&quot;)
+    for i, (l, c) in enumerate(zip(F.lib, F.con)):
+        ax.text(i + wd / 2, c + 0.05, f&quot;{c:.1f}&quot;, ha=&quot;center&quot;, fontsize=8.6, color=INK)
+        ax.text(i - wd / 2, l + 0.05, f&quot;{l:.1f}&quot;, ha=&quot;center&quot;, fontsize=8.6, color=INK)
+    ax.set_xticks(xs); ax.set_xticklabels([f&quot;{int(x)}s&quot; for x in F.x], fontsize=9.5)
+    ax.set_ylim(0, 3.6)
+    ax.text(4.9, 3.42, &quot;Liberal&quot;, color=INK, fontsize=10, fontweight=&quot;bold&quot;, ha=&quot;right&quot;)
+    ax.add_patch(plt.Rectangle((3.05, 3.43), 0.22, 0.13, color=BLUE_P, transform=ax.transData, clip_on=False))
+    ax.text(4.9, 3.17, &quot;Conservative&quot;, color=INK, fontsize=10, fontweight=&quot;bold&quot;, ha=&quot;right&quot;)
+    ax.add_patch(plt.Rectangle((3.05, 3.18), 0.22, 0.13, color=RED_P, transform=ax.transData, clip_on=False))
+    ax.set_title(&quot;B   Children per adult aged 40–59&quot;, loc=&quot;left&quot;, fontsize=11.5, fontweight=&quot;bold&quot;,
+                 color=INK, pad=10)
+
+    # C: projection
+    ax = axes[2]
+    last = S[(S.group == &quot;all&quot;) &amp; (S.x &gt;= 2021)]
+    p0 = np.array([np.average(last[k], weights=last.n) for k in [&quot;lib&quot;, &quot;mod&quot;, &quot;con&quot;]])
+    yrs = 2025 + 30 * np.arange(5)
+    pure = 100 * project(p0, 1.0)[:, 2]
+    lo, hi = 100 * project(p0, 0.3)[:, 2], 100 * project(p0, 0.5)[:, 2]
+    ax.fill_between(yrs, lo, hi, color=RED_P, alpha=0.18, lw=0)
+    ax.plot(yrs, (lo + hi) / 2, color=RED_P, lw=2.4, marker=&quot;o&quot;, ms=4)
+    ax.plot(yrs, pure, color=MUTED, lw=1.8, ls=(0, (5, 2.5)), marker=&quot;o&quot;, ms=3.5)
+    ax.text(yrs[-1] + 4, pure[-1], f&quot;Pure inheritance\n{pure[-1]:.0f}%&quot;, fontsize=9.6, color=INK,
+            va=&quot;center&quot;, fontweight=&quot;bold&quot;)
+    ax.text(yrs[-1] + 4, (lo[-1] + hi[-1]) / 2, f&quot;Realistic\ninheritance\n{lo[-1]:.0f}–{hi[-1]:.0f}%&quot;,
+            fontsize=9.6, color=INK, va=&quot;center&quot;, fontweight=&quot;bold&quot;)
+    ax.set_ylim(20, 50); ax.set_xlim(2020, 2150)
+    ax.set_xticks(yrs); ax.set_xticklabels([f&quot;{y}&quot; for y in yrs], fontsize=9.5)
+    ax.set_xlabel(&quot;Generations of 30 years&quot;, fontsize=9.5, color=INK2)
+    ax.set_title(&quot;C   Projected conservative share (%)&quot;, loc=&quot;left&quot;, fontsize=11.5, fontweight=&quot;bold&quot;,
+                 color=INK, pad=10)
+
+    gap = F.con.iloc[-1] - F.lib.iloc[-1]
+    fig.text(0.04, 0.93, &quot;Conservatives have more kids, but their share of Americans hasn't grown in 40 years&quot;,
+             fontsize=17.5, fontweight=&quot;bold&quot;, color=INK)
+    fig.text(0.04, 0.895,
+             f&quot;Conservatives aged 40–59 now have {gap:.1f} more children each than liberals, a gap that opened in the 1990s. &quot;
+             f&quot;Yet about a third of adults have called themselves\nconservative since the 1980s, and fewer college grads do. &quot;
+             f&quot;Children only partly inherit their parents' politics, so the gap moves the mix a few points, then stalls.&quot;,
+             fontsize=11, color=INK2, va=&quot;top&quot;)
+    foot = (&quot;Source: General Social Survey 1974–2024; self-placed ideology on a 7-point scale (liberal 1–3, moderate 4, &quot;
+            &quot;conservative 5–7). A: points are single surveys, lines 3-survey rolling means. B: children ever born.\n&quot;
+            &quot;C: toy model. Each generation, children are born in proportion to share × fertility (GSS 2010–24: liberal 1.89, &quot;
+            &quot;moderate 2.13, conservative 2.32) and keep their parent's ideology with probability s, otherwise\n&quot;
+            &quot;taking it from today's adult mix. Pure inheritance s = 1; 'realistic' band s = 0.3–0.5, an assumption based &quot;
+            &quot;on parent-child and twin studies of political ideology.&quot;)
+    fig.text(0.04, 0.035, foot, fontsize=7.8, color=MUTED, linespacing=1.55)
+
+    out = NOTES / &quot;Unwatermarked graphs&quot; / SUBDIR / &quot;ideology_fertility_trend_projection.png&quot;
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=200, facecolor=pal[&quot;SURFACE&quot;])
+    plt.close(fig)
+    wm = NOTES / SUBDIR / (out.stem + &quot;_wm.png&quot;)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(out), str(wm)],
+                   check=True)
+    print(out, wm, sep=&quot;\n&quot;)
+    print(&quot;p0&quot;, p0.round(3), &quot;pure&quot;, pure.round(1), &quot;lo&quot;, lo.round(1), &quot;hi&quot;, hi.round(1))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>
