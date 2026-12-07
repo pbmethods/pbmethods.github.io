@@ -474,6 +474,7 @@ Writes the unmarked PNG to Substack Notes/Unwatermarked graphs/Persuasion/ and t
 copy (watermark style 7, methods page reach-vs-persuasion) to Substack Notes/Persuasion/.
 &quot;&quot;&quot;
 import subprocess
+import textwrap
 import sys
 from pathlib import Path
 
@@ -499,7 +500,7 @@ def row(key):
 
 fig = plt.figure(figsize=(13, 8.6))
 gs = fig.add_gridspec(2, 2, height_ratios=[1.25, 1], hspace=0.62, wspace=0.42,
-                      left=0.035, right=0.975, top=0.80, bottom=0.10)
+                      left=0.035, right=0.975, top=0.80, bottom=0.13)
 axA, axB, axC = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[1, :])
 
 fig.text(0.035, 0.955, &quot;Reach beats persuasiveness, and most persuasion money is spent cancelling the other side&quot;,
@@ -510,72 +511,78 @@ fig.text(0.035, 0.912, &quot;Monte Carlo over the reach and persuasiveness range
 
 
 def hbars(ax, labels, vals, colors, title, xlab):
-    ys = range(len(labels))[::-1]
-    for y, (lo, mid, hi), c in zip(ys, vals, colors):
-        ax.barh(y, 100, height=0.56, color=pal[&quot;GRID&quot;], zorder=1)
-        ax.barh(y, mid, height=0.56, color=c, zorder=2)
-        ax.plot([lo, hi], [y, y], color=pal[&quot;INK&quot;], lw=1.3, zorder=3)
+    n = len(labels)
+    for i, ((lo, mid, hi), c, lab) in enumerate(zip(vals, colors, labels)):
+        y = n - 1 - i
+        ax.barh(y, 100, height=0.42, color=pal[&quot;GRID&quot;], zorder=1)
+        ax.barh(y, mid, height=0.42, color=c, zorder=2)
+        ax.plot([lo, hi], [y, y], color=pal[&quot;INK&quot;], lw=1.2, zorder=3)
         for x in (lo, hi):
-            ax.plot([x, x], [y - 0.1, y + 0.1], color=pal[&quot;INK&quot;], lw=1.3, zorder=3)
-        ax.text(mid - 1.5, y, f&quot;{mid:.0f}%&quot;, ha=&quot;right&quot;, va=&quot;center&quot;, color=&quot;white&quot;,
-                fontsize=12.5, fontweight=700, zorder=4)
-    ax.set_yticks(list(ys), labels, fontsize=11.5, color=pal[&quot;INK&quot;])
+            ax.plot([x, x], [y - 0.08, y + 0.08], color=pal[&quot;INK&quot;], lw=1.2, zorder=3)
+        ax.text(0, y + 0.27, lab, ha=&quot;left&quot;, va=&quot;bottom&quot;, fontsize=11.5, color=pal[&quot;INK&quot;])
+        ax.text(100, y + 0.27, f&quot;{mid:.0f}%&quot;, ha=&quot;right&quot;, va=&quot;bottom&quot;, fontsize=13, fontweight=700,
+                color=pal[&quot;INK&quot;])
+        ax.text(100, y + 0.27 + 0.0, f&quot;80%: {lo:.0f}-{hi:.0f}   &quot;, ha=&quot;right&quot;, va=&quot;bottom&quot;, fontsize=9.5,
+                color=pal[&quot;MUTED&quot;], transform=ax.transData)
+    ax.set_yticks([])
+    ax.set_ylim(-0.4, n - 0.2)
     ax.set_xlim(0, 100)
     ax.set_xticks([0, 25, 50, 75, 100], [&quot;0&quot;, &quot;25&quot;, &quot;50&quot;, &quot;75&quot;, &quot;100%&quot;], fontsize=10)
     ax.grid(False)
-    ax.set_title(title, loc=&quot;left&quot;, fontsize=13, fontweight=700, pad=12)
+    ax.set_title(title, loc=&quot;left&quot;, fontsize=13, fontweight=700, pad=10)
     ax.set_xlabel(xlab, fontsize=10, color=pal[&quot;INK2&quot;], labelpad=6)
 
 
 # --- A
-hbars(axA, [&quot;Top 10% of\nmessages\nby reach&quot;, &quot;Top 10% of\nmessages by\npersuasiveness&quot;],
+hbars(axA, [&quot;Top 10% of messages by reach&quot;, &quot;Top 10% of messages by persuasiveness&quot;],
       [row(&quot;Share of all persuasion from top 10% of messages by reach&quot;),
        row(&quot;Share of all persuasion from top 10% of messages by persuasiveness&quot;)],
       [pal[&quot;RED&quot;], pal[&quot;GRAYS&quot;][1]],
       &quot;A  Who delivers the persuasion?&quot;, &quot;Share of all persuasion (people x effect) delivered&quot;)
-axA.text(0, -0.95, &quot;Top-decile messages get 10-100x the median's views, but are only 2-10x as persuasive per view.&quot;,
-         fontsize=9.5, color=pal[&quot;INK2&quot;], transform=axA.transData, va=&quot;top&quot;)
+axA.text(0, -0.30, &quot;Top-decile messages get 10-100x the median's views, but are only 2-10x as persuasive per view.&quot;,
+         fontsize=9.5, color=pal[&quot;INK2&quot;], transform=axA.transAxes, va=&quot;top&quot;)
 
 # --- B
 pol = row(&quot;Wasted share of persuasion spend: Politics&quot;)
 bn = s.loc[&quot;2024 US political ad spend cancelled by the other side ($bn)&quot;]
-hbars(axB, [&quot;Politics&quot;, &quot;Brand\nmarketing&quot;, &quot;Self-help /\nhealth&quot;],
+hbars(axB, [&quot;Politics&quot;, &quot;Brand marketing&quot;, &quot;Self-help / health&quot;],
       [pol, row(&quot;Wasted share of persuasion spend: Brand marketing&quot;),
        row(&quot;Wasted share of persuasion spend: Self-help&quot;)],
       [pal[&quot;RED&quot;], pal[&quot;GRAYS&quot;][1], pal[&quot;GRAYS&quot;][0]],
       &quot;B  Share of persuasion spend the other side cancels out&quot;, &quot;Share of spend that buys no net change&quot;)
-axB.text(0, -0.95, f&quot;Politics: ~\\${bn.p50:.1f}bn (80%: {bn.p10:.1f}-{bn.p90:.1f}) of the \\$11.1bn spent on US political &quot;
-         &quot;ads in 2023-24.&quot;, fontsize=9.5, color=pal[&quot;INK2&quot;], transform=axB.transData, va=&quot;top&quot;)
+axB.text(0, -0.30, f&quot;Politics: ~\\${bn.p50:.1f}bn (80%: {bn.p10:.1f}-{bn.p90:.1f}) of the \\$11.1bn spent on US political &quot;
+         &quot;ads in 2023-24.&quot;, fontsize=9.5, color=pal[&quot;INK2&quot;], transform=axB.transAxes, va=&quot;top&quot;)
 
 # --- C: per-exposure effects
 items = [(&quot;Nudges in academic journals&quot;, 8.7, &quot;DellaVigna &amp; Linos 2022 (inflated by publication bias)&quot;),
          (&quot;Nudges run at scale by govt. nudge units&quot;, 1.4, &quot;DellaVigna &amp; Linos 2022, 126 trials&quot;),
          (&quot;Political TV ad, forced viewing in a survey&quot;, 0.7, &quot;Coppock, Hill &amp; Vavreck 2020, 59 experiments&quot;),
          (&quot;Campaign contact in general-election field experiments&quot;, 0.0, &quot;Kalla &amp; Broockman 2018, best estimate&quot;)]
-ys = range(len(items))[::-1]
-for y, (lab, v, src) in zip(ys, items):
+for i, (lab, v, src) in enumerate(items):
+    y = len(items) - 1 - i
     c = pal[&quot;RED&quot;] if &quot;at scale&quot; in lab else pal[&quot;NAVY&quot;]
-    axC.plot([0, v], [y, y], color=pal[&quot;GRID&quot;], lw=2.2, zorder=1)
-    axC.scatter([v], [y], s=95, color=c, zorder=3)
-    axC.text(v + 0.18, y + 0.02, f&quot;{v:g}pp&quot;, va=&quot;center&quot;, fontsize=11.5, fontweight=700)
-    axC.text(9.9, y, src, va=&quot;center&quot;, ha=&quot;right&quot;, fontsize=9.5, color=pal[&quot;MUTED&quot;])
+    axC.plot([0, 10], [y, y], color=pal[&quot;GRID&quot;], lw=1.2, zorder=1)
+    axC.plot([0, v], [y, y], color=c, lw=2.4, zorder=2)
+    axC.scatter([v], [y], s=80, color=c, zorder=3)
+    axC.text(0, y + 0.2, lab, va=&quot;bottom&quot;, fontsize=11.5, color=pal[&quot;INK&quot;])
+    axC.text(v + 0.15, y, f&quot;{v:g}pp&quot;, va=&quot;center&quot;, fontsize=11.5, fontweight=700)
+    axC.text(10, y + 0.2, src, va=&quot;bottom&quot;, ha=&quot;right&quot;, fontsize=9.5, color=pal[&quot;MUTED&quot;])
 axC.axvline(1, color=pal[&quot;MUTED&quot;], lw=1, ls=(0, (3, 3)), zorder=0)
-axC.text(1.08, len(items) - 0.45, &quot;1pp&quot;, fontsize=9.5, color=pal[&quot;INK2&quot;])
-axC.set_yticks(list(ys), [i[0] for i in items], fontsize=11.5, color=pal[&quot;INK&quot;])
-axC.set_xlim(-0.2, 10)
-axC.set_ylim(-0.6, len(items) - 0.3)
+axC.text(1.08, -0.55, &quot;1pp&quot;, fontsize=9.5, color=pal[&quot;INK2&quot;])
+axC.set_yticks([])
+axC.set_xlim(-0.05, 10)
+axC.set_ylim(-0.6, len(items) - 0.35)
 axC.set_xticks([0, 2, 4, 6, 8, 10], [&quot;0&quot;, &quot;2&quot;, &quot;4&quot;, &quot;6&quot;, &quot;8&quot;, &quot;10pp&quot;], fontsize=10)
 axC.grid(False)
 axC.set_title(&quot;C  Even unopposed, the per-person effect is small: about 1 percentage point at scale&quot;,
               loc=&quot;left&quot;, fontsize=13, fontweight=700, pad=12)
 
-fig.text(0.035, 0.03,
-         &quot;Sources: Tappin (2025), benmtappin.substack.com, and the studies it compiles (YouTube, podcast, Facebook and Meta &quot;
-         &quot;ad-campaign reach; Hewitt et al. 2024 and four other persuasion megastudies). Rivalry model: wasted = r x &quot;
-         &quot;[1 - (1-b^k)^(1/k) / (1+b)],\nr = zero-sum share of the effect, b = smaller/larger side's spend, k = diminishing &quot;
-         &quot;returns; ranges are judgment calls informed by Shapiro, Hitsch &amp; Tuchman 2021 and brand-switching studies. &quot;
-         &quot;\&quot;Wasted\&quot; is social: each side is rational to spend given the other does. AdImpact 2024 spend tally.&quot;,
-         fontsize=8.3, color=pal[&quot;MUTED&quot;], va=&quot;bottom&quot;, linespacing=1.5)
+FOOT = (&quot;Sources: Tappin (2025), benmtappin.substack.com, and the studies it compiles (YouTube, podcast, Facebook and Meta ad-campaign &quot;
+        &quot;reach; Hewitt et al. 2024 and four other persuasion megastudies); AdImpact 2024 spend tally. Rivalry model: wasted = r x &quot;
+        &quot;[1 - (1-b^k)^(1/k) / (1+b)], with r = zero-sum share of the effect, b = smaller/larger side's spend, k = diminishing returns; &quot;
+        &quot;ranges are judgment calls informed by Shapiro, Hitsch &amp; Tuchman 2021 and brand-switching studies. \&quot;Wasted\&quot; is social: &quot;
+        &quot;each side is rational to spend given the other does.&quot;)
+fig.text(0.035, 0.025, textwrap.fill(FOOT, 190), fontsize=8.3, color=pal[&quot;MUTED&quot;], va=&quot;bottom&quot;, linespacing=1.5)
 
 RAW.parent.mkdir(parents=True, exist_ok=True)
 WM.parent.mkdir(parents=True, exist_ok=True)
