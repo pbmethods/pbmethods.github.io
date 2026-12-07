@@ -686,7 +686,7 @@ bx.plot(us.year, us.share, &quot;-o&quot;, color=pb.NAVY, lw=2, ms=7, zorder=3)
 ct = fc[(fc.country == &quot;United States&quot;) &amp; (fc.scope != &quot;national&quot;)].iloc[0]
 bx.plot(ct.year, ct.share, &quot;o&quot;, mfc=&quot;#fcfcfb&quot;, mec=pb.NAVY, mew=2, ms=7, zorder=3)
 bx.text(1898, 0.715, &quot;United States, wife was plaintiff&quot;, fontsize=10, fontweight=&quot;bold&quot;, color=INK, ha=&quot;center&quot;)
-bx.text(ct.year, ct.share + 0.015, f&quot;Connecticut\n1995: {ct.share:.0%}&quot;, fontsize=8.5, color=INK2, ha=&quot;center&quot;, va=&quot;top&quot;)
+bx.text(ct.year, ct.share + 0.015, f&quot;Connecticut\n1995: {ct.share:.0%}&quot;, fontsize=8.5, color=INK2, ha=&quot;center&quot;, va=&quot;bottom&quot;)
 bx.text(1965, 0.714 + 0.02, &quot;71%&quot;, fontsize=9, fontweight=&quot;bold&quot;, color=INK, ha=&quot;center&quot;)
 bx.text(1867, 0.62 - 0.035, &quot;62%\n(1867)&quot;, fontsize=8.5, color=INK2, ha=&quot;center&quot;, va=&quot;top&quot;)
 ind = fc[(fc.country == &quot;Indonesia&quot;) &amp; fc.year_end.isna()]
