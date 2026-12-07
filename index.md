@@ -4,8 +4,8 @@ Methodology, results and code behind charts from <a href="https://performativeba
 
 - [College grads' fertility and marriage timing by politics (GSS 2010-2024, ACS 2019-2024)](ba-ideology-fertility/) (2026-12-07)
 - [Who wanted the divorce? Wife's share of US divorces, 1977-2022 (NSFH, HCMST)](divorce-initiator/) (2026-12-07)
-- [Street vs elite psychopaths: incremental US harm per year (Monte Carlo Fermi model)](psychopath-harm/) (2026-12-07)
 - [Conservatives have more kids, but their share hasn't grown: GSS 1974-2024 trend and generational projection](ideology-fertility-steady-state/) (2026-12-07)
+- [Street vs elite psychopaths: incremental US harm per year (Monte Carlo Fermi model)](psychopath-harm/) (2026-12-07)
 - [Startup accelerator value added (re-drawn from Baek & Hegde 2026, NBER w35063)](accelerator-value-added/) (2026-12-06)
 - [Age at first marriage across the income and wealth distribution (ACS 2012-2024, SIPP 2018-2025)](marriage-age-top-pct/) (2026-12-06)
 - [Sex frequency by age: married vs unmarried, US (GSS) and Britain (Natsal-3)](sex-by-age-marital/) (2026-12-06)

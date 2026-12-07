@@ -234,11 +234,8 @@ def main():
         ax.text(i + wd / 2, c + 0.05, f"{c:.1f}", ha="center", fontsize=8.6, color=INK)
         ax.text(i - wd / 2, l + 0.05, f"{l:.1f}", ha="center", fontsize=8.6, color=INK)
     ax.set_xticks(xs); ax.set_xticklabels([f"{int(x)}s" for x in F.x], fontsize=9.5)
-    ax.set_ylim(0, 3.6)
-    ax.text(4.9, 3.42, "Liberal", color=INK, fontsize=10, fontweight="bold", ha="right")
-    ax.add_patch(plt.Rectangle((3.05, 3.43), 0.22, 0.13, color=BLUE_P, transform=ax.transData, clip_on=False))
-    ax.text(4.9, 3.17, "Conservative", color=INK, fontsize=10, fontweight="bold", ha="right")
-    ax.add_patch(plt.Rectangle((3.05, 3.18), 0.22, 0.13, color=RED_P, transform=ax.transData, clip_on=False))
+    ax.set_ylim(0, 3.9)
+    ax.legend(loc="upper right", frameon=False, fontsize=10, handlelength=1, handleheight=1)
     ax.set_title("B   Children per adult aged 40–59", loc="left", fontsize=11.5, fontweight="bold",
                  color=INK, pad=10)
 
@@ -256,7 +253,7 @@ def main():
             va="center", fontweight="bold")
     ax.text(yrs[-1] + 4, (lo[-1] + hi[-1]) / 2, f"Realistic\ninheritance\n{lo[-1]:.0f}–{hi[-1]:.0f}%",
             fontsize=9.6, color=INK, va="center", fontweight="bold")
-    ax.set_ylim(20, 50); ax.set_xlim(2020, 2150)
+    ax.set_ylim(20, 50); ax.set_xlim(2018, 2200)
     ax.set_xticks(yrs); ax.set_xticklabels([f"{y}" for y in yrs], fontsize=9.5)
     ax.set_xlabel("Generations of 30 years", fontsize=9.5, color=INK2)
     ax.set_title("C   Projected conservative share (%)", loc="left", fontsize=11.5, fontweight="bold",
