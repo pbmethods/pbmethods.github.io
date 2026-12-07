@@ -256,7 +256,7 @@ import pb_style as pb
 pb.apply()
 INK, INK2, MUTED = "#0b0b0b", "#52514e", "#8a8984"
 r = res.sort_values("mid")
-fig, (ax, bx) = plt.subplots(2, 1, figsize=(10, 11.4), gridspec_kw=dict(height_ratios=[1.15, 1], hspace=0.42))
+fig, (ax, bx) = plt.subplots(2, 1, figsize=(10, 11.4), gridspec_kw=dict(height_ratios=[1.15, 1], hspace=0.30))
 
 # A: who wanted out (US surveys)
 ax.axhline(0.5, color=MUTED, lw=1, ls=(0, (4, 3)), zorder=1)
@@ -280,9 +280,10 @@ ax.set_xlim(1975.5, 2023)
 ax.set_ylim(0.25, 0.80)
 ax.set_xticks([1980, 1990, 2000, 2010, 2020])
 ax.set_ylabel("% of divorces with a clear initiator")
-ax.set_title("A  Who wanted out: US survey answers, wife wanted the marriage to end more than the husband did\n"
-             "     (excludes the 20-36% who say both wanted it equally; navy = average of women's and men's "
-             "reports, 95% CI)", loc="left", fontsize=10.5, fontweight="bold", color=INK, pad=10)
+ax.set_title("A  Who wanted out: US surveys, wife wanted the marriage to end more than the husband did",
+             loc="left", fontsize=11, fontweight="bold", color=INK, pad=22)
+ax.text(0, 1.02, "Excludes the 20-36% who say both wanted it equally. Navy: average of women's and men's reports, "
+        "95% CI. Triangles: each sex's own reports.", transform=ax.transAxes, fontsize=9, color=INK2, va="bottom")
 
 # B: who files (court records)
 fc = pd.read_csv(OUT / "filing_comps.csv")
@@ -294,31 +295,34 @@ bx.plot(us.year, us.share, "-o", color=pb.NAVY, lw=2, ms=7, zorder=3)
 ct = fc[(fc.country == "United States") & (fc.scope != "national")].iloc[0]
 bx.plot(ct.year, ct.share, "o", mfc="#fcfcfb", mec=pb.NAVY, mew=2, ms=7, zorder=3)
 bx.text(1898, 0.715, "United States, wife was plaintiff", fontsize=10, fontweight="bold", color=INK, ha="center")
-bx.text(ct.year, ct.share - 0.035, f"Connecticut\n1995: {ct.share:.0%}", fontsize=8.5, color=INK2, ha="center", va="top")
+bx.text(ct.year, ct.share + 0.015, f"Connecticut\n1995: {ct.share:.0%}", fontsize=8.5, color=INK2, ha="center", va="bottom")
 bx.text(1965, 0.714 + 0.02, "71%", fontsize=9, fontweight="bold", color=INK, ha="center")
 bx.text(1867, 0.62 - 0.035, "62%\n(1867)", fontsize=8.5, color=INK2, ha="center", va="top")
 ind = fc[(fc.country == "Indonesia") & fc.year_end.isna()]
 ind0 = fc[(fc.country == "Indonesia") & fc.year_end.notna()].iloc[0]
 bx.plot([ind0.year, ind0.year_end], [ind0.share] * 2, color=pb.GRAYS[2], lw=3, solid_capstyle="round", zorder=3)
 bx.plot(ind.year, ind.share, "-o", color=pb.GRAYS[2], lw=2, ms=6, zorder=3)
-bx.text(2017.5, 0.80, f"Indonesia, wife-filed (cerai gugat)\n~70% 2010-14, {ind.share.iloc[-1]:.0%} in 2024",
-        fontsize=9, color=INK, ha="center", va="bottom", fontweight="bold")
+bx.annotate(f"Indonesia, wife-filed (cerai gugat):\n~70% in 2010-14, {ind.share.iloc[-1]:.0%} in 2024",
+            (ind.year.iloc[0], ind.share.iloc[0]), (1993, 0.80), fontsize=9.5, color=INK, ha="center",
+            va="bottom", fontweight="bold", arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.8))
 tr = fc[fc.country == "Turkey"].iloc[0]
 bx.plot(tr.year, tr.share, "D", color=pb.GRAYS[0], ms=7, zorder=4)
 bx.annotate(f"Turkey, wife filed: {tr.share:.0%}\n(one Istanbul courthouse,\n552 cases)", (tr.year, tr.share),
-            (1995, 0.575), fontsize=8.5, color=INK2, ha="center",
+            (2003, 0.565), fontsize=8.5, color=INK2, ha="center",
             arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.8))
 bx.set_xlim(1858, 2030)
 bx.set_ylim(0.45, 0.88)
 bx.set_ylabel("% of divorce cases filed by the wife")
-bx.set_title("B  Who files: wife's share of divorce cases brought to court, US since 1867 and two Muslim-majority "
-             "countries today", loc="left", fontsize=10.5, fontweight="bold", color=INK, pad=10)
+bx.set_title("B  Who files: wife's share of divorce cases brought to court", loc="left", fontsize=11,
+             fontweight="bold", color=INK, pad=22)
+bx.text(0, 1.02, "US since 1867 and two Muslim-majority countries today. Court records, not surveys.",
+        transform=bx.transAxes, fontsize=9, color=INK2, va="bottom")
 for a in (ax, bx):
     a.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f"{v:.0%}"))
 
 fig.text(0.06, 0.975, "Wives drive about two-thirds of divorces, in the US and in Indonesia and Turkey",
          fontsize=15, fontweight="bold", ha="left")
-fig.text(0.06, 0.955, "Surveys asking who wanted out and court records of who filed tell the same story; "
+fig.text(0.06, 0.957, "Surveys asking who wanted out and court records of who filed tell the same story; "
          "even divorced men say it was usually their wife.", fontsize=10, color=INK2, ha="left", va="top")
 fig.text(0.06, 0.008,
          "Sources: A: National Survey of Families and Households waves 1-3 (1987-2003; weighted except wave 3); How Couples Meet and Stay Together 2017-22.\n"
@@ -326,7 +330,7 @@ fig.text(0.06, 0.008,
          "Turkey, Gaziosmanpasa courthouse study cited in Kilic (2021). Filing counts reflect each legal system: where husbands can divorce\n"
          "without a court (talaq in much of the Arab world and Pakistan), filing shares are not comparable, so those countries are not shown.",
          fontsize=7.8, color=MUTED, ha="left", va="bottom")
-fig.subplots_adjust(left=0.09, right=0.98, top=0.905, bottom=0.085)
+fig.subplots_adjust(left=0.09, right=0.98, top=0.885, bottom=0.085)
 SN = Path.home() / "Desktop/Recent Projects/Substack Notes"
 png = SN / "Unwatermarked graphs" / "divorce_initiator_series.png"
 wm = SN / "divorce_initiator_series_wm.png"
