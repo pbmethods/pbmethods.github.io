@@ -22,7 +22,7 @@ th{color:var(--ink2)}
 li{margin:.2rem 0}
 </style></head><body><main>
 <h1>Who wanted the divorce? Wife's share of US divorces, 1977-2022 (NSFH, HCMST)</h1>
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-06.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-07.</p>
 
 <p><img alt="chart 1" src="chart.png" /></p>
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/divorce-initiator/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
@@ -405,41 +405,79 @@ sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
 import pb_style as pb
 
 pb.apply()
+INK, INK2, MUTED = &quot;#0b0b0b&quot;, &quot;#52514e&quot;, &quot;#8a8984&quot;
 r = res.sort_values(&quot;mid&quot;)
-fig, ax = plt.subplots(figsize=(10, 6.2))
-ax.axhline(0.5, color=pb.GRAYS[0], lw=1, ls=(0, (4, 3)), zorder=1)
-ax.text(1976.3, 0.505, &quot;50/50: husbands and wives equally likely to want out&quot;, fontsize=9,
-        color=&quot;#8a8984&quot;, va=&quot;bottom&quot;)
+fig, (ax, bx) = plt.subplots(2, 1, figsize=(10, 11.4), gridspec_kw=dict(height_ratios=[1.15, 1], hspace=0.42))
+
+# A: who wanted out (US surveys)
+ax.axhline(0.5, color=MUTED, lw=1, ls=(0, (4, 3)), zorder=1)
+ax.text(1976.3, 0.505, &quot;50/50&quot;, fontsize=9, color=MUTED, va=&quot;bottom&quot;)
 for lab, col, mk, dx in [(&quot;women&quot;, &quot;#8a8984&quot;, &quot;v&quot;, -0.35), (&quot;men&quot;, &quot;#2f2e2c&quot;, &quot;^&quot;, 0.35)]:
     ax.scatter(r.mid + dx, r[f&quot;{lab}_wife_of_clear&quot;], s=34, marker=mk, color=col, zorder=3)
 ax.errorbar(r.mid, r.balanced, yerr=1.96 * r.balanced_se, fmt=&quot;o&quot;, ms=9, color=pb.NAVY,
             ecolor=pb.NAVY, elinewidth=2, capsize=0, zorder=4)
 for _, row in r.iterrows():
     ax.text(row.mid, row.balanced + 1.96 * row.balanced_se + 0.012, f&quot;{row.balanced:.0%}&quot;,
-            ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=10.5, fontweight=&quot;bold&quot;, color=&quot;#0b0b0b&quot;)
+            ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=10.5, fontweight=&quot;bold&quot;, color=INK)
     ax.text(row.mid, 0.255, f&quot;{row.period}\n{row.source}\nn={int(row.pooled_n)}&quot;, ha=&quot;center&quot;,
-            va=&quot;bottom&quot;, fontsize=8.5, color=&quot;#52514e&quot;)
+            va=&quot;bottom&quot;, fontsize=8.5, color=INK2)
 last = r.iloc[-1]
 ax.annotate(&quot;as reported by women&quot;, (last.mid - 0.35, last.women_wife_of_clear), (last.mid - 9.5, 0.695),
-            fontsize=9, color=&quot;#52514e&quot;, arrowprops=dict(arrowstyle=&quot;-&quot;, color=&quot;#8a8984&quot;, lw=0.8))
+            fontsize=9, color=INK2, arrowprops=dict(arrowstyle=&quot;-&quot;, color=MUTED, lw=0.8))
 ax.annotate(&quot;as reported by men&quot;, (last.mid + 0.35, last.men_wife_of_clear), (last.mid - 7.5, 0.40),
-            fontsize=9, color=&quot;#52514e&quot;, arrowprops=dict(arrowstyle=&quot;-&quot;, color=&quot;#8a8984&quot;, lw=0.8))
-ax.text(2009.5, 0.55, &quot;no US survey\nin our data\n2003-2016&quot;, ha=&quot;center&quot;, fontsize=9, color=&quot;#8a8984&quot;,
-        style=&quot;italic&quot;)
+            fontsize=9, color=INK2, arrowprops=dict(arrowstyle=&quot;-&quot;, color=MUTED, lw=0.8))
+ax.text(2009.5, 0.55, &quot;no US survey\nin our data\n2003-2016&quot;, ha=&quot;center&quot;, fontsize=9, color=MUTED, style=&quot;italic&quot;)
 ax.set_xlim(1975.5, 2023)
 ax.set_ylim(0.25, 0.80)
-ax.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f&quot;{v:.0%}&quot;))
 ax.set_xticks([1980, 1990, 2000, 2010, 2020])
-ax.set_ylabel(&quot;Wife wanted it more, % of divorces with a clear initiator&quot;)
-fig.text(0.06, 0.965, &quot;Wives want out of about two-thirds of US divorces, and their ex-husbands agree&quot;,
+ax.set_ylabel(&quot;% of divorces with a clear initiator&quot;)
+ax.set_title(&quot;A  Who wanted out: US survey answers, wife wanted the marriage to end more than the husband did\n&quot;
+             &quot;     (excludes the 20-36% who say both wanted it equally; navy = average of women's and men's &quot;
+             &quot;reports, 95% CI)&quot;, loc=&quot;left&quot;, fontsize=10.5, fontweight=&quot;bold&quot;, color=INK, pad=10)
+
+# B: who files (court records)
+fc = pd.read_csv(OUT / &quot;filing_comps.csv&quot;)
+fc[&quot;share&quot;] = fc.wife_share.fillna(fc.wife_filed / (fc.wife_filed + fc.husband_filed))
+bx.axhline(0.5, color=MUTED, lw=1, ls=(0, (4, 3)), zorder=1)
+bx.text(1862, 0.505, &quot;50/50&quot;, fontsize=9, color=MUTED, va=&quot;bottom&quot;)
+us = fc[(fc.country == &quot;United States&quot;) &amp; (fc.scope == &quot;national&quot;)]
+bx.plot(us.year, us.share, &quot;-o&quot;, color=pb.NAVY, lw=2, ms=7, zorder=3)
+ct = fc[(fc.country == &quot;United States&quot;) &amp; (fc.scope != &quot;national&quot;)].iloc[0]
+bx.plot(ct.year, ct.share, &quot;o&quot;, mfc=&quot;#fcfcfb&quot;, mec=pb.NAVY, mew=2, ms=7, zorder=3)
+bx.text(1898, 0.715, &quot;United States, wife was plaintiff&quot;, fontsize=10, fontweight=&quot;bold&quot;, color=INK, ha=&quot;center&quot;)
+bx.text(ct.year, ct.share - 0.035, f&quot;Connecticut\n1995: {ct.share:.0%}&quot;, fontsize=8.5, color=INK2, ha=&quot;center&quot;, va=&quot;top&quot;)
+bx.text(1965, 0.714 + 0.02, &quot;71%&quot;, fontsize=9, fontweight=&quot;bold&quot;, color=INK, ha=&quot;center&quot;)
+bx.text(1867, 0.62 - 0.035, &quot;62%\n(1867)&quot;, fontsize=8.5, color=INK2, ha=&quot;center&quot;, va=&quot;top&quot;)
+ind = fc[(fc.country == &quot;Indonesia&quot;) &amp; fc.year_end.isna()]
+ind0 = fc[(fc.country == &quot;Indonesia&quot;) &amp; fc.year_end.notna()].iloc[0]
+bx.plot([ind0.year, ind0.year_end], [ind0.share] * 2, color=pb.GRAYS[2], lw=3, solid_capstyle=&quot;round&quot;, zorder=3)
+bx.plot(ind.year, ind.share, &quot;-o&quot;, color=pb.GRAYS[2], lw=2, ms=6, zorder=3)
+bx.text(2017.5, 0.80, f&quot;Indonesia, wife-filed (cerai gugat)\n~70% 2010-14, {ind.share.iloc[-1]:.0%} in 2024&quot;,
+        fontsize=9, color=INK, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontweight=&quot;bold&quot;)
+tr = fc[fc.country == &quot;Turkey&quot;].iloc[0]
+bx.plot(tr.year, tr.share, &quot;D&quot;, color=pb.GRAYS[0], ms=7, zorder=4)
+bx.annotate(f&quot;Turkey, wife filed: {tr.share:.0%}\n(one Istanbul courthouse,\n552 cases)&quot;, (tr.year, tr.share),
+            (1995, 0.575), fontsize=8.5, color=INK2, ha=&quot;center&quot;,
+            arrowprops=dict(arrowstyle=&quot;-&quot;, color=MUTED, lw=0.8))
+bx.set_xlim(1858, 2030)
+bx.set_ylim(0.45, 0.88)
+bx.set_ylabel(&quot;% of divorce cases filed by the wife&quot;)
+bx.set_title(&quot;B  Who files: wife's share of divorce cases brought to court, US since 1867 and two Muslim-majority &quot;
+             &quot;countries today&quot;, loc=&quot;left&quot;, fontsize=10.5, fontweight=&quot;bold&quot;, color=INK, pad=10)
+for a in (ax, bx):
+    a.yaxis.set_major_formatter(plt.FuncFormatter(lambda v, _: f&quot;{v:.0%}&quot;))
+
+fig.text(0.06, 0.975, &quot;Wives drive about two-thirds of divorces, in the US and in Indonesia and Turkey&quot;,
          fontsize=15, fontweight=&quot;bold&quot;, ha=&quot;left&quot;)
-fig.text(0.06, 0.925, &quot;Share of separations where the wife wanted the marriage to end more than the husband did, &quot;
-         &quot;excluding ~20-35% where both wanted it equally.\nNavy: average of women's and men's reports, &quot;
-         &quot;95% CI. Triangles: each sex's own reports.&quot;, fontsize=10, color=&quot;#52514e&quot;, ha=&quot;left&quot;, va=&quot;top&quot;)
-fig.text(0.06, 0.015, &quot;Sources: National Survey of Families and Households waves 1-3 (1987-2003; weighted except wave 3); &quot;
-         &quot;How Couples Meet and Stay Together 2017-2022 (married heterosexual\ncouples who split). NSFH 1 bins by year of separation; later waves cover separations since the previous wave.&quot;,
-         fontsize=8, color=&quot;#8a8984&quot;, ha=&quot;left&quot;, va=&quot;bottom&quot;)
-fig.subplots_adjust(left=0.09, right=0.98, top=0.85, bottom=0.11)
+fig.text(0.06, 0.955, &quot;Surveys asking who wanted out and court records of who filed tell the same story; &quot;
+         &quot;even divorced men say it was usually their wife.&quot;, fontsize=10, color=INK2, ha=&quot;left&quot;, va=&quot;top&quot;)
+fig.text(0.06, 0.008,
+         &quot;Sources: A: National Survey of Families and Households waves 1-3 (1987-2003; weighted except wave 3); How Couples Meet and Stay Together 2017-22.\n&quot;
+         &quot;B: US, Brinig &amp; Allen (2000) Table 1, national to 1965; Indonesia, religious-court cases via Badilag (As-Syar'i 2026; Kemenag 2015);\n&quot;
+         &quot;Turkey, Gaziosmanpasa courthouse study cited in Kilic (2021). Filing counts reflect each legal system: where husbands can divorce\n&quot;
+         &quot;without a court (talaq in much of the Arab world and Pakistan), filing shares are not comparable, so those countries are not shown.&quot;,
+         fontsize=7.8, color=MUTED, ha=&quot;left&quot;, va=&quot;bottom&quot;)
+fig.subplots_adjust(left=0.09, right=0.98, top=0.905, bottom=0.085)
 SN = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
 png = SN / &quot;Unwatermarked graphs&quot; / &quot;divorce_initiator_series.png&quot;
 wm = SN / &quot;divorce_initiator_series_wm.png&quot;
