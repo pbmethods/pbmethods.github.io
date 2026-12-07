@@ -686,14 +686,14 @@ bx.plot(us.year, us.share, &quot;-o&quot;, color=pb.NAVY, lw=2, ms=7, zorder=3)
 ct = fc[(fc.country == &quot;United States&quot;) &amp; (fc.scope != &quot;national&quot;)].iloc[0]
 bx.plot(ct.year, ct.share, &quot;o&quot;, mfc=&quot;#fcfcfb&quot;, mec=pb.NAVY, mew=2, ms=7, zorder=3)
 bx.text(1898, 0.715, &quot;United States, wife was plaintiff&quot;, fontsize=10, fontweight=&quot;bold&quot;, color=INK, ha=&quot;center&quot;)
-bx.text(ct.year, ct.share + 0.015, f&quot;Connecticut\n1995: {ct.share:.0%}&quot;, fontsize=8.5, color=INK2, ha=&quot;center&quot;, va=&quot;bottom&quot;)
+bx.text(ct.year, ct.share + 0.015, f&quot;Connecticut\n1995: {ct.share:.0%}&quot;, fontsize=8.5, color=INK2, ha=&quot;center&quot;, va=&quot;top&quot;)
 bx.text(1965, 0.714 + 0.02, &quot;71%&quot;, fontsize=9, fontweight=&quot;bold&quot;, color=INK, ha=&quot;center&quot;)
 bx.text(1867, 0.62 - 0.035, &quot;62%\n(1867)&quot;, fontsize=8.5, color=INK2, ha=&quot;center&quot;, va=&quot;top&quot;)
 ind = fc[(fc.country == &quot;Indonesia&quot;) &amp; fc.year_end.isna()]
 ind0 = fc[(fc.country == &quot;Indonesia&quot;) &amp; fc.year_end.notna()].iloc[0]
 bx.plot([ind0.year, ind0.year_end], [ind0.share] * 2, color=pb.GRAYS[2], lw=3, solid_capstyle=&quot;round&quot;, zorder=3)
-bx.text((ind0.year + ind0.year_end) / 2, ind0.share + 0.008, &quot;Indonesia\n2010-14&quot;, fontsize=8, color=INK2,
-        ha=&quot;center&quot;, va=&quot;bottom&quot;)
+bx.text((ind0.year + ind0.year_end) / 2, ind0.share - 0.008, &quot;Indonesia\n2010-14&quot;, fontsize=8, color=INK2,
+        ha=&quot;center&quot;, va=&quot;top&quot;)
 bx.plot(ind.year, ind.share, &quot;-o&quot;, color=pb.GRAYS[2], lw=2, ms=6, zorder=3)
 bx.annotate(f&quot;Indonesia, wife-filed (cerai gugat):\n~70% in 2010-14, {ind.share.iloc[-1]:.0%} in 2024&quot;,
             (ind.year.iloc[0], ind.share.iloc[0]), (1993, 0.80), fontsize=9.5, color=INK, ha=&quot;center&quot;,
@@ -701,7 +701,7 @@ bx.annotate(f&quot;Indonesia, wife-filed (cerai gugat):\n~70% in 2010-14, {ind.s
 tr = fc[fc.country == &quot;Turkey&quot;].iloc[0]
 bx.plot(tr.year, tr.share, &quot;D&quot;, color=pb.GRAYS[0], ms=7, zorder=4)
 bx.annotate(f&quot;Turkey, wife filed: {tr.share:.0%}\n(one Istanbul courthouse,\n552 cases)&quot;, (tr.year, tr.share),
-            (1988, 0.585), fontsize=8.5, color=INK2, ha=&quot;center&quot;,
+            (2019.5, 0.585), fontsize=8.5, color=INK2, ha=&quot;center&quot;,
             arrowprops=dict(arrowstyle=&quot;-&quot;, color=MUTED, lw=0.8))
 bx.set_xlim(1858, 2030)
 bx.set_ylim(0.45, 0.88)
