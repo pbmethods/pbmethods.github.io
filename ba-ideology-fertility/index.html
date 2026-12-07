@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>College grads&#x27; fertility and marriage timing by politics (GSS 2010-2024, ACS 2019-2024)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>College grads' fertility and marriage timing by politics (GSS 2010-2024, ACS 2019-2024)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-07.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/ba-ideology-fertility/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>ba_ideology_chart.py</code></h3>
+<pre><code class="language-text">College graduates' fertility and marriage timing split by politics.
+
+Method
+------
+A. Children ever born, by ideology. GSS cumulative file (gss7224_r2.dta), survey years 2010-2024,
+   respondents aged 40-59 with a bachelor's degree or higher (DEGREE &gt;= 3). CHILDS = children ever
+   born (top-coded at 8). Ideology from POLVIEWS: liberal 1-3, moderate 4, conservative 5-7;
+   &quot;very liberal&quot; = 1-2 and &quot;very conservative&quot; = 6-7 (the extremes overlap the three main groups).
+   Weighted by WTSSPS (WTSSALL where missing).
+B. Age at first marriage, by where college graduates live. ACS 1-year PUMS 2019 and 2021-2024,
+   ages 40-54 (born about 1965-1984), BA or higher (SCHL &gt;= 21), married exactly once (MARHT 1),
+   so the year of the most recent marriage (MARHYP) is the first marriage. Age at first marriage =
+   MARHYP - (survey year - AGEP). Place by 2020 presidential margin: deep blue = Biden +15 or more
+   (CA CT DE HI IL MD MA NJ NY OR RI VT WA), DC separately, deep red = Trump +20 or more (AL AR ID KY
+   ND OK SD TN UT WV WY). Weighted by PWGTP. Place stands in for ideology: the ACS asks no politics.
+C. Children by age at first birth and ideology. Same GSS sample as A, parents only, binned by age at
+   first birth (AGEKDBRN): under 25, 25-29, 30-34, 35+.
+Error bars: 95% intervals, weighted mean +/- 1.96 x SE (effective-n approximation).
+Replacement fertility drawn at 2.1.
+</code></pre>
+<h2>Results</h2>
+<h3><code>ba_ideology_results.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>panel</th>
+<th>group</th>
+<th>sub</th>
+<th>value</th>
+<th>ci</th>
+<th>n</th>
+<th>share30</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Very liberal</td>
+<td></td>
+<td>1.461</td>
+<td>0.123</td>
+<td>593</td>
+<td></td>
+</tr>
+<tr>
+<td>A</td>
+<td>Liberal</td>
+<td></td>
+<td>1.559</td>
+<td>0.098</td>
+<td>953</td>
+<td></td>
+</tr>
+<tr>
+<td>A</td>
+<td>Moderate</td>
+<td></td>
+<td>1.901</td>
+<td>0.128</td>
+<td>782</td>
+<td></td>
+</tr>
+<tr>
+<td>A</td>
+<td>Conservative</td>
+<td></td>
+<td>2.152</td>
+<td>0.116</td>
+<td>893</td>
+<td></td>
+</tr>
+<tr>
+<td>A</td>
+<td>Very conservative</td>
+<td></td>
+<td>2.277</td>
+<td>0.161</td>
+<td>517</td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Liberal</td>
+<td>Under 25</td>
+<td>2.771</td>
+<td>0.330</td>
+<td>109</td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Liberal</td>
+<td>25–29</td>
+<td>2.254</td>
+<td>0.150</td>
+<td>171</td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Liberal</td>
+<td>30–34</td>
+<td>1.989</td>
+<td>0.112</td>
+<td>207</td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Liberal</td>
+<td>35+</td>
+<td>1.708</td>
+<td>0.136</td>
+<td>169</td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Moderate</td>
+<td>Under 25</td>
+<td>2.740</td>
+<td>0.257</td>
+<td>172</td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Moderate</td>
+<td>25–29</td>
+<td>2.379</td>
+<td>0.163</td>
+<td>176</td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Moderate</td>
+<td>30–34</td>
+<td>2.185</td>
+<td>0.203</td>
+<td>151</td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Moderate</td>
+<td>35+</td>
+<td>1.896</td>
+<td>0.346</td>
+<td>103</td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Conservative</td>
+<td>Under 25</td>
+<td>2.941</td>
+<td>0.296</td>
+<td>161</td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Conservative</td>
+<td>25–29</td>
+<td>2.629</td>
+<td>0.175</td>
+<td>253</td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Conservative</td>
+<td>30–34</td>
+<td>2.441</td>
+<td>0.165</td>
+<td>201</td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Conservative</td>
+<td>35+</td>
+<td>1.623</td>
+<td>0.183</td>
+<td>102</td>
+<td></td>
+</tr>
+<tr>
+<td>B</td>
+<td>Washington, DC</td>
+<td></td>
+<td>32.232</td>
+<td>0.288</td>
+<td>2613</td>
+<td>64.829</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Deep-blue states</td>
+<td></td>
+<td>29.249</td>
+<td>0.024</td>
+<td>348450</td>
+<td>41.831</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Other states</td>
+<td></td>
+<td>28.033</td>
+<td>0.022</td>
+<td>447989</td>
+<td>32.932</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Deep-red states</td>
+<td></td>
+<td>26.686</td>
+<td>0.057</td>
+<td>67264</td>
+<td>25.505</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: college grads' fertility and marriage timing by politics</h1>
+<ul>
+<li><strong>Place stands in for politics in panel B.</strong> The ACS asks no political questions, so panel B compares where college graduates live, not how they vote. DC is the extreme case, and people who marry late may move to, or stay in, big liberal cities.</li>
+<li><strong>Married-once only in panel B.</strong> The ACS records only the most recent marriage year, so first-marriage age is known only for people married once. Ages 40–54 leave little room for first marriages still to come.</li>
+<li><strong>Self-placed ideology.</strong> GSS ideology is self-placement on a 7-point scale and is measured at 40–59, after family formation. Having children may move people's politics as well as the reverse.</li>
+<li><strong>Men's fertility is undercounted.</strong> Men under-report children in surveys. The ideology gap is similar for men and women in the GSS.</li>
+<li><strong>GSS age at first marriage stops in 2006.</strong> That's why panel C uses age at first birth. Among older GSS cohorts of college graduates (1974–2006), those married before 25 averaged about 2.5–2.6 children and those married at 30+ about 1.7–1.8.</li>
+<li><strong>Sample sizes.</strong> The GSS has about 900 college graduates per main ideology group. The binned cells in panel C hold 100–250 each.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>ba_ideology_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;College graduates' fertility and marriage timing split by politics.
+
+Method
+------
+A. Children ever born, by ideology. GSS cumulative file (gss7224_r2.dta), survey years 2010-2024,
+   respondents aged 40-59 with a bachelor's degree or higher (DEGREE &gt;= 3). CHILDS = children ever
+   born (top-coded at 8). Ideology from POLVIEWS: liberal 1-3, moderate 4, conservative 5-7;
+   &quot;very liberal&quot; = 1-2 and &quot;very conservative&quot; = 6-7 (the extremes overlap the three main groups).
+   Weighted by WTSSPS (WTSSALL where missing).
+B. Age at first marriage, by where college graduates live. ACS 1-year PUMS 2019 and 2021-2024,
+   ages 40-54 (born about 1965-1984), BA or higher (SCHL &gt;= 21), married exactly once (MARHT 1),
+   so the year of the most recent marriage (MARHYP) is the first marriage. Age at first marriage =
+   MARHYP - (survey year - AGEP). Place by 2020 presidential margin: deep blue = Biden +15 or more
+   (CA CT DE HI IL MD MA NJ NY OR RI VT WA), DC separately, deep red = Trump +20 or more (AL AR ID KY
+   ND OK SD TN UT WV WY). Weighted by PWGTP. Place stands in for ideology: the ACS asks no politics.
+C. Children by age at first birth and ideology. Same GSS sample as A, parents only, binned by age at
+   first birth (AGEKDBRN): under 25, 25-29, 30-34, 35+.
+Error bars: 95% intervals, weighted mean +/- 1.96 x SE (effective-n approximation).
+Replacement fertility drawn at 2.1.
+&quot;&quot;&quot;
+import subprocess, sys
+from pathlib import Path
+import numpy as np, pandas as pd
+import matplotlib.pyplot as plt
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parent / &quot;us_public_data&quot;
+CACHE = HERE / &quot;ba_ideology_results.csv&quot;
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+SUBDIR = &quot;Marriage&quot;
+BLUE_P, RED_P, GRAY_P = &quot;#1f6fe5&quot;, &quot;#d7261e&quot;, &quot;#8a8984&quot;  # US political coding
+
+
+def ws(v, w):
+    v, w = np.asarray(v, float), np.asarray(w, float)
+    m = np.average(v, weights=w); neff = w.sum() ** 2 / (w ** 2).sum()
+    return m, 1.96 * np.sqrt(np.average((v - m) ** 2, weights=w) / neff), len(v)
+
+
+def compute():
+    rows = []
+    cols = [&quot;year&quot;, &quot;agekdbrn&quot;, &quot;degree&quot;, &quot;polviews&quot;, &quot;childs&quot;, &quot;age&quot;, &quot;wtssps&quot;, &quot;wtssall&quot;]
+    g = pd.read_stata(DATA / &quot;gss7224_r2.dta&quot;, columns=cols, convert_categoricals=False)
+    g[&quot;w&quot;] = g.wtssps.fillna(g.wtssall)
+    g = g[(g.w &gt; 0) &amp; (g.year &gt;= 2010) &amp; g.age.between(40, 59) &amp; (g.degree &gt;= 3) &amp; g.childs.notna()]
+    groups = {&quot;Very liberal&quot;: [1, 2], &quot;Liberal&quot;: [1, 2, 3], &quot;Moderate&quot;: [4], &quot;Conservative&quot;: [5, 6, 7],
+              &quot;Very conservative&quot;: [6, 7]}
+    for k, v in groups.items():
+        q = g[g.polviews.isin(v)]
+        m, ci, n = ws(q.childs, q.w)
+        rows.append(dict(panel=&quot;A&quot;, group=k, sub=&quot;&quot;, value=m, ci=ci, n=n))
+    par = g[(g.childs &gt; 0) &amp; g.agekdbrn.between(12, 59)].copy()
+    par[&quot;afb&quot;] = pd.cut(par.agekdbrn, [0, 24, 29, 34, 60], labels=[&quot;Under 25&quot;, &quot;25–29&quot;, &quot;30–34&quot;, &quot;35+&quot;])
+    for k in [&quot;Liberal&quot;, &quot;Moderate&quot;, &quot;Conservative&quot;]:
+        for b, q in par[par.polviews.isin(groups[k])].groupby(&quot;afb&quot;, observed=True):
+            m, ci, n = ws(q.childs, q.w)
+            rows.append(dict(panel=&quot;C&quot;, group=k, sub=b, value=m, ci=ci, n=n))
+
+    import pyarrow.dataset as ds
+    FIPS = dict(AL=1, AR=5, CA=6, CT=9, DE=10, HI=15, ID=16, IL=17, KY=21, MD=24, MA=25, NJ=34, NY=36,
+                ND=38, OK=40, OR=41, RI=44, SD=46, TN=47, UT=49, VT=50, WA=53, WV=54, WY=56)
+    blue = {FIPS[s] for s in &quot;CA CT DE HI IL MD MA NJ NY OR RI VT WA&quot;.split()}
+    red = {FIPS[s] for s in &quot;AL AR ID KY ND OK SD TN UT WV WY&quot;.split()}
+    fr = []
+    for y in [2019, 2021, 2022, 2023, 2024]:
+        dd = ds.dataset(DATA / &quot;acs_full/persons&quot; / f&quot;year={y}&quot;)
+        st = &quot;STATE&quot; if &quot;STATE&quot; in dd.schema.names else &quot;ST&quot;
+        t = dd.to_table(columns=[&quot;AGEP&quot;, &quot;MARHT&quot;, &quot;MARHYP&quot;, &quot;SCHL&quot;, st, &quot;PWGTP&quot;],
+                        filter=(ds.field(&quot;AGEP&quot;) &gt;= 40) &amp; (ds.field(&quot;AGEP&quot;) &lt;= 54)).to_pandas()
+        fr.append(t.rename(columns={st: &quot;STATE&quot;}).assign(year=y))
+    a = pd.concat(fr, ignore_index=True)
+    for c in [&quot;MARHT&quot;, &quot;SCHL&quot;, &quot;STATE&quot;]:
+        a[c] = pd.to_numeric(a[c], errors=&quot;coerce&quot;)
+    a = a[(a.SCHL &gt;= 21) &amp; (a.MARHT == 1) &amp; (a.MARHYP &gt; 1900)]
+    a[&quot;afm&quot;] = a.MARHYP - (a.year - a.AGEP)
+    a = a[a.afm.between(14, 54)]
+    a[&quot;place&quot;] = np.select([a.STATE == 11, a.STATE.isin(blue), a.STATE.isin(red)],
+                           [&quot;Washington, DC&quot;, &quot;Deep-blue states&quot;, &quot;Deep-red states&quot;], &quot;Other states&quot;)
+    for k in [&quot;Washington, DC&quot;, &quot;Deep-blue states&quot;, &quot;Other states&quot;, &quot;Deep-red states&quot;]:
+        q = a[a.place == k]
+        m, ci, n = ws(q.afm, q.PWGTP)
+        rows.append(dict(panel=&quot;B&quot;, group=k, sub=&quot;&quot;, value=m, ci=ci, n=n,
+                         share30=100 * np.average(q.afm &gt;= 30, weights=q.PWGTP)))
+    res = pd.DataFrame(rows)
+    res.to_csv(CACHE, index=False)
+    return res
+
+
+def main():
+    res = compute() if (&quot;--recompute&quot; in sys.argv or not CACHE.exists()) else pd.read_csv(CACHE)
+    pal = pb.apply()
+    INK, INK2, MUTED, GRID = pal[&quot;INK&quot;], pal[&quot;INK2&quot;], pal[&quot;MUTED&quot;], pal[&quot;GRID&quot;]
+    fig, axes = plt.subplots(1, 3, figsize=(15, 6.9), gridspec_kw=dict(width_ratios=[1.05, 1, 1.05]))
+    fig.subplots_adjust(left=0.05, right=0.975, top=0.73, bottom=0.2, wspace=0.28)
+
+    # A: children by ideology
+    ax = axes[0]
+    A = res[res.panel == &quot;A&quot;].set_index(&quot;group&quot;)
+    order = [&quot;Very liberal&quot;, &quot;Liberal&quot;, &quot;Moderate&quot;, &quot;Conservative&quot;, &quot;Very conservative&quot;]
+    cols = [&quot;#8fb5f0&quot;, BLUE_P, GRAY_P, RED_P, &quot;#9e1b15&quot;]
+    y = A.loc[order, &quot;value&quot;].values
+    ax.bar(range(5), y, color=cols, width=0.68, yerr=A.loc[order, &quot;ci&quot;], ecolor=INK2,
+           error_kw=dict(lw=1, capsize=3))
+    for i, v in enumerate(y):
+        ax.text(i, 0.12, f&quot;{v:.2f}&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, color=&quot;white&quot;, fontsize=11, fontweight=&quot;bold&quot;)
+    ax.axhline(2.1, color=INK, lw=1, ls=(0, (4, 3)))
+    ax.text(-0.45, 2.16, &quot;Replacement, 2.1&quot;, fontsize=9, color=INK2)
+    ax.set_xticks(range(5)); ax.set_xticklabels([&quot;Very\nliberal&quot;, &quot;Liberal&quot;, &quot;Moderate&quot;, &quot;Conser-\nvative&quot;,
+                                                  &quot;Very\nconservative&quot;], fontsize=9.5)
+    ax.set_ylim(0, 2.75)
+    ax.set_title(&quot;A   Children per college grad, ages 40–59&quot;, loc=&quot;left&quot;, fontsize=11.5, fontweight=&quot;bold&quot;,
+                 color=INK, pad=10)
+
+    # B: age at first marriage by place
+    ax = axes[1]
+    B = res[res.panel == &quot;B&quot;].set_index(&quot;group&quot;)
+    border = [&quot;Washington, DC&quot;, &quot;Deep-blue states&quot;, &quot;Other states&quot;, &quot;Deep-red states&quot;]
+    bcols = [BLUE_P, &quot;#8fb5f0&quot;, GRAY_P, RED_P]
+    yb = B.loc[border, &quot;value&quot;].values
+    ax.barh(range(4)[::-1], yb, color=bcols, height=0.62, xerr=B.loc[border, &quot;ci&quot;], ecolor=INK2,
+            error_kw=dict(lw=1, capsize=3))
+    for i, (k, v) in enumerate(zip(border, yb)):
+        ax.text(v + 0.35, 3 - i, f&quot;{v:.1f}&quot;, va=&quot;center&quot;, fontsize=11, fontweight=&quot;bold&quot;, color=INK)
+        ax.text(20.3, 3 - i - 0.42, f&quot;{B.loc[k, 'share30']:.0f}% married at 30+&quot;, va=&quot;center&quot;,
+                fontsize=8.6, color=MUTED)
+    ax.set_yticks(range(4)[::-1]); ax.set_yticklabels(border, fontsize=9.8)
+    ax.set_xlim(20, 34.5)
+    ax.axvline(30, color=INK, lw=1, ls=(0, (4, 3)))
+    ax.xaxis.grid(True, color=GRID, lw=0.8); ax.yaxis.grid(False)
+    ax.set_xlabel(&quot;Mean age at first marriage&quot;, fontsize=9.5, color=INK2)
+    ax.set_title(&quot;B   College grads' age at first marriage, by place&quot;, loc=&quot;left&quot;, fontsize=11.5,
+                 fontweight=&quot;bold&quot;, color=INK, pad=10)
+
+    # C: children by age at first birth x ideology
+    ax = axes[2]
+    C = res[res.panel == &quot;C&quot;]
+    bins = [&quot;Under 25&quot;, &quot;25–29&quot;, &quot;30–34&quot;, &quot;35+&quot;]
+    off = {&quot;Liberal&quot;: -0.06, &quot;Moderate&quot;: 0, &quot;Conservative&quot;: 0.06}
+    for k, c in [(&quot;Moderate&quot;, GRAY_P), (&quot;Liberal&quot;, BLUE_P), (&quot;Conservative&quot;, RED_P)]:
+        d = C[C.group == k].set_index(&quot;sub&quot;).loc[bins]
+        xs = np.arange(4) + off[k]
+        ax.errorbar(xs, d.value, yerr=d.ci, color=c, lw=2.2 if k != &quot;Moderate&quot; else 1.4, marker=&quot;o&quot;, ms=5,
+                    capsize=0, elinewidth=1)
+        ax.text(3.18, d.value.iloc[-1] + {&quot;Liberal&quot;: 0.07, &quot;Moderate&quot;: 0.2, &quot;Conservative&quot;: -0.1}[k], k,
+                fontsize=10, fontweight=&quot;bold&quot;, color=INK, va=&quot;center&quot;)
+    ax.axhline(2.1, color=INK, lw=1, ls=(0, (4, 3)))
+    ax.text(-0.25, 2.03, &quot;Replacement, 2.1&quot;, fontsize=9, color=INK2, va=&quot;top&quot;)
+    ax.set_xticks(range(4)); ax.set_xticklabels(bins, fontsize=9.5)
+    ax.set_xlim(-0.3, 3.95); ax.set_ylim(1.3, 3.25)
+    ax.set_xlabel(&quot;Age at first birth&quot;, fontsize=9.5, color=INK2)
+    ax.set_title(&quot;C   Children per college-grad parent, by start age&quot;, loc=&quot;left&quot;, fontsize=11.5,
+                 fontweight=&quot;bold&quot;, color=INK, pad=10)
+
+    fig.text(0.04, 0.93, &quot;Conservative college grads marry young and have replacement fertility; liberal ones don't&quot;,
+             fontsize=17.5, fontweight=&quot;bold&quot;, color=INK)
+    fig.text(0.04, 0.895,
+             &quot;Among Americans with a bachelor's degree, conservatives average 2.15 children and liberals 1.56. College grads in DC &quot;
+             &quot;first marry at 32 on average,\nin deep-red states at under 27. Starting later explains part of the gap, but not all: &quot;
+             &quot;at every age of first birth, conservative parents have more children.&quot;,
+             fontsize=11, color=INK2, va=&quot;top&quot;)
+    foot = (&quot;Sources: A and C, General Social Survey 2010–2024, BA or higher, ages 40–59, children ever born; ideology is &quot;
+            &quot;self-placement (liberal 1–3, moderate 4, conservative 5–7 on a 7-point scale;\n'very' = the two end points). &quot;
+            &quot;B, ACS 1-year PUMS 2019 and 2021–2024, BA or higher, ages 40–54, married once (the ACS gives no first-marriage &quot;
+            &quot;year for the remarried); deep blue = Biden +15 or more in 2020,\ndeep red = Trump +20 or more. Place stands &quot;
+            &quot;in for politics, and people who marry late may move to cities like DC. Error bars: 95% CIs.&quot;)
+    fig.text(0.04, 0.035, foot, fontsize=7.8, color=MUTED, linespacing=1.55)
+
+    out = NOTES / &quot;Unwatermarked graphs&quot; / SUBDIR / &quot;ba_ideology_marriage_fertility.png&quot;
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=200, facecolor=pal[&quot;SURFACE&quot;])
+    plt.close(fig)
+    wm = NOTES / SUBDIR / (out.stem + &quot;_wm.png&quot;)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(out), str(wm)],
+                   check=True)
+    print(out, wm, sep=&quot;\n&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>
