@@ -2,8 +2,8 @@
 
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
-- [Street vs elite psychopaths: incremental US harm per year (Monte Carlo Fermi model)](psychopath-harm/) (2026-12-07)
 - [College grads' fertility and marriage timing by politics (GSS 2010-2024, ACS 2019-2024)](ba-ideology-fertility/) (2026-12-07)
+- [Street vs elite psychopaths: incremental US harm per year (Monte Carlo Fermi model)](psychopath-harm/) (2026-12-07)
 - [Startup accelerator value added (re-drawn from Baek & Hegde 2026, NBER w35063)](accelerator-value-added/) (2026-12-06)
 - [Who wanted the divorce? Wife's share of US divorces, 1977-2022 (NSFH, HCMST)](divorce-initiator/) (2026-12-06)
 - [Age at first marriage across the income and wealth distribution (ACS 2012-2024, SIPP 2018-2025)](marriage-age-top-pct/) (2026-12-06)

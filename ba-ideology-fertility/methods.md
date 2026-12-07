@@ -203,7 +203,7 @@ def main():
     ax.barh(range(4)[::-1], yb, color=bcols, height=0.62, xerr=B.loc[border, "ci"], ecolor=INK2,
             error_kw=dict(lw=1, capsize=3))
     for i, (k, v) in enumerate(zip(border, yb)):
-        ax.text(v + 0.35, 3 - i, f"{v:.1f}", va="center", fontsize=11, fontweight="bold", color=INK)
+        ax.text(max(v + 0.45, 30.4), 3 - i, f"{v:.1f}", va="center", fontsize=11, fontweight="bold", color=INK)
         ax.text(20.3, 3 - i - 0.42, f"{B.loc[k, 'share30']:.0f}% married at 30+", va="center",
                 fontsize=8.6, color=MUTED)
     ax.set_yticks(range(4)[::-1]); ax.set_yticklabels(border, fontsize=9.8)
@@ -224,7 +224,7 @@ def main():
         xs = np.arange(4) + off[k]
         ax.errorbar(xs, d.value, yerr=d.ci, color=c, lw=2.2 if k != "Moderate" else 1.4, marker="o", ms=5,
                     capsize=0, elinewidth=1)
-        ax.text(3.18, d.value.iloc[-1] + {"Liberal": 0.07, "Moderate": 0.2, "Conservative": -0.1}[k], k,
+        ax.text(3.16, {"Moderate": 1.97, "Liberal": 1.77, "Conservative": 1.57}[k], k,
                 fontsize=10, fontweight="bold", color=INK, va="center")
     ax.axhline(2.1, color=INK, lw=1, ls=(0, (4, 3)))
     ax.text(-0.25, 2.03, "Replacement, 2.1", fontsize=9, color=INK2, va="top")
@@ -234,12 +234,12 @@ def main():
     ax.set_title("C   Children per college-grad parent, by start age", loc="left", fontsize=11.5,
                  fontweight="bold", color=INK, pad=10)
 
-    fig.text(0.04, 0.93, "Conservative college grads marry young and have replacement fertility; liberal ones don't",
+    fig.text(0.04, 0.93, "Conservative college grads are at replacement fertility; liberal ones are well below",
              fontsize=17.5, fontweight="bold", color=INK)
     fig.text(0.04, 0.895,
              "Among Americans with a bachelor's degree, conservatives average 2.15 children and liberals 1.56. College grads in DC "
-             "first marry at 32 on average,\nin deep-red states at under 27. Starting later explains part of the gap, but not all: "
-             "at every age of first birth, conservative parents have more children.",
+             "first marry at 32 on average,\nin deep-red states at under 27. Starting later explains part of the gap, not all: "
+             "conservative parents who start at 25–34 still have about 0.4 more children.",
              fontsize=11, color=INK2, va="top")
     foot = ("Sources: A and C, General Social Survey 2010–2024, BA or higher, ages 40–59, children ever born; ideology is "
             "self-placement (liberal 1–3, moderate 4, conservative 5–7 on a 7-point scale;\n'very' = the two end points). "
