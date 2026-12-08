@@ -1,0 +1,1296 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Divorce risk by age at first marriage for weekly churchgoers vs others, and how selected they are (NLSY79, GSS)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Divorce risk by age at first marriage for weekly churchgoers vs others, and how selected they are (NLSY79, GSS)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-08.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/early-marriage-religion-divorce/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>nlsy79_extract.py</code></h3>
+<pre><code class="language-text">Extract NLSY79 columns for first-marriage dissolution by age at marriage, religiosity and personality.
+
+Pulls from the full NLSY79 1979-2022 CSV (inside nlsy79_all_1979-2022.zip): ID, sex, race sample,
+birth year, 1979 sample weight, religion raised / current / attendance (1979), Rotter (1979),
+Rosenberg self-esteem (1980), AFQT (1981), the created first-marriage variables (AGE1M, YRBG1M,
+MOBG1M, YREN1M, MOEN1M) from every survey year, marital status (MARSTAT-COL, MARSTAT-KEY with separated/divorced/widowed) every survey year,
+and the TIPI ten items (2014; 2016 as fallback). Variable IDs are read from the codebook (.cdb).
+Output: us_public_data/nlsy/nlsy79_marriage_extract.parquet
+</code></pre>
+<h3><code>nlsy79_extract_ses.py</code></h3>
+<pre><code class="language-text">Extract NLSY79 SES columns for the selection profile of weekly churchgoers.
+
+CASEID, mother's and father's highest grade (1979), total net family income (1979, 2000, 2004;
+TNFI_TRUNC), urban/rural and region (1979), highest grade completed (2000, 2004).
+Output: us_public_data/nlsy/nlsy79_ses_extract.parquet
+</code></pre>
+<h3><code>nlsy79_early_marriage_divorce.py</code></h3>
+<pre><code class="language-text">Does the early-marriage divorce penalty vanish for the religious (and for conscientious, stable people)?
+
+Data: NLSY79 (born 1957-64, followed 1979-2022), extract from nlsy79_extract.py.
+First marriage: created variables AGE1M / YRBG1M / MOBG1M (start) and YREN1M / MOEN1M (end; -998 =
+never ended), taking each person's latest non-missing report. How it ended: the first survey after
+the marriage began where MARSTAT-KEY is separated (2), divorced (3) or widowed (6); widowhood is
+treated as censoring, separation or divorce as dissolution.
+Outcome: first marriage dissolved within 10 years (and 20 years), Kaplan-Meier with 1979 sample
+weights; time = months from start to end, censored at the last interview.
+Sample: first marriages beginning 1980 or later, so religiosity and the personality proxies below
+are measured before marriage for nearly everyone; military subsample excluded (dropped after 1984).
+Religiosity: 1979 attendance (ages 14-22): weekly or more / 1-3 times a month / rarely or never.
+Personality: TIPI (2014-16, ages 49-59) conscientiousness = mean(dependable, 8 - disorganized),
+emotional stability = mean(calm, 8 - anxious); measured decades after marriage, so divorce itself may
+lower stability. Pre-marriage proxies: Rosenberg self-esteem (1980) and Rotter locus of control (1979).
+Also a weighted logistic model of 10-year dissolution with age-at-marriage x religiosity interaction,
+controlling for sex, race/ethnicity sample, AFQT and religion raised.
+</code></pre>
+<h3><code>nlsy79_weekly_profile.py</code></h3>
+<pre><code class="language-text">Who were the weekly churchgoers of 1979? Selection profile in NLSY79.
+
+Weekly+ = 1979 attendance (R_REL-3) once a week or more, at ages 14-22. Compared with everyone
+else (weighted by the 1979 sample weight; military subsample excluded) on: family background
+(mother's and father's highest grade, 1979 family income), cognitive and attitude scores measured
+before most marriages (AFQT 1981, Rosenberg self-esteem 1980, Rotter locus of control 1979, flipped so
+higher = more internal), TIPI Big Five (2014-16, ages 49-59; each trait = mean of its two items, one
+reversed), and adult outcomes (highest grade 2004, family income 2004, ever married by 2022).
+Standardized difference = (weekly mean - others mean) / pooled SD.
+</code></pre>
+<h3><code>gss_weekly_attender_profile.py</code></h3>
+<pre><code class="language-text">How common are weekly churchgoers, and how do they differ on SES? (GSS 1972-2024)
+
+ATTEND 7 (every week) or 8 (more than once a week) = weekly+. Profile sample: survey years 2010-2024,
+ages 30-59. Compared on years of schooling (EDUC), BA or higher (DEGREE &gt;= 3), family income
+(REALINC, constant 1986 dollars, converted to 2024 dollars x 2.87), respondent income (CONRINC, same
+conversion), occupational prestige (PRESTG10) and socioeconomic index (SEI10), and ever divorced
+among the ever-married (DIVORCE, asked of the currently married, plus MARITAL = divorced).
+Standardized difference = (weekly mean - others mean) / pooled SD. Weights WTSSPS (else WTSSALL).
+</code></pre>
+<h3><code>early_marriage_religion_chart.py</code></h3>
+<pre><code class="language-text">Religious early marriers: divorce risk by age at first marriage, and how selected they are.
+
+Method
+------
+Data: NLSY79 (born 1957-64, interviewed 1979-2022). Built by nlsy79_extract.py and
+nlsy79_extract_ses.py; numbers from nlsy79_early_marriage_divorce.py and nlsy79_weekly_profile.py.
+First marriages that began in 1980 or later (4,471), so religious attendance, measured in 1979 at
+ages 14-22, comes before the marriage. Weekly churchgoers = attended religious services once a week or
+more in 1979 (R_REL-3 5-6). Start and end of the first marriage from the created variables
+AGE1M / YRBG1M / MOBG1M / YREN1M / MOEN1M (latest report); how it ended from the first later survey
+showing separated, divorced or widowed (MARSTAT-KEY). Dissolution = separation or divorce; widowhood
+and the last interview are censoring.
+A, B. Weighted Kaplan-Meier share of first marriages dissolved within 10 and 20 years, by age at
+first marriage, with bootstrap 95% intervals (200 resamples). 1979 sample weights; military
+subsample excluded.
+C. Among people who first married at 20-23: standardized difference between weekly churchgoers and
+everyone else ((mean_weekly - mean_others) / pooled SD), bootstrap 95% intervals. Family background
+and test scores measured 1979-81 (before marriage); TIPI Big Five measured 2014-16 (ages 49-59),
+each trait the mean of its two items with one reversed; schooling and family income in 2004.
+Population sizes: weekly share of 1979 NLSY79 youth from the same data; weekly share of adults today
+from the GSS (ATTEND 7-8, ages 30-59, 2010-2024; gss_weekly_attender_profile.py).
+</code></pre>
+<h2>Results</h2>
+<h3><code>nlsy79_dissolution_fine_age.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>relig2</th>
+<th>fine</th>
+<th>n</th>
+<th>pct</th>
+<th>lo</th>
+<th>hi</th>
+<th>horizon</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>less than weekly</td>
+<td>≤19</td>
+<td>266</td>
+<td>43.400</td>
+<td>36.600</td>
+<td>50.000</td>
+<td>10</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>20–21</td>
+<td>386</td>
+<td>36.400</td>
+<td>30.100</td>
+<td>41.800</td>
+<td>10</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>22–23</td>
+<td>509</td>
+<td>29.400</td>
+<td>25.200</td>
+<td>33.800</td>
+<td>10</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>24–25</td>
+<td>416</td>
+<td>20.200</td>
+<td>15.700</td>
+<td>25.000</td>
+<td>10</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>26–27</td>
+<td>304</td>
+<td>17.700</td>
+<td>13.000</td>
+<td>22.700</td>
+<td>10</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>28–29</td>
+<td>244</td>
+<td>28.600</td>
+<td>23.200</td>
+<td>35.500</td>
+<td>10</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>30–32</td>
+<td>204</td>
+<td>19.400</td>
+<td>13.000</td>
+<td>26.200</td>
+<td>10</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>33+</td>
+<td>480</td>
+<td>19.400</td>
+<td>15.400</td>
+<td>23.300</td>
+<td>10</td>
+</tr>
+<tr>
+<td>weekly+</td>
+<td>≤19</td>
+<td>182</td>
+<td>38.500</td>
+<td>30.800</td>
+<td>47.900</td>
+<td>10</td>
+</tr>
+<tr>
+<td>weekly+</td>
+<td>20–21</td>
+<td>268</td>
+<td>27.700</td>
+<td>22.700</td>
+<td>34.000</td>
+<td>10</td>
+</tr>
+<tr>
+<td>weekly+</td>
+<td>22–23</td>
+<td>299</td>
+<td>20.700</td>
+<td>16.600</td>
+<td>26.600</td>
+<td>10</td>
+</tr>
+<tr>
+<td>weekly+</td>
+<td>24–25</td>
+<td>248</td>
+<td>22.900</td>
+<td>16.700</td>
+<td>28.000</td>
+<td>10</td>
+</tr>
+<tr>
+<td>weekly+</td>
+<td>26–27</td>
+<td>187</td>
+<td>17.400</td>
+<td>12.200</td>
+<td>24.500</td>
+<td>10</td>
+</tr>
+<tr>
+<td>weekly+</td>
+<td>28–29</td>
+<td>129</td>
+<td>18.400</td>
+<td>11.100</td>
+<td>28.300</td>
+<td>10</td>
+</tr>
+<tr>
+<td>weekly+</td>
+<td>30–32</td>
+<td>131</td>
+<td>16.800</td>
+<td>10.100</td>
+<td>24.100</td>
+<td>10</td>
+</tr>
+<tr>
+<td>weekly+</td>
+<td>33+</td>
+<td>212</td>
+<td>17.000</td>
+<td>11.300</td>
+<td>23.200</td>
+<td>10</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>≤19</td>
+<td>266</td>
+<td>61.900</td>
+<td>54.100</td>
+<td>69.200</td>
+<td>20</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>20–21</td>
+<td>386</td>
+<td>50.800</td>
+<td>45.600</td>
+<td>57.800</td>
+<td>20</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>22–23</td>
+<td>509</td>
+<td>39.800</td>
+<td>35.200</td>
+<td>45.100</td>
+<td>20</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>24–25</td>
+<td>416</td>
+<td>34.900</td>
+<td>30.100</td>
+<td>40.200</td>
+<td>20</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>26–27</td>
+<td>304</td>
+<td>32.800</td>
+<td>27.400</td>
+<td>38.600</td>
+<td>20</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>28–29</td>
+<td>244</td>
+<td>40.300</td>
+<td>32.700</td>
+<td>47.500</td>
+<td>20</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>30–32</td>
+<td>204</td>
+<td>36.000</td>
+<td>29.000</td>
+<td>41.200</td>
+<td>20</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>33+</td>
+<td>480</td>
+<td>35.200</td>
+<td>29.100</td>
+<td>40.900</td>
+<td>20</td>
+</tr>
+<tr>
+<td>weekly+</td>
+<td>≤19</td>
+<td>182</td>
+<td>62.600</td>
+<td>54.600</td>
+<td>70.600</td>
+<td>20</td>
+</tr>
+<tr>
+<td>weekly+</td>
+<td>20–21</td>
+<td>268</td>
+<td>42.400</td>
+<td>35.700</td>
+<td>49.600</td>
+<td>20</td>
+</tr>
+<tr>
+<td>weekly+</td>
+<td>22–23</td>
+<td>299</td>
+<td>30.900</td>
+<td>25.100</td>
+<td>38.000</td>
+<td>20</td>
+</tr>
+<tr>
+<td>weekly+</td>
+<td>24–25</td>
+<td>248</td>
+<td>36.300</td>
+<td>28.900</td>
+<td>42.400</td>
+<td>20</td>
+</tr>
+<tr>
+<td>weekly+</td>
+<td>26–27</td>
+<td>187</td>
+<td>29.000</td>
+<td>22.500</td>
+<td>36.300</td>
+<td>20</td>
+</tr>
+<tr>
+<td>weekly+</td>
+<td>28–29</td>
+<td>129</td>
+<td>28.200</td>
+<td>19.700</td>
+<td>37.600</td>
+<td>20</td>
+</tr>
+<tr>
+<td>weekly+</td>
+<td>30–32</td>
+<td>131</td>
+<td>25.400</td>
+<td>17.200</td>
+<td>34.400</td>
+<td>20</td>
+</tr>
+<tr>
+<td>weekly+</td>
+<td>33+</td>
+<td>212</td>
+<td>29.800</td>
+<td>23.500</td>
+<td>37.800</td>
+<td>20</td>
+</tr>
+</tbody>
+</table>
+<h3><code>nlsy79_weekly_profile.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>var</th>
+<th>label</th>
+<th>weekly</th>
+<th>others</th>
+<th>std_diff</th>
+<th>lo</th>
+<th>hi</th>
+<th>n_weekly</th>
+<th>n_others</th>
+<th>sample</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hgc_parents</td>
+<td>Parents' schooling (1979)</td>
+<td>11.760</td>
+<td>11.600</td>
+<td>0.053</td>
+<td>0.009</td>
+<td>0.093</td>
+<td>3613</td>
+<td>7374</td>
+<td>all</td>
+</tr>
+<tr>
+<td>faminc79</td>
+<td>Family income (1979)</td>
+<td>21280.130</td>
+<td>19015.040</td>
+<td>0.161</td>
+<td>0.114</td>
+<td>0.220</td>
+<td>2992</td>
+<td>6128</td>
+<td>all</td>
+</tr>
+<tr>
+<td>afqt</td>
+<td>AFQT (1981)</td>
+<td>52468.630</td>
+<td>48843.560</td>
+<td>0.125</td>
+<td>0.083</td>
+<td>0.179</td>
+<td>3539</td>
+<td>7202</td>
+<td>all</td>
+</tr>
+<tr>
+<td>rosen</td>
+<td>Self-esteem (1980)</td>
+<td>482.310</td>
+<td>480.820</td>
+<td>0.018</td>
+<td>-0.037</td>
+<td>0.059</td>
+<td>3594</td>
+<td>7320</td>
+<td>all</td>
+</tr>
+<tr>
+<td>rotter</td>
+<td>Internal locus of control (1979)</td>
+<td>-8.470</td>
+<td>-8.530</td>
+<td>0.027</td>
+<td>-0.018</td>
+<td>0.067</td>
+<td>3688</td>
+<td>7566</td>
+<td>all</td>
+</tr>
+<tr>
+<td>Conscientiousness</td>
+<td>Conscientiousness</td>
+<td>5.780</td>
+<td>5.710</td>
+<td>0.054</td>
+<td>0.006</td>
+<td>0.108</td>
+<td>2426</td>
+<td>4696</td>
+<td>all</td>
+</tr>
+<tr>
+<td>Emotional stability</td>
+<td>Emotional stability</td>
+<td>5.180</td>
+<td>5.040</td>
+<td>0.100</td>
+<td>0.050</td>
+<td>0.153</td>
+<td>2429</td>
+<td>4700</td>
+<td>all</td>
+</tr>
+<tr>
+<td>Agreeableness</td>
+<td>Agreeableness</td>
+<td>5.310</td>
+<td>5.190</td>
+<td>0.102</td>
+<td>0.042</td>
+<td>0.162</td>
+<td>2387</td>
+<td>4602</td>
+<td>all</td>
+</tr>
+<tr>
+<td>Extraversion</td>
+<td>Extraversion</td>
+<td>4.560</td>
+<td>4.490</td>
+<td>0.046</td>
+<td>-0.014</td>
+<td>0.098</td>
+<td>2391</td>
+<td>4636</td>
+<td>all</td>
+</tr>
+<tr>
+<td>Openness</td>
+<td>Openness</td>
+<td>4.940</td>
+<td>4.950</td>
+<td>-0.012</td>
+<td>-0.070</td>
+<td>0.045</td>
+<td>2411</td>
+<td>4664</td>
+<td>all</td>
+</tr>
+<tr>
+<td>hgc04</td>
+<td>Own schooling (2004)</td>
+<td>14.120</td>
+<td>13.360</td>
+<td>0.299</td>
+<td>0.240</td>
+<td>0.354</td>
+<td>2548</td>
+<td>4947</td>
+<td>all</td>
+</tr>
+<tr>
+<td>faminc04</td>
+<td>Family income (2004)</td>
+<td>80510.450</td>
+<td>72704.420</td>
+<td>0.107</td>
+<td>0.054</td>
+<td>0.167</td>
+<td>2205</td>
+<td>4282</td>
+<td>all</td>
+</tr>
+<tr>
+<td>ever_married</td>
+<td>Ever married (by 2022)</td>
+<td>0.850</td>
+<td>0.820</td>
+<td>0.089</td>
+<td>0.046</td>
+<td>0.137</td>
+<td>3726</td>
+<td>7663</td>
+<td>all</td>
+</tr>
+<tr>
+<td>hgc_parents</td>
+<td>Parents' schooling (1979)</td>
+<td>11.790</td>
+<td>11.510</td>
+<td>0.099</td>
+<td>0.025</td>
+<td>0.184</td>
+<td>1059</td>
+<td>1889</td>
+<td>married at 20-23</td>
+</tr>
+<tr>
+<td>faminc79</td>
+<td>Family income (1979)</td>
+<td>21073.900</td>
+<td>19365.090</td>
+<td>0.131</td>
+<td>0.024</td>
+<td>0.234</td>
+<td>878</td>
+<td>1570</td>
+<td>married at 20-23</td>
+</tr>
+<tr>
+<td>afqt</td>
+<td>AFQT (1981)</td>
+<td>55273.540</td>
+<td>49541.770</td>
+<td>0.207</td>
+<td>0.117</td>
+<td>0.310</td>
+<td>1028</td>
+<td>1842</td>
+<td>married at 20-23</td>
+</tr>
+<tr>
+<td>rosen</td>
+<td>Self-esteem (1980)</td>
+<td>492.290</td>
+<td>485.220</td>
+<td>0.087</td>
+<td>-0.013</td>
+<td>0.183</td>
+<td>1053</td>
+<td>1876</td>
+<td>married at 20-23</td>
+</tr>
+<tr>
+<td>rotter</td>
+<td>Internal locus of control (1979)</td>
+<td>-8.290</td>
+<td>-8.520</td>
+<td>0.096</td>
+<td>-0.012</td>
+<td>0.172</td>
+<td>1077</td>
+<td>1932</td>
+<td>married at 20-23</td>
+</tr>
+<tr>
+<td>Conscientiousness</td>
+<td>Conscientiousness</td>
+<td>5.860</td>
+<td>5.880</td>
+<td>-0.017</td>
+<td>-0.127</td>
+<td>0.078</td>
+<td>703</td>
+<td>1208</td>
+<td>married at 20-23</td>
+</tr>
+<tr>
+<td>Emotional stability</td>
+<td>Emotional stability</td>
+<td>5.250</td>
+<td>5.120</td>
+<td>0.101</td>
+<td>-0.012</td>
+<td>0.201</td>
+<td>705</td>
+<td>1206</td>
+<td>married at 20-23</td>
+</tr>
+<tr>
+<td>Agreeableness</td>
+<td>Agreeableness</td>
+<td>5.350</td>
+<td>5.150</td>
+<td>0.164</td>
+<td>0.064</td>
+<td>0.302</td>
+<td>697</td>
+<td>1190</td>
+<td>married at 20-23</td>
+</tr>
+<tr>
+<td>Extraversion</td>
+<td>Extraversion</td>
+<td>4.590</td>
+<td>4.570</td>
+<td>0.017</td>
+<td>-0.104</td>
+<td>0.114</td>
+<td>697</td>
+<td>1195</td>
+<td>married at 20-23</td>
+</tr>
+<tr>
+<td>Openness</td>
+<td>Openness</td>
+<td>4.900</td>
+<td>4.990</td>
+<td>-0.073</td>
+<td>-0.168</td>
+<td>0.045</td>
+<td>698</td>
+<td>1199</td>
+<td>married at 20-23</td>
+</tr>
+<tr>
+<td>hgc04</td>
+<td>Own schooling (2004)</td>
+<td>14.010</td>
+<td>13.240</td>
+<td>0.328</td>
+<td>0.228</td>
+<td>0.430</td>
+<td>734</td>
+<td>1273</td>
+<td>married at 20-23</td>
+</tr>
+<tr>
+<td>faminc04</td>
+<td>Family income (2004)</td>
+<td>86425.500</td>
+<td>75774.640</td>
+<td>0.145</td>
+<td>0.006</td>
+<td>0.268</td>
+<td>634</td>
+<td>1115</td>
+<td>married at 20-23</td>
+</tr>
+<tr>
+<td>ever_married</td>
+<td>Ever married (by 2022)</td>
+<td>1.000</td>
+<td>1.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td>1086</td>
+<td>1952</td>
+<td>married at 20-23</td>
+</tr>
+</tbody>
+</table>
+<h3><code>gss_weekly_profile.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>var</th>
+<th>weekly</th>
+<th>others</th>
+<th>std_diff</th>
+<th>n_weekly</th>
+<th>n_others</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>educ</td>
+<td>13.860</td>
+<td>13.920</td>
+<td>-0.020</td>
+<td>2179</td>
+<td>9236</td>
+</tr>
+<tr>
+<td>ba</td>
+<td>0.340</td>
+<td>0.320</td>
+<td>0.040</td>
+<td>2187</td>
+<td>9261</td>
+</tr>
+<tr>
+<td>faminc</td>
+<td>117893.740</td>
+<td>120448.000</td>
+<td>-0.020</td>
+<td>2005</td>
+<td>8627</td>
+</tr>
+<tr>
+<td>ownInc</td>
+<td>115694.490</td>
+<td>121527.190</td>
+<td>-0.050</td>
+<td>1554</td>
+<td>6836</td>
+</tr>
+<tr>
+<td>prestg10</td>
+<td>45.460</td>
+<td>44.250</td>
+<td>0.090</td>
+<td>2106</td>
+<td>8961</td>
+</tr>
+<tr>
+<td>sei10</td>
+<td>48.310</td>
+<td>47.730</td>
+<td>0.030</td>
+<td>2106</td>
+<td>8961</td>
+</tr>
+<tr>
+<td>everdiv</td>
+<td>0.290</td>
+<td>0.400</td>
+<td>-0.220</td>
+<td>1659</td>
+<td>6112</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: religious early marriers and divorce</h1>
+<ul>
+<li><strong>Descriptive, not causal.</strong> Weekly churchgoers who marry young differ in ways the data don't capture: they tend to marry within the faith, and they have family and congregational support and norms against divorce. These results don't show that encouraging other people to marry early would give them the same divorce rates.</li>
+<li><strong>Attendance at 14–22 reflects parents.</strong> Church attendance was measured in 1979, when most respondents still lived with their parents, so it partly records the family's habits rather than the respondent's own commitment. Later changes in attendance are ignored.</li>
+<li><strong>One cohort.</strong> The marriages are from people born 1957–64 and began between 1980 and the 2000s. Divorce rates for recent marriages are lower overall.</li>
+<li><strong>Small cells.</strong> The finer age bins hold 130–510 marriages each, so differences of 5–8 points between neighbouring bins are within noise. The bump for less-religious people married at 28–29 is probably noise.</li>
+<li><strong>Personality measured late.</strong> The TIPI was given in 2014–16, decades after marriage. Divorce may itself lower emotional stability, and only people still in the survey were measured.</li>
+<li><strong>Dates and widowhood.</strong> The end of a marriage is the reported end date. How it ended is inferred from the next survey's marital status, so a few widowhoods may be misclassified.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>nlsy79_extract.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Extract NLSY79 columns for first-marriage dissolution by age at marriage, religiosity and personality.
+
+Pulls from the full NLSY79 1979-2022 CSV (inside nlsy79_all_1979-2022.zip): ID, sex, race sample,
+birth year, 1979 sample weight, religion raised / current / attendance (1979), Rotter (1979),
+Rosenberg self-esteem (1980), AFQT (1981), the created first-marriage variables (AGE1M, YRBG1M,
+MOBG1M, YREN1M, MOEN1M) from every survey year, marital status (MARSTAT-COL, MARSTAT-KEY with separated/divorced/widowed) every survey year,
+and the TIPI ten items (2014; 2016 as fallback). Variable IDs are read from the codebook (.cdb).
+Output: us_public_data/nlsy/nlsy79_marriage_extract.parquet
+&quot;&quot;&quot;
+import re, subprocess, io
+from pathlib import Path
+import pandas as pd, pyarrow as pa, pyarrow.csv as pc
+
+N = Path(__file__).resolve().parents[1] / &quot;us_public_data&quot; / &quot;nlsy&quot;
+CDB = N / &quot;nlsy79_meta&quot; / &quot;nlsy79_all_1979-2022.cdb&quot;
+want_tags = re.compile(r&quot;^(CASEID|SAMPLE_SEX|SAMPLE_RACE|SAMPLE_ID|Q1-3_A~Y|R_REL-1|R_REL-2|R_REL-3|ROTTER_SCORE|&quot;
+                       r&quot;ROSENBERG_IRT_SCORE|AFQT-3|AGE1M\d*|YRBG1M\d*|MOBG1M\d*|YREN1M\d*|MOEN1M\d*|MARSTAT-COL|MARSTAT-KEY|&quot;
+                       r&quot;TIPI10~0000\d\d|SAMPWEIGHT)$&quot;)
+cols, meta = [], []
+for line in open(CDB, errors=&quot;replace&quot;):
+    m = re.match(r&quot;^([A-Z])(\d{5})\.(\d{2})\s+\[(\S+)\]\s+Survey Year: (\S+)&quot;, line)
+    if not m:
+        continue
+    vid, tag, yr = f&quot;{m[1]}{m[2]}{m[3]}&quot;, m[4], m[5]
+    if not want_tags.match(tag):
+        continue
+    if tag in (&quot;SAMPWEIGHT&quot;, &quot;R_REL-2&quot;, &quot;R_REL-3&quot;, &quot;Q1-3_A~Y&quot;) and yr != &quot;1979&quot;:
+        continue
+    if tag.startswith(&quot;TIPI&quot;) and yr not in (&quot;2014&quot;, &quot;2016&quot;):
+        continue
+    cols.append(vid); meta.append((vid, tag, yr))
+meta = pd.DataFrame(meta, columns=[&quot;vid&quot;, &quot;tag&quot;, &quot;year&quot;]).drop_duplicates(&quot;vid&quot;)
+print(len(meta), &quot;columns&quot;)
+src = subprocess.Popen([&quot;unzip&quot;, &quot;-p&quot;, str(N / &quot;nlsy79_all_1979-2022.zip&quot;), &quot;nlsy79_all_1979-2022.csv&quot;],
+                       stdout=subprocess.PIPE).stdout
+tbl = pc.read_csv(src, read_options=pc.ReadOptions(block_size=256 &lt;&lt; 20),
+                  convert_options=pc.ConvertOptions(include_columns=list(meta.vid),
+                                                    column_types={c: pa.int64() for c in meta.vid}))
+df = tbl.to_pandas()
+df.columns = [f&quot;{t}|{y}&quot; for t, y in meta.set_index(&quot;vid&quot;).loc[df.columns, [&quot;tag&quot;, &quot;year&quot;]].itertuples(index=False)]
+df.to_parquet(N / &quot;nlsy79_marriage_extract.parquet&quot;, index=False)
+print(df.shape)
+</code></pre>
+<h3><code>nlsy79_extract_ses.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Extract NLSY79 SES columns for the selection profile of weekly churchgoers.
+
+CASEID, mother's and father's highest grade (1979), total net family income (1979, 2000, 2004;
+TNFI_TRUNC), urban/rural and region (1979), highest grade completed (2000, 2004).
+Output: us_public_data/nlsy/nlsy79_ses_extract.parquet
+&quot;&quot;&quot;
+import subprocess
+from pathlib import Path
+import pyarrow as pa, pyarrow.csv as pc
+
+N = Path(__file__).resolve().parents[1] / &quot;us_public_data&quot; / &quot;nlsy&quot;
+COLS = {&quot;R0000100&quot;: &quot;id&quot;, &quot;R0006500&quot;: &quot;hgc_mother&quot;, &quot;R0007900&quot;: &quot;hgc_father&quot;, &quot;R0217900&quot;: &quot;faminc79&quot;,
+        &quot;R0215100&quot;: &quot;urban79&quot;, &quot;R0216400&quot;: &quot;region79&quot;, &quot;R7006500&quot;: &quot;faminc00&quot;, &quot;R7007300&quot;: &quot;hgc00&quot;,
+        &quot;R8496100&quot;: &quot;faminc04&quot;, &quot;R8497000&quot;: &quot;hgc04&quot;}
+src = subprocess.Popen([&quot;unzip&quot;, &quot;-p&quot;, str(N / &quot;nlsy79_all_1979-2022.zip&quot;), &quot;nlsy79_all_1979-2022.csv&quot;],
+                       stdout=subprocess.PIPE).stdout
+t = pc.read_csv(src, read_options=pc.ReadOptions(block_size=256 &lt;&lt; 20),
+                convert_options=pc.ConvertOptions(include_columns=list(COLS),
+                                                  column_types={c: pa.int64() for c in COLS}))
+df = t.to_pandas().rename(columns=COLS)
+df.to_parquet(N / &quot;nlsy79_ses_extract.parquet&quot;, index=False)
+print(df.shape)
+</code></pre>
+<h3><code>nlsy79_early_marriage_divorce.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Does the early-marriage divorce penalty vanish for the religious (and for conscientious, stable people)?
+
+Data: NLSY79 (born 1957-64, followed 1979-2022), extract from nlsy79_extract.py.
+First marriage: created variables AGE1M / YRBG1M / MOBG1M (start) and YREN1M / MOEN1M (end; -998 =
+never ended), taking each person's latest non-missing report. How it ended: the first survey after
+the marriage began where MARSTAT-KEY is separated (2), divorced (3) or widowed (6); widowhood is
+treated as censoring, separation or divorce as dissolution.
+Outcome: first marriage dissolved within 10 years (and 20 years), Kaplan-Meier with 1979 sample
+weights; time = months from start to end, censored at the last interview.
+Sample: first marriages beginning 1980 or later, so religiosity and the personality proxies below
+are measured before marriage for nearly everyone; military subsample excluded (dropped after 1984).
+Religiosity: 1979 attendance (ages 14-22): weekly or more / 1-3 times a month / rarely or never.
+Personality: TIPI (2014-16, ages 49-59) conscientiousness = mean(dependable, 8 - disorganized),
+emotional stability = mean(calm, 8 - anxious); measured decades after marriage, so divorce itself may
+lower stability. Pre-marriage proxies: Rosenberg self-esteem (1980) and Rotter locus of control (1979).
+Also a weighted logistic model of 10-year dissolution with age-at-marriage x religiosity interaction,
+controlling for sex, race/ethnicity sample, AFQT and religion raised.
+&quot;&quot;&quot;
+import sys
+from pathlib import Path
+import numpy as np, pandas as pd
+
+P = Path(__file__).resolve().parents[1] / &quot;us_public_data/nlsy/nlsy79_marriage_extract.parquet&quot;
+d = pd.read_parquet(P)
+
+
+def col(tag, yr=None):
+    c = [k for k in d.columns if k.split(&quot;|&quot;)[0] == tag and (yr is None or k.split(&quot;|&quot;)[1] == yr)]
+    return d[c[0]] if len(c) == 1 else c
+
+
+def latest(prefix):
+    cs = sorted([c for c in d.columns if c.split(&quot;|&quot;)[0].startswith(prefix) and c.split(&quot;|&quot;)[1].isdigit()],
+                key=lambda c: int(c.split(&quot;|&quot;)[1]))
+    m = d[cs].where(d[cs] &gt; -900 if prefix != &quot;YREN1M&quot; and prefix != &quot;MOEN1M&quot; else d[cs] &gt;= -998)
+    m = d[cs].where(d[cs] &gt;= -998)
+    return m.ffill(axis=1).iloc[:, -1], cs
+
+
+x = pd.DataFrame({&quot;id&quot;: col(&quot;CASEID&quot;), &quot;sex&quot;: col(&quot;SAMPLE_SEX&quot;), &quot;sid&quot;: col(&quot;SAMPLE_ID&quot;),
+                  &quot;race&quot;: col(&quot;SAMPLE_RACE&quot;), &quot;w&quot;: col(&quot;SAMPWEIGHT&quot;, &quot;1979&quot;),
+                  &quot;byr&quot;: col(&quot;Q1-3_A~Y&quot;, &quot;1979&quot;), &quot;relraised&quot;: col(&quot;R_REL-1&quot;, &quot;1979&quot;),
+                  &quot;attend&quot;: col(&quot;R_REL-3&quot;, &quot;1979&quot;), &quot;rotter&quot;: col(&quot;ROTTER_SCORE&quot;, &quot;1979&quot;),
+                  &quot;rosen&quot;: col(&quot;ROSENBERG_IRT_SCORE&quot;, &quot;1980&quot;), &quot;afqt&quot;: col(&quot;AFQT-3&quot;, &quot;1981&quot;)})
+age1, _ = latest(&quot;AGE1M&quot;); yb, _ = latest(&quot;YRBG1M&quot;); mb, _ = latest(&quot;MOBG1M&quot;)
+ye, _ = latest(&quot;YREN1M&quot;); me, _ = latest(&quot;MOEN1M&quot;)
+x[&quot;age1&quot;], x[&quot;yb&quot;], x[&quot;mb&quot;], x[&quot;ye&quot;], x[&quot;me&quot;] = age1, yb, mb, ye, me
+# marital status by survey year
+ks = sorted([c for c in d.columns if c.startswith(&quot;MARSTAT-KEY|&quot;)], key=lambda c: int(c.split(&quot;|&quot;)[1]))
+yrs = np.array([int(c.split(&quot;|&quot;)[1]) for c in ks])
+st = d[ks].where(d[ks] &gt;= 0).values
+x[&quot;last_year&quot;] = [yrs[np.where(~np.isnan(r))[0][-1]] if (~np.isnan(r)).any() else np.nan for r in st]
+
+
+def end_type(i):
+    if x.ye.iat[i] == -998 or pd.isna(x.ye.iat[i]) or x.ye.iat[i] &lt; 0:
+        return &quot;none&quot;
+    r = st[i]
+    for y, s in zip(yrs, r):
+        if y &gt;= x.yb.iat[i] and not np.isnan(s) and s in (2, 3, 6):
+            return &quot;widowed&quot; if s == 6 else &quot;dissolved&quot;
+    return &quot;dissolved&quot;
+
+
+x = x[(x.age1 &gt; 0) &amp; (x.yb &gt;= 1980) &amp; (x.sid &lt; 15) &amp; (x.w &gt; 0)].copy()
+x[&quot;end&quot;] = [end_type(i) for i in range(len(x))]
+x[&quot;start_m&quot;] = x.yb * 12 + x.mb.clip(lower=1) - 1
+x[&quot;end_m&quot;] = np.where(x.end != &quot;none&quot;, x.ye * 12 + x.me.clip(lower=1) - 1, (x.last_year + 0.5) * 12)
+x[&quot;t&quot;] = (x.end_m - x.start_m).clip(lower=0) / 12
+x[&quot;event&quot;] = (x.end == &quot;dissolved&quot;).astype(int)
+x[&quot;agebin&quot;] = pd.cut(x.age1, [0, 19, 22, 25, 29, 99], labels=[&quot;≤19&quot;, &quot;20–22&quot;, &quot;23–25&quot;, &quot;26–29&quot;, &quot;30+&quot;])
+x[&quot;relig&quot;] = pd.cut(x.attend, [0, 2, 4, 6], labels=[&quot;rarely/never&quot;, &quot;1–3×/month&quot;, &quot;weekly+&quot;])
+tw = d.loc[x.index]
+
+
+def tipi(k):
+    a = [c for c in d.columns if c == f&quot;TIPI10~0000{k:02d}|2014&quot;]
+    b = [c for c in d.columns if c == f&quot;TIPI10~0000{k:02d}|2016&quot;]
+    v = tw[a[0]].where(tw[a[0]] &gt; 0)
+    return v.fillna(tw[b[0]].where(tw[b[0]] &gt; 0)) if b else v
+
+
+x[&quot;consc&quot;] = (tipi(3) + 8 - tipi(8)) / 2
+x[&quot;stable&quot;] = (tipi(9) + 8 - tipi(4)) / 2
+
+
+def km(q, horizon):
+    &quot;&quot;&quot;Weighted Kaplan-Meier probability of dissolution by `horizon` years.&quot;&quot;&quot;
+    t, e, w = q.t.values, q.event.values, q.w.values
+    s = 1.0
+    for u in np.sort(np.unique(t[(e == 1) &amp; (t &lt;= horizon)])):
+        at_risk = w[t &gt;= u].sum(); ev = w[(t == u) &amp; (e == 1)].sum()
+        s *= 1 - ev / at_risk
+    return 100 * (1 - s)
+
+
+def boot(q, horizon, B=200, rng=np.random.default_rng(0)):
+    vals = [km(q.iloc[rng.integers(0, len(q), len(q))], horizon) for _ in range(B)]
+    return np.percentile(vals, [2.5, 97.5])
+
+
+def grid(q, by, horizon=10, ci=True):
+    rows = []
+    for k, g in q.groupby(by, observed=True):
+        r = dict(zip(by, k if isinstance(k, tuple) else (k,)), n=len(g), pct=round(km(g, horizon), 1))
+        if ci:
+            lo, hi = boot(g, horizon); r[&quot;lo&quot;], r[&quot;hi&quot;] = round(lo, 1), round(hi, 1)
+        rows.append(r)
+    return pd.DataFrame(rows)
+
+
+pd.set_option(&quot;display.width&quot;, 220)
+print(len(x), &quot;first marriages from 1980;&quot;, x.event.sum(), &quot;dissolved;&quot;, (x.end == &quot;widowed&quot;).sum(), &quot;widowed&quot;)
+print(&quot;\n== 10-yr dissolution % by age at marriage&quot;); print(grid(x, [&quot;agebin&quot;]).to_string(index=False))
+r10 = grid(x[x.relig.notna()], [&quot;relig&quot;, &quot;agebin&quot;])
+print(&quot;\n== 10-yr dissolution % by 1979 attendance x age at marriage&quot;); print(r10.to_string(index=False))
+print(&quot;\n== 20-yr&quot;); print(grid(x[x.relig.notna()], [&quot;relig&quot;, &quot;agebin&quot;], 20, ci=False).pivot(index=&quot;agebin&quot;, columns=&quot;relig&quot;, values=&quot;pct&quot;))
+r10.to_csv(Path(__file__).parent / &quot;nlsy79_dissolution_by_relig_age.csv&quot;, index=False)
+
+# personality terciles (TIPI) and pre-marriage proxies
+for v in [&quot;consc&quot;, &quot;stable&quot;, &quot;rosen&quot;, &quot;rotter&quot;]:
+    q = x[x[v].notna()].copy()
+    if v == &quot;rotter&quot;:  # higher Rotter = more external control; flip so &quot;high&quot; = internal
+        q[v] = -q[v]
+    q[&quot;terc&quot;] = pd.qcut(q[v].rank(method=&quot;first&quot;), 3, labels=[&quot;low&quot;, &quot;mid&quot;, &quot;high&quot;])
+    print(f&quot;\n== 10-yr dissolution % by {v} tercile x age at marriage&quot;)
+    print(grid(q, [&quot;terc&quot;, &quot;agebin&quot;], ci=False).pivot(index=&quot;agebin&quot;, columns=&quot;terc&quot;, values=&quot;pct&quot;))
+good = x[x.consc.notna() &amp; x.stable.notna()].copy()
+good[&quot;both_high&quot;] = (good.consc &gt;= good.consc.quantile(0.5)) &amp; (good.stable &gt;= good.stable.quantile(0.5))
+print(&quot;\n== conscientious AND stable (both above median, TIPI) x age at marriage&quot;)
+print(grid(good, [&quot;both_high&quot;, &quot;agebin&quot;]).to_string(index=False))
+print(&quot;\n== weekly attenders who are also C and ES above median&quot;)
+print(grid(good[good.relig == &quot;weekly+&quot;], [&quot;both_high&quot;, &quot;agebin&quot;], ci=False).to_string(index=False))
+
+# logistic model, 10-year dissolution among marriages observable 10 years (or dissolved by then)
+import statsmodels.api as sm
+m = x[x.relig.notna() &amp; x.afqt.ge(0) &amp; ((x.t &gt;= 10) | (x.event == 1))].copy()
+m[&quot;y&quot;] = ((m.event == 1) &amp; (m.t &lt;= 10)).astype(int)
+m[&quot;early&quot;] = (m.age1 &lt;= 22).astype(int)
+m[&quot;teen&quot;] = (m.age1 &lt;= 19).astype(int)
+m[&quot;weekly&quot;] = (m.relig == &quot;weekly+&quot;).astype(int)
+m[&quot;female&quot;] = (m.sex == 2).astype(int)
+X = pd.get_dummies(m[[&quot;early&quot;, &quot;teen&quot;, &quot;weekly&quot;, &quot;female&quot;]].assign(
+    early_x_weekly=m.early * m.weekly, teen_x_weekly=m.teen * m.weekly, afqt=m.afqt / 1e5,
+    race=m.race.astype(str)), columns=[&quot;race&quot;], drop_first=True).astype(float)
+fit = sm.GLM(m.y, sm.add_constant(X), family=sm.families.Binomial(), freq_weights=m.w / m.w.mean()).fit(cov_type=&quot;HC1&quot;)
+print(&quot;\n== logit 10-yr dissolution (n=%d)&quot; % len(m)); print(fit.summary2().tables[1].round(3))
+
+# finer age curve by religiosity (10- and 20-year dissolution, bootstrap 95% CIs)
+FINE = [0, 19, 21, 23, 25, 27, 29, 32, 99]
+FLAB = [&quot;≤19&quot;, &quot;20–21&quot;, &quot;22–23&quot;, &quot;24–25&quot;, &quot;26–27&quot;, &quot;28–29&quot;, &quot;30–32&quot;, &quot;33+&quot;]
+x[&quot;fine&quot;] = pd.cut(x.age1, FINE, labels=FLAB)
+x[&quot;relig2&quot;] = np.where(x.relig == &quot;weekly+&quot;, &quot;weekly+&quot;, np.where(x.relig.notna(), &quot;less than weekly&quot;, None))
+fine = []
+for h in (10, 20):
+    g = grid(x[x.relig2.notna()], [&quot;relig2&quot;, &quot;fine&quot;], h).assign(horizon=h)
+    fine.append(g)
+    print(f&quot;\n== {h}-yr dissolution % by finer age at marriage, weekly+ vs less&quot;)
+    print(g.to_string(index=False))
+pd.concat(fine).to_csv(Path(__file__).parent / &quot;nlsy79_dissolution_fine_age.csv&quot;, index=False)
+</code></pre>
+<h3><code>nlsy79_weekly_profile.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Who were the weekly churchgoers of 1979? Selection profile in NLSY79.
+
+Weekly+ = 1979 attendance (R_REL-3) once a week or more, at ages 14-22. Compared with everyone
+else (weighted by the 1979 sample weight; military subsample excluded) on: family background
+(mother's and father's highest grade, 1979 family income), cognitive and attitude scores measured
+before most marriages (AFQT 1981, Rosenberg self-esteem 1980, Rotter locus of control 1979, flipped so
+higher = more internal), TIPI Big Five (2014-16, ages 49-59; each trait = mean of its two items, one
+reversed), and adult outcomes (highest grade 2004, family income 2004, ever married by 2022).
+Standardized difference = (weekly mean - others mean) / pooled SD.
+&quot;&quot;&quot;
+from pathlib import Path
+import numpy as np, pandas as pd
+
+N = Path(__file__).resolve().parents[1] / &quot;us_public_data/nlsy&quot;
+d = pd.read_parquet(N / &quot;nlsy79_marriage_extract.parquet&quot;)
+s = pd.read_parquet(N / &quot;nlsy79_ses_extract.parquet&quot;)
+c = lambda t: d[[k for k in d.columns if k == t][0]]
+x = pd.DataFrame({&quot;id&quot;: c(&quot;CASEID|1979&quot;), &quot;sid&quot;: c(&quot;SAMPLE_ID|1979&quot;), &quot;race&quot;: c(&quot;SAMPLE_RACE|78SCRN&quot;),
+                  &quot;w&quot;: c(&quot;SAMPWEIGHT|1979&quot;), &quot;attend&quot;: c(&quot;R_REL-3|1979&quot;), &quot;afqt&quot;: c(&quot;AFQT-3|1981&quot;),
+                  &quot;rosen&quot;: c(&quot;ROSENBERG_IRT_SCORE|1980&quot;), &quot;rotter&quot;: -c(&quot;ROTTER_SCORE|1979&quot;)})
+
+
+def tipi(k):
+    a = d[f&quot;TIPI10~0000{k:02d}|2014&quot;].where(lambda v: v &gt; 0)
+    return a.fillna(d[f&quot;TIPI10~0000{k:02d}|2016&quot;].where(lambda v: v &gt; 0))
+
+
+x[&quot;Extraversion&quot;] = (tipi(1) + 8 - tipi(6)) / 2
+x[&quot;Agreeableness&quot;] = (tipi(7) + 8 - tipi(2)) / 2
+x[&quot;Conscientiousness&quot;] = (tipi(3) + 8 - tipi(8)) / 2
+x[&quot;Emotional stability&quot;] = (tipi(9) + 8 - tipi(4)) / 2
+x[&quot;Openness&quot;] = (tipi(5) + 8 - tipi(10)) / 2
+ages = [k for k in d.columns if k.startswith(&quot;AGE1M&quot;) and k.split(&quot;|&quot;)[1].isdigit()]
+x[&quot;ever_married&quot;] = (d[ages].max(axis=1) &gt; 0).astype(float)
+x[&quot;age1&quot;] = d[sorted(ages, key=lambda k: int(k.split(&quot;|&quot;)[1]))].where(lambda v: v &gt; 0).ffill(axis=1).iloc[:, -1]
+x = x.merge(s, on=&quot;id&quot;)
+for v in [&quot;hgc_mother&quot;, &quot;hgc_father&quot;, &quot;faminc79&quot;, &quot;faminc04&quot;, &quot;hgc04&quot;, &quot;afqt&quot;, &quot;rosen&quot;]:
+    x[v] = x[v].where(x[v] &gt;= 0)
+x.loc[x.rotter &gt; 0, &quot;rotter&quot;] = np.nan
+x[&quot;hgc_parents&quot;] = x[[&quot;hgc_mother&quot;, &quot;hgc_father&quot;]].mean(axis=1)
+x = x[(x.sid &lt; 15) &amp; (x.w &gt; 0) &amp; x.attend.gt(0)]
+x[&quot;weekly&quot;] = x.attend &gt;= 5
+print(&quot;weekly+ share in 1979 (ages 14-22):&quot;, round(100 * np.average(x.weekly, weights=x.w), 1))
+LAB = {&quot;hgc_parents&quot;: &quot;Parents' schooling (1979)&quot;, &quot;faminc79&quot;: &quot;Family income (1979)&quot;,
+       &quot;afqt&quot;: &quot;AFQT (1981)&quot;, &quot;rosen&quot;: &quot;Self-esteem (1980)&quot;, &quot;rotter&quot;: &quot;Internal locus of control (1979)&quot;,
+       &quot;Conscientiousness&quot;: &quot;Conscientiousness&quot;, &quot;Emotional stability&quot;: &quot;Emotional stability&quot;,
+       &quot;Agreeableness&quot;: &quot;Agreeableness&quot;, &quot;Extraversion&quot;: &quot;Extraversion&quot;, &quot;Openness&quot;: &quot;Openness&quot;,
+       &quot;hgc04&quot;: &quot;Own schooling (2004)&quot;, &quot;faminc04&quot;: &quot;Family income (2004)&quot;, &quot;ever_married&quot;: &quot;Ever married (by 2022)&quot;}
+
+
+def profile(x, tag):
+  rows = []
+  for v, lab in LAB.items():
+    q = x[x[v].notna()]
+    a, b = q[q.weekly], q[~q.weekly]
+    ma, mb = np.average(a[v], weights=a.w), np.average(b[v], weights=b.w)
+    sd = np.sqrt((np.average((a[v] - ma) ** 2, weights=a.w) + np.average((b[v] - mb) ** 2, weights=b.w)) / 2)
+    # bootstrap CI on the standardized difference
+    rng = np.random.default_rng(0); bs = []
+    for _ in range(200):
+        qa, qb = a.sample(len(a), replace=True, random_state=rng.integers(1e9)), b.sample(len(b), replace=True, random_state=rng.integers(1e9))
+        bs.append((np.average(qa[v], weights=qa.w) - np.average(qb[v], weights=qb.w)) / sd)
+    lo, hi = np.percentile(bs, [2.5, 97.5])
+    rows.append(dict(var=v, label=lab, weekly=round(ma, 2), others=round(mb, 2), std_diff=round((ma - mb) / sd, 3),
+                     lo=round(lo, 3), hi=round(hi, 3), n_weekly=len(a), n_others=len(b)))
+  out = pd.DataFrame(rows).assign(sample=tag)
+  pd.set_option(&quot;display.width&quot;, 200); print(f&quot;\n== {tag}&quot;); print(out.drop(columns=&quot;sample&quot;).to_string(index=False))
+  return out
+
+
+early = x[x.age1.between(20, 23)]
+print(&quot;share of cohort that was weekly+ in 1979 AND first married at 20-23:&quot;,
+      round(100 * x.w[x.weekly &amp; x.age1.between(20, 23)].sum() / x.w.sum(), 1))
+res = pd.concat([profile(x, &quot;all&quot;), profile(early, &quot;married at 20-23&quot;)])
+res.to_csv(Path(__file__).parent / &quot;nlsy79_weekly_profile.csv&quot;, index=False)
+</code></pre>
+<h3><code>gss_weekly_attender_profile.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;How common are weekly churchgoers, and how do they differ on SES? (GSS 1972-2024)
+
+ATTEND 7 (every week) or 8 (more than once a week) = weekly+. Profile sample: survey years 2010-2024,
+ages 30-59. Compared on years of schooling (EDUC), BA or higher (DEGREE &gt;= 3), family income
+(REALINC, constant 1986 dollars, converted to 2024 dollars x 2.87), respondent income (CONRINC, same
+conversion), occupational prestige (PRESTG10) and socioeconomic index (SEI10), and ever divorced
+among the ever-married (DIVORCE, asked of the currently married, plus MARITAL = divorced).
+Standardized difference = (weekly mean - others mean) / pooled SD. Weights WTSSPS (else WTSSALL).
+&quot;&quot;&quot;
+from pathlib import Path
+import numpy as np, pandas as pd
+
+g = pd.read_stata(Path(__file__).resolve().parents[1] / &quot;us_public_data/gss7224_r2.dta&quot;,
+                  columns=[&quot;year&quot;, &quot;attend&quot;, &quot;age&quot;, &quot;educ&quot;, &quot;degree&quot;, &quot;realinc&quot;, &quot;conrinc&quot;, &quot;prestg10&quot;,
+                           &quot;sei10&quot;, &quot;marital&quot;, &quot;divorce&quot;, &quot;wtssps&quot;, &quot;wtssall&quot;], convert_categoricals=False)
+g[&quot;w&quot;] = g.wtssps.fillna(g.wtssall)
+g = g[(g.w &gt; 0) &amp; g.attend.notna()]
+g[&quot;weekly&quot;] = g.attend &gt;= 7
+g[&quot;dec&quot;] = g.year // 10 * 10
+print(&quot;== share weekly+ by decade (all adults)&quot;)
+print((100 * g.groupby(&quot;dec&quot;).apply(lambda q: np.average(q.weekly, weights=q.w))).round(1).to_string())
+r = g[(g.year &gt;= 2010) &amp; g.age.between(30, 59)].copy()
+print(&quot;2010-24 ages 30-59 weekly+ share:&quot;, round(100 * np.average(r.weekly, weights=r.w), 1))
+r[&quot;ba&quot;] = (r.degree &gt;= 3).astype(float)
+r[&quot;faminc&quot;] = r.realinc * 2.87; r[&quot;ownInc&quot;] = r.conrinc * 2.87
+em = r.marital.isin([1, 2, 3, 4])
+r[&quot;everdiv&quot;] = np.where(r.marital == 3, 1.0, np.where((r.marital == 1) &amp; r.divorce.notna(), (r.divorce == 1).astype(float), np.nan))
+rows = []
+for v in [&quot;educ&quot;, &quot;ba&quot;, &quot;faminc&quot;, &quot;ownInc&quot;, &quot;prestg10&quot;, &quot;sei10&quot;, &quot;everdiv&quot;]:
+    q = r[r[v].notna()]
+    a, b = q[q.weekly], q[~q.weekly]
+    ma, mb = np.average(a[v], weights=a.w), np.average(b[v], weights=b.w)
+    sd = np.sqrt((np.average((a[v] - ma) ** 2, weights=a.w) + np.average((b[v] - mb) ** 2, weights=b.w)) / 2)
+    rows.append(dict(var=v, weekly=round(ma, 2), others=round(mb, 2), std_diff=round((ma - mb) / sd, 2),
+                     n_weekly=len(a), n_others=len(b)))
+out = pd.DataFrame(rows); print(out.to_string(index=False))
+out.to_csv(Path(__file__).parent / &quot;gss_weekly_profile.csv&quot;, index=False)
+</code></pre>
+<h3><code>early_marriage_religion_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Religious early marriers: divorce risk by age at first marriage, and how selected they are.
+
+Method
+------
+Data: NLSY79 (born 1957-64, interviewed 1979-2022). Built by nlsy79_extract.py and
+nlsy79_extract_ses.py; numbers from nlsy79_early_marriage_divorce.py and nlsy79_weekly_profile.py.
+First marriages that began in 1980 or later (4,471), so religious attendance, measured in 1979 at
+ages 14-22, comes before the marriage. Weekly churchgoers = attended religious services once a week or
+more in 1979 (R_REL-3 5-6). Start and end of the first marriage from the created variables
+AGE1M / YRBG1M / MOBG1M / YREN1M / MOEN1M (latest report); how it ended from the first later survey
+showing separated, divorced or widowed (MARSTAT-KEY). Dissolution = separation or divorce; widowhood
+and the last interview are censoring.
+A, B. Weighted Kaplan-Meier share of first marriages dissolved within 10 and 20 years, by age at
+first marriage, with bootstrap 95% intervals (200 resamples). 1979 sample weights; military
+subsample excluded.
+C. Among people who first married at 20-23: standardized difference between weekly churchgoers and
+everyone else ((mean_weekly - mean_others) / pooled SD), bootstrap 95% intervals. Family background
+and test scores measured 1979-81 (before marriage); TIPI Big Five measured 2014-16 (ages 49-59),
+each trait the mean of its two items with one reversed; schooling and family income in 2004.
+Population sizes: weekly share of 1979 NLSY79 youth from the same data; weekly share of adults today
+from the GSS (ATTEND 7-8, ages 30-59, 2010-2024; gss_weekly_attender_profile.py).
+&quot;&quot;&quot;
+import subprocess, sys
+from pathlib import Path
+import numpy as np, pandas as pd
+import matplotlib.pyplot as plt
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+SUBDIR = &quot;Divorce&quot;
+
+
+def main():
+    fine = pd.read_csv(HERE / &quot;nlsy79_dissolution_fine_age.csv&quot;)
+    prof = pd.read_csv(HERE / &quot;nlsy79_weekly_profile.csv&quot;)
+    gss = pd.read_csv(HERE / &quot;gss_weekly_profile.csv&quot;)
+    pal = pb.apply()
+    INK, INK2, MUTED, GRID = pal[&quot;INK&quot;], pal[&quot;INK2&quot;], pal[&quot;MUTED&quot;], pal[&quot;GRID&quot;]
+    fig, axes = plt.subplots(1, 3, figsize=(15.5, 6.9), gridspec_kw=dict(width_ratios=[1, 1, 1.05]))
+    fig.subplots_adjust(left=0.045, right=0.975, top=0.73, bottom=0.2, wspace=0.33)
+    labs = [&quot;≤19&quot;, &quot;20–21&quot;, &quot;22–23&quot;, &quot;24–25&quot;, &quot;26–27&quot;, &quot;28–29&quot;, &quot;30–32&quot;, &quot;33+&quot;]
+    col = {&quot;weekly+&quot;: pb.RED, &quot;less than weekly&quot;: pb.NAVY}
+    name = {&quot;weekly+&quot;: &quot;Weekly churchgoers&quot;, &quot;less than weekly&quot;: &quot;Everyone else&quot;}
+    for ax, h, ttl, ylim in [(axes[0], 10, &quot;A   Dissolved within 10 years (%)&quot;, (0, 55)),
+                             (axes[1], 20, &quot;B   Dissolved within 20 years (%)&quot;, (0, 75))]:
+        ax.axvspan(1.5, 3.5, color=&quot;#f0efec&quot;, lw=0, zorder=0)
+        for g in [&quot;less than weekly&quot;, &quot;weekly+&quot;]:
+            d = fine[(fine.horizon == h) &amp; (fine.relig2 == g)].set_index(&quot;fine&quot;).loc[labs]
+            xs = np.arange(len(labs)) + (0.06 if g == &quot;weekly+&quot; else -0.06)
+            ax.fill_between(xs, d.lo, d.hi, color=col[g], alpha=0.12, lw=0)
+            ax.plot(xs, d.pct, color=col[g], lw=2.4, marker=&quot;o&quot;, ms=4.5)
+        ax.set_xticks(range(len(labs))); ax.set_xticklabels(labs, fontsize=9.3)
+        ax.set_xlabel(&quot;Age at first marriage&quot;, fontsize=9.5, color=INK2)
+        ax.set_ylim(*ylim); ax.set_xlim(-0.4, 7.4)
+        ax.set_title(ttl, loc=&quot;left&quot;, fontsize=11.5, fontweight=&quot;bold&quot;, color=INK, pad=10)
+        ax.text(2.5, ylim[1] * 0.97, &quot;Ages 22–25&quot;, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=8.6, color=MUTED)
+    # direct labels on A
+    a = fine[fine.horizon == 10]
+    w20 = a[(a.relig2 == &quot;weekly+&quot;) &amp; (a.fine == &quot;20–21&quot;)].pct.iat[0]
+    o20 = a[(a.relig2 == &quot;less than weekly&quot;) &amp; (a.fine == &quot;20–21&quot;)].pct.iat[0]
+    axes[0].text(1.25, o20 + 3.5, name[&quot;less than weekly&quot;], fontsize=10, fontweight=&quot;bold&quot;, color=INK, ha=&quot;left&quot;)
+    axes[0].text(0.9, w20 - 6.5, name[&quot;weekly+&quot;], fontsize=10, fontweight=&quot;bold&quot;, color=INK, ha=&quot;left&quot;)
+
+    # C: selection among people married at 20-23
+    ax = axes[2]
+    p = prof[prof[&quot;sample&quot;] == &quot;married at 20-23&quot;].dropna(subset=[&quot;std_diff&quot;])
+    order = [&quot;Parents' schooling (1979)&quot;, &quot;Family income (1979)&quot;, &quot;AFQT (1981)&quot;, &quot;Self-esteem (1980)&quot;,
+             &quot;Internal locus of control (1979)&quot;, &quot;Conscientiousness&quot;, &quot;Emotional stability&quot;, &quot;Agreeableness&quot;,
+             &quot;Extraversion&quot;, &quot;Openness&quot;, &quot;Own schooling (2004)&quot;, &quot;Family income (2004)&quot;]
+    p = p.set_index(&quot;label&quot;).loc[order]
+    ys = np.arange(len(order))[::-1]
+    ax.axvspan(-0.2, 0.2, color=&quot;#f0efec&quot;, lw=0, zorder=0)
+    ax.axvline(0, color=INK2, lw=1)
+    ax.hlines(ys, p.lo, p.hi, color=pb.RED, lw=1.6, alpha=0.6)
+    ax.scatter(p.std_diff, ys, color=pb.RED, s=34, zorder=3)
+    ax.set_yticks(ys); ax.set_yticklabels([o.replace(&quot; (&quot;, &quot;\n(&quot;) if len(o) &gt; 24 else o for o in order], fontsize=8.8)
+    ax.set_xlim(-0.5, 0.75); ax.yaxis.grid(False); ax.xaxis.grid(True, color=GRID, lw=0.8)
+    for yv, txt in [(ys[0] + 0.6, &quot;Before marriage&quot;), (ys[5] + 0.6, &quot;Big Five, ages 49–59&quot;), (ys[10] + 0.6, &quot;Adult outcomes&quot;)]:
+        ax.text(0.74, yv, txt, fontsize=8.4, color=MUTED, ha=&quot;right&quot;, va=&quot;center&quot;, style=&quot;italic&quot;)
+    for yv in (ys[4] - 0.5, ys[9] - 0.5):
+        ax.axhline(yv, color=GRID, lw=0.8)
+    ax.text(0, -1.25, &quot;Small (under 0.2 SD)&quot;, fontsize=8.4, color=MUTED, ha=&quot;center&quot;)
+    ax.set_xlabel(&quot;Weekly churchgoers vs others (standard deviations)&quot;, fontsize=9.5, color=INK2)
+    ax.set_ylim(-1.6, len(order) - 0.4)
+    ax.set_title(&quot;C   How different are religious early marriers?&quot;, loc=&quot;left&quot;, fontsize=11.5,
+                 fontweight=&quot;bold&quot;, color=INK, pad=10)
+
+    allp = prof[prof[&quot;sample&quot;] == &quot;all&quot;].set_index(&quot;var&quot;)
+    fig.text(0.03, 0.93, &quot;Weekly churchgoers who marry in their early 20s divorce about as often as later marriers&quot;,
+             fontsize=17.5, fontweight=&quot;bold&quot;, color=INK)
+    fig.text(0.03, 0.895,
+             &quot;Among Americans born 1957–64, divorce risk for weekly churchgoers bottoms out by 22–23 and stays flat; for everyone &quot;
+             &quot;else it takes until 24–25. Teen marriages stay\nrisky for both. Religious early marriers are only mildly selected: &quot;
+             &quot;a little smarter, more schooled and more agreeable, about as conscientious. &quot;
+             &quot;About 1 in 5 adults attends weekly today.&quot;,
+             fontsize=11, color=INK2, va=&quot;top&quot;)
+    foot = (&quot;Source: NLSY79, 4,471 first marriages begun 1980 or later; church attendance measured in 1979 at ages 14–22, &quot;
+            &quot;before the marriage (weekly or more: 32% of the cohort then; 10% were\nweekly churchgoers who first married at &quot;
+            &quot;20–23). Dissolution = separation or divorce; widowhood censored. Weighted Kaplan–Meier, bootstrap 95% bands. &quot;
+            &quot;C: people first married at 20–23;\nBig Five from the TIPI, measured decades after marriage. Today's weekly share &quot;
+            &quot;(about 20% of adults 30–59, 18% in the 2020s) from the General Social Survey. Descriptive, not causal.&quot;)
+    fig.text(0.03, 0.035, foot, fontsize=7.8, color=MUTED, linespacing=1.55)
+
+    out = NOTES / &quot;Unwatermarked graphs&quot; / SUBDIR / &quot;early_marriage_religion_divorce.png&quot;
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=200, facecolor=pal[&quot;SURFACE&quot;])
+    plt.close(fig)
+    wm = NOTES / SUBDIR / (out.stem + &quot;_wm.png&quot;)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(out), str(wm)],
+                   check=True)
+    print(out, wm, sep=&quot;\n&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>
