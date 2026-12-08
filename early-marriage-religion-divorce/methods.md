@@ -631,7 +631,7 @@ def main():
     w20 = a[(a.relig2 == "weekly+") & (a.fine == "20–21")].pct.iat[0]
     o20 = a[(a.relig2 == "less than weekly") & (a.fine == "20–21")].pct.iat[0]
     axes[0].text(1.25, o20 + 3.5, name["less than weekly"], fontsize=10, fontweight="bold", color=INK, ha="left")
-    axes[0].text(0.9, w20 - 6.5, name["weekly+"], fontsize=10, fontweight="bold", color=INK, ha="left")
+    axes[0].text(0.15, 12.5, name["weekly+"], fontsize=10, fontweight="bold", color=INK, ha="left")
 
     # C: selection among people married at 20-23
     ax = axes[2]
@@ -647,18 +647,18 @@ def main():
     ax.scatter(p.std_diff, ys, color=pb.RED, s=34, zorder=3)
     ax.set_yticks(ys); ax.set_yticklabels([o.replace(" (", "\n(") if len(o) > 24 else o for o in order], fontsize=8.8)
     ax.set_xlim(-0.5, 0.75); ax.yaxis.grid(False); ax.xaxis.grid(True, color=GRID, lw=0.8)
-    for yv, txt in [(ys[0] + 0.6, "Before marriage"), (ys[5] + 0.6, "Big Five, ages 49–59"), (ys[10] + 0.6, "Adult outcomes")]:
+    for yv, txt in [(ys[0] + 0.55, "Before marriage"), (ys[5] + 0.3, "Big Five, ages 49–59"), (ys[10] + 0.3, "Adult outcomes")]:
         ax.text(0.74, yv, txt, fontsize=8.4, color=MUTED, ha="right", va="center", style="italic")
     for yv in (ys[4] - 0.5, ys[9] - 0.5):
         ax.axhline(yv, color=GRID, lw=0.8)
-    ax.text(0, -1.25, "Small (under 0.2 SD)", fontsize=8.4, color=MUTED, ha="center")
+    ax.text(0.22, -1.0, "← shaded: small (under 0.2 SD)", fontsize=8.4, color=MUTED, ha="left", va="center")
     ax.set_xlabel("Weekly churchgoers vs others (standard deviations)", fontsize=9.5, color=INK2)
     ax.set_ylim(-1.6, len(order) - 0.4)
     ax.set_title("C   How different are religious early marriers?", loc="left", fontsize=11.5,
                  fontweight="bold", color=INK, pad=10)
 
     allp = prof[prof["sample"] == "all"].set_index("var")
-    fig.text(0.03, 0.93, "Weekly churchgoers who marry in their early 20s divorce about as often as later marriers",
+    fig.text(0.03, 0.93, "Weekly churchgoers who marry at 22–23 divorce about as often as those who wait",
              fontsize=17.5, fontweight="bold", color=INK)
     fig.text(0.03, 0.895,
              "Among Americans born 1957–64, divorce risk for weekly churchgoers bottoms out by 22–23 and stays flat; for everyone "

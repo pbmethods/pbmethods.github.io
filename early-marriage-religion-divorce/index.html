@@ -1238,7 +1238,7 @@ def main():
     w20 = a[(a.relig2 == &quot;weekly+&quot;) &amp; (a.fine == &quot;20–21&quot;)].pct.iat[0]
     o20 = a[(a.relig2 == &quot;less than weekly&quot;) &amp; (a.fine == &quot;20–21&quot;)].pct.iat[0]
     axes[0].text(1.25, o20 + 3.5, name[&quot;less than weekly&quot;], fontsize=10, fontweight=&quot;bold&quot;, color=INK, ha=&quot;left&quot;)
-    axes[0].text(0.9, w20 - 6.5, name[&quot;weekly+&quot;], fontsize=10, fontweight=&quot;bold&quot;, color=INK, ha=&quot;left&quot;)
+    axes[0].text(0.15, 12.5, name[&quot;weekly+&quot;], fontsize=10, fontweight=&quot;bold&quot;, color=INK, ha=&quot;left&quot;)
 
     # C: selection among people married at 20-23
     ax = axes[2]
@@ -1254,18 +1254,18 @@ def main():
     ax.scatter(p.std_diff, ys, color=pb.RED, s=34, zorder=3)
     ax.set_yticks(ys); ax.set_yticklabels([o.replace(&quot; (&quot;, &quot;\n(&quot;) if len(o) &gt; 24 else o for o in order], fontsize=8.8)
     ax.set_xlim(-0.5, 0.75); ax.yaxis.grid(False); ax.xaxis.grid(True, color=GRID, lw=0.8)
-    for yv, txt in [(ys[0] + 0.6, &quot;Before marriage&quot;), (ys[5] + 0.6, &quot;Big Five, ages 49–59&quot;), (ys[10] + 0.6, &quot;Adult outcomes&quot;)]:
+    for yv, txt in [(ys[0] + 0.55, &quot;Before marriage&quot;), (ys[5] + 0.3, &quot;Big Five, ages 49–59&quot;), (ys[10] + 0.3, &quot;Adult outcomes&quot;)]:
         ax.text(0.74, yv, txt, fontsize=8.4, color=MUTED, ha=&quot;right&quot;, va=&quot;center&quot;, style=&quot;italic&quot;)
     for yv in (ys[4] - 0.5, ys[9] - 0.5):
         ax.axhline(yv, color=GRID, lw=0.8)
-    ax.text(0, -1.25, &quot;Small (under 0.2 SD)&quot;, fontsize=8.4, color=MUTED, ha=&quot;center&quot;)
+    ax.text(0.22, -1.0, &quot;← shaded: small (under 0.2 SD)&quot;, fontsize=8.4, color=MUTED, ha=&quot;left&quot;, va=&quot;center&quot;)
     ax.set_xlabel(&quot;Weekly churchgoers vs others (standard deviations)&quot;, fontsize=9.5, color=INK2)
     ax.set_ylim(-1.6, len(order) - 0.4)
     ax.set_title(&quot;C   How different are religious early marriers?&quot;, loc=&quot;left&quot;, fontsize=11.5,
                  fontweight=&quot;bold&quot;, color=INK, pad=10)
 
     allp = prof[prof[&quot;sample&quot;] == &quot;all&quot;].set_index(&quot;var&quot;)
-    fig.text(0.03, 0.93, &quot;Weekly churchgoers who marry in their early 20s divorce about as often as later marriers&quot;,
+    fig.text(0.03, 0.93, &quot;Weekly churchgoers who marry at 22–23 divorce about as often as those who wait&quot;,
              fontsize=17.5, fontweight=&quot;bold&quot;, color=INK)
     fig.text(0.03, 0.895,
              &quot;Among Americans born 1957–64, divorce risk for weekly churchgoers bottoms out by 22–23 and stays flat; for everyone &quot;
