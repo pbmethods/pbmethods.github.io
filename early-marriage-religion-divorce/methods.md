@@ -791,21 +791,22 @@ def main():
     pal = pb.apply()
     INK, INK2, MUTED, GRID = pal["INK"], pal["INK2"], pal["MUTED"], pal["GRID"]
     fig, ax = plt.subplots(figsize=(11, 7))
-    fig.subplots_adjust(left=0.07, right=0.86, top=0.76, bottom=0.2)
+    fig.subplots_adjust(left=0.07, right=0.96, top=0.76, bottom=0.2)
     xs = [XPOS[b[0]] for b in BINS]
     ax.fill_between(xs, s.lo, s.hi, color=pb.NAVY, alpha=0.12, lw=0)
     ax.plot(xs, s.pct, color=pb.NAVY, lw=2.4, marker="o", ms=5)
     ax.fill_between(xs, wk.lo, wk.hi, color=pb.RED, alpha=0.14, lw=0)
     ax.plot(xs, wk.pct, color=pb.RED, lw=2.8, marker="o", ms=5.5)
-    for x0, v in zip(xs, wk.pct):
-        ax.text(x0, v - 3.2, f"{v:.0f}%", ha="center", va="top", fontsize=9.5, fontweight="bold", color=INK)
-    for x0, v in zip(xs, s.pct):
-        ax.text(x0, v + 2.2, f"{v:.0f}%", ha="center", va="bottom", fontsize=9.5, color=INK2)
-    ax.text(36.0, wk.pct.iloc[-1], "Weekly\nchurchgoers", fontsize=11, fontweight="bold", color=INK, va="center")
-    ax.text(36.0, s.pct.iloc[-1] + 4.5, "All US first\nmarriages", fontsize=11, fontweight="bold", color=INK,
-            va="center")
+    for x0, r, n in zip(xs, wk.pct, s.pct):
+        red_up = r >= n
+        ax.text(x0, r + (2.0 if red_up else -3.2), f"{r:.0f}%", ha="center", va="bottom" if red_up else "top",
+                fontsize=9.5, fontweight="bold", color=INK)
+        ax.text(x0, n + (-3.2 if red_up else 2.0), f"{n:.0f}%", ha="center", va="top" if red_up else "bottom",
+                fontsize=9.5, color=INK2)
+    ax.text(21.3, 46.5, "All US first marriages", fontsize=11, fontweight="bold", color=INK, va="center")
+    ax.text(17.8, 16.5, "Weekly churchgoers", fontsize=11, fontweight="bold", color=INK, va="center")
     ax.set_xticks(xs); ax.set_xticklabels([b[0] for b in BINS], fontsize=10)
-    ax.set_xlim(17.6, 36.2); ax.set_ylim(0, 60)
+    ax.set_xlim(17.6, 36.4); ax.set_ylim(0, 60)
     ax.set_yticks(range(0, 61, 10)); ax.set_yticklabels([f"{v}%" for v in range(0, 61, 10)], fontsize=10)
     ax.set_xlabel("Age at first marriage", fontsize=10.5, color=INK2)
     ax.set_title("Divorced or separated within 10 years of the wedding", loc="left", fontsize=12, fontweight="bold",
@@ -816,7 +817,7 @@ def main():
              fontsize=17, fontweight="bold", color=INK)
     fig.text(0.04, 0.893,
              f"Weekly churchgoers who first married at 22–23 saw {w22:.0f}% of those marriages end within 10 years, "
-             f"about the rate for all Americans\nmarrying at 24–27 ({s_match['24–25']:.0f}–{s_match['26–27']:.0f}%). "
+             f"about the rate for all Americans\nwho married at 26–27 ({s_match['26–27']:.0f}%). "
              "From the mid-20s on the two lines meet. Teen marriages are risky for everyone.",
              fontsize=11, color=INK2, va="top")
     foot = ("Sources: red, NLSY79 (born 1957–64), 1,656 first marriages begun 1980 or later by people who attended religious "
