@@ -1,0 +1,1473 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Is the teen-marriage divorce gap just who marries young? Selection checks in the NLSY79 (nested models, Gelbach decomposition, sibling fixed effects, Oster bounds)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Is the teen-marriage divorce gap just who marries young? Selection checks in the NLSY79 (nested models, Gelbach decomposition, sibling fixed effects, Oster bounds)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-08.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/early-marriage-selection/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>nlsy79_extract.py</code></h3>
+<pre><code class="language-text">Extract NLSY79 columns for first-marriage dissolution by age at marriage, religiosity and personality.
+
+Pulls from the full NLSY79 1979-2022 CSV (inside nlsy79_all_1979-2022.zip): ID, sex, race sample,
+birth year, 1979 sample weight, religion raised / current / attendance (1979), Rotter (1979),
+Rosenberg self-esteem (1980), AFQT (1981), the created first-marriage variables (AGE1M, YRBG1M,
+MOBG1M, YREN1M, MOEN1M) from every survey year, marital status (MARSTAT-COL, MARSTAT-KEY with separated/divorced/widowed) every survey year,
+and the TIPI ten items (2014; 2016 as fallback). Variable IDs are read from the codebook (.cdb).
+Output: us_public_data/nlsy/nlsy79_marriage_extract.parquet
+</code></pre>
+<h3><code>nlsy79_extract_ses.py</code></h3>
+<pre><code class="language-text">Extract NLSY79 SES columns for the selection profile of weekly churchgoers.
+
+CASEID, mother's and father's highest grade (1979), total net family income (1979, 2000, 2004;
+TNFI_TRUNC), urban/rural and region (1979), highest grade completed (2000, 2004).
+Output: us_public_data/nlsy/nlsy79_ses_extract.parquet
+</code></pre>
+<h3><code>nlsy79_extract_selection.py</code></h3>
+<pre><code class="language-text">Extract NLSY79 pre-marriage selection measures for the age-at-marriage selection analysis.
+
+Pulls from the full NLSY79 1979-2022 CSV (inside nlsy79_all_1979-2022.zip), variable IDs read from the codebook
+(.cdb), one row per respondent:
+  - CASEID, HHID (1979 household; respondents sharing one are siblings, used for sibling fixed effects)
+  - FAM-7 (who R lived with at age 14), FAM-RES (South at 14), FAM-6 (urban/rural at 14), POVSTATUS (1979: family
+    in poverty in 1978)
+  - DELIN-1..DELIN-20 (1980 self-reported illegal activity in the past year, counts), POLICE-1/2/3 (1980: ever
+    stopped / charged / convicted, excluding minor traffic)
+  - Q11-9 weight (1981, pounds) and HEALTH-HEIGHT (1981 and 1985, inches) for BMI
+  - HGCREV00/02/04/06 (highest grade completed, revised), for the mediator model
+  - C1DOB??~Y / ~M (2000-2022 rounds; date of birth of first child, created), to flag a birth before the wedding
+Output: us_public_data/nlsy/nlsy79_selection_extract.parquet
+</code></pre>
+<h3><code>nlsy79_selection_decomp.py</code></h3>
+<pre><code class="language-text">How much of the early-marriage divorce gap is selection? NLSY79 nested models, Gelbach decomposition, sibling
+fixed effects and Oster bounds.
+
+Run:  uv run --with pandas,pyarrow,numpy,statsmodels python notebooks/early_marriage_divorce/nlsy79_selection_decomp.py
+Inputs (notebooks/us_public_data/nlsy/): nlsy79_marriage_extract.parquet (nlsy79_extract.py),
+nlsy79_ses_extract.parquet (nlsy79_extract_ses.py), nlsy79_selection_extract.parquet (nlsy79_extract_selection.py).
+Writes, next to this script: selection_nested.csv, selection_gelbach.csv, selection_adjusted_rates.csv,
+selection_robustness.csv.
+
+Sample (same rules as nlsy79_early_marriage_divorce.py): NLSY79 respondents (born 1957-64), military subsample
+excluded, whose first marriage began in 1980 or later. Start and end of the first marriage from the created variables
+AGE1M / YRBG1M / MOBG1M / YREN1M / MOEN1M (latest report); how it ended from the first later survey showing separated,
+divorced or widowed (MARSTAT-KEY). Outcome: dissolved (separated or divorced) within 10 years of the wedding, among
+marriages observed for 10 years or dissolved before that (widowhood counts as not dissolved). Weighted by the 1979
+sample weight.
+
+Age at first marriage, in bins: 19 or younger, 20-22, 23-25, 26-29 (reference), 30+.
+
+Covariate groups, all measured in 1979-81 (before nearly all of these marriages):
+  base        sex, birth year (dummies)
+  race        NLSY79 race/ethnicity sample (Hispanic, Black, other)
+  family      mother's and father's highest grade, log 1979 family income, family in poverty (1978), lived with both
+              parents at 14, South and rural at 14, religion raised (none, Catholic, Baptist, other Protestant, other),
+              1979 religious attendance
+  cognition   AFQT percentile (1981), Rotter locus of control (1979), Rosenberg self-esteem (1980)
+  behaviour   1980 delinquency index (number of 17 illegal activities done in the past year: property damage, fights,
+              theft, shoplifting, force, assault, threats, marijuana, other drugs, selling drugs, cons, car theft,
+              burglary, fencing, gambling), ever charged and ever convicted (1980), first child born before the wedding
+              (created first-child birth date), pregnant at the wedding (first child born 0-7 months after it),
+              1981 body-mass index (weight and height in 1981) and obese (BMI &gt;= 30)
+  mediator    highest grade completed by 2004 (reported separately: schooling partly follows from marrying young)
+Missing covariates are filled with the weighted mean and flagged with a missing indicator, so every model uses the same
+people.
+
+Models: weighted linear probability models of 10-year dissolution on the age bins, adding the groups in order
+(M0 base; M1 +race; M2 +family; M3 +cognition; M4 +behaviour; M5 +mediator), standard errors clustered by 1979
+household (siblings share one).
+Gelbach (2016) decomposition of the change in each age coefficient from M0 to M4: for every added covariate x, regress
+x on the age bins and base controls (weighted) to get Gamma_x, and its contribution is Gamma_x * beta_x from M4;
+contributions add up exactly to the change, and do not depend on the order groups are added.
+Uncertainty: 300 bootstrap resamples of 1979 households; 90% intervals (5th-95th percentiles).
+Adjusted rates: average M0 and M4 predictions with everyone set to each age bin (so the 26-29 rate is the reference
+level and the other bins differ by their coefficients).
+Unobservables:
+  - Sibling fixed effects: M4 controls plus 1979-household dummies (LSDV, SEs clustered by household), among households with 2+ siblings in the
+    sample; compares siblings who married at different ages. Family-level traits drop out; individual traits do not.
+  - Oster (2019): with Rmax = 1.3, 2 and 3 x R2(M4), the bias-adjusted coefficient at delta = 1 and the delta needed
+    to drive the coefficient to zero. R2 is low for a binary outcome, so 1.3x is a weak test; 2x and 3x are reported.
+Robustness: marriages begun 1982 or later (all covariates measured before the wedding); women only; men only.
+</code></pre>
+<h3><code>early_marriage_selection_chart.py</code></h3>
+<pre><code class="language-text">Is the teen-marriage divorce gap just &quot;the kind of people who marry young&quot;? NLSY79 selection checks, charted.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/early_marriage_divorce/early_marriage_selection_chart.py
+Data: selection_adjusted_rates.csv, selection_nested.csv, selection_gelbach.csv and selection_robustness.csv, built by
+nlsy79_selection_decomp.py (see its docstring for the full method). In short:
+  - NLSY79 (born 1957-64), first marriages begun 1980+, observed 10 years or dissolved before (n = 4,295); outcome
+    separated or divorced within 10 years; weighted by the 1979 sample weight.
+  - Panel A: 10-year dissolution by age at first marriage. Gray: adjusted only for sex and birth year. Navy (red for the
+    teen bin): average predicted rate if everyone had the same pre-marriage profile (race; parents' schooling, family
+    income and poverty, intact family at 14, South/rural at 14, religion raised and 1979 attendance; AFQT, locus of
+    control, self-esteem; 1980 delinquency, ever charged or convicted, birth before the wedding, pregnant at the
+    wedding, 1981 BMI), from a weighted linear probability model.
+  - Panel B: the teen gap (19 or younger vs 26-29, percentage points) under each check, with 95% intervals clustered by
+    1979 household: raw; with the pre-marriage controls; plus schooling by 2004 (a mediator); within families (sibling
+    fixed effects, 839 households); and Oster (2019) bias-adjusted values if unmeasured traits mattered as much as the
+    measured ones (delta = 1), at Rmax = 1.3, 2 and 3 x the controlled R2 (no intervals).
+  - Subtitle split of the explained part: Gelbach (2016) decomposition by covariate group.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to its Unwatermarked graphs/:
+  early_marriage_selection.png
+</code></pre>
+<h2>Results</h2>
+<h3><code>selection_adjusted_rates.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>age</th>
+<th>raw (sex, birth year)</th>
+<th>pre-marriage controls</th>
+<th>+ schooling by 2004</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>19 or younger</td>
+<td>0.427</td>
+<td>0.397</td>
+<td>0.392</td>
+</tr>
+<tr>
+<td>20-22</td>
+<td>0.309</td>
+<td>0.307</td>
+<td>0.303</td>
+</tr>
+<tr>
+<td>23-25</td>
+<td>0.237</td>
+<td>0.244</td>
+<td>0.244</td>
+</tr>
+<tr>
+<td>26-29</td>
+<td>0.220</td>
+<td>0.231</td>
+<td>0.232</td>
+</tr>
+<tr>
+<td>30+</td>
+<td>0.174</td>
+<td>0.172</td>
+<td>0.177</td>
+</tr>
+</tbody>
+</table>
+<h3><code>selection_nested.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>age</th>
+<th>coef</th>
+<th>lo</th>
+<th>hi</th>
+<th>r2</th>
+<th>n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M0</td>
+<td>19 or younger</td>
+<td>0.207</td>
+<td>0.140</td>
+<td>0.274</td>
+<td>0.034</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M0</td>
+<td>20-22</td>
+<td>0.089</td>
+<td>0.043</td>
+<td>0.136</td>
+<td>0.034</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M0</td>
+<td>23-25</td>
+<td>0.018</td>
+<td>-0.025</td>
+<td>0.060</td>
+<td>0.034</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M0</td>
+<td>30+</td>
+<td>-0.046</td>
+<td>-0.089</td>
+<td>-0.003</td>
+<td>0.034</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M1</td>
+<td>19 or younger</td>
+<td>0.213</td>
+<td>0.146</td>
+<td>0.280</td>
+<td>0.037</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M1</td>
+<td>20-22</td>
+<td>0.090</td>
+<td>0.043</td>
+<td>0.137</td>
+<td>0.037</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M1</td>
+<td>23-25</td>
+<td>0.019</td>
+<td>-0.024</td>
+<td>0.062</td>
+<td>0.037</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M1</td>
+<td>30+</td>
+<td>-0.048</td>
+<td>-0.091</td>
+<td>-0.005</td>
+<td>0.037</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>19 or younger</td>
+<td>0.190</td>
+<td>0.122</td>
+<td>0.258</td>
+<td>0.052</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>20-22</td>
+<td>0.081</td>
+<td>0.034</td>
+<td>0.127</td>
+<td>0.052</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>23-25</td>
+<td>0.015</td>
+<td>-0.028</td>
+<td>0.058</td>
+<td>0.052</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M2</td>
+<td>30+</td>
+<td>-0.052</td>
+<td>-0.095</td>
+<td>-0.009</td>
+<td>0.052</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>19 or younger</td>
+<td>0.175</td>
+<td>0.106</td>
+<td>0.243</td>
+<td>0.058</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>20-22</td>
+<td>0.077</td>
+<td>0.030</td>
+<td>0.123</td>
+<td>0.058</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>23-25</td>
+<td>0.012</td>
+<td>-0.031</td>
+<td>0.055</td>
+<td>0.058</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M3</td>
+<td>30+</td>
+<td>-0.056</td>
+<td>-0.099</td>
+<td>-0.013</td>
+<td>0.058</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>19 or younger</td>
+<td>0.166</td>
+<td>0.098</td>
+<td>0.234</td>
+<td>0.072</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>20-22</td>
+<td>0.076</td>
+<td>0.029</td>
+<td>0.123</td>
+<td>0.072</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>23-25</td>
+<td>0.013</td>
+<td>-0.029</td>
+<td>0.055</td>
+<td>0.072</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M4</td>
+<td>30+</td>
+<td>-0.059</td>
+<td>-0.102</td>
+<td>-0.016</td>
+<td>0.072</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>19 or younger</td>
+<td>0.159</td>
+<td>0.091</td>
+<td>0.228</td>
+<td>0.074</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>20-22</td>
+<td>0.071</td>
+<td>0.024</td>
+<td>0.118</td>
+<td>0.074</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>23-25</td>
+<td>0.012</td>
+<td>-0.030</td>
+<td>0.055</td>
+<td>0.074</td>
+<td>4295</td>
+</tr>
+<tr>
+<td>M5</td>
+<td>30+</td>
+<td>-0.056</td>
+<td>-0.099</td>
+<td>-0.012</td>
+<td>0.074</td>
+<td>4295</td>
+</tr>
+</tbody>
+</table>
+<h3><code>selection_gelbach.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>age</th>
+<th>raw</th>
+<th>controlled</th>
+<th>explained</th>
+<th>share_explained</th>
+<th>share_lo</th>
+<th>share_hi</th>
+<th>raw_lo</th>
+<th>raw_hi</th>
+<th>controlled_lo</th>
+<th>controlled_hi</th>
+<th>race</th>
+<th>race_lo</th>
+<th>race_hi</th>
+<th>family</th>
+<th>family_lo</th>
+<th>family_hi</th>
+<th>cognition</th>
+<th>cognition_lo</th>
+<th>cognition_hi</th>
+<th>behaviour</th>
+<th>behaviour_lo</th>
+<th>behaviour_hi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>19 or younger</td>
+<td>0.207</td>
+<td>0.166</td>
+<td>0.041</td>
+<td>0.199</td>
+<td>0.104</td>
+<td>0.317</td>
+<td>0.153</td>
+<td>0.258</td>
+<td>0.112</td>
+<td>0.215</td>
+<td>-0.001</td>
+<td>-0.004</td>
+<td>0.002</td>
+<td>0.014</td>
+<td>0.002</td>
+<td>0.026</td>
+<td>0.017</td>
+<td>0.003</td>
+<td>0.030</td>
+<td>0.011</td>
+<td>-0.001</td>
+<td>0.024</td>
+</tr>
+<tr>
+<td>20-22</td>
+<td>0.089</td>
+<td>0.076</td>
+<td>0.013</td>
+<td>0.147</td>
+<td>0.025</td>
+<td>0.338</td>
+<td>0.052</td>
+<td>0.126</td>
+<td>0.038</td>
+<td>0.113</td>
+<td>-0.001</td>
+<td>-0.002</td>
+<td>0.000</td>
+<td>0.006</td>
+<td>-0.001</td>
+<td>0.014</td>
+<td>0.007</td>
+<td>-0.001</td>
+<td>0.013</td>
+<td>0.000</td>
+<td>-0.006</td>
+<td>0.008</td>
+</tr>
+<tr>
+<td>23-25</td>
+<td>0.018</td>
+<td>0.013</td>
+<td>0.005</td>
+<td>0.264</td>
+<td>-0.810</td>
+<td>2.240</td>
+<td>-0.014</td>
+<td>0.052</td>
+<td>-0.018</td>
+<td>0.049</td>
+<td>0.000</td>
+<td>-0.001</td>
+<td>0.001</td>
+<td>0.002</td>
+<td>-0.003</td>
+<td>0.008</td>
+<td>0.002</td>
+<td>-0.002</td>
+<td>0.006</td>
+<td>-0.000</td>
+<td>-0.007</td>
+<td>0.007</td>
+</tr>
+<tr>
+<td>30+</td>
+<td>-0.046</td>
+<td>-0.059</td>
+<td>0.013</td>
+<td>-0.291</td>
+<td>-1.338</td>
+<td>-0.013</td>
+<td>-0.081</td>
+<td>-0.007</td>
+<td>-0.093</td>
+<td>-0.020</td>
+<td>0.000</td>
+<td>-0.002</td>
+<td>0.002</td>
+<td>0.004</td>
+<td>-0.002</td>
+<td>0.009</td>
+<td>0.005</td>
+<td>-0.001</td>
+<td>0.011</td>
+<td>0.005</td>
+<td>-0.003</td>
+<td>0.014</td>
+</tr>
+</tbody>
+</table>
+<h3><code>selection_robustness.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>check</th>
+<th>age</th>
+<th>coef</th>
+<th>lo</th>
+<th>hi</th>
+<th>n</th>
+<th>note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sibling FE (M4 controls)</td>
+<td>19 or younger</td>
+<td>0.155</td>
+<td>-0.044</td>
+<td>0.354</td>
+<td>1828</td>
+<td>839 households, 663 with siblings in different age bins</td>
+</tr>
+<tr>
+<td>sibling FE (M4 controls)</td>
+<td>20-22</td>
+<td>0.025</td>
+<td>-0.096</td>
+<td>0.147</td>
+<td>1828</td>
+<td>839 households, 663 with siblings in different age bins</td>
+</tr>
+<tr>
+<td>sibling FE (M4 controls)</td>
+<td>23-25</td>
+<td>0.049</td>
+<td>-0.069</td>
+<td>0.168</td>
+<td>1828</td>
+<td>839 households, 663 with siblings in different age bins</td>
+</tr>
+<tr>
+<td>sibling FE (M4 controls)</td>
+<td>30+</td>
+<td>-0.060</td>
+<td>-0.174</td>
+<td>0.054</td>
+<td>1828</td>
+<td>839 households, 663 with siblings in different age bins</td>
+</tr>
+<tr>
+<td>Oster beta at delta=1 (Rmax=1.3 R2)</td>
+<td>19 or younger</td>
+<td>0.142</td>
+<td></td>
+<td></td>
+<td>4295</td>
+<td>delta for zero = 7.10; R2 0.034 -&gt; 0.072</td>
+</tr>
+<tr>
+<td>Oster beta at delta=1 (Rmax=1.3 R2)</td>
+<td>20-22</td>
+<td>0.069</td>
+<td></td>
+<td></td>
+<td>4295</td>
+<td>delta for zero = 10.22; R2 0.034 -&gt; 0.072</td>
+</tr>
+<tr>
+<td>Oster beta at delta=1 (Rmax=1.3 R2)</td>
+<td>23-25</td>
+<td>0.010</td>
+<td></td>
+<td></td>
+<td>4295</td>
+<td>delta for zero = 4.93; R2 0.034 -&gt; 0.072</td>
+</tr>
+<tr>
+<td>Oster beta at delta=1 (Rmax=1.3 R2)</td>
+<td>30+</td>
+<td>-0.066</td>
+<td></td>
+<td></td>
+<td>4295</td>
+<td>delta for zero = -7.83; R2 0.034 -&gt; 0.072</td>
+</tr>
+<tr>
+<td>Oster beta at delta=1 (Rmax=2.0 R2)</td>
+<td>19 or younger</td>
+<td>0.088</td>
+<td></td>
+<td></td>
+<td>4295</td>
+<td>delta for zero = 2.13; R2 0.034 -&gt; 0.072</td>
+</tr>
+<tr>
+<td>Oster beta at delta=1 (Rmax=2.0 R2)</td>
+<td>20-22</td>
+<td>0.051</td>
+<td></td>
+<td></td>
+<td>4295</td>
+<td>delta for zero = 3.07; R2 0.034 -&gt; 0.072</td>
+</tr>
+<tr>
+<td>Oster beta at delta=1 (Rmax=2.0 R2)</td>
+<td>23-25</td>
+<td>0.004</td>
+<td></td>
+<td></td>
+<td>4295</td>
+<td>delta for zero = 1.48; R2 0.034 -&gt; 0.072</td>
+</tr>
+<tr>
+<td>Oster beta at delta=1 (Rmax=2.0 R2)</td>
+<td>30+</td>
+<td>-0.084</td>
+<td></td>
+<td></td>
+<td>4295</td>
+<td>delta for zero = -2.35; R2 0.034 -&gt; 0.072</td>
+</tr>
+<tr>
+<td>Oster beta at delta=1 (Rmax=3.0 R2)</td>
+<td>19 or younger</td>
+<td>0.010</td>
+<td></td>
+<td></td>
+<td>4295</td>
+<td>delta for zero = 1.07; R2 0.034 -&gt; 0.072</td>
+</tr>
+<tr>
+<td>Oster beta at delta=1 (Rmax=3.0 R2)</td>
+<td>20-22</td>
+<td>0.026</td>
+<td></td>
+<td></td>
+<td>4295</td>
+<td>delta for zero = 1.53; R2 0.034 -&gt; 0.072</td>
+</tr>
+<tr>
+<td>Oster beta at delta=1 (Rmax=3.0 R2)</td>
+<td>23-25</td>
+<td>-0.004</td>
+<td></td>
+<td></td>
+<td>4295</td>
+<td>delta for zero = 0.74; R2 0.034 -&gt; 0.072</td>
+</tr>
+<tr>
+<td>Oster beta at delta=1 (Rmax=3.0 R2)</td>
+<td>30+</td>
+<td>-0.109</td>
+<td></td>
+<td></td>
+<td>4295</td>
+<td>delta for zero = -1.17; R2 0.034 -&gt; 0.072</td>
+</tr>
+<tr>
+<td>marriages begun 1982+</td>
+<td>19 or younger</td>
+<td>0.158</td>
+<td></td>
+<td></td>
+<td>3647</td>
+<td>raw 0.196; share explained 0.19</td>
+</tr>
+<tr>
+<td>marriages begun 1982+</td>
+<td>20-22</td>
+<td>0.070</td>
+<td></td>
+<td></td>
+<td>3647</td>
+<td>raw 0.085; share explained 0.17</td>
+</tr>
+<tr>
+<td>marriages begun 1982+</td>
+<td>23-25</td>
+<td>0.015</td>
+<td></td>
+<td></td>
+<td>3647</td>
+<td>raw 0.021; share explained 0.28</td>
+</tr>
+<tr>
+<td>marriages begun 1982+</td>
+<td>30+</td>
+<td>-0.060</td>
+<td></td>
+<td></td>
+<td>3647</td>
+<td>raw -0.046; share explained -0.31</td>
+</tr>
+<tr>
+<td>women</td>
+<td>19 or younger</td>
+<td>0.195</td>
+<td></td>
+<td></td>
+<td>2198</td>
+<td>raw 0.211; share explained 0.08</td>
+</tr>
+<tr>
+<td>women</td>
+<td>20-22</td>
+<td>0.112</td>
+<td></td>
+<td></td>
+<td>2198</td>
+<td>raw 0.111; share explained -0.01</td>
+</tr>
+<tr>
+<td>women</td>
+<td>23-25</td>
+<td>0.008</td>
+<td></td>
+<td></td>
+<td>2198</td>
+<td>raw 0.009; share explained 0.09</td>
+</tr>
+<tr>
+<td>women</td>
+<td>30+</td>
+<td>-0.050</td>
+<td></td>
+<td></td>
+<td>2198</td>
+<td>raw -0.037; share explained -0.37</td>
+</tr>
+<tr>
+<td>men</td>
+<td>19 or younger</td>
+<td>0.135</td>
+<td></td>
+<td></td>
+<td>2097</td>
+<td>raw 0.209; share explained 0.36</td>
+</tr>
+<tr>
+<td>men</td>
+<td>20-22</td>
+<td>0.038</td>
+<td></td>
+<td></td>
+<td>2097</td>
+<td>raw 0.061; share explained 0.38</td>
+</tr>
+<tr>
+<td>men</td>
+<td>23-25</td>
+<td>0.017</td>
+<td></td>
+<td></td>
+<td>2097</td>
+<td>raw 0.025; share explained 0.33</td>
+</tr>
+<tr>
+<td>men</td>
+<td>30+</td>
+<td>-0.066</td>
+<td></td>
+<td></td>
+<td>2097</td>
+<td>raw -0.054; share explained -0.23</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: how much of the early-marriage divorce gap is selection?</h1>
+<ul>
+<li><strong>"Explained" means explained by the traits measured here.</strong> These include race, family background (parents'
+  schooling, family income and poverty, intact family, region, religion and attendance), AFQT, locus of control,
+  self-esteem, 1980 delinquency and police record, a birth before the wedding or a pregnancy at it, and 1981 BMI. They
+  account for about a fifth of the teen gap. Traits the NLSY79 did not measure before marriage (impulsivity,
+  conscientiousness, infidelity-proneness, the spouse's own traits) could explain much more.</li>
+<li><strong>The measured traits explain little of divorce overall</strong> (R² rises from 0.03 to 0.07), so the Oster bounds hinge on
+  how much an ideal set of controls could explain (Rmax). At 1.3× and 2× the R² with controls, a large teen gap
+  survives (14 and 9 points). At 3×, it shrinks to about 1 point. The data can't pick between these.</li>
+<li><strong>Within families the estimates are noisy.</strong> Comparing siblings who married at different ages (839 households) gives
+  a teen gap of 15.5 points, but the 95% interval runs from −4 to +35. For 20–22 the sibling gap is 2.5 points
+  (−10 to +15), much smaller than the 7.6 points after controls. That suggests family-level selection for that group,
+  but the intervals overlap.</li>
+<li><strong>Timing of measures.</strong> Covariates come from 1979–81. Marriages begun in 1980–81 can predate a few of them; a
+  1982+ robustness cut gives the same answer (19% explained).</li>
+<li><strong>Schooling is a mediator, not a control.</strong> Marrying young cuts schooling short, so adding years of school completed
+  by 2004 would partly control away the effect itself. It is shown separately and changes little (16.6 → 15.9).</li>
+<li><strong>Dissolution = separation or divorce</strong> within 10 years; widowhood counts as intact. One cohort (born 1957–64),
+  weddings 1980–2012; divorce is lower for recent marriages.</li>
+<li><strong>Men and women differ:</strong> the measured traits explain 8% of the teen gap for women and 36% for men.</li>
+<li><strong>Delinquency is measured at ages 15–23</strong> in 1980. Older respondents had aged out of some items, which adds noise.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>nlsy79_extract.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Extract NLSY79 columns for first-marriage dissolution by age at marriage, religiosity and personality.
+
+Pulls from the full NLSY79 1979-2022 CSV (inside nlsy79_all_1979-2022.zip): ID, sex, race sample,
+birth year, 1979 sample weight, religion raised / current / attendance (1979), Rotter (1979),
+Rosenberg self-esteem (1980), AFQT (1981), the created first-marriage variables (AGE1M, YRBG1M,
+MOBG1M, YREN1M, MOEN1M) from every survey year, marital status (MARSTAT-COL, MARSTAT-KEY with separated/divorced/widowed) every survey year,
+and the TIPI ten items (2014; 2016 as fallback). Variable IDs are read from the codebook (.cdb).
+Output: us_public_data/nlsy/nlsy79_marriage_extract.parquet
+&quot;&quot;&quot;
+import re, subprocess, io
+from pathlib import Path
+import pandas as pd, pyarrow as pa, pyarrow.csv as pc
+
+N = Path(__file__).resolve().parents[1] / &quot;us_public_data&quot; / &quot;nlsy&quot;
+CDB = N / &quot;nlsy79_meta&quot; / &quot;nlsy79_all_1979-2022.cdb&quot;
+want_tags = re.compile(r&quot;^(CASEID|SAMPLE_SEX|SAMPLE_RACE|SAMPLE_ID|Q1-3_A~Y|R_REL-1|R_REL-2|R_REL-3|ROTTER_SCORE|&quot;
+                       r&quot;ROSENBERG_IRT_SCORE|AFQT-3|AGE1M\d*|YRBG1M\d*|MOBG1M\d*|YREN1M\d*|MOEN1M\d*|MARSTAT-COL|MARSTAT-KEY|&quot;
+                       r&quot;TIPI10~0000\d\d|SAMPWEIGHT)$&quot;)
+cols, meta = [], []
+for line in open(CDB, errors=&quot;replace&quot;):
+    m = re.match(r&quot;^([A-Z])(\d{5})\.(\d{2})\s+\[(\S+)\]\s+Survey Year: (\S+)&quot;, line)
+    if not m:
+        continue
+    vid, tag, yr = f&quot;{m[1]}{m[2]}{m[3]}&quot;, m[4], m[5]
+    if not want_tags.match(tag):
+        continue
+    if tag in (&quot;SAMPWEIGHT&quot;, &quot;R_REL-2&quot;, &quot;R_REL-3&quot;, &quot;Q1-3_A~Y&quot;) and yr != &quot;1979&quot;:
+        continue
+    if tag.startswith(&quot;TIPI&quot;) and yr not in (&quot;2014&quot;, &quot;2016&quot;):
+        continue
+    cols.append(vid); meta.append((vid, tag, yr))
+meta = pd.DataFrame(meta, columns=[&quot;vid&quot;, &quot;tag&quot;, &quot;year&quot;]).drop_duplicates(&quot;vid&quot;)
+print(len(meta), &quot;columns&quot;)
+src = subprocess.Popen([&quot;unzip&quot;, &quot;-p&quot;, str(N / &quot;nlsy79_all_1979-2022.zip&quot;), &quot;nlsy79_all_1979-2022.csv&quot;],
+                       stdout=subprocess.PIPE).stdout
+tbl = pc.read_csv(src, read_options=pc.ReadOptions(block_size=256 &lt;&lt; 20),
+                  convert_options=pc.ConvertOptions(include_columns=list(meta.vid),
+                                                    column_types={c: pa.int64() for c in meta.vid}))
+df = tbl.to_pandas()
+df.columns = [f&quot;{t}|{y}&quot; for t, y in meta.set_index(&quot;vid&quot;).loc[df.columns, [&quot;tag&quot;, &quot;year&quot;]].itertuples(index=False)]
+df.to_parquet(N / &quot;nlsy79_marriage_extract.parquet&quot;, index=False)
+print(df.shape)
+</code></pre>
+<h3><code>nlsy79_extract_ses.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Extract NLSY79 SES columns for the selection profile of weekly churchgoers.
+
+CASEID, mother's and father's highest grade (1979), total net family income (1979, 2000, 2004;
+TNFI_TRUNC), urban/rural and region (1979), highest grade completed (2000, 2004).
+Output: us_public_data/nlsy/nlsy79_ses_extract.parquet
+&quot;&quot;&quot;
+import subprocess
+from pathlib import Path
+import pyarrow as pa, pyarrow.csv as pc
+
+N = Path(__file__).resolve().parents[1] / &quot;us_public_data&quot; / &quot;nlsy&quot;
+COLS = {&quot;R0000100&quot;: &quot;id&quot;, &quot;R0006500&quot;: &quot;hgc_mother&quot;, &quot;R0007900&quot;: &quot;hgc_father&quot;, &quot;R0217900&quot;: &quot;faminc79&quot;,
+        &quot;R0215100&quot;: &quot;urban79&quot;, &quot;R0216400&quot;: &quot;region79&quot;, &quot;R7006500&quot;: &quot;faminc00&quot;, &quot;R7007300&quot;: &quot;hgc00&quot;,
+        &quot;R8496100&quot;: &quot;faminc04&quot;, &quot;R8497000&quot;: &quot;hgc04&quot;}
+src = subprocess.Popen([&quot;unzip&quot;, &quot;-p&quot;, str(N / &quot;nlsy79_all_1979-2022.zip&quot;), &quot;nlsy79_all_1979-2022.csv&quot;],
+                       stdout=subprocess.PIPE).stdout
+t = pc.read_csv(src, read_options=pc.ReadOptions(block_size=256 &lt;&lt; 20),
+                convert_options=pc.ConvertOptions(include_columns=list(COLS),
+                                                  column_types={c: pa.int64() for c in COLS}))
+df = t.to_pandas().rename(columns=COLS)
+df.to_parquet(N / &quot;nlsy79_ses_extract.parquet&quot;, index=False)
+print(df.shape)
+</code></pre>
+<h3><code>nlsy79_extract_selection.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Extract NLSY79 pre-marriage selection measures for the age-at-marriage selection analysis.
+
+Pulls from the full NLSY79 1979-2022 CSV (inside nlsy79_all_1979-2022.zip), variable IDs read from the codebook
+(.cdb), one row per respondent:
+  - CASEID, HHID (1979 household; respondents sharing one are siblings, used for sibling fixed effects)
+  - FAM-7 (who R lived with at age 14), FAM-RES (South at 14), FAM-6 (urban/rural at 14), POVSTATUS (1979: family
+    in poverty in 1978)
+  - DELIN-1..DELIN-20 (1980 self-reported illegal activity in the past year, counts), POLICE-1/2/3 (1980: ever
+    stopped / charged / convicted, excluding minor traffic)
+  - Q11-9 weight (1981, pounds) and HEALTH-HEIGHT (1981 and 1985, inches) for BMI
+  - HGCREV00/02/04/06 (highest grade completed, revised), for the mediator model
+  - C1DOB??~Y / ~M (2000-2022 rounds; date of birth of first child, created), to flag a birth before the wedding
+Output: us_public_data/nlsy/nlsy79_selection_extract.parquet
+&quot;&quot;&quot;
+import re
+import subprocess
+from pathlib import Path
+
+import pandas as pd
+import pyarrow as pa
+import pyarrow.csv as pc
+
+N = Path(__file__).resolve().parents[1] / &quot;us_public_data&quot; / &quot;nlsy&quot;
+CDB = N / &quot;nlsy79_meta&quot; / &quot;nlsy79_all_1979-2022.cdb&quot;
+TAGS = re.compile(r&quot;^(CASEID|HHID|FAM-7|FAM-RES|FAM-6|POVSTATUS|DELIN-\d+|POLICE-[123]|Q11-9|HEALTH-HEIGHT|&quot;
+                  r&quot;HGCREV0[0246]|C1DOB\d\d~[YM])$&quot;)
+YEARS = {&quot;CASEID&quot;: {&quot;1979&quot;}, &quot;HHID&quot;: {&quot;1979&quot;}, &quot;FAM-7&quot;: {&quot;1979&quot;}, &quot;FAM-RES&quot;: {&quot;1979&quot;}, &quot;FAM-6&quot;: {&quot;1979&quot;},
+         &quot;POVSTATUS&quot;: {&quot;1979&quot;}, &quot;Q11-9&quot;: {&quot;1981&quot;}, &quot;HEALTH-HEIGHT&quot;: {&quot;1981&quot;, &quot;1985&quot;}}
+
+meta = []
+for line in open(CDB, errors=&quot;replace&quot;):
+    m = re.match(r&quot;^([A-Z])(\d{5})\.(\d{2})\s+\[(\S+)\]\s+Survey Year: (\S+)&quot;, line)
+    if not m or not TAGS.match(m[4]):
+        continue
+    tag, yr = m[4], m[5]
+    if tag in YEARS and yr not in YEARS[tag]:
+        continue
+    if tag.startswith((&quot;DELIN&quot;, &quot;POLICE&quot;)) and yr != &quot;1980&quot;:
+        continue
+    meta.append((f&quot;{m[1]}{m[2]}{m[3]}&quot;, tag, yr))
+meta = pd.DataFrame(meta, columns=[&quot;vid&quot;, &quot;tag&quot;, &quot;year&quot;]).drop_duplicates(&quot;vid&quot;)
+print(len(meta), &quot;columns:&quot;, sorted(meta.tag.unique()))
+src = subprocess.Popen([&quot;unzip&quot;, &quot;-p&quot;, str(N / &quot;nlsy79_all_1979-2022.zip&quot;), &quot;nlsy79_all_1979-2022.csv&quot;],
+                       stdout=subprocess.PIPE).stdout
+tbl = pc.read_csv(src, read_options=pc.ReadOptions(block_size=256 &lt;&lt; 20),
+                  convert_options=pc.ConvertOptions(include_columns=list(meta.vid),
+                                                    column_types={c: pa.int64() for c in meta.vid}))
+df = tbl.to_pandas()
+df.columns = [f&quot;{t}|{y}&quot; for t, y in meta.set_index(&quot;vid&quot;).loc[df.columns, [&quot;tag&quot;, &quot;year&quot;]].itertuples(index=False)]
+df.to_parquet(N / &quot;nlsy79_selection_extract.parquet&quot;, index=False)
+print(df.shape)
+</code></pre>
+<h3><code>nlsy79_selection_decomp.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;How much of the early-marriage divorce gap is selection? NLSY79 nested models, Gelbach decomposition, sibling
+fixed effects and Oster bounds.
+
+Run:  uv run --with pandas,pyarrow,numpy,statsmodels python notebooks/early_marriage_divorce/nlsy79_selection_decomp.py
+Inputs (notebooks/us_public_data/nlsy/): nlsy79_marriage_extract.parquet (nlsy79_extract.py),
+nlsy79_ses_extract.parquet (nlsy79_extract_ses.py), nlsy79_selection_extract.parquet (nlsy79_extract_selection.py).
+Writes, next to this script: selection_nested.csv, selection_gelbach.csv, selection_adjusted_rates.csv,
+selection_robustness.csv.
+
+Sample (same rules as nlsy79_early_marriage_divorce.py): NLSY79 respondents (born 1957-64), military subsample
+excluded, whose first marriage began in 1980 or later. Start and end of the first marriage from the created variables
+AGE1M / YRBG1M / MOBG1M / YREN1M / MOEN1M (latest report); how it ended from the first later survey showing separated,
+divorced or widowed (MARSTAT-KEY). Outcome: dissolved (separated or divorced) within 10 years of the wedding, among
+marriages observed for 10 years or dissolved before that (widowhood counts as not dissolved). Weighted by the 1979
+sample weight.
+
+Age at first marriage, in bins: 19 or younger, 20-22, 23-25, 26-29 (reference), 30+.
+
+Covariate groups, all measured in 1979-81 (before nearly all of these marriages):
+  base        sex, birth year (dummies)
+  race        NLSY79 race/ethnicity sample (Hispanic, Black, other)
+  family      mother's and father's highest grade, log 1979 family income, family in poverty (1978), lived with both
+              parents at 14, South and rural at 14, religion raised (none, Catholic, Baptist, other Protestant, other),
+              1979 religious attendance
+  cognition   AFQT percentile (1981), Rotter locus of control (1979), Rosenberg self-esteem (1980)
+  behaviour   1980 delinquency index (number of 17 illegal activities done in the past year: property damage, fights,
+              theft, shoplifting, force, assault, threats, marijuana, other drugs, selling drugs, cons, car theft,
+              burglary, fencing, gambling), ever charged and ever convicted (1980), first child born before the wedding
+              (created first-child birth date), pregnant at the wedding (first child born 0-7 months after it),
+              1981 body-mass index (weight and height in 1981) and obese (BMI &gt;= 30)
+  mediator    highest grade completed by 2004 (reported separately: schooling partly follows from marrying young)
+Missing covariates are filled with the weighted mean and flagged with a missing indicator, so every model uses the same
+people.
+
+Models: weighted linear probability models of 10-year dissolution on the age bins, adding the groups in order
+(M0 base; M1 +race; M2 +family; M3 +cognition; M4 +behaviour; M5 +mediator), standard errors clustered by 1979
+household (siblings share one).
+Gelbach (2016) decomposition of the change in each age coefficient from M0 to M4: for every added covariate x, regress
+x on the age bins and base controls (weighted) to get Gamma_x, and its contribution is Gamma_x * beta_x from M4;
+contributions add up exactly to the change, and do not depend on the order groups are added.
+Uncertainty: 300 bootstrap resamples of 1979 households; 90% intervals (5th-95th percentiles).
+Adjusted rates: average M0 and M4 predictions with everyone set to each age bin (so the 26-29 rate is the reference
+level and the other bins differ by their coefficients).
+Unobservables:
+  - Sibling fixed effects: M4 controls plus 1979-household dummies (LSDV, SEs clustered by household), among households with 2+ siblings in the
+    sample; compares siblings who married at different ages. Family-level traits drop out; individual traits do not.
+  - Oster (2019): with Rmax = 1.3, 2 and 3 x R2(M4), the bias-adjusted coefficient at delta = 1 and the delta needed
+    to drive the coefficient to zero. R2 is low for a binary outcome, so 1.3x is a weak test; 2x and 3x are reported.
+Robustness: marriages begun 1982 or later (all covariates measured before the wedding); women only; men only.
+&quot;&quot;&quot;
+from pathlib import Path
+
+import warnings
+
+import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+
+HERE = Path(__file__).resolve().parent
+NL = HERE.parents[0] / &quot;us_public_data&quot; / &quot;nlsy&quot;
+AGE_BINS = [0, 19, 22, 25, 29, 99]
+AGE_LAB = [&quot;19 or younger&quot;, &quot;20-22&quot;, &quot;23-25&quot;, &quot;26-29&quot;, &quot;30+&quot;]
+REF = &quot;26-29&quot;
+HORIZON = 10
+DELIN_ITEMS = range(4, 21)
+B = 300
+RNG = np.random.default_rng(20261208)
+warnings.filterwarnings(&quot;ignore&quot;)
+
+
+# ---------- sample: same build as nlsy79_early_marriage_divorce.py ----------
+def build():
+    d = pd.read_parquet(NL / &quot;nlsy79_marriage_extract.parquet&quot;)
+
+    def col(tag, yr=None):
+        c = [k for k in d.columns if k.split(&quot;|&quot;)[0] == tag and (yr is None or k.split(&quot;|&quot;)[1] == yr)]
+        return d[c[0]]
+
+    def latest(prefix):
+        cs = sorted([c for c in d.columns if c.split(&quot;|&quot;)[0].startswith(prefix) and c.split(&quot;|&quot;)[1].isdigit()],
+                    key=lambda c: int(c.split(&quot;|&quot;)[1]))
+        return d[cs].where(d[cs] &gt;= -998).ffill(axis=1).iloc[:, -1]
+
+    x = pd.DataFrame({&quot;id&quot;: col(&quot;CASEID&quot;), &quot;sex&quot;: col(&quot;SAMPLE_SEX&quot;), &quot;sid&quot;: col(&quot;SAMPLE_ID&quot;),
+                      &quot;race&quot;: col(&quot;SAMPLE_RACE&quot;), &quot;w&quot;: col(&quot;SAMPWEIGHT&quot;, &quot;1979&quot;), &quot;byr&quot;: col(&quot;Q1-3_A~Y&quot;, &quot;1979&quot;),
+                      &quot;relraised&quot;: col(&quot;R_REL-1&quot;, &quot;1979&quot;), &quot;attend&quot;: col(&quot;R_REL-3&quot;, &quot;1979&quot;),
+                      &quot;rotter&quot;: col(&quot;ROTTER_SCORE&quot;, &quot;1979&quot;), &quot;rosen&quot;: col(&quot;ROSENBERG_IRT_SCORE&quot;, &quot;1980&quot;),
+                      &quot;afqt&quot;: col(&quot;AFQT-3&quot;, &quot;1981&quot;)})
+    x[&quot;age1&quot;], x[&quot;yb&quot;], x[&quot;mb&quot;] = latest(&quot;AGE1M&quot;), latest(&quot;YRBG1M&quot;), latest(&quot;MOBG1M&quot;)
+    x[&quot;ye&quot;], x[&quot;me&quot;] = latest(&quot;YREN1M&quot;), latest(&quot;MOEN1M&quot;)
+    ks = sorted([c for c in d.columns if c.startswith(&quot;MARSTAT-KEY|&quot;)], key=lambda c: int(c.split(&quot;|&quot;)[1]))
+    yrs = np.array([int(c.split(&quot;|&quot;)[1]) for c in ks])
+    st = d[ks].where(d[ks] &gt;= 0).values
+    x[&quot;last_year&quot;] = [yrs[np.where(~np.isnan(r))[0][-1]] if (~np.isnan(r)).any() else np.nan for r in st]
+    keep = (x.age1 &gt; 0) &amp; (x.yb &gt;= 1980) &amp; (x.sid &lt; 15) &amp; (x.w &gt; 0)
+    st = st[keep.to_numpy()]
+    x = x[keep].copy()
+
+    def end_type(i):
+        if pd.isna(x.ye.iat[i]) or x.ye.iat[i] &lt; 0:
+            return &quot;none&quot;
+        for y, s in zip(yrs, st[i]):
+            if y &gt;= x.yb.iat[i] and not np.isnan(s) and s in (2, 3, 6):
+                return &quot;widowed&quot; if s == 6 else &quot;dissolved&quot;
+        return &quot;dissolved&quot;
+
+    x[&quot;end&quot;] = [end_type(i) for i in range(len(x))]
+    x[&quot;start_m&quot;] = x.yb * 12 + x.mb.clip(lower=1) - 1
+    x[&quot;end_m&quot;] = np.where(x.end != &quot;none&quot;, x.ye * 12 + x.me.clip(lower=1) - 1, (x.last_year + 0.5) * 12)
+    x[&quot;t&quot;] = (x.end_m - x.start_m).clip(lower=0) / 12
+    x[&quot;event&quot;] = (x.end == &quot;dissolved&quot;).astype(int)
+    return x
+
+
+def add_covariates(x):
+    ses = pd.read_parquet(NL / &quot;nlsy79_ses_extract.parquet&quot;).set_index(&quot;id&quot;)
+    sel = pd.read_parquet(NL / &quot;nlsy79_selection_extract.parquet&quot;)
+    sel = sel.set_index(&quot;CASEID|1979&quot;)
+    g = lambda s, c: s[c].reindex(x.id).to_numpy()  # noqa: E731
+    pos = lambda v: np.where(v &gt;= 0, v, np.nan).astype(float)  # noqa: E731
+    x[&quot;hhid&quot;] = g(sel, &quot;HHID|1979&quot;)
+    x[&quot;mom_ed&quot;] = pos(g(ses, &quot;hgc_mother&quot;))
+    x[&quot;dad_ed&quot;] = pos(g(ses, &quot;hgc_father&quot;))
+    inc = pos(g(ses, &quot;faminc79&quot;))
+    x[&quot;log_inc79&quot;] = np.log1p(inc)
+    x[&quot;poor79&quot;] = pos(g(sel, &quot;POVSTATUS|1979&quot;))
+    fam7 = g(sel, &quot;FAM-7|1979&quot;)
+    x[&quot;both_parents14&quot;] = np.where(fam7 &gt; 0, (fam7 == 11).astype(float), np.nan)
+    x[&quot;south14&quot;] = pos(g(sel, &quot;FAM-RES|1979&quot;))
+    f6 = g(sel, &quot;FAM-6|1979&quot;)
+    x[&quot;rural14&quot;] = np.where(f6 &gt; 0, (f6 &gt;= 2).astype(float), np.nan)
+    rr = x.relraised.where(x.relraised &gt;= 0)
+    x[&quot;rel_raised&quot;] = np.select([rr == 0, rr == 1, rr == 2, rr.between(3, 7)], [&quot;none&quot;, &quot;catholic&quot;, &quot;baptist&quot;,
+                                                                              &quot;protestant&quot;], &quot;other&quot;)
+    x.loc[rr.isna(), &quot;rel_raised&quot;] = &quot;missing&quot;
+    x[&quot;attend79&quot;] = x.attend.where(x.attend &gt; 0).astype(float)
+    x[&quot;afqt_pct&quot;] = x.afqt.where(x.afqt &gt;= 0) / 1000
+    x[&quot;rotter_s&quot;] = x.rotter.where(x.rotter &gt; 0).astype(float)
+    x[&quot;rosen_s&quot;] = x.rosen.where(x.rosen &gt; 0).astype(float)
+    items = np.column_stack([g(sel, f&quot;DELIN-{k}|1980&quot;) for k in DELIN_ITEMS]).astype(float)
+    answered = (items &gt;= 0).sum(axis=1)
+    x[&quot;delin_index&quot;] = np.where(answered &gt;= 10, (items &gt; 0).sum(axis=1), np.nan)
+    x[&quot;charged&quot;] = pos(g(sel, &quot;POLICE-2|1980&quot;))
+    x[&quot;convicted&quot;] = pos(g(sel, &quot;POLICE-3|1980&quot;))
+    wt = pos(g(sel, &quot;Q11-9|1981&quot;))
+    h = g(sel, &quot;HEALTH-HEIGHT|1981&quot;).astype(float)
+    h = np.where(h &gt; 0, (h // 100) * 12 + h % 100, np.nan)
+    bmi = 703 * wt / h ** 2
+    x[&quot;bmi81&quot;] = np.where((bmi &gt; 12) &amp; (bmi &lt; 70), bmi, np.nan)
+    x[&quot;obese81&quot;] = np.where(np.isnan(x.bmi81), np.nan, (x.bmi81 &gt;= 30).astype(float))
+    # first child's birth date: latest valid report across rounds
+    yc = sorted([c for c in sel.columns if c.startswith(&quot;C1DOB&quot;) and &quot;~Y&quot; in c], key=lambda c: int(c.split(&quot;|&quot;)[1]))
+    mc = [c.replace(&quot;~Y&quot;, &quot;~M&quot;) for c in yc]
+    cy = sel[yc].where(sel[yc] &gt; 1900).ffill(axis=1).iloc[:, -1].reindex(x.id).to_numpy()
+    cm = sel[mc].where(sel[mc] &gt; 0).ffill(axis=1).iloc[:, -1].reindex(x.id).fillna(6).to_numpy()
+    child_m = cy * 12 + cm - 1
+    # a valid &quot;no children&quot; answer shows as negative codes in every round; treat NaN child date as no birth before
+    x[&quot;birth_before&quot;] = np.where(np.isnan(child_m), 0.0, (child_m &lt; x.start_m.to_numpy()).astype(float))
+    gap = child_m - x.start_m.to_numpy()
+    x[&quot;pregnant_at_wedding&quot;] = np.where(np.isnan(child_m), 0.0, ((gap &gt;= 0) &amp; (gap &lt;= 7)).astype(float))
+    hg = [c for c in [&quot;HGCREV04|2004&quot;, &quot;HGCREV06|2006&quot;, &quot;HGCREV02|2002&quot;, &quot;HGCREV00|2000&quot;]]
+    x[&quot;grade04&quot;] = sel[hg].where(sel[hg] &gt;= 0).bfill(axis=1).iloc[:, 0].reindex(x.id).to_numpy()
+    return x
+
+
+GROUPS = {
+    &quot;race&quot;: [&quot;race_hisp&quot;, &quot;race_black&quot;],
+    &quot;family&quot;: [&quot;mom_ed&quot;, &quot;dad_ed&quot;, &quot;log_inc79&quot;, &quot;poor79&quot;, &quot;both_parents14&quot;, &quot;south14&quot;, &quot;rural14&quot;, &quot;attend79&quot;,
+               &quot;rel_catholic&quot;, &quot;rel_baptist&quot;, &quot;rel_protestant&quot;, &quot;rel_other&quot;, &quot;rel_missing&quot;],
+    &quot;cognition&quot;: [&quot;afqt_pct&quot;, &quot;rotter_s&quot;, &quot;rosen_s&quot;],
+    &quot;behaviour&quot;: [&quot;delin_index&quot;, &quot;charged&quot;, &quot;convicted&quot;, &quot;birth_before&quot;, &quot;pregnant_at_wedding&quot;, &quot;bmi81&quot;, &quot;obese81&quot;],
+    &quot;mediator&quot;: [&quot;grade04&quot;],
+}
+ORDER = [&quot;race&quot;, &quot;family&quot;, &quot;cognition&quot;, &quot;behaviour&quot;, &quot;mediator&quot;]
+
+
+def design(x):
+    &quot;&quot;&quot;Numeric design: age dummies, base controls, covariates (mean-filled) with missing flags.&quot;&quot;&quot;
+    X = pd.DataFrame(index=x.index)
+    ab = pd.cut(x.age1, AGE_BINS, labels=AGE_LAB)
+    x[&quot;agebin&quot;] = ab
+    ages = [a for a in AGE_LAB if a != REF]
+    for a in ages:
+        X[f&quot;age_{a}&quot;] = (ab == a).astype(float)
+    X[&quot;female&quot;] = (x.sex == 2).astype(float)
+    for y in sorted(x.byr.dropna().unique())[1:]:
+        X[f&quot;byr_{int(y)}&quot;] = (x.byr == y).astype(float)
+    x[&quot;race_hisp&quot;] = (x.race == 1).astype(float)
+    x[&quot;race_black&quot;] = (x.race == 2).astype(float)
+    for r in [&quot;catholic&quot;, &quot;baptist&quot;, &quot;protestant&quot;, &quot;other&quot;, &quot;missing&quot;]:
+        x[f&quot;rel_{r}&quot;] = (x.rel_raised == r).astype(float)
+    flags = {}
+    for grp, cols in GROUPS.items():
+        flags[grp] = []
+        for c in cols:
+            v = x[c].astype(float)
+            if v.isna().any():
+                m = v.isna().astype(float)
+                fill = np.average(v[~v.isna()], weights=x.w[~v.isna()])
+                v = v.fillna(fill)
+                X[f&quot;{c}_miss&quot;] = m
+                flags[grp].append(f&quot;{c}_miss&quot;)
+            X[c] = v
+    groups = {g: GROUPS[g] + flags[g] for g in GROUPS}
+    base = [&quot;female&quot;] + [c for c in X.columns if c.startswith(&quot;byr_&quot;)]
+    return X, [f&quot;age_{a}&quot; for a in ages], base, groups
+
+
+def wls(y, X, w, cluster=None):
+    m = sm.WLS(y, sm.add_constant(X, has_constant=&quot;add&quot;), weights=w)
+    return m.fit(cov_type=&quot;cluster&quot;, cov_kwds={&quot;groups&quot;: cluster}) if cluster is not None else m.fit()
+
+
+def nested(y, X, ages, base, groups, w, cluster=None):
+    &quot;&quot;&quot;Coefficients of the age dummies for M0..M5 and R2; returns dict model -&gt; (params, bse, r2).&quot;&quot;&quot;
+    out, cols = {}, ages + base
+    out[&quot;M0&quot;] = wls(y, X[cols], w, cluster)
+    for i, g in enumerate(ORDER, start=1):
+        cols = cols + groups[g]
+        out[f&quot;M{i}&quot;] = wls(y, X[cols], w, cluster)
+    return out
+
+
+def gelbach(y, X, ages, base, groups, w):
+    &quot;&quot;&quot;Contribution of each group (race..behaviour) to the change in each age coefficient from M0 to M4.&quot;&quot;&quot;
+    added = [c for g in ORDER[:4] for c in groups[g]]
+    full = wls(y, X[ages + base + added], w)
+    short = wls(y, X[ages + base], w)
+    Z = sm.add_constant(X[ages + base], has_constant=&quot;add&quot;)
+    W = np.sqrt(w.to_numpy())[:, None]
+    gam = np.linalg.lstsq(Z.to_numpy() * W, X[added].to_numpy() * W, rcond=None)[0]  # rows: Z cols; cols: added
+    gam = pd.DataFrame(gam, index=Z.columns, columns=added).loc[ages]
+    contrib = {g: (gam[groups[g]] * full.params[groups[g]]).sum(axis=1) for g in ORDER[:4]}
+    res = pd.DataFrame(contrib)
+    res[&quot;total_explained&quot;] = short.params[ages] - full.params[ages]
+    res[&quot;raw&quot;] = short.params[ages]
+    res[&quot;controlled&quot;] = full.params[ages]
+    assert np.allclose(res[ORDER[:4]].sum(axis=1), res.total_explained, atol=1e-10)
+    return res
+
+
+def oster(y, X, ages, base, groups, w, var, mult=1.3):
+    added = [c for g in ORDER[:4] for c in groups[g]]
+    s = wls(y, X[ages + base], w)
+    f = wls(y, X[ages + base + added], w)
+    bd, bt, rd, rt = s.params[var], f.params[var], s.rsquared, f.rsquared
+    rmax = min(mult * rt, 1.0)
+    bstar = bt - (bd - bt) * (rmax - rt) / (rt - rd)
+    delta0 = bt * (rt - rd) / ((bd - bt) * (rmax - rt))
+    return dict(var=var, beta_short=bd, beta_full=bt, r2_short=rd, r2_full=rt, rmax=rmax, beta_delta1=bstar,
+                delta_for_zero=delta0)
+
+
+def sibling_fe(y, X, ages, base, groups, w, hh):
+    added = [c for g in ORDER[:4] for c in groups[g]]
+    keep = hh.map(hh.value_counts()) &gt;= 2
+    cols = ages + base + added
+    ys, ws, hs = y[keep], w[keep], hh[keep]
+    # household dummies (LSDV), so the clustered SEs account for the absorbed fixed effects
+    D = pd.get_dummies(hs.astype(int), prefix=&quot;hh&quot;, drop_first=True, dtype=float)
+    Z = pd.concat([X.loc[keep, cols], D], axis=1)
+    Z = Z.loc[:, Z.std() &gt; 0]
+    f = sm.WLS(ys, sm.add_constant(Z), weights=ws).fit(cov_type=&quot;cluster&quot;, cov_kwds={&quot;groups&quot;: hs})
+    # how many sibling households have siblings in different age bins
+    disc = X.loc[keep, ages].idxmax(axis=1).where(X.loc[keep, ages].sum(axis=1) &gt; 0, &quot;ref&quot;).groupby(hs).nunique()
+    return f, int(keep.sum()), int(hs.nunique()), int((disc &gt; 1).sum())
+
+
+def adjusted_rates(fit, X, cols, ages, w):
+    rows = {}
+    for a in AGE_LAB:
+        Xa = X[cols].copy()
+        for c in ages:
+            Xa[c] = 0.0
+        if a != REF:
+            Xa[f&quot;age_{a}&quot;] = 1.0
+        rows[a] = np.average(fit.predict(sm.add_constant(Xa, has_constant=&quot;add&quot;)), weights=w)
+    return rows
+
+
+def main():
+    x = add_covariates(build())
+    obs = (x.t &gt;= HORIZON) | (x.event == 1)
+    x = x[obs &amp; x.age1.between(14, 45)].copy()
+    x[&quot;y&quot;] = ((x.event == 1) &amp; (x.t &lt;= HORIZON)).astype(float)
+    X, ages, base, groups = design(x)
+    y, w, hh = x.y, x.w / x.w.mean(), x.hhid
+    print(f&quot;{len(x)} first marriages begun 1980+, observed 10 years or dissolved; {int(x.y.sum())} dissolved in 10 yrs&quot;)
+    print(&quot;missing shares:&quot;, {c: round(x[c].isna().mean(), 3) for g in ORDER for c in GROUPS[g] if c in x and x[c].isna().any()})
+    print(&quot;raw weighted 10-yr dissolution by age bin:&quot;,
+          x.groupby(&quot;agebin&quot;, observed=True).apply(lambda g: round(np.average(g.y, weights=g.w) * 100, 1)).to_dict())
+
+    fits = nested(y, X, ages, base, groups, w, hh)
+    rows = []
+    for m, f in fits.items():
+        ci = f.conf_int()
+        for a in ages:
+            rows.append(dict(model=m, age=a.replace(&quot;age_&quot;, &quot;&quot;), coef=f.params[a], lo=ci.loc[a, 0], hi=ci.loc[a, 1],
+                             r2=f.rsquared, n=int(f.nobs)))
+    nest = pd.DataFrame(rows)
+    nest.to_csv(HERE / &quot;selection_nested.csv&quot;, index=False, float_format=&quot;%.4f&quot;)
+    print(nest.pivot(index=&quot;age&quot;, columns=&quot;model&quot;, values=&quot;coef&quot;).mul(100).round(1).to_string())
+
+    g = gelbach(y, X, ages, base, groups, w)
+    # bootstrap by household
+    hh_ids = hh.unique()
+    idx_by = {h: np.where(hh.to_numpy() == h)[0] for h in hh_ids}
+    boots = []
+    for _ in range(B):
+        pick = np.concatenate([idx_by[h] for h in RNG.choice(hh_ids, len(hh_ids))])
+        xb = x.iloc[pick].copy().reset_index(drop=True)
+        Xb, _, _, gb_groups = design(xb)
+        for c in X.columns:  # keep identical columns
+            if c not in Xb:
+                Xb[c] = 0.0
+        Xb = Xb[X.columns]
+        Xb = Xb.loc[:, Xb.std() &gt; 0]
+        gg = {k: [c for c in v if c in Xb] for k, v in groups.items()}
+        bb = [c for c in base if c in Xb]
+        try:
+            boots.append(gelbach(xb.y, Xb, ages, bb, gg, xb.w / xb.w.mean()))
+        except Exception:
+            continue
+    print(f&quot;{len(boots)} bootstrap reps&quot;)
+    out = []
+    for a in ages:
+        r = g.loc[a]
+        bs = pd.DataFrame([b.loc[a] for b in boots])
+        share = bs.total_explained / bs.raw
+        row = dict(age=a.replace(&quot;age_&quot;, &quot;&quot;), raw=r.raw, controlled=r.controlled, explained=r.total_explained,
+                   share_explained=r.total_explained / r.raw, share_lo=share.quantile(0.05),
+                   share_hi=share.quantile(0.95), raw_lo=bs.raw.quantile(0.05), raw_hi=bs.raw.quantile(0.95),
+                   controlled_lo=bs.controlled.quantile(0.05), controlled_hi=bs.controlled.quantile(0.95))
+        for k in ORDER[:4]:
+            row[k] = r[k]
+            row[f&quot;{k}_lo&quot;], row[f&quot;{k}_hi&quot;] = bs[k].quantile(0.05), bs[k].quantile(0.95)
+        out.append(row)
+    gel = pd.DataFrame(out)
+    gel.to_csv(HERE / &quot;selection_gelbach.csv&quot;, index=False, float_format=&quot;%.4f&quot;)
+    print(gel.round(3).T.to_string())
+
+    m0_cols = ages + base
+    m4_cols = ages + base + [c for k in ORDER[:4] for c in groups[k]]
+    m5_cols = m4_cols + groups[&quot;mediator&quot;]
+    adj = pd.DataFrame({&quot;raw (sex, birth year)&quot;: adjusted_rates(fits[&quot;M0&quot;], X, m0_cols, ages, w),
+                        &quot;pre-marriage controls&quot;: adjusted_rates(fits[&quot;M4&quot;], X, m4_cols, ages, w),
+                        &quot;+ schooling by 2004&quot;: adjusted_rates(fits[&quot;M5&quot;], X, m5_cols, ages, w)})
+    adj.index.name = &quot;age&quot;
+    adj.to_csv(HERE / &quot;selection_adjusted_rates.csv&quot;, float_format=&quot;%.4f&quot;)
+    print(adj.mul(100).round(1).to_string())
+
+    rob = []
+    fe, n_fe, n_hh, n_disc = sibling_fe(y, X, ages, base, groups, w, hh)
+    ci = fe.conf_int()
+    for a in ages:
+        rob.append(dict(check=&quot;sibling FE (M4 controls)&quot;, age=a.replace(&quot;age_&quot;, &quot;&quot;), coef=fe.params.get(a, np.nan),
+                        lo=ci.loc[a, 0] if a in ci.index else np.nan, hi=ci.loc[a, 1] if a in ci.index else np.nan,
+                        n=n_fe, note=f&quot;{n_hh} households, {n_disc} with siblings in different age bins&quot;))
+    for mult in (1.3, 2.0, 3.0):
+        for a in ages:
+            o = oster(y, X, ages, base, groups, w, a, mult)
+            rob.append(dict(check=f&quot;Oster beta at delta=1 (Rmax={mult} R2)&quot;, age=a.replace(&quot;age_&quot;, &quot;&quot;),
+                            coef=o[&quot;beta_delta1&quot;], lo=np.nan, hi=np.nan, n=len(x),
+                            note=f&quot;delta for zero = {o['delta_for_zero']:.2f}; R2 {o['r2_short']:.3f} -&gt; &quot;
+                            f&quot;{o['r2_full']:.3f}&quot;))
+    for name, mask in [(&quot;marriages begun 1982+&quot;, x.yb &gt;= 1982), (&quot;women&quot;, x.sex == 2), (&quot;men&quot;, x.sex == 1)]:
+        xs = x[mask].copy()
+        Xs, ag, bs_, gs = design(xs)
+        gr = gelbach(xs.y, Xs, ag, bs_, gs, xs.w / xs.w.mean())
+        for a in ag:
+            rob.append(dict(check=name, age=a.replace(&quot;age_&quot;, &quot;&quot;), coef=gr.loc[a, &quot;controlled&quot;], lo=np.nan, hi=np.nan,
+                            n=len(xs), note=f&quot;raw {gr.loc[a, 'raw']:.3f}; share explained &quot;
+                            f&quot;{gr.loc[a, 'total_explained'] / gr.loc[a, 'raw']:.2f}&quot;))
+    rob = pd.DataFrame(rob)
+    rob.to_csv(HERE / &quot;selection_robustness.csv&quot;, index=False, float_format=&quot;%.4f&quot;)
+    print(rob.to_string(index=False))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<h3><code>early_marriage_selection_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Is the teen-marriage divorce gap just &quot;the kind of people who marry young&quot;? NLSY79 selection checks, charted.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/early_marriage_divorce/early_marriage_selection_chart.py
+Data: selection_adjusted_rates.csv, selection_nested.csv, selection_gelbach.csv and selection_robustness.csv, built by
+nlsy79_selection_decomp.py (see its docstring for the full method). In short:
+  - NLSY79 (born 1957-64), first marriages begun 1980+, observed 10 years or dissolved before (n = 4,295); outcome
+    separated or divorced within 10 years; weighted by the 1979 sample weight.
+  - Panel A: 10-year dissolution by age at first marriage. Gray: adjusted only for sex and birth year. Navy (red for the
+    teen bin): average predicted rate if everyone had the same pre-marriage profile (race; parents' schooling, family
+    income and poverty, intact family at 14, South/rural at 14, religion raised and 1979 attendance; AFQT, locus of
+    control, self-esteem; 1980 delinquency, ever charged or convicted, birth before the wedding, pregnant at the
+    wedding, 1981 BMI), from a weighted linear probability model.
+  - Panel B: the teen gap (19 or younger vs 26-29, percentage points) under each check, with 95% intervals clustered by
+    1979 household: raw; with the pre-marriage controls; plus schooling by 2004 (a mediator); within families (sibling
+    fixed effects, 839 households); and Oster (2019) bias-adjusted values if unmeasured traits mattered as much as the
+    measured ones (delta = 1), at Rmax = 1.3, 2 and 3 x the controlled R2 (no intervals).
+  - Subtitle split of the explained part: Gelbach (2016) decomposition by covariate group.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to its Unwatermarked graphs/:
+  early_marriage_selection.png
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+NAME = &quot;early_marriage_selection&quot;
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+pb.apply()
+INK, INK2, MUTED = pb.INK, pb.INK2, pb.MUTED
+TEEN = &quot;19 or younger&quot;
+AGE_LABELS = {&quot;19 or younger&quot;: &quot;19 or\nyounger&quot;, &quot;20-22&quot;: &quot;20–22&quot;, &quot;23-25&quot;: &quot;23–25&quot;, &quot;26-29&quot;: &quot;26–29&quot;, &quot;30+&quot;: &quot;30+&quot;}
+
+FOOTNOTE = (
+    &quot;Source: NLSY79 (born 1957–64), first marriages begun 1980 or later and followed 10 years (n = 4,295), weighted. &quot;
+    &quot;Divorce = separated or divorced within 10 years. Pre-marriage profile (1979–81): race, parents'\nschooling, family &quot;
+    &quot;income and poverty, intact family at 14, region, religion and attendance, AFQT, locus of control, self-esteem, &quot;
+    &quot;delinquency, police record, birth before or pregnancy at the wedding, BMI. Linear probability\nmodels; whiskers: 95% &quot;
+    &quot;intervals clustered by household. Oster bounds assume unmeasured traits matter as much as measured ones, with &quot;
+    &quot;an ideal model explaining 1.3–3× the R² of this one.&quot;
+)
+
+
+def main():
+    adj = pd.read_csv(HERE / &quot;selection_adjusted_rates.csv&quot;).set_index(&quot;age&quot;)
+    nest = pd.read_csv(HERE / &quot;selection_nested.csv&quot;)
+    gel = pd.read_csv(HERE / &quot;selection_gelbach.csv&quot;).set_index(&quot;age&quot;)
+    rob = pd.read_csv(HERE / &quot;selection_robustness.csv&quot;)
+    nt = nest[nest.age == TEEN].set_index(&quot;model&quot;)
+    g = gel.loc[TEEN]
+    fe = rob[(rob.check.str.startswith(&quot;sibling&quot;)) &amp; (rob.age == TEEN)].iloc[0]
+    osters = rob[(rob.check.str.startswith(&quot;Oster&quot;)) &amp; (rob.age == TEEN)]
+
+    fig = plt.figure(figsize=(13, 7.6))
+    gs = fig.add_gridspec(1, 2, left=0.055, right=0.975, top=0.78, bottom=0.2, wspace=0.42, width_ratios=[1, 1.05])
+    a, b = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
+    share = g.share_explained * 100
+    fig.text(0.055, 0.945, f&quot;Who marries young explains only about a fifth of the teen-marriage divorce gap&quot;,
+             fontsize=19, fontweight=&quot;bold&quot;, ha=&quot;left&quot;)
+    fig.text(0.055, 0.875, f&quot;Teen marriers really are poorer, score lower on tests and come from less intact families. &quot;
+             f&quot;But holding all of that fixed, the 10-year divorce gap vs marrying at 26–29\nshrinks only from &quot;
+             f&quot;{g.raw * 100:.0f} to {g.controlled * 100:.0f} points ({share:.0f}% explained: test scores and attitudes &quot;
+             f&quot;{g.cognition * 100:.1f}, family background {g.family * 100:.1f}, behaviour {g.behaviour * 100:.1f}). &quot;
+             f&quot;Unmeasured traits could still explain more.&quot;, fontsize=11.5, color=INK2, ha=&quot;left&quot;, linespacing=1.4)
+
+    # A: grouped bars
+    ages = list(AGE_LABELS)
+    x = np.arange(len(ages))
+    raw = adj.loc[ages, &quot;raw (sex, birth year)&quot;].to_numpy() * 100
+    ctl = adj.loc[ages, &quot;pre-marriage controls&quot;].to_numpy() * 100
+    bw = 0.38
+    a.bar(x - bw / 2, raw, width=bw - 0.03, color=pb.MUTE, zorder=2)
+    a.bar(x + bw / 2, ctl, width=bw - 0.03, color=[pb.RED if k == TEEN else pb.NAVY for k in ages], zorder=2)
+    for xi, r, c in zip(x, raw, ctl):
+        a.text(xi - bw / 2, r + 0.8, f&quot;{r:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=9.5, color=INK2)
+        a.text(xi + bw / 2, c + 0.8, f&quot;{c:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=10, fontweight=&quot;bold&quot;, color=INK)
+    a.text(x[1] + 0.1, 40, &quot;Gray: as observed\nColor: same pre-marriage profile&quot;, fontsize=10, color=INK2, va=&quot;top&quot;,
+           linespacing=1.3)
+    a.set_xticks(x)
+    a.set_xticklabels([AGE_LABELS[k] for k in ages], fontsize=10)
+    a.set_xlabel(&quot;Age at first marriage&quot;, color=INK2)
+    a.set_ylim(0, 50)
+    a.set_yticks(range(0, 51, 10))
+    a.set_yticklabels([f&quot;{v}%&quot; for v in range(0, 51, 10)])
+    a.grid(axis=&quot;x&quot;, visible=False)
+    a.set_title(&quot;A  Divorced within 10 years&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=&quot;bold&quot;, pad=10)
+
+    # B: teen gap under each check
+    rows = [(&quot;As observed&quot;, nt.loc[&quot;M0&quot;], pb.GRAYS[0], True),
+            (&quot;Same pre-marriage profile&quot;, nt.loc[&quot;M4&quot;], pb.RED, True),
+            (&quot;…plus schooling by 2004&quot;, nt.loc[&quot;M5&quot;], pb.NAVY, True),
+            (&quot;Siblings in the same family&quot;, fe, pb.NAVY, True)]
+    for _, r in osters.iterrows():
+        mult = r.check.split(&quot;Rmax=&quot;)[1].split(&quot; &quot;)[0]
+        rows.append((f&quot;If unmeasured traits matter as much\n(ideal model explains {mult}× as much)&quot;, r, pb.GRAYS[1],
+                     False))
+    yy = np.arange(len(rows))[::-1]
+    for yi, (lab, r, col, has_ci) in zip(yy, rows):
+        v = r.coef * 100
+        if has_ci:
+            b.plot([r.lo * 100, r.hi * 100], [yi, yi], color=col, lw=2, solid_capstyle=&quot;round&quot;, zorder=2)
+        b.plot(v, yi, &quot;o&quot;, color=col, ms=9, mec=pb.SURFACE, mew=1.5, zorder=3)
+        b.text((r.hi * 100 if has_ci else v) + 1.5, yi, f&quot;{v:+.0f}&quot;, va=&quot;center&quot;, ha=&quot;left&quot;, fontsize=10.5,
+               fontweight=&quot;bold&quot;, color=INK)
+    b.axvline(0, color=INK2, lw=1, zorder=1)
+    b.set_yticks(yy)
+    b.set_yticklabels([r[0] for r in rows], fontsize=10, linespacing=1.1)
+    b.set_xlim(-8, 42)
+    b.set_xticks(range(0, 41, 10))
+    b.set_xticklabels([f&quot;+{v}&quot; if v else &quot;0&quot; for v in range(0, 41, 10)])
+    b.set_xlabel(&quot;Extra divorce risk for teen marriers vs 26–29, percentage points&quot;, color=INK2)
+    b.grid(axis=&quot;y&quot;, visible=False)
+    b.set_title(&quot;B  The teen gap under each check&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=&quot;bold&quot;, pad=10)
+
+    fig.text(0.055, 0.025, FOOTNOTE, fontsize=8.3, color=MUTED, ha=&quot;left&quot;, va=&quot;bottom&quot;, linespacing=1.45)
+    orig = NOTES / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;
+    wm = NOTES / f&quot;{NAME}_wm.png&quot;
+    orig.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(orig, dpi=200)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(orig), str(wm)], check=True)
+    print(&quot;wrote&quot;, orig, &quot;and&quot;, wm)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>

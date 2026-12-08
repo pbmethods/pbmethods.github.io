@@ -3,6 +3,7 @@
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
 - [Divorce risk by age at first marriage for weekly churchgoers vs others, and how selected they are (NLSY79, GSS)](early-marriage-religion-divorce/) (2026-12-08)
+- [Is the teen-marriage divorce gap just who marries young? Selection checks in the NLSY79 (nested models, Gelbach decomposition, sibling fixed effects, Oster bounds)](early-marriage-selection/) (2026-12-08)
 - [College grads' fertility and marriage timing by politics (GSS 2010-2024, ACS 2019-2024)](ba-ideology-fertility/) (2026-12-07)
 - [Who wanted the divorce, and who files? Wife's share of divorces in the US (1867-2022), Indonesia and Turkey](divorce-initiator/) (2026-12-07)
 - [Conservatives have more kids, but their share hasn't grown: GSS 1974-2024 trend and generational projection](ideology-fertility-steady-state/) (2026-12-07)

@@ -67,6 +67,10 @@
   "title": "Divorce risk by age at first marriage for weekly churchgoers vs others, and how selected they are (NLSY79, GSS)",
   "updated": "2026-12-08"
  },
+ "early-marriage-selection": {
+  "title": "Is the teen-marriage divorce gap just who marries young? Selection checks in the NLSY79 (nested models, Gelbach decomposition, sibling fixed effects, Oster bounds)",
+  "updated": "2026-12-08"
+ },
  "elite-fertility": {
   "title": "Elite fertility reversal: rich vs poor fertility in history (Skirbekk 2008), Norway and the Netherlands",
   "updated": "2026-11-22"

@@ -1,0 +1,29 @@
+check,age,coef,lo,hi,n,note
+sibling FE (M4 controls),19 or younger,0.1551,-0.0437,0.3539,1828,"839 households, 663 with siblings in different age bins"
+sibling FE (M4 controls),20-22,0.0251,-0.0964,0.1466,1828,"839 households, 663 with siblings in different age bins"
+sibling FE (M4 controls),23-25,0.0494,-0.0693,0.1681,1828,"839 households, 663 with siblings in different age bins"
+sibling FE (M4 controls),30+,-0.0600,-0.1741,0.0542,1828,"839 households, 663 with siblings in different age bins"
+Oster beta at delta=1 (Rmax=1.3 R2),19 or younger,0.1425,,,4295,delta for zero = 7.10; R2 0.034 -> 0.072
+Oster beta at delta=1 (Rmax=1.3 R2),20-22,0.0687,,,4295,delta for zero = 10.22; R2 0.034 -> 0.072
+Oster beta at delta=1 (Rmax=1.3 R2),23-25,0.0103,,,4295,delta for zero = 4.93; R2 0.034 -> 0.072
+Oster beta at delta=1 (Rmax=1.3 R2),30+,-0.0664,,,4295,delta for zero = -7.83; R2 0.034 -> 0.072
+Oster beta at delta=1 (Rmax=2.0 R2),19 or younger,0.0880,,,4295,delta for zero = 2.13; R2 0.034 -> 0.072
+Oster beta at delta=1 (Rmax=2.0 R2),20-22,0.0514,,,4295,delta for zero = 3.07; R2 0.034 -> 0.072
+Oster beta at delta=1 (Rmax=2.0 R2),23-25,0.0042,,,4295,delta for zero = 1.48; R2 0.034 -> 0.072
+Oster beta at delta=1 (Rmax=2.0 R2),30+,-0.0840,,,4295,delta for zero = -2.35; R2 0.034 -> 0.072
+Oster beta at delta=1 (Rmax=3.0 R2),19 or younger,0.0101,,,4295,delta for zero = 1.07; R2 0.034 -> 0.072
+Oster beta at delta=1 (Rmax=3.0 R2),20-22,0.0265,,,4295,delta for zero = 1.53; R2 0.034 -> 0.072
+Oster beta at delta=1 (Rmax=3.0 R2),23-25,-0.0045,,,4295,delta for zero = 0.74; R2 0.034 -> 0.072
+Oster beta at delta=1 (Rmax=3.0 R2),30+,-0.1090,,,4295,delta for zero = -1.17; R2 0.034 -> 0.072
+marriages begun 1982+,19 or younger,0.1580,,,3647,raw 0.196; share explained 0.19
+marriages begun 1982+,20-22,0.0702,,,3647,raw 0.085; share explained 0.17
+marriages begun 1982+,23-25,0.0152,,,3647,raw 0.021; share explained 0.28
+marriages begun 1982+,30+,-0.0601,,,3647,raw -0.046; share explained -0.31
+women,19 or younger,0.1945,,,2198,raw 0.211; share explained 0.08
+women,20-22,0.1115,,,2198,raw 0.111; share explained -0.01
+women,23-25,0.0084,,,2198,raw 0.009; share explained 0.09
+women,30+,-0.0501,,,2198,raw -0.037; share explained -0.37
+men,19 or younger,0.1345,,,2097,raw 0.209; share explained 0.36
+men,20-22,0.0379,,,2097,raw 0.061; share explained 0.38
+men,23-25,0.0170,,,2097,raw 0.025; share explained 0.33
+men,30+,-0.0661,,,2097,raw -0.054; share explained -0.23
