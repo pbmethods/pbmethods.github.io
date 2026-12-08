@@ -817,15 +817,15 @@ def main():
     osters = rob[(rob.check.str.startswith("Oster")) & (rob.age == TEEN)]
 
     fig = plt.figure(figsize=(13, 7.6))
-    gs = fig.add_gridspec(1, 2, left=0.055, right=0.975, top=0.78, bottom=0.2, wspace=0.42, width_ratios=[1, 1.05])
+    gs = fig.add_gridspec(1, 2, left=0.055, right=0.975, top=0.78, bottom=0.2, wspace=0.5, width_ratios=[1, 1.0])
     a, b = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
     share = g.share_explained * 100
     fig.text(0.055, 0.945, f"Who marries young explains only about a fifth of the teen-marriage divorce gap",
              fontsize=19, fontweight="bold", ha="left")
     fig.text(0.055, 0.875, f"Teen marriers really are poorer, score lower on tests and come from less intact families. "
              f"But holding all of that fixed, the 10-year divorce gap vs marrying at 26–29\nshrinks only from "
-             f"{g.raw * 100:.0f} to {g.controlled * 100:.0f} points ({share:.0f}% explained: test scores and attitudes "
-             f"{g.cognition * 100:.1f}, family background {g.family * 100:.1f}, behaviour {g.behaviour * 100:.1f}). "
+             f"{g.raw * 100:.0f} to {g.controlled * 100:.0f} points ({share:.0f}% explained: {g.cognition * 100:.1f} pts test "
+             f"scores and attitudes, {g.family * 100:.1f} family background, {g.behaviour * 100:.1f} behaviour). "
              f"Unmeasured traits could still explain more.", fontsize=11.5, color=INK2, ha="left", linespacing=1.4)
 
     # A: grouped bars
@@ -857,8 +857,7 @@ def main():
             ("Siblings in the same family", fe, pb.NAVY, True)]
     for _, r in osters.iterrows():
         mult = r.check.split("Rmax=")[1].split(" ")[0]
-        rows.append((f"If unmeasured traits matter as much\n(ideal model explains {mult}× as much)", r, pb.GRAYS[1],
-                     False))
+        rows.append((f"Unmeasured traits as strong,\nideal R² {float(mult):g}× this model's", r, pb.GRAYS[1], False))
     yy = np.arange(len(rows))[::-1]
     for yi, (lab, r, col, has_ci) in zip(yy, rows):
         v = r.coef * 100
