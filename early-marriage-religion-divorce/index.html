@@ -25,6 +25,7 @@ li{margin:.2rem 0}
 <p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-08.</p>
 
 <p><img alt="chart 1" src="chart.png" /></p>
+<p><img alt="chart 2" src="chart2.png" /></p>
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/early-marriage-religion-divorce/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
 <h2>Method</h2>
@@ -107,6 +108,27 @@ and test scores measured 1979-81 (before marriage); TIPI Big Five measured 2014-
 each trait the mean of its two items with one reversed; schooling and family income in 2004.
 Population sizes: weekly share of 1979 NLSY79 youth from the same data; weekly share of adults today
 from the GSS (ATTEND 7-8, ages 30-59, 2010-2024; gss_weekly_attender_profile.py).
+</code></pre>
+<h3><code>weekly_vs_sipp_chart.py</code></h3>
+<pre><code class="language-text">Weekly churchgoers (NLSY79) vs all US first marriages (SIPP 2025): divorce within 10 years by age
+at first marriage.
+
+Method
+------
+Red line, weekly churchgoers: NLSY79, first marriages begun 1980 or later, respondents who attended
+religious services once a week or more in 1979 (ages 14-22, before the marriage). Weighted
+Kaplan-Meier share separated or divorced within 10 years, bootstrap 95% band; numbers from
+nlsy79_early_marriage_divorce.py (nlsy79_dissolution_fine_age.csv, horizon 10, weekly+).
+Navy line, all Americans: SIPP 2025 public-use file (panels 2022-2025), retrospective marital
+histories, men and women whose first marriage began 1980-2014 (so 10 years are observed). Outcome:
+first marriage ended in divorce (EWIDIV1 = 2) with the separation within 10 years of the wedding
+(TSEP1_YR - TMAR1_YR &lt;= 10). Age at marriage = TMAR1_YR - (2024 - age in Dec 2024), +/-1 year.
+Weighted by WPFINWGT; 95% interval from the normal approximation with Kish effective n. Recomputed
+here on the same age bins as the NLSY79 line (same method as notebooks/divorce/
+divorce_by_marriage_age_data.py).
+The two sources differ: NLSY79 counts separations that never became divorces, and covers one cohort
+(born 1957-64); SIPP covers everyone alive in 2022-25 who first married 1980-2014. Points are plotted
+at the mean age of each bin.
 </code></pre>
 <h2>Results</h2>
 <h3><code>nlsy79_dissolution_fine_age.csv</code></h3>
@@ -815,6 +837,76 @@ from the GSS (ATTEND 7-8, ages 30-59, 2010-2024; gss_weekly_attender_profile.py)
 </tr>
 </tbody>
 </table>
+<h3><code>sipp_div10_same_bins.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>label</th>
+<th>pct</th>
+<th>lo</th>
+<th>hi</th>
+<th>n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>≤19</td>
+<td>50.547</td>
+<td>46.144</td>
+<td>54.951</td>
+<td>722</td>
+</tr>
+<tr>
+<td>20–21</td>
+<td>42.832</td>
+<td>39.327</td>
+<td>46.338</td>
+<td>1106</td>
+</tr>
+<tr>
+<td>22–23</td>
+<td>31.315</td>
+<td>28.426</td>
+<td>34.205</td>
+<td>1395</td>
+</tr>
+<tr>
+<td>24–25</td>
+<td>24.965</td>
+<td>22.340</td>
+<td>27.591</td>
+<td>1460</td>
+</tr>
+<tr>
+<td>26–27</td>
+<td>20.019</td>
+<td>17.424</td>
+<td>22.614</td>
+<td>1317</td>
+</tr>
+<tr>
+<td>28–29</td>
+<td>15.464</td>
+<td>12.808</td>
+<td>18.120</td>
+<td>1031</td>
+</tr>
+<tr>
+<td>30–32</td>
+<td>17.425</td>
+<td>14.712</td>
+<td>20.138</td>
+<td>1038</td>
+</tr>
+<tr>
+<td>33+</td>
+<td>17.206</td>
+<td>14.992</td>
+<td>19.419</td>
+<td>1629</td>
+</tr>
+</tbody>
+</table>
 <h2>Notes and caveats</h2>
 <h1>Caveats: religious early marriers and divorce</h1>
 <ul>
@@ -1285,6 +1377,117 @@ def main():
     fig.savefig(out, dpi=200, facecolor=pal[&quot;SURFACE&quot;])
     plt.close(fig)
     wm = NOTES / SUBDIR / (out.stem + &quot;_wm.png&quot;)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(out), str(wm)],
+                   check=True)
+    print(out, wm, sep=&quot;\n&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<h3><code>weekly_vs_sipp_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Weekly churchgoers (NLSY79) vs all US first marriages (SIPP 2025): divorce within 10 years by age
+at first marriage.
+
+Method
+------
+Red line, weekly churchgoers: NLSY79, first marriages begun 1980 or later, respondents who attended
+religious services once a week or more in 1979 (ages 14-22, before the marriage). Weighted
+Kaplan-Meier share separated or divorced within 10 years, bootstrap 95% band; numbers from
+nlsy79_early_marriage_divorce.py (nlsy79_dissolution_fine_age.csv, horizon 10, weekly+).
+Navy line, all Americans: SIPP 2025 public-use file (panels 2022-2025), retrospective marital
+histories, men and women whose first marriage began 1980-2014 (so 10 years are observed). Outcome:
+first marriage ended in divorce (EWIDIV1 = 2) with the separation within 10 years of the wedding
+(TSEP1_YR - TMAR1_YR &lt;= 10). Age at marriage = TMAR1_YR - (2024 - age in Dec 2024), +/-1 year.
+Weighted by WPFINWGT; 95% interval from the normal approximation with Kish effective n. Recomputed
+here on the same age bins as the NLSY79 line (same method as notebooks/divorce/
+divorce_by_marriage_age_data.py).
+The two sources differ: NLSY79 counts separations that never became divorces, and covers one cohort
+(born 1957-64); SIPP covers everyone alive in 2022-25 who first married 1980-2014. Points are plotted
+at the mean age of each bin.
+&quot;&quot;&quot;
+import subprocess, sys
+from pathlib import Path
+import numpy as np, pandas as pd
+import matplotlib.pyplot as plt
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+HERE = Path(__file__).resolve().parent
+SIPP = HERE.parent / &quot;us_public_data&quot; / &quot;sipp&quot; / &quot;sipp2025_marhist.parquet&quot;
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+BINS = [(&quot;≤19&quot;, 16, 19), (&quot;20–21&quot;, 20, 21), (&quot;22–23&quot;, 22, 23), (&quot;24–25&quot;, 24, 25), (&quot;26–27&quot;, 26, 27),
+        (&quot;28–29&quot;, 28, 29), (&quot;30–32&quot;, 30, 32), (&quot;33+&quot;, 33, 45)]
+XPOS = {&quot;≤19&quot;: 18.6, &quot;20–21&quot;: 20.5, &quot;22–23&quot;: 22.5, &quot;24–25&quot;: 24.5, &quot;26–27&quot;: 26.5, &quot;28–29&quot;: 28.5,
+        &quot;30–32&quot;: 31, &quot;33+&quot;: 35.5}
+
+
+def sipp_bins():
+    d = pd.read_parquet(SIPP)
+    d = d[(d.MONTHCODE == 12) &amp; d.TMAR1_YR.between(1980, 2014)].copy()
+    d[&quot;mar_age&quot;] = d.TMAR1_YR - (2024 - d.TAGE)
+    d = d[d.mar_age.between(16, 45)]
+    d[&quot;div10&quot;] = ((d.EWIDIV1 == 2) &amp; ((d.TSEP1_YR - d.TMAR1_YR) &lt;= 10)).astype(float)
+    rows = []
+    for lab, a0, a1 in BINS:
+        g = d[d.mar_age.between(a0, a1)]
+        w = g.WPFINWGT.values; p = (w * g.div10.values).sum() / w.sum()
+        neff = w.sum() ** 2 / (w ** 2).sum(); se = np.sqrt(p * (1 - p) / neff)
+        rows.append(dict(label=lab, pct=100 * p, lo=100 * (p - 1.96 * se), hi=100 * (p + 1.96 * se), n=len(g)))
+    out = pd.DataFrame(rows)
+    out.to_csv(HERE / &quot;sipp_div10_same_bins.csv&quot;, index=False)
+    return out, len(d)
+
+
+def main():
+    s, n_sipp = sipp_bins()
+    f = pd.read_csv(HERE / &quot;nlsy79_dissolution_fine_age.csv&quot;)
+    wk = f[(f.horizon == 10) &amp; (f.relig2 == &quot;weekly+&quot;)].set_index(&quot;fine&quot;).loc[[b[0] for b in BINS]].reset_index()
+    print(s.round(1).to_string(index=False)); print(wk[[&quot;fine&quot;, &quot;pct&quot;, &quot;lo&quot;, &quot;hi&quot;, &quot;n&quot;]].to_string(index=False))
+    pal = pb.apply()
+    INK, INK2, MUTED, GRID = pal[&quot;INK&quot;], pal[&quot;INK2&quot;], pal[&quot;MUTED&quot;], pal[&quot;GRID&quot;]
+    fig, ax = plt.subplots(figsize=(11, 7))
+    fig.subplots_adjust(left=0.07, right=0.86, top=0.76, bottom=0.2)
+    xs = [XPOS[b[0]] for b in BINS]
+    ax.fill_between(xs, s.lo, s.hi, color=pb.NAVY, alpha=0.12, lw=0)
+    ax.plot(xs, s.pct, color=pb.NAVY, lw=2.4, marker=&quot;o&quot;, ms=5)
+    ax.fill_between(xs, wk.lo, wk.hi, color=pb.RED, alpha=0.14, lw=0)
+    ax.plot(xs, wk.pct, color=pb.RED, lw=2.8, marker=&quot;o&quot;, ms=5.5)
+    for x0, v in zip(xs, wk.pct):
+        ax.text(x0, v - 3.2, f&quot;{v:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=9.5, fontweight=&quot;bold&quot;, color=INK)
+    for x0, v in zip(xs, s.pct):
+        ax.text(x0, v + 2.2, f&quot;{v:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=9.5, color=INK2)
+    ax.text(36.0, wk.pct.iloc[-1], &quot;Weekly\nchurchgoers&quot;, fontsize=11, fontweight=&quot;bold&quot;, color=INK, va=&quot;center&quot;)
+    ax.text(36.0, s.pct.iloc[-1] + 4.5, &quot;All US first\nmarriages&quot;, fontsize=11, fontweight=&quot;bold&quot;, color=INK,
+            va=&quot;center&quot;)
+    ax.set_xticks(xs); ax.set_xticklabels([b[0] for b in BINS], fontsize=10)
+    ax.set_xlim(17.6, 36.2); ax.set_ylim(0, 60)
+    ax.set_yticks(range(0, 61, 10)); ax.set_yticklabels([f&quot;{v}%&quot; for v in range(0, 61, 10)], fontsize=10)
+    ax.set_xlabel(&quot;Age at first marriage&quot;, fontsize=10.5, color=INK2)
+    ax.set_title(&quot;Divorced or separated within 10 years of the wedding&quot;, loc=&quot;left&quot;, fontsize=12, fontweight=&quot;bold&quot;,
+                 color=INK, pad=10)
+    w22 = wk.set_index(&quot;fine&quot;).pct[&quot;22–23&quot;]
+    s_match = s.set_index(&quot;label&quot;).pct
+    fig.text(0.04, 0.93, &quot;Churchgoers who marry at 22 do about as well as other Americans who wait until 26&quot;,
+             fontsize=17, fontweight=&quot;bold&quot;, color=INK)
+    fig.text(0.04, 0.893,
+             f&quot;Weekly churchgoers who first married at 22–23 saw {w22:.0f}% of those marriages end within 10 years, &quot;
+             f&quot;about the rate for all Americans\nmarrying at 24–27 ({s_match['24–25']:.0f}–{s_match['26–27']:.0f}%). &quot;
+             &quot;From the mid-20s on the two lines meet. Teen marriages are risky for everyone.&quot;,
+             fontsize=11, color=INK2, va=&quot;top&quot;)
+    foot = (&quot;Sources: red, NLSY79 (born 1957–64), 1,656 first marriages begun 1980 or later by people who attended religious &quot;
+            &quot;services weekly or more in 1979, at ages 14–22; separated or divorced,\nweighted Kaplan–Meier. Navy, Census &quot;
+            f&quot;SIPP 2025, {n_sipp:,} first marriages begun 1980–2014, all adults; divorced, with the separation within 10 years, &quot;
+            &quot;weighted. Bands: 95% intervals. The sources differ\nin cohort and in counting separations that never became &quot;
+            &quot;divorces, so compare shapes more than exact levels. Descriptive, not causal: churchgoers who marry young are a &quot;
+            &quot;selected group.&quot;)
+    fig.text(0.04, 0.035, foot, fontsize=7.8, color=MUTED, linespacing=1.55)
+    out = NOTES / &quot;Unwatermarked graphs&quot; / &quot;churchgoers_vs_all_divorce_by_marriage_age.png&quot;
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=200, facecolor=pal[&quot;SURFACE&quot;])
+    plt.close(fig)
+    wm = NOTES / (out.stem + &quot;_wm.png&quot;)
     subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(out), str(wm)],
                    check=True)
     print(out, wm, sep=&quot;\n&quot;)
