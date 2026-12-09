@@ -899,14 +899,10 @@ for ax, sex, tag in zip(axes, [&quot;Men&quot;, &quot;Women&quot;], [&quot;A&quo
         x = [i + dx for i in range(len(BANDS))]
         ax.vlines(x, s.lo, s.hi, color=col, lw=1.6, alpha=0.45, zorder=2)
         ax.plot(x, s.pct, color=col, lw=2.4, marker=&quot;o&quot;, ms=8, zorder=3)
-        # label sits beside the point, outside the pair (left for navy, right for red), nudged away from
-        # the other series so it doesn't sit on a crossing line
+        # label directly above the point if this series is the higher one at that age, else below
         for xi, v, o in zip(x, s.pct, other.pct):
-            dy = 7 if v &gt;= o else -7
-            ax.annotate(f&quot;{v:.0f}%&quot;, (xi, v), xytext=(-8 if dx &lt; 0 else 8, dy), textcoords=&quot;offset points&quot;,
-                        ha=&quot;right&quot; if dx &lt; 0 else &quot;left&quot;, va=&quot;center&quot;, fontsize=10.5, fontweight=&quot;bold&quot;,
-                        color=pal[&quot;INK&quot;], zorder=5,
-                        bbox=dict(boxstyle=&quot;square,pad=0.1&quot;, fc=pal[&quot;SURFACE&quot;], ec=&quot;none&quot;, alpha=0.85))
+            ax.annotate(f&quot;{v:.0f}%&quot;, (xi, v), xytext=(0, 13 if v &gt;= o else -15), textcoords=&quot;offset points&quot;,
+                        ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=10.5, fontweight=&quot;bold&quot;, color=pal[&quot;INK&quot;], zorder=5)
     a_w, a_n = allages.loc[&quot;Weekly&quot;, &quot;pct&quot;], allages.loc[&quot;Not weekly&quot;, &quot;pct&quot;]
     ax.set_title(f&quot;{tag}  {sex}&quot;, loc=&quot;left&quot;, fontsize=13.5, fontweight=&quot;bold&quot;, color=pal[&quot;INK&quot;], pad=26)
     ax.text(0, 1.035, f&quot;All ages: weekly {a_w:.0f}%, not weekly {a_n:.0f}%&quot;, transform=ax.transAxes,
