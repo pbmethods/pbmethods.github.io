@@ -279,7 +279,7 @@ def main():
     fig.text(0.07, 0.94, "The 1950s, when nearly everyone had kids, were the exception", fontsize=20,
              fontweight="bold", ha="left")
     fig.text(0.07, 0.855, "Share of women and men who ever have a child. For most of history two to four times as many women "
-             "as men reproduced. Baby-boom parents\nclosed that gap; if marriage keeps declining at its recent pace, "
+             "as men reproduced.\nBaby-boom parents closed that gap; if marriage keeps declining at its recent pace, "
              "it reopens, with men falling faster.", fontsize=11.5, color=INK2, ha="left", linespacing=1.4)
 
     foot = (
