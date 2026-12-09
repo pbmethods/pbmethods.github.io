@@ -142,6 +142,12 @@ script. Run with:
   the 20th century; it is not fixed.
 - **Within-family genomic estimates of heritability are lower** for education and earnings (about 0.15–0.2 for
   education's direct genetic effect). The gap between twin and DNA-based estimates for social outcomes is unresolved.
+- **The GWAS panel is a floor on the genetic share, not a rival estimate.** SNP heritability counts only the
+  variants a genotyping array tags, so it misses most rare variants; whole-genome data lift height from 0.48 to
+  0.68 and BMI from 0.24 to 0.30 (Wainschtein et al. 2022). For education and income it also picks up some
+  indirect (parental) and population-structure signal, so those two are not clean direct effects. Income is
+  household income in UK Biobank, not lifetime personal earnings; personality is neuroticism only; alcohol and
+  depression are disorder diagnoses on the liability scale, whose value depends on the assumed prevalence.
 
 ## Code
 
