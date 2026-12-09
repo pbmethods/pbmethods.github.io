@@ -269,9 +269,9 @@ ROWS = [
      "Guryan\n2023", "Guryan et al. 2023"),
     ("lever", "SAT\nprep", "Premium SAT prep, SAT score", d2var(.14), d2var(.19), "Buchmann\n2010",
      "Buchmann et al. 2010"),
-    ("lever", "Pre-K\n(HS grad)", "Universal pre-K, high-school graduation", pp2var(.06, .6), pp2var(.06, .8),
+    ("lever", "Pre-K:\nHS grad", "Universal pre-K, high-school graduation", pp2var(.06, .6), pp2var(.06, .8),
      "Gray-Lobe\n2023", "Gray-Lobe et al. 2023"),
-    ("lever", "Pre-K\n(college)", "Universal pre-K, ever attends 4-year college", pp2var(.059, .5),
+    ("lever", "Pre-K:\ncollege", "Universal pre-K, ever attends 4-year college", pp2var(.059, .5),
      pp2var(.059, .5), "Gray-Lobe\n2023", "Gray-Lobe et al. 2023"),
     ("lever", "Choice\nschool", "First-choice school, test scores", d2var(.07), d2var(.07),
      "Abdulka-\ndiroğlu 2020", "Abdulkadiroglu et al. 2020"),
@@ -360,7 +360,7 @@ def main():
 
     fig, ax = plt.subplots(figsize=(20, 9.4))
     fig.subplots_adjust(left=0.04, right=0.99, top=0.81, bottom=0.25)
-    GAP, TOP, PAIR, STEP = 1.0, 0.86, 0.72, 1.75
+    GAP, TOP, PAIR, STEP = 1.0, 0.93, 0.72, 1.75
     x, xs, spans = 0.0, [], {}
     for g in df.group:
         if spans and g not in spans:
@@ -382,22 +382,22 @@ def main():
                 linespacing=1.15, zorder=5)
 
     # gene panel key, to the right of its title
-    gx = spans["gene"][0] + 0.9
+    gx = centers[5] - 0.6
     for i, (col, txt) in enumerate([(pb.RED, "Twin studies"), (GWAS_RED, "Measured DNA (GWAS), a floor")]):
-        yk = TOP - 0.035 - i * 0.04
+        yk = 0.74 - i * 0.045
         ax.scatter([gx], [yk], s=70, color=col, edgecolor=SURFACE, linewidth=1.2, zorder=5)
         ax.text(gx + 0.25, yk, txt, va="center", fontsize=10.5, color=INK, zorder=5)
 
     for r in df.itertuples():
         lollipop(ax, r.x, r.lo, r.hi, GROUPS[r.group][0], False)
         ax.text(r.x, -0.018, r.short, ha="center", va="top", fontsize=9.6, color=INK, linespacing=1.05)
-        ax.text(r.x, -0.125, r.src, ha="center", va="top", fontsize=7.6, color=MUTED, linespacing=1.1)
+        ax.text(r.x, -0.13, r.src, ha="center", va="top", fontsize=7.4, color=MUTED, linespacing=1.1)
 
     for c, (short, _, tw, gw) in zip(centers, GENES):
         lollipop(ax, c - PAIR / 2, tw[0], tw[1], pb.RED, True)
         lollipop(ax, c + PAIR / 2, gw[0], gw[1], GWAS_RED, True)
         ax.text(c, -0.018, short, ha="center", va="top", fontsize=9.6, color=INK)
-        ax.text(c, -0.07, f"{tw[2]}\n{gw[2]}", ha="center", va="top", fontsize=7.6, color=MUTED, linespacing=1.25)
+        ax.text(c, -0.13, f"{tw[2]}\n{gw[2]}", ha="center", va="top", fontsize=7.4, color=MUTED, linespacing=1.25)
 
     ax.set_xlim(-0.6, xmax + 0.1)
     ax.set_ylim(0, TOP)
