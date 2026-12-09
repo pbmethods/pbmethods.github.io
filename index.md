@@ -2,6 +2,7 @@
 
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
+- [Parenting vs genes: what adoptive families, shared homes, school levers and genes explain about how kids turn out](parenting-genes/) (2026-12-09)
 - [Divorce risk by age at first marriage for weekly churchgoers vs others, and how selected they are (NLSY79, GSS)](early-marriage-religion-divorce/) (2026-12-08)
 - [Is the teen-marriage divorce gap just who marries young? Selection checks in the NLSY79 (nested models, Gelbach decomposition, sibling fixed effects, Oster bounds)](early-marriage-selection/) (2026-12-08)
 - [College grads' fertility and marriage timing by politics (GSS 2010-2024, ACS 2019-2024)](ba-ideology-fertility/) (2026-12-07)
@@ -40,7 +41,6 @@ Methodology, results and code behind charts from <a href="https://performativeba
 - [How much the sex life matters to a marriage: seven parts of a marriage ranked by both spouses, and by who split nine years later (NSFH)](sex-rank/) (2026-11-22)
 - [Who in my Substack audience connects with whom: the Notes network, the writers among my readers, and whether readers split by topic](substack-network/) (2026-11-22)
 - [Which Substack topics get read and bring in subscribers: views adjusted for list growth, and attributed signups by topic](substack-topics/) (2026-11-22)
-- [Parenting vs genes: what adoptive families, shared homes, school levers and genes explain about how kids turn out](parenting-genes/) (2026-11-20)
 - [Clark's heritability and assortment parameters vs estimates for a status composite](clark-status/) (2026-11-19)
 - [Revenue shrinks the pedigree premium, not the elite share: elite-school founders at later VC rounds](vc-pedigree/) (2026-11-19)
 - [Stay-at-home mothers by husband's earnings, up to the top 1%](sahm-income/) (2026-11-18)

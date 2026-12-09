@@ -1,6 +1,6 @@
 # Parenting vs genes: what adoptive families, shared homes, school levers and genes explain about how kids turn out
 
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-11-20.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-09.</p>
 
 ![chart 1](chart.png)
 
@@ -13,8 +13,8 @@
 ```text
 Parenting and schooling levers explain a few percent of how kids turn out; genes explain 40-75%.
 
-What it shows. Every column is a share of the variation (variance) in an outcome among adults or older children,
-from 0 to 80%, so the levers parents pull and the genes they pass on are on one scale. Four groups:
+What it shows. Every row is a share of the variation (variance) in an outcome among adults or older children,
+from 0 to 80%, so the levers parents pull and the genes they pass on are on one scale. Five groups:
 
 1. Adoption: what the adoptive family explains (navy). Sacerdote (2004), NBER WP 10894, "What Happens When We
    Randomly Assign Children to Families?", Appendix 3: R-squared from regressing Korean American adoptees' adult
@@ -50,6 +50,22 @@ from 0 to 80%, so the levers parents pull and the genes they pass on are on one 
    .55, temperament and personality .47, depressive episode .40, weight maintenance .75, height .73, alcohol use
    disorders .44); educational attainment .40 (Branigan et al. 2013 grand mean); lifetime earnings .39 women to
    .54 men (Hyytinen et al. 2019).
+5. Genes measured in DNA: SNP heritability from GWAS (lighter red). The share of variance captured by measured
+   genetic variants in unrelated people, so no twin assumptions. Where two estimates differ by method, the row shows
+   the range (lower: common SNPs by LD score regression or GREML; upper: a second method or whole-genome sequence).
+     - Weight (BMI) .24 common SNPs to .30 whole-genome; height .48 to .68 (Wainschtein et al. 2022, Nat Genet
+       54:263-273, TOPMed, 25,465 unrelated Europeans).
+     - Cognitive ability .19 (Savage et al. 2018, Nat Genet 50:912-919, LDSC, n = 269,867).
+     - Household income .074 LDSC (Hill et al. 2019, Nat Commun 10:5741) to .11 GREML (Hill et al. 2016, Curr Biol
+       26:3083-3089), UK Biobank. Household, not lifetime personal, earnings.
+     - Personality: neuroticism, the best-measured Big Five trait, .10 LDSC (Nagel et al. 2018, Nat Genet
+       50:920-927, n = 449,484) to .15 GREML (Power & Pluess 2015, Transl Psychiatry 5:e604).
+     - Alcohol dependence .09, liability scale (Walters et al. 2018, Nat Neurosci 21:1656-1669).
+     - Educational attainment .12 LDSC (Lee et al. 2018, Nat Genet 50:1112-1121, n = 1.1 million; Reporting
+       Summary).
+     - Major depression .087, liability scale, lifetime risk .15 (Wray et al. 2018, Nat Genet 50:668-681).
+   GWAS estimates miss rare variants and imperfectly tagged ones, so they are lower bounds on the genetic share; for
+   education and income they also carry some indirect (parental) and population-structure signal, which pushes up.
 
 Writes the original to ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/Parenting/ and the _wm copy to
 ~/Desktop/Recent Projects/Substack Notes/Parenting/, and the plotted values to parenting_vs_genes.csv next to this
@@ -63,33 +79,41 @@ script. Run with:
 
 | group | outcome | lo | hi | source |
 |---|---|---|---|---|
-| adopt | College degree | 0.060 | 0.060 | Sacerdote 2004 |
-| adopt | Household income (level, log) | 0.069 | 0.113 | Sacerdote 2004 |
-| adopt | Smoking | 0.024 | 0.024 | Sacerdote 2004 |
-| adopt | Height | 0.016 | 0.016 | Sacerdote 2004 |
-| adopt | Body mass index | 0.012 | 0.012 | Sacerdote 2004 |
-| adopt | Years of education | 0.053 | 0.053 | Sacerdote 2004 |
-| twin_c | Educational attainment | 0.361 | 0.361 | Branigan et al. 2013 |
-| twin_c | Cognitive ability | 0.096 | 0.096 | Polderman et al. 2015 |
-| twin_c | Personality | 0.000 | 0.000 | Polderman et al. 2015 |
-| twin_c | Depression | 0.052 | 0.052 | Polderman et al. 2015 |
-| twin_c | Lifetime earnings | 0.000 | 0.000 | Hyytinen et al. 2019 |
-| lever | Neighbourhood: 1 SD better county for all of childhood, adult income | 0.016 | 0.016 | Chetty & Hendren 2018 |
-| lever | Intensive math tutoring, short-run test scores | 0.006 | 0.033 | Guryan et al. 2023 |
-| lever | Premium SAT prep, SAT score | 0.005 | 0.009 | Buchmann et al. 2010 |
-| lever | Universal pre-K, high-school graduation | 0.004 | 0.006 | Gray-Lobe et al. 2023 |
-| lever | Universal pre-K, ever attends 4-year college | 0.004 | 0.004 | Gray-Lobe et al. 2023 |
-| lever | First-choice school, test scores | 0.001 | 0.001 | Abdulkadiroglu et al. 2020 |
-| lever | 1 SD better teacher for one year, adult earnings | 0.000 | 0.000 | Chetty, Friedman & Rockoff 2014 |
-| lever | Small classes (Project STAR), earnings at 27 (not detectable) | 0.000 | 0.000 | Chetty et al. 2011 |
-| gene | Weight | 0.746 | 0.746 | Polderman et al. 2015 |
-| gene | Height | 0.730 | 0.730 | Polderman et al. 2015 |
-| gene | Cognitive ability | 0.550 | 0.550 | Polderman et al. 2015 |
-| gene | Lifetime earnings (women, men) | 0.390 | 0.540 | Hyytinen et al. 2019 |
-| gene | Personality | 0.472 | 0.472 | Polderman et al. 2015 |
-| gene | Alcohol use disorders | 0.442 | 0.442 | Polderman et al. 2015 |
-| gene | Educational attainment | 0.400 | 0.400 | Branigan et al. 2013 |
-| gene | Depression | 0.402 | 0.402 | Polderman et al. 2015 |
+| adopt | Years of education | 0.053 | 0.053 | Sacerdote, Korean adoptees |
+| adopt | College degree | 0.060 | 0.060 | Sacerdote |
+| adopt | Household income | 0.069 | 0.113 | Sacerdote (income, log income) |
+| adopt | Smoking | 0.024 | 0.024 | Sacerdote |
+| adopt | Height | 0.016 | 0.016 | Sacerdote |
+| adopt | Body mass index | 0.012 | 0.012 | Sacerdote |
+| twin_c | Cognitive ability | 0.096 | 0.096 | Polderman twin meta-analysis |
+| twin_c | Personality | 0.000 | 0.000 | Polderman |
+| twin_c | Depression | 0.052 | 0.052 | Polderman |
+| twin_c | Lifetime earnings | 0.000 | 0.000 | Hyytinen, Finnish register twins |
+| twin_c | Educational attainment | 0.361 | 0.361 | Branigan meta-analysis (inflated by assortative mating) |
+| lever | Neighbourhood, 1 SD better county, all childhood: adult income | 0.016 | 0.016 | Chetty & Hendren 2018 |
+| lever | Tutoring: math tests (short-run) | 0.006 | 0.033 | Guryan et al. 2023 |
+| lever | Premium SAT prep: SAT score | 0.005 | 0.009 | Buchmann et al. 2010 |
+| lever | Pre-K: high-school graduation | 0.004 | 0.006 | Gray-Lobe et al. 2023 |
+| lever | Pre-K: ever attends 4-year college | 0.004 | 0.004 | Gray-Lobe et al. 2023 |
+| lever | First-choice school: test scores | 0.001 | 0.001 | Abdulkadiroğlu et al. 2020 |
+| lever | 1 SD better teacher, one year: earnings | 0.000 | 0.000 | Chetty, Friedman & Rockoff 2014 |
+| lever | Small classes (STAR): earnings at 27 | 0.000 | 0.000 | Chetty et al. 2011, not detectable |
+| gene | Weight | 0.746 | 0.746 | Polderman |
+| gene | Height | 0.730 | 0.730 | Polderman |
+| gene | Cognitive ability | 0.550 | 0.550 | Polderman |
+| gene | Lifetime earnings | 0.390 | 0.540 | Hyytinen (women, men) |
+| gene | Personality | 0.472 | 0.472 | Polderman |
+| gene | Alcohol use disorders | 0.442 | 0.442 | Polderman |
+| gene | Educational attainment | 0.400 | 0.400 | Branigan |
+| gene | Depression | 0.402 | 0.402 | Polderman |
+| gwas | Weight (BMI) | 0.240 | 0.300 | Wainschtein 2022 (common SNPs, whole genome) |
+| gwas | Height | 0.480 | 0.680 | Wainschtein 2022 (common SNPs, whole genome) |
+| gwas | Cognitive ability | 0.190 | 0.190 | Savage 2018, n = 270k |
+| gwas | Household income | 0.074 | 0.110 | Hill 2019, Hill 2016 (UK Biobank) |
+| gwas | Personality (neuroticism) | 0.100 | 0.150 | Nagel 2018, Power & Pluess 2015 |
+| gwas | Alcohol dependence | 0.090 | 0.090 | Walters 2018 (PGC) |
+| gwas | Educational attainment | 0.122 | 0.122 | Lee 2018, n = 1.1 million |
+| gwas | Depression | 0.087 | 0.087 | Wray 2018 (PGC) |
 
 ## Notes and caveats
 
@@ -128,8 +152,8 @@ Run in the order listed. Data paths point at the author's local copies of the pu
 ```python
 """Parenting and schooling levers explain a few percent of how kids turn out; genes explain 40-75%.
 
-What it shows. Every column is a share of the variation (variance) in an outcome among adults or older children,
-from 0 to 80%, so the levers parents pull and the genes they pass on are on one scale. Four groups:
+What it shows. Every row is a share of the variation (variance) in an outcome among adults or older children,
+from 0 to 80%, so the levers parents pull and the genes they pass on are on one scale. Five groups:
 
 1. Adoption: what the adoptive family explains (navy). Sacerdote (2004), NBER WP 10894, "What Happens When We
    Randomly Assign Children to Families?", Appendix 3: R-squared from regressing Korean American adoptees' adult
@@ -165,6 +189,22 @@ from 0 to 80%, so the levers parents pull and the genes they pass on are on one 
    .55, temperament and personality .47, depressive episode .40, weight maintenance .75, height .73, alcohol use
    disorders .44); educational attainment .40 (Branigan et al. 2013 grand mean); lifetime earnings .39 women to
    .54 men (Hyytinen et al. 2019).
+5. Genes measured in DNA: SNP heritability from GWAS (lighter red). The share of variance captured by measured
+   genetic variants in unrelated people, so no twin assumptions. Where two estimates differ by method, the row shows
+   the range (lower: common SNPs by LD score regression or GREML; upper: a second method or whole-genome sequence).
+     - Weight (BMI) .24 common SNPs to .30 whole-genome; height .48 to .68 (Wainschtein et al. 2022, Nat Genet
+       54:263-273, TOPMed, 25,465 unrelated Europeans).
+     - Cognitive ability .19 (Savage et al. 2018, Nat Genet 50:912-919, LDSC, n = 269,867).
+     - Household income .074 LDSC (Hill et al. 2019, Nat Commun 10:5741) to .11 GREML (Hill et al. 2016, Curr Biol
+       26:3083-3089), UK Biobank. Household, not lifetime personal, earnings.
+     - Personality: neuroticism, the best-measured Big Five trait, .10 LDSC (Nagel et al. 2018, Nat Genet
+       50:920-927, n = 449,484) to .15 GREML (Power & Pluess 2015, Transl Psychiatry 5:e604).
+     - Alcohol dependence .09, liability scale (Walters et al. 2018, Nat Neurosci 21:1656-1669).
+     - Educational attainment .12 LDSC (Lee et al. 2018, Nat Genet 50:1112-1121, n = 1.1 million; Reporting
+       Summary).
+     - Major depression .087, liability scale, lifetime risk .15 (Wray et al. 2018, Nat Genet 50:668-681).
+   GWAS estimates miss rare variants and imperfectly tagged ones, so they are lower bounds on the genetic share; for
+   education and income they also carry some indirect (parental) and population-structure signal, which pushes up.
 
 Writes the original to ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/Parenting/ and the _wm copy to
 ~/Desktop/Recent Projects/Substack Notes/Parenting/, and the plotted values to parenting_vs_genes.csv next to this
@@ -204,136 +244,118 @@ def fal(rmz, rdz):
 cog, per, dep = fal(.646, .371), fal(.470, .234), fal(.454, .253)
 weight, height, alc = fal(.810, .437), fal(.908, .543), fal(.630, .409)
 
-# group, short label (chart), full outcome (csv), lo, hi, source; † marks a footnoted exception
+# group, outcome label, lo, hi, source
 ROWS = [
-    ("adopt", "College", "College degree", .060, .060, "Sacerdote 2004"),
-    ("adopt", "Income", "Household income (level, log)", .069, .113, "Sacerdote 2004"),
-    ("adopt", "Smoking", "Smoking", .024, .024, "Sacerdote 2004"),
-    ("adopt", "Height", "Height", .016, .016, "Sacerdote 2004"),
-    ("adopt", "Weight\n(BMI)", "Body mass index", .012, .012, "Sacerdote 2004"),
-    ("adopt", "Educa-\ntion", "Years of education", .053, .053, "Sacerdote 2004"),
-    ("twin_c", "Educa-\ntion†", "Educational attainment", .361, .361, "Branigan et al. 2013"),
-    ("twin_c", "IQ", "Cognitive ability", cog[1], cog[1], "Polderman et al. 2015"),
-    ("twin_c", "Person-\nality", "Personality", per[1], per[1], "Polderman et al. 2015"),
-    ("twin_c", "Depres-\nsion", "Depression", dep[1], dep[1], "Polderman et al. 2015"),
-    ("twin_c", "Earn-\nings", "Lifetime earnings", 0, 0, "Hyytinen et al. 2019"),
-    ("lever", "Better\nneighbor-\nhood", "Neighbourhood: 1 SD better county for all of childhood, adult income",
-     (0.10 / SIG_LNEARN) ** 2, (0.10 / SIG_LNEARN) ** 2, "Chetty & Hendren 2018"),
-    ("lever", "Tutoring", "Intensive math tutoring, short-run test scores", d2var(.16), d2var(.37),
-     "Guryan et al. 2023"),
-    ("lever", "SAT\nprep", "Premium SAT prep, SAT score", d2var(.14), d2var(.19), "Buchmann et al. 2010"),
-    ("lever", "Pre-K:\ngrad", "Universal pre-K, high-school graduation", pp2var(.06, .6), pp2var(.06, .8),
-     "Gray-Lobe et al. 2023"),
-    ("lever", "Pre-K:\ncollege", "Universal pre-K, ever attends 4-year college", pp2var(.059, .5),
-     pp2var(.059, .5), "Gray-Lobe et al. 2023"),
-    ("lever", "Choice\nschool", "First-choice school, test scores", d2var(.07), d2var(.07),
-     "Abdulkadiroglu et al. 2020"),
-    ("lever", "Great\nteacher", "1 SD better teacher for one year, adult earnings", (0.013 / SIG_LNEARN) ** 2,
-     (0.013 / SIG_LNEARN) ** 2, "Chetty, Friedman & Rockoff 2014"),
-    ("lever", "Small\nclasses", "Small classes (Project STAR), earnings at 27 (not detectable)", 0, 0,
-     "Chetty et al. 2011"),
-    ("gene", "Weight", "Weight", weight[0], weight[0], "Polderman et al. 2015"),
-    ("gene", "Height", "Height", height[0], height[0], "Polderman et al. 2015"),
-    ("gene", "IQ", "Cognitive ability", cog[0], cog[0], "Polderman et al. 2015"),
-    ("gene", "Earn-\nings", "Lifetime earnings (women, men)", .39, .54, "Hyytinen et al. 2019"),
-    ("gene", "Person-\nality", "Personality", per[0], per[0], "Polderman et al. 2015"),
-    ("gene", "Alcohol", "Alcohol use disorders", alc[0], alc[0], "Polderman et al. 2015"),
-    ("gene", "Educa-\ntion", "Educational attainment", .400, .400, "Branigan et al. 2013"),
-    ("gene", "Depres-\nsion", "Depression", dep[0], dep[0], "Polderman et al. 2015"),
+    ("adopt", "Years of education", .053, .053, "Sacerdote, Korean adoptees"),
+    ("adopt", "College degree", .060, .060, "Sacerdote"),
+    ("adopt", "Household income", .069, .113, "Sacerdote (income, log income)"),
+    ("adopt", "Smoking", .024, .024, "Sacerdote"),
+    ("adopt", "Height", .016, .016, "Sacerdote"),
+    ("adopt", "Body mass index", .012, .012, "Sacerdote"),
+    ("twin_c", "Cognitive ability", cog[1], cog[1], "Polderman twin meta-analysis"),
+    ("twin_c", "Personality", per[1], per[1], "Polderman"),
+    ("twin_c", "Depression", dep[1], dep[1], "Polderman"),
+    ("twin_c", "Lifetime earnings", 0, 0, "Hyytinen, Finnish register twins"),
+    ("twin_c", "Educational attainment", .361, .361, "Branigan meta-analysis (inflated by assortative mating)"),
+    ("lever", "Neighbourhood, 1 SD better county,\nall childhood: adult income", (0.10 / SIG_LNEARN) ** 2,
+     (0.10 / SIG_LNEARN) ** 2, "Chetty & Hendren 2018"),
+    ("lever", "Tutoring: math tests (short-run)", d2var(.16), d2var(.37), "Guryan et al. 2023"),
+    ("lever", "Premium SAT prep: SAT score", d2var(.14), d2var(.19), "Buchmann et al. 2010"),
+    ("lever", "Pre-K: high-school graduation", pp2var(.06, .6), pp2var(.06, .8), "Gray-Lobe et al. 2023"),
+    ("lever", "Pre-K: ever attends 4-year college", pp2var(.059, .5), pp2var(.059, .5), "Gray-Lobe et al. 2023"),
+    ("lever", "First-choice school: test scores", d2var(.07), d2var(.07), "Abdulkadiroğlu et al. 2020"),
+    ("lever", "1 SD better teacher, one year: earnings", (0.013 / SIG_LNEARN) ** 2, (0.013 / SIG_LNEARN) ** 2,
+     "Chetty, Friedman & Rockoff 2014"),
+    ("lever", "Small classes (STAR): earnings at 27", 0, 0, "Chetty et al. 2011, not detectable"),
+    ("gene", "Weight", weight[0], weight[0], "Polderman"),
+    ("gene", "Height", height[0], height[0], "Polderman"),
+    ("gene", "Cognitive ability", cog[0], cog[0], "Polderman"),
+    ("gene", "Lifetime earnings", .39, .54, "Hyytinen (women, men)"),
+    ("gene", "Personality", per[0], per[0], "Polderman"),
+    ("gene", "Alcohol use disorders", alc[0], alc[0], "Polderman"),
+    ("gene", "Educational attainment", .400, .400, "Branigan"),
+    ("gene", "Depression", dep[0], dep[0], "Polderman"),
+    ("gwas", "Weight (BMI)", .24, .30, "Wainschtein 2022 (common SNPs, whole genome)"),
+    ("gwas", "Height", .48, .68, "Wainschtein 2022 (common SNPs, whole genome)"),
+    ("gwas", "Cognitive ability", .19, .19, "Savage 2018, n = 270k"),
+    ("gwas", "Household income", .074, .11, "Hill 2019, Hill 2016 (UK Biobank)"),
+    ("gwas", "Personality (neuroticism)", .10, .15, "Nagel 2018, Power & Pluess 2015"),
+    ("gwas", "Alcohol dependence", .09, .09, "Walters 2018 (PGC)"),
+    ("gwas", "Educational attainment", .122, .122, "Lee 2018, n = 1.1 million"),
+    ("gwas", "Depression", .087, .087, "Wray 2018 (PGC)"),
 ]
-# group -> mark color, band tint, section title (superscript = footnote)
 GROUPS = {
-    "adopt": (pb.NAVY, "#eef1f6", "The family that\nadopted them¹"),
-    "twin_c": ("#4a6ea3", "#f1f4f9", "Growing up in\nthe same home²"),
-    "lever": (pb.GRAYS[1], "#f3f2ef", "Schools, programs,\nneighborhoods³"),
-    "gene": (pb.RED, "#fcefee", "Genes⁴"),
+    "adopt": (pb.NAVY, "Adoption: how much the family that raised them explains"),
+    "twin_c": ("#4a6ea3", "Twins: how much growing up in the same home explains"),
+    "lever": (pb.GRAYS[1], "Schools, programs and neighbourhoods: a typical lever, if half of kids got it"),
+    "gene": (pb.RED, "Genes: heritability, from twin studies"),
+    "gwas": ("#e8827c", "Genes measured in DNA: SNP heritability from GWAS (a lower bound)"),
 }
 
 
 def pct(v):
     if v == 0:
-        return "0"
-    if v < 0.01:
-        return "<1"
-    return f"{v * 100:.0f}"
-
-
-def label(lo, hi):
-    a, b = pct(lo), pct(hi)
-    if a == b:
-        return f"{a}%"
-    return f"≤{b}%" if a == "<1" else f"{a}–{b}%"
-
-
-FOOTNOTE = (
-    "Each bar: the share of the variation between people in that outcome explained by the source. A lighter top "
-    "shows a range of estimates.\n"
-    "1. Korean American adoptees placed with US families by waiting list (Sacerdote 2004, NBER WP 10894): adult "
-    "outcomes explained by the adoptive family's education, income, size, habits and body size.\n"
-    "2. Twins raised together: shared family environment, c² = 2rDZ − rMZ (Polderman et al. 2015; earnings: Hyytinen "
-    "et al. 2019; education: Branigan et al. 2013). †Spouses who match on education make fraternal twins more alike, which twin models count as shared home; "
-    "adoption, which has no such bias, puts it near 5%.\n"
-    "3. Effects reviewed by Bryan Caplan, converted to a share of variance as if half of children got each one; "
-    "tutoring and SAT prep are short-run test scores.   4. Heritability, h² = 2(rMZ − rDZ), from the same twin studies."
-)
+        return "≈0%"
+    if v < 0.001:
+        return f"{v * 100:.2f}%"
+    return f"{v * 100:.1f}%" if v < 0.1 else f"{v * 100:.0f}%"
 
 
 def main():
-    df = pd.DataFrame(ROWS, columns=["group", "short", "outcome", "lo", "hi", "source"])
-    df.drop(columns="short").to_csv(HERE / "parenting_vs_genes.csv", index=False, float_format="%.4f")
+    df = pd.DataFrame(ROWS, columns=["group", "outcome", "lo", "hi", "source"])
+    df.assign(outcome=df.outcome.str.replace("\n", " ")).to_csv(HERE / "parenting_vs_genes.csv", index=False,
+                                                                float_format="%.4f")
 
-    fig, ax = plt.subplots(figsize=(19.5, 8.8))
-    fig.subplots_adjust(left=0.04, right=0.99, top=0.835, bottom=0.2)
-    GAP, TOP, PAD = 0.7, 0.86, 0.25
-    x, xs, spans = 0.0, [], {}
-    for g in df.group:
-        if spans and g not in spans:
-            x += GAP + 2 * PAD
-        spans.setdefault(g, [x, x])[1] = x
-        xs.append(x)
-        x += 1
-    df["x"] = xs
-
-    for g, (x0, x1) in spans.items():
-        col, tint, title = GROUPS[g]
-        ax.add_patch(plt.Rectangle((x0 - 0.5 - PAD, 0), x1 - x0 + 1 + 2 * PAD, TOP, facecolor=tint, edgecolor=col,
-                                   linewidth=1.1, zorder=0))
-        ax.text(x0 - 0.5, TOP - 0.02, title, ha="left", va="top", fontsize=12.5, fontweight="bold", color=INK,
-                linespacing=1.15, zorder=5)
-
+    fig, ax = plt.subplots(figsize=(13, 16))
+    fig.subplots_adjust(left=0.27, right=0.97, top=0.905, bottom=0.09)
+    y, prev = 0.0, None
     for r in df.itertuples():
-        col = GROUPS[r.group][0]
-        big = r.group == "gene"
-        ax.bar(r.x, r.lo, width=1.0, color=col, edgecolor=SURFACE, linewidth=1.5, zorder=3)
-        if r.hi > r.lo:  # range: lighter cap from the low to the high estimate
-            ax.bar(r.x, r.hi - r.lo, bottom=r.lo, width=1.0, color=col, alpha=0.45, edgecolor=SURFACE,
-                   linewidth=1.5, zorder=3)
-        ax.annotate(label(r.lo, r.hi), (r.x, r.hi), xytext=(0, 5), textcoords="offset points",
-                    ha="center", va="bottom", fontsize=12.5 if big else 10.5, fontweight="bold", color=INK, zorder=5)
-        ax.text(r.x, -0.018, r.short, ha="center", va="top", fontsize=9.4, color=INK, linespacing=1.05)
+        col, head = GROUPS[r.group]
+        if r.group != prev:
+            if prev is not None:
+                y += 0.9
+            ax.text(-0.005, y, head, fontsize=11.5, fontweight="bold", color=INK, va="center", ha="left",
+                    transform=ax.get_yaxis_transform())
+            y += 1.0
+            prev = r.group
+        if r.hi > r.lo:
+            ax.plot([r.lo, r.hi], [y, y], color=col, linewidth=8, solid_capstyle="round", zorder=3)
+        else:
+            ax.scatter([r.lo], [y], s=75, color=col, zorder=3, edgecolor=SURFACE, linewidth=1.5)
+        txt = pct(r.lo) if r.hi == r.lo else f"{pct(r.lo)}–{pct(r.hi)}"
+        xt = r.hi + 0.012
+        ax.text(xt, y, txt, va="center", fontsize=10.5, fontweight="bold", color=INK, zorder=5)
+        ax.text(xt + 0.0098 * len(txt) + 0.014, y, r.source, va="center", fontsize=9.3, color=INK2, zorder=5)
+        ax.text(-0.012, y, r.outcome, va="center", ha="right", fontsize=10.5, color=INK, linespacing=1.1,
+                transform=ax.get_yaxis_transform())
+        y += 1
+    ax.set_ylim(y - 0.4, -0.6)
+    ax.set_yticks([])
+    ax.set_xlim(-0.008, 0.93)
+    ax.set_xticks([0, .1, .2, .3, .4, .5, .6, .7, .8])
+    ax.set_xticklabels(["0", "10%", "20%", "30%", "40%", "50%", "60%", "70%", "80%"], fontsize=10)
+    ax.xaxis.grid(True, color=GRID, linewidth=0.8)
+    ax.yaxis.grid(False)
+    ax.set_xlabel("Share of the variation in the outcome explained", fontsize=10.5, color=INK2, labelpad=8)
 
-    # the one outcome measured both ways: adoption vs twins on education
-    xa = df.loc[(df.group == "adopt") & df.outcome.str.startswith("Years of education"), "x"].item()
-    xt = df.loc[(df.group == "twin_c") & df.outcome.str.startswith("Educational"), "x"].item()
-    yb = 0.45
-    ax.plot([xa, xa, xt, xt], [0.10, yb, yb, 0.405], color=INK2, linewidth=1.1, zorder=4)
-    ax.text((xa + xt) / 2, yb + 0.012, "Education measured two ways: 5% by adoption, 36% in twins.\n"
-            "The twin number is inflated by assortative mating†", ha="center", va="bottom", fontsize=10,
-            color=INK, linespacing=1.3, zorder=5, bbox=dict(facecolor=SURFACE, edgecolor="none", pad=2))
-
-    ax.set_xlim(-0.5 - PAD - 0.1, x - 0.5 + PAD + 0.1)
-    ax.set_ylim(0, TOP)
-    ax.set_xticks([])
-    ax.set_yticks([0, .2, .4, .6, .8])
-    ax.set_yticklabels(["0", "20%", "40%", "60%", "80%"], fontsize=10)
-    ax.yaxis.grid(True, color=GRID, linewidth=0.8, zorder=1)
-    ax.set_axisbelow(False)
-
-    fig.text(0.03, 0.945, "Parents and schools explain a few percent of how kids turn out. Genes explain 40–75%",
-             fontsize=19, fontweight="bold", color=INK)
-    fig.text(0.03, 0.895, "How much of the differences between adults each one explains, for the outcomes parents "
-             "care about", fontsize=12, color=INK2, va="top")
-    fig.text(0.03, 0.018, FOOTNOTE, fontsize=8, color=MUTED, linespacing=1.55)
+    fig.text(0.03, 0.963, "Parents and schools explain a few percent of how kids turn out. Genes explain 40–75%",
+             fontsize=17, fontweight="bold", color=INK)
+    fig.text(0.03, 0.947, "Share of the variation in adult outcomes explained by the adoptive family, by growing up "
+             "in the same home (twins), by school and neighbourhood levers,\nand by genes, from twin studies and from "
+             "measured DNA. Even the DNA lower bound beats every parenting and school lever except twins' education.",
+             fontsize=11, color=INK2, va="top", linespacing=1.4)
+    fig.text(0.03, 0.012,
+             "Adoption: Sacerdote (2004, NBER WP 10894), Korean American adoptees assigned to families by queue; "
+             "R² of adult outcomes on the adoptive family's education, income, size, habits and body size.\n"
+             "Twins: shared environment c² = 2rDZ − rMZ and heritability h² = 2(rMZ − rDZ) from Polderman et al. "
+             "(2015, Nature Genetics) Table 2; earnings from Hyytinen et al. (2019); education from Branigan et\n"
+             "al. (2013), whose twin c² is inflated when spouses match on education (adoption puts it near 5%). "
+             "Levers: effects reviewed in Caplan (Bet On It), converted to a share of variance assuming half of children\n"
+             "get the lever (d²/4 ÷ (1 + d²/4) for d SD; earnings effects in log points ÷ 0.8, the SD of US log "
+             "earnings, squared). Tutoring and SAT prep are short-run test scores, not adult outcomes.\n"
+             "GWAS: SNP heritability in unrelated people; ranges run from common-SNP to a second method or whole-genome "
+             "estimate. GWAS misses rare variants, so it sits below twin heritability; disorders on the liability scale.",
+             fontsize=7.8, color=MUTED, linespacing=1.55)
 
     out = NOTES / "Unwatermarked graphs" / SUBDIR / "parenting_vs_genes.png"
     out.parent.mkdir(parents=True, exist_ok=True)
