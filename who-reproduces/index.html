@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Who ever has a child: deep past, 1950s parents, today, and a 2065 projection (GSS + scenario model)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Who ever has a child: deep past, 1950s parents, today, and a 2065 projection (GSS + scenario model)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-09.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/who-reproduces/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>who_reproduces_data.py</code></h3>
+<pre><code class="language-text">Share of men and women who ever have a child: deep past, 1950s parents, today, and a 2065 projection.
+
+Run:  uv run --with pandas,pyreadstat,pyarrow python notebooks/fertility/who_reproduces_data.py
+Writes notebooks/fertility/who_reproduces.csv (one row per era x sex: share, low, high, kind).
+
+Four eras, three kinds of evidence:
+
+1. Deep past (DNA estimate, not measured). Roy Baumeister's 2007 APA address &quot;Is there anything good about men?&quot;,
+   citing Wilder, Mobasher &amp; Hammer (2004, Mol Biol Evol): across human history about 80% of women but only about 40%
+   of men reproduced, i.e. today's people descend from roughly twice as many women as men. This is an inference from
+   the ratio of female to male effective population sizes (mtDNA vs Y-chromosome diversity), not a headcount, so it
+   carries no interval here. Karmin et al. (2015, Genome Research) found a much sharper Y-chromosome bottleneck about
+   5,000-7,000 years ago (female:male effective population ratio up to ~17:1); that is a short Neolithic episode
+   driven by patrilineal clan structure, so it is noted on the chart rather than plotted as a bar.
+
+2. 1950s parents (measured). General Social Survey 1972-2024 cumulative file (gss7224_r2.dta): respondents born
+   1925-1934 (the baby-boom parents), observed at ages 45-79. &quot;Ever had a child&quot; = CHILDS &gt; 0 (children ever born,
+   including from previous marriages). Weighted by WTSSPS. 95% intervals use Kish's effective sample size.
+
+3. Today (measured). Same GSS definition, respondents born 1965-1979, observed at ages 45-59 (2010-2024 surveys),
+   i.e. the most recent cohorts past their childbearing years. Men may under-report children they fathered (a known
+   survey bias), so the male figure may be slightly low; it matches NSFG's ~20% childlessness for men in their 40s.
+
+4. 2065 (projection, a scenario model, not data). People finishing childbearing around 2065 (born ~2015-2025).
+   share with a child = M * p_married + (1 - M) * p_never_married, where M is the share ever married by ~45.
+   - M: extrapolated from cohort ever-married curves (women: ~92% for the 1940 cohort, ~86% for 1960, ~80% for
+     1980, ~72-76% projected for 1990, ~65-70% for 2000); the per-decade decline has risen from ~2 to ~6-8 points,
+     and is continued at that pace. Men run a few points below women.
+   - p_married / p_never_married: calibrated so the formula reproduces the GSS &quot;today&quot; figures (women: M 0.82,
+     0.93 / 0.65 -&gt; 0.88; men: M 0.78, 0.90 / 0.45 -&gt; 0.80). These within-status rates are rough calibrations, not
+     measured from data.
+   - Scenario A (&quot;marriage only&quot;): M falls, within-status rates stay at today's values.
+   - Scenario B (&quot;rates slide too&quot;): M falls further and within-status rates keep declining (the non-marital birth
+     rate has fallen ~30% since 2007; later marriage trims married fertility).
+   The bar is the midpoint of A and B, the whisker spans A to B. It is not a confidence interval.
+</code></pre>
+<h3><code>who_reproduces_chart.py</code></h3>
+<pre><code class="language-text">Share of men and women who ever have a child: deep past, 1950s parents, today, and a 2065 projection.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/fertility/who_reproduces_chart.py
+Data: notebooks/fertility/who_reproduces.csv, built by who_reproduces_data.py. That script's docstring is the full
+  method; in short:
+  - Deep past: Baumeister (2007 APA address) citing Wilder, Mobasher &amp; Hammer (2004): ~80% of women and ~40% of men
+    reproduced over human history, inferred from mtDNA vs Y-chromosome diversity. Not a headcount; no interval.
+  - 1950s parents and today: General Social Survey 1972-2024, share with CHILDS &gt; 0, weighted (WTSSPS); people born
+    1925-34 (ages 45-79) and 1965-79 (ages 45-59). Whiskers are 95% intervals (Kish effective n).
+  - 2065: a scenario model, not data: share = M * p_married + (1 - M) * p_never_married, with the ever-married share M
+    extrapolated from cohort marriage curves and within-status rates calibrated to today's GSS figures. Bar = midpoint
+    of a &quot;marriage only&quot; and a &quot;rates slide too&quot; scenario; whisker spans the two.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/:
+  who_reproduces.png
+</code></pre>
+<h2>Results</h2>
+<h3><code>who_reproduces.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>era</th>
+<th>sex</th>
+<th>share</th>
+<th>lo</th>
+<th>hi</th>
+<th>n</th>
+<th>kind</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>deep past</td>
+<td>men</td>
+<td>0.400</td>
+<td></td>
+<td></td>
+<td></td>
+<td>DNA estimate</td>
+</tr>
+<tr>
+<td>deep past</td>
+<td>women</td>
+<td>0.800</td>
+<td></td>
+<td></td>
+<td></td>
+<td>DNA estimate</td>
+</tr>
+<tr>
+<td>1950s parents</td>
+<td>men</td>
+<td>0.895</td>
+<td>0.881</td>
+<td>0.910</td>
+<td>2240.000</td>
+<td>GSS measured</td>
+</tr>
+<tr>
+<td>1950s parents</td>
+<td>women</td>
+<td>0.916</td>
+<td>0.905</td>
+<td>0.928</td>
+<td>2963.000</td>
+<td>GSS measured</td>
+</tr>
+<tr>
+<td>today</td>
+<td>men</td>
+<td>0.807</td>
+<td>0.779</td>
+<td>0.835</td>
+<td>1353.000</td>
+<td>GSS measured</td>
+</tr>
+<tr>
+<td>today</td>
+<td>women</td>
+<td>0.867</td>
+<td>0.845</td>
+<td>0.890</td>
+<td>1635.000</td>
+<td>GSS measured</td>
+</tr>
+<tr>
+<td>2065</td>
+<td>women</td>
+<td>0.719</td>
+<td>0.648</td>
+<td>0.790</td>
+<td></td>
+<td>projection</td>
+</tr>
+<tr>
+<td>2065</td>
+<td>men</td>
+<td>0.601</td>
+<td>0.535</td>
+<td>0.666</td>
+<td></td>
+<td>projection</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: who ever has a child</h1>
+<ul>
+<li><strong>Deep past is an inference, not a count.</strong> The 80% / 40% figures (Baumeister 2007, citing Wilder, Mobasher &amp;
+  Hammer 2004) come from the ratio of female to male effective population sizes estimated from mtDNA and
+  Y-chromosome diversity. Effective population size is not the share of people who reproduced, and the estimate
+  averages over very long periods and many populations. Treat it as "about twice as many women as men left
+  descendants", not as a precise pair of percentages.</li>
+<li><strong>The Karmin et al. (2015) bottleneck</strong> (up to ~17 reproducing women per man, ~5,000–7,000 years ago) is a
+  short Neolithic episode tied to patrilineal clan competition, and is about lineage survival, so it is mentioned
+  but not plotted.</li>
+<li><strong>Men under-report children</strong> in surveys (children from short relationships they don't know about or don't
+  report), so the GSS male shares may be a few points low.</li>
+<li><strong>GSS older cohorts are observed late in life.</strong> People born 1925–34 are seen at 45–79; differential mortality
+  (parents may live longer) could nudge their share up slightly.</li>
+<li><strong>2065 is a scenario model, not a forecast with a confidence interval.</strong> It extrapolates the recent acceleration
+  in the decline of ever-married shares (which could instead slow, if recent drops are mostly delay rather than
+  forgoing marriage), and the parenthood rates among married and never-married people are calibrated to reproduce
+  today's GSS figures, not measured separately. The whisker spans two scenarios, not sampling error.</li>
+<li><strong>The FT/Lyman Stone decomposition</strong> suggests recent US fertility decline is mostly fewer couples (married or
+  cohabiting), so partnering, not marriage alone, is the lever; the model uses marriage as the observable proxy.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>who_reproduces_data.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Share of men and women who ever have a child: deep past, 1950s parents, today, and a 2065 projection.
+
+Run:  uv run --with pandas,pyreadstat,pyarrow python notebooks/fertility/who_reproduces_data.py
+Writes notebooks/fertility/who_reproduces.csv (one row per era x sex: share, low, high, kind).
+
+Four eras, three kinds of evidence:
+
+1. Deep past (DNA estimate, not measured). Roy Baumeister's 2007 APA address &quot;Is there anything good about men?&quot;,
+   citing Wilder, Mobasher &amp; Hammer (2004, Mol Biol Evol): across human history about 80% of women but only about 40%
+   of men reproduced, i.e. today's people descend from roughly twice as many women as men. This is an inference from
+   the ratio of female to male effective population sizes (mtDNA vs Y-chromosome diversity), not a headcount, so it
+   carries no interval here. Karmin et al. (2015, Genome Research) found a much sharper Y-chromosome bottleneck about
+   5,000-7,000 years ago (female:male effective population ratio up to ~17:1); that is a short Neolithic episode
+   driven by patrilineal clan structure, so it is noted on the chart rather than plotted as a bar.
+
+2. 1950s parents (measured). General Social Survey 1972-2024 cumulative file (gss7224_r2.dta): respondents born
+   1925-1934 (the baby-boom parents), observed at ages 45-79. &quot;Ever had a child&quot; = CHILDS &gt; 0 (children ever born,
+   including from previous marriages). Weighted by WTSSPS. 95% intervals use Kish's effective sample size.
+
+3. Today (measured). Same GSS definition, respondents born 1965-1979, observed at ages 45-59 (2010-2024 surveys),
+   i.e. the most recent cohorts past their childbearing years. Men may under-report children they fathered (a known
+   survey bias), so the male figure may be slightly low; it matches NSFG's ~20% childlessness for men in their 40s.
+
+4. 2065 (projection, a scenario model, not data). People finishing childbearing around 2065 (born ~2015-2025).
+   share with a child = M * p_married + (1 - M) * p_never_married, where M is the share ever married by ~45.
+   - M: extrapolated from cohort ever-married curves (women: ~92% for the 1940 cohort, ~86% for 1960, ~80% for
+     1980, ~72-76% projected for 1990, ~65-70% for 2000); the per-decade decline has risen from ~2 to ~6-8 points,
+     and is continued at that pace. Men run a few points below women.
+   - p_married / p_never_married: calibrated so the formula reproduces the GSS &quot;today&quot; figures (women: M 0.82,
+     0.93 / 0.65 -&gt; 0.88; men: M 0.78, 0.90 / 0.45 -&gt; 0.80). These within-status rates are rough calibrations, not
+     measured from data.
+   - Scenario A (&quot;marriage only&quot;): M falls, within-status rates stay at today's values.
+   - Scenario B (&quot;rates slide too&quot;): M falls further and within-status rates keep declining (the non-marital birth
+     rate has fallen ~30% since 2007; later marriage trims married fertility).
+   The bar is the midpoint of A and B, the whisker spans A to B. It is not a confidence interval.
+&quot;&quot;&quot;
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pyreadstat
+
+HERE = Path(__file__).resolve().parent
+GSS = HERE.parent / &quot;us_public_data&quot; / &quot;gss7224_r2.dta&quot;
+
+# 2065 scenario inputs: (M, p_married, p_never_married)
+SCEN = {
+    &quot;women&quot;: {&quot;A&quot;: (0.50, 0.93, 0.65), &quot;B&quot;: (0.45, 0.89, 0.45)},
+    &quot;men&quot;: {&quot;A&quot;: (0.48, 0.90, 0.45), &quot;B&quot;: (0.42, 0.86, 0.30)},
+}
+
+
+def gss_share(d, lo, hi, amax):
+    out = {}
+    g = d[(d.cohort &gt;= lo) &amp; (d.cohort &lt;= hi) &amp; (d.age &lt;= amax)]
+    for code, sex in [(1, &quot;men&quot;), (2, &quot;women&quot;)]:
+        s = g[g.sex == code]
+        w = s.wtssps
+        p = np.average(s.kid, weights=w)
+        neff = w.sum() ** 2 / (w ** 2).sum()
+        se = np.sqrt(p * (1 - p) / neff)
+        out[sex] = (p, p - 1.96 * se, p + 1.96 * se, len(s))
+    return out
+
+
+def main():
+    d, _ = pyreadstat.read_dta(GSS, usecols=[&quot;year&quot;, &quot;cohort&quot;, &quot;age&quot;, &quot;sex&quot;, &quot;childs&quot;, &quot;wtssps&quot;],
+                               encoding=&quot;latin1&quot;, apply_value_formats=False)
+    d = d[(d.age &gt;= 45) &amp; d.childs.notna() &amp; d.cohort.notna() &amp; d.sex.isin([1, 2])].copy()
+    d[&quot;kid&quot;] = (d.childs &gt; 0).astype(float)
+
+    rows = []
+    for sex, p in [(&quot;men&quot;, 0.40), (&quot;women&quot;, 0.80)]:
+        rows.append(dict(era=&quot;deep past&quot;, sex=sex, share=p, lo=np.nan, hi=np.nan, n=np.nan, kind=&quot;DNA estimate&quot;))
+    for era, lo, hi, amax in [(&quot;1950s parents&quot;, 1925, 1934, 79), (&quot;today&quot;, 1965, 1979, 59)]:
+        for sex, (p, l, h, n) in gss_share(d, lo, hi, amax).items():
+            rows.append(dict(era=era, sex=sex, share=p, lo=l, hi=h, n=n, kind=&quot;GSS measured&quot;))
+    for sex, sc in SCEN.items():
+        a, b = [m * pm + (1 - m) * pn for m, pm, pn in (sc[&quot;A&quot;], sc[&quot;B&quot;])]
+        rows.append(dict(era=&quot;2065&quot;, sex=sex, share=(a + b) / 2, lo=min(a, b), hi=max(a, b), n=np.nan,
+                         kind=&quot;projection&quot;))
+    t = pd.DataFrame(rows)
+    t.to_csv(HERE / &quot;who_reproduces.csv&quot;, index=False)
+    print(t.round(3).to_string(index=False))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<h3><code>who_reproduces_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Share of men and women who ever have a child: deep past, 1950s parents, today, and a 2065 projection.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/fertility/who_reproduces_chart.py
+Data: notebooks/fertility/who_reproduces.csv, built by who_reproduces_data.py. That script's docstring is the full
+  method; in short:
+  - Deep past: Baumeister (2007 APA address) citing Wilder, Mobasher &amp; Hammer (2004): ~80% of women and ~40% of men
+    reproduced over human history, inferred from mtDNA vs Y-chromosome diversity. Not a headcount; no interval.
+  - 1950s parents and today: General Social Survey 1972-2024, share with CHILDS &gt; 0, weighted (WTSSPS); people born
+    1925-34 (ages 45-79) and 1965-79 (ages 45-59). Whiskers are 95% intervals (Kish effective n).
+  - 2065: a scenario model, not data: share = M * p_married + (1 - M) * p_never_married, with the ever-married share M
+    extrapolated from cohort marriage curves and within-status rates calibrated to today's GSS figures. Bar = midpoint
+    of a &quot;marriage only&quot; and a &quot;rates slide too&quot; scenario; whisker spans the two.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/:
+  who_reproduces.png
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+NAME = &quot;who_reproduces&quot;
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+pb.apply()
+INK, INK2, MUTED = pb.INK, pb.INK2, pb.MUTED
+ERAS = [&quot;deep past&quot;, &quot;1950s parents&quot;, &quot;today&quot;, &quot;2065&quot;]
+LABELS = [&quot;Deep past\nDNA estimate&quot;, &quot;1950s parents\nborn 1925–34&quot;, &quot;Today\nborn 1965–79&quot;, &quot;2065\nprojection&quot;]
+COL = {&quot;women&quot;: pb.NAVY, &quot;men&quot;: pb.GRAYS[1]}
+ESTIMATED = {&quot;deep past&quot;, &quot;2065&quot;}
+
+
+def main():
+    d = pd.read_csv(HERE / &quot;who_reproduces.csv&quot;).set_index([&quot;era&quot;, &quot;sex&quot;])
+    fig = plt.figure(figsize=(11, 7.4))
+    ax = fig.add_axes([0.07, 0.22, 0.9, 0.6])
+    x = np.arange(len(ERAS))
+    w = 0.36
+    for k, sex in enumerate([&quot;women&quot;, &quot;men&quot;]):
+        for i, era in enumerate(ERAS):
+            r = d.loc[(era, sex)]
+            xi = x[i] + (k - 0.5) * w
+            y = r.share * 100
+            est = era in ESTIMATED
+            ax.bar(xi, y, width=w * 0.92, color=COL[sex], alpha=0.45 if est else 1, hatch=&quot;///&quot; if est else None,
+                   edgecolor=COL[sex], linewidth=0, zorder=2)
+            top = y
+            if not np.isnan(r.lo):
+                ax.errorbar(xi, y, yerr=[[y - r.lo * 100], [r.hi * 100 - y]], fmt=&quot;none&quot;, ecolor=INK2, elinewidth=1,
+                            capsize=0, zorder=3)
+                top = r.hi * 100
+            ax.text(xi, top + 1.5, f&quot;{y:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=12, fontweight=&quot;bold&quot;, color=INK)
+            if i == 0:
+                ax.text(xi, 3, &quot;Women&quot; if sex == &quot;women&quot; else &quot;Men&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=10.5,
+                        fontweight=&quot;bold&quot;, color=&quot;white&quot; if sex == &quot;women&quot; else INK)
+    ax.set_xticks(x)
+    ax.set_xticklabels(LABELS, fontsize=11)
+    ax.set_xlim(-0.6, len(ERAS) - 0.4)
+    ax.set_ylim(0, 105)
+    ax.set_yticks(range(0, 101, 20))
+    ax.set_yticklabels([f&quot;{v}%&quot; for v in range(0, 101, 20)])
+    ax.grid(axis=&quot;x&quot;, visible=False)
+    ax.set_ylabel(&quot;Share who ever have a child&quot;, color=INK2)
+
+    fig.text(0.07, 0.94, &quot;The 1950s, when nearly everyone had kids, were the exception&quot;, fontsize=20,
+             fontweight=&quot;bold&quot;, ha=&quot;left&quot;)
+    fig.text(0.07, 0.855, &quot;Share of women and men who ever have a child. For most of history about twice as many women &quot;
+             &quot;as men reproduced. Baby-boom parents\nclosed that gap; if marriage keeps declining at its recent pace, &quot;
+             &quot;it reopens, with men falling faster.&quot;, fontsize=11.5, color=INK2, ha=&quot;left&quot;, linespacing=1.4)
+
+    foot = (
+        &quot;Sources: Deep past: Baumeister (2007 APA address), citing Wilder, Mobasher &amp; Hammer (2004): ~80% of women and ~40% &quot;
+        &quot;of men reproduced, inferred from mtDNA vs Y-chromosome\ndiversity, not counted. (Karmin et al. 2015 find a much &quot;
+        &quot;sharper Y bottleneck ~5,000–7,000 years ago, up to ~17 women reproducing per man.)\n1950s and today: General Social &quot;
+        &quot;Survey 1972–2024, share with any children ever born, weighted, ages 45–79 (born 1925–34; n = 5,203) and 45–59 &quot;
+        &quot;(born 1965–79; n = 2,988); whiskers 95% intervals.\n2065: scenario model, not data: the share ever married by 45 &quot;
+        &quot;extrapolated from cohort marriage curves (~45–50%), times parenthood rates among married and never-married people\n&quot;
+        &quot;calibrated to today's GSS; bar is the midpoint of a \&quot;marriage decline only\&quot; and a \&quot;parenthood rates also fall\&quot; &quot;
+        &quot;scenario, whisker spans the two. Hatched bars are estimates, not measurements.&quot;
+    )
+    fig.text(0.07, 0.02, foot, fontsize=8.1, color=MUTED, ha=&quot;left&quot;, va=&quot;bottom&quot;, linespacing=1.45)
+
+    orig = NOTES / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;
+    wm = NOTES / f&quot;{NAME}_wm.png&quot;
+    orig.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(orig, dpi=200)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(orig), str(wm)], check=True)
+    print(&quot;wrote&quot;, orig, &quot;and&quot;, wm)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>
