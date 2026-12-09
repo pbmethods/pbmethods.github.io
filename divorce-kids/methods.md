@@ -356,7 +356,7 @@ def main():
     a.set_title("A  Of first marriages divorced within 10 years: share with a child", loc="left", fontsize=12.5,
                 fontweight="bold", pad=10)
 
-    bars(b, b_t, [pb.RED] + [pb.GRAYS[0]] * (len(b_t) - 1), 30)
+    bars(b, b_t, [pb.RED] + ["#c9c7c1"] * (len(b_t) - 1), 30)
     b.set_title("B  Of all first marriages: divorced within 10 years, with a child", loc="left", fontsize=12.5,
                 fontweight="bold", pad=10)
 
