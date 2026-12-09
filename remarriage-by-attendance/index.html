@@ -1,0 +1,940 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Remarriage after divorce by weekly religious attendance, age at separation and sex</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Remarriage after divorce by weekly religious attendance, age at separation and sex</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-09.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/remarriage-by-attendance/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>remarriage_by_age.py</code></h3>
+<pre><code class="language-text">Remarriage after divorce, by sex and age when the first marriage broke up (US).
+
+Question
+    A commenter's advice: &quot;if you're going to divorce, do it young, because you're much more likely to
+    remarry&quot;. How much more likely, for men and for women?
+
+Data
+    Main: SIPP 2025 file (Census Survey of Income and Program Participation, panels 2022-2025, reference
+    month December 2024, interviewed in 2025), marital-history module, via the local extract
+    `us_public_data/sipp/sipp2025_marhist.parquet`. One row per person, weight WPFINWGT.
+    Cross-check: CPS June 1990 Fertility and Marital History supplement (IPUMS CPS), women only (men were
+    not asked marriage dates in 1990), weight FRSUPPWT.
+
+Sample (spells)
+    People whose FIRST marriage ended in divorce (SIPP EWIDIV1 == 2; CPS: once-married and now
+    separated/divorced, or married 2+ times with first marriage ended by divorce, MHMAR1WIDIV == 2).
+    The clock starts at the year of SEPARATION from the first spouse (SIPP TSEP1_YR, CPS MHMAR1SEPY or, for
+    the once-married, MHMARLSEPY), which is when people actually become single; legal divorce usually
+    comes about a year later. The event is the year of second marriage (SIPP TMAR2_YR; CPS MHMAR2Y,
+    month-precise in CPS). Main SIPP sample: separations 1990-2024, so the figures describe roughly the
+    last three decades rather than the 1960s-70s remarriage boom. Results for separations 1970-1989 are
+    written too, for comparison.
+
+Age at separation
+    SIPP reports age (TAGE) in December 2024 and event years only, so age at separation =
+    TAGE - (2024.96 - (TSEP1_YR + 0.5)), i.e. mid-year events, accurate to about +/- 1 year. CPS has the
+    age at separation in months (MHAGESEP1 / MHAGESEPL), used directly.
+    Bands: under 25, 25-29, 30-34, 35-39, 40-44, 45-49, 50-59.
+
+Estimator
+    Weighted Kaplan-Meier on years since separation. People still unremarried at interview are
+    right-censored at the interview (SIPP: 2025.3 - (TSEP1_YR + 0.5); CPS: June 1990). The reported
+    quantity is 1 - S(t), the share remarried within t = 5 and 10 years of separation, for the people
+    who survive to be interviewed (so mortality is not a competing risk here: these are survivors'
+    histories). SIPP years are whole years, so &quot;within 5 years&quot; means a second-marriage year no more than
+    5 calendar years after the separation year. 95% intervals: 400 bootstrap resamples of households
+    (SIPP SSUID; CPS person), since the public extract lacks the SIPP replicate weights.
+
+Not counted
+    Cohabitation. Younger divorcees increasingly re-partner without remarrying, so &quot;remarriage&quot; undercounts
+    re-partnering, more so for recent separations.
+
+Outputs (data/): remarriage_by_age.csv (all estimates), km_curves.csv (SIPP 1990-2024 curves by band).
+</code></pre>
+<h3><code>remarriage_by_attendance.py</code></h3>
+<pre><code class="language-text">Remarriage after a first divorce, by sex, age at separation and weekly religious attendance (US).
+
+Question
+    Does the &quot;divorce young and you'll remarry&quot; curve (remarriage_by_age.py, SIPP 2025) look different for
+    people who attend religious services weekly? SIPP and CPS do not ask about religion, so this uses the two
+    US surveys that have both dated marital histories and attendance.
+
+Data
+    1. NSFH Wave 1 (National Survey of Families and Households, 1987-88, ages 19+, n = 13,007), weight AWEIGHT.
+       First marriage ended in divorce (M99 == 1). Clock starts when the couple stopped living together
+       (M101M, century month), or 12 months before the divorce date (M100M) when that is missing. Event:
+       second marriage (M103T02M). Censored at interview (MYEAR/MMONTH).
+       Age at separation = current age (M2BP01) minus years since separation, minus half a year.
+       Attendance: M492A times per M492B unit (day/week/month/year), converted to times per year;
+       &quot;weekly&quot; = 45+ times a year, &quot;not weekly&quot; = less (including never).
+    2. NSFG 2022-23 (National Survey of Family Growth, ages 15-49), weight WGT2022_2023, as a recent check.
+       First marriage ended in divorce or separation (MAREND01 1 = divorced/annulled, 2 = separated). Dates are years (NSFG public file),
+       clock starts at the year the first marriage ended (MARDIS01), event = year of second marriage (MARDAT02).
+       Women only: the public male file has no usable second-marriage date for men whose second marriage ended.
+       Attendance: weekly now (ATTNDNOW 1-2, &quot;once a week or more&quot;). Attendance at age 14 (ATTND14) would
+       predate the marriage, but the public file has it for under 1% of these divorcees, so it is not used.
+       NSFG stops at age 49, so it only covers separations before about 45 and short follow-up for the oldest.
+
+Estimator
+    Weighted Kaplan-Meier, share remarried within 10 years of separation, as in remarriage_by_age.py, with
+    400-resample person bootstrap 95% intervals. Age bands are coarser than the main chart (under 30, 30-39,
+    40-59) because splitting by attendance halves the cells.
+
+Big caveat
+    NSFH attendance and NSFG &quot;attendance now&quot; are measured at interview, after the divorce and any
+    remarriage. Remarrying can change attendance (a new spouse's church, children), and so can divorce
+    (people drift away, or come back). Attendance at 14 avoids that but measures upbringing, not adult belief.
+</code></pre>
+<h3><code>chart_attendance.py</code></h3>
+<pre><code class="language-text">Chart: share remarried within 10 years of separating from a first spouse, weekly religious attenders vs
+everyone else, by sex and age at separation.
+
+Reads data/remarriage_by_attendance.csv from remarriage_by_attendance.py (full method in that docstring:
+NSFH Wave 1 1987-88 marital histories, weighted Kaplan-Meier, person bootstrap 95% intervals; attendance
+measured at interview). Panels: A men, B women (NSFH). Writes the unmarked PNG to
+Substack Notes/Unwatermarked graphs/ and the watermarked copy to Substack Notes/.
+</code></pre>
+<h2>Results</h2>
+<h3><code>remarriage_by_attendance.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>source</th>
+<th>measure</th>
+<th>sex</th>
+<th>band</th>
+<th>group</th>
+<th>pct</th>
+<th>lo</th>
+<th>hi</th>
+<th>n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Men</td>
+<td>30-39</td>
+<td>Not weekly</td>
+<td>67.900</td>
+<td>60.100</td>
+<td>74.800</td>
+<td>242</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Men</td>
+<td>30-39</td>
+<td>Weekly</td>
+<td>69.900</td>
+<td>55.700</td>
+<td>81.300</td>
+<td>85</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Men</td>
+<td>40-59</td>
+<td>Not weekly</td>
+<td>53.600</td>
+<td>37.000</td>
+<td>70.400</td>
+<td>87</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Men</td>
+<td>40-59</td>
+<td>Weekly</td>
+<td>83.400</td>
+<td>68.200</td>
+<td>95.500</td>
+<td>39</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Men</td>
+<td>Under 30</td>
+<td>Not weekly</td>
+<td>74.300</td>
+<td>70.200</td>
+<td>79.100</td>
+<td>595</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Men</td>
+<td>Under 30</td>
+<td>Weekly</td>
+<td>85.200</td>
+<td>76.500</td>
+<td>93.600</td>
+<td>120</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Women</td>
+<td>30-39</td>
+<td>Not weekly</td>
+<td>59.100</td>
+<td>49.900</td>
+<td>67.700</td>
+<td>271</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Women</td>
+<td>30-39</td>
+<td>Weekly</td>
+<td>41.700</td>
+<td>31.200</td>
+<td>51.700</td>
+<td>169</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Women</td>
+<td>40-59</td>
+<td>Not weekly</td>
+<td>29.600</td>
+<td>13.500</td>
+<td>45.100</td>
+<td>70</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Women</td>
+<td>40-59</td>
+<td>Weekly</td>
+<td>41.400</td>
+<td>27.400</td>
+<td>54.200</td>
+<td>74</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Women</td>
+<td>Under 30</td>
+<td>Not weekly</td>
+<td>67.500</td>
+<td>63.900</td>
+<td>71.200</td>
+<td>1060</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Women</td>
+<td>Under 30</td>
+<td>Weekly</td>
+<td>72.000</td>
+<td>67.300</td>
+<td>77.900</td>
+<td>463</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Men</td>
+<td>All ages</td>
+<td>Not weekly</td>
+<td>71.100</td>
+<td>67.100</td>
+<td>75.000</td>
+<td>924</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Men</td>
+<td>All ages</td>
+<td>Weekly</td>
+<td>80.300</td>
+<td>74.100</td>
+<td>86.500</td>
+<td>244</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Women</td>
+<td>All ages</td>
+<td>Not weekly</td>
+<td>64.100</td>
+<td>60.600</td>
+<td>67.100</td>
+<td>1401</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Women</td>
+<td>All ages</td>
+<td>Weekly</td>
+<td>62.200</td>
+<td>57.200</td>
+<td>66.400</td>
+<td>706</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Men</td>
+<td>30-39</td>
+<td>Everyone</td>
+<td>68.400</td>
+<td>61.200</td>
+<td>73.700</td>
+<td>327</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Men</td>
+<td>40-59</td>
+<td>Everyone</td>
+<td>64.000</td>
+<td>50.300</td>
+<td>75.400</td>
+<td>126</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Men</td>
+<td>Under 30</td>
+<td>Everyone</td>
+<td>76.500</td>
+<td>72.500</td>
+<td>80.200</td>
+<td>715</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Women</td>
+<td>30-39</td>
+<td>Everyone</td>
+<td>52.600</td>
+<td>45.500</td>
+<td>59.700</td>
+<td>440</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Women</td>
+<td>40-59</td>
+<td>Everyone</td>
+<td>35.900</td>
+<td>25.400</td>
+<td>46.400</td>
+<td>144</td>
+</tr>
+<tr>
+<td>NSFH 1987-88</td>
+<td>Weekly attendance at interview</td>
+<td>Women</td>
+<td>Under 30</td>
+<td>Everyone</td>
+<td>69.000</td>
+<td>65.600</td>
+<td>72.300</td>
+<td>1523</td>
+</tr>
+<tr>
+<td>NSFG 2022-23</td>
+<td>Weekly attendance now</td>
+<td>Women</td>
+<td>30-39</td>
+<td>Not weekly</td>
+<td>34.600</td>
+<td>25.600</td>
+<td>44.600</td>
+<td>196</td>
+</tr>
+<tr>
+<td>NSFG 2022-23</td>
+<td>Weekly attendance now</td>
+<td>Women</td>
+<td>30-39</td>
+<td>Weekly</td>
+<td>24.400</td>
+<td>9.200</td>
+<td>47.400</td>
+<td>39</td>
+</tr>
+<tr>
+<td>NSFG 2022-23</td>
+<td>Weekly attendance now</td>
+<td>Women</td>
+<td>40-59</td>
+<td>Not weekly</td>
+<td>19.800</td>
+<td>2.100</td>
+<td>42.900</td>
+<td>46</td>
+</tr>
+<tr>
+<td>NSFG 2022-23</td>
+<td>Weekly attendance now</td>
+<td>Women</td>
+<td>40-59</td>
+<td>Weekly</td>
+<td>5.600</td>
+<td>0.000</td>
+<td>20.600</td>
+<td>13</td>
+</tr>
+<tr>
+<td>NSFG 2022-23</td>
+<td>Weekly attendance now</td>
+<td>Women</td>
+<td>Under 30</td>
+<td>Not weekly</td>
+<td>58.100</td>
+<td>49.600</td>
+<td>66.300</td>
+<td>336</td>
+</tr>
+<tr>
+<td>NSFG 2022-23</td>
+<td>Weekly attendance now</td>
+<td>Women</td>
+<td>Under 30</td>
+<td>Weekly</td>
+<td>63.400</td>
+<td>49.100</td>
+<td>79.200</td>
+<td>70</td>
+</tr>
+<tr>
+<td>NSFG 2022-23</td>
+<td>Weekly attendance now</td>
+<td>Women</td>
+<td>All ages</td>
+<td>Not weekly</td>
+<td>51.000</td>
+<td>43.800</td>
+<td>58.300</td>
+<td>578</td>
+</tr>
+<tr>
+<td>NSFG 2022-23</td>
+<td>Weekly attendance now</td>
+<td>Women</td>
+<td>All ages</td>
+<td>Weekly</td>
+<td>51.900</td>
+<td>38.600</td>
+<td>65.200</td>
+<td>122</td>
+</tr>
+<tr>
+<td>NSFG 2022-23</td>
+<td>Weekly attendance now</td>
+<td>Women</td>
+<td>30-39</td>
+<td>Everyone</td>
+<td>32.500</td>
+<td>24.400</td>
+<td>41.100</td>
+<td>237</td>
+</tr>
+<tr>
+<td>NSFG 2022-23</td>
+<td>Weekly attendance now</td>
+<td>Women</td>
+<td>40-59</td>
+<td>Everyone</td>
+<td>17.600</td>
+<td>2.600</td>
+<td>37.300</td>
+<td>60</td>
+</tr>
+<tr>
+<td>NSFG 2022-23</td>
+<td>Weekly attendance now</td>
+<td>Women</td>
+<td>Under 30</td>
+<td>Everyone</td>
+<td>59.300</td>
+<td>52.500</td>
+<td>65.600</td>
+<td>415</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: remarriage by religious attendance</h1>
+<ul>
+<li><strong>Attendance is measured after the fact.</strong> Both surveys ask how often people attend services at the interview,
+  which comes after the divorce and after any remarriage. Remarrying can raise attendance (a new spouse's church,
+  stepchildren), and divorce can lower or raise it. The men's gap in particular could be partly remarried men
+  being brought to church, not churchgoers finding wives. NSFG's attendance-at-14 item would avoid this, but the
+  public file has it for under 1% of these divorcees.</li>
+<li><strong>Older divorces.</strong> NSFH was fielded in 1987-88, so most of these separations happened in the 1960s-80s,
+  when remarriage was more common than today. The 2022-23 NSFG check covers recent divorces but only women aged
+  15-49 (about 700), because the public male file lacks usable second-marriage dates.</li>
+<li><strong>Small cells at older ages.</strong> The 40-59 groups have about 40-90 people each; the intervals are wide and the
+  men's 83% vs 54% gap in that band rests on 39 weekly attenders.</li>
+<li><strong>Weekly vs everyone else.</strong> "Not weekly" lumps monthly attenders with people who never go.</li>
+<li><strong>Remarriage only.</strong> Cohabitation is not counted.</li>
+<li><strong>Separation, not divorce.</strong> The clock starts when the couple stopped living together (NSFH) or the year the
+  marriage ended (NSFG).</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>remarriage_by_age.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Remarriage after divorce, by sex and age when the first marriage broke up (US).
+
+Question
+    A commenter's advice: &quot;if you're going to divorce, do it young, because you're much more likely to
+    remarry&quot;. How much more likely, for men and for women?
+
+Data
+    Main: SIPP 2025 file (Census Survey of Income and Program Participation, panels 2022-2025, reference
+    month December 2024, interviewed in 2025), marital-history module, via the local extract
+    `us_public_data/sipp/sipp2025_marhist.parquet`. One row per person, weight WPFINWGT.
+    Cross-check: CPS June 1990 Fertility and Marital History supplement (IPUMS CPS), women only (men were
+    not asked marriage dates in 1990), weight FRSUPPWT.
+
+Sample (spells)
+    People whose FIRST marriage ended in divorce (SIPP EWIDIV1 == 2; CPS: once-married and now
+    separated/divorced, or married 2+ times with first marriage ended by divorce, MHMAR1WIDIV == 2).
+    The clock starts at the year of SEPARATION from the first spouse (SIPP TSEP1_YR, CPS MHMAR1SEPY or, for
+    the once-married, MHMARLSEPY), which is when people actually become single; legal divorce usually
+    comes about a year later. The event is the year of second marriage (SIPP TMAR2_YR; CPS MHMAR2Y,
+    month-precise in CPS). Main SIPP sample: separations 1990-2024, so the figures describe roughly the
+    last three decades rather than the 1960s-70s remarriage boom. Results for separations 1970-1989 are
+    written too, for comparison.
+
+Age at separation
+    SIPP reports age (TAGE) in December 2024 and event years only, so age at separation =
+    TAGE - (2024.96 - (TSEP1_YR + 0.5)), i.e. mid-year events, accurate to about +/- 1 year. CPS has the
+    age at separation in months (MHAGESEP1 / MHAGESEPL), used directly.
+    Bands: under 25, 25-29, 30-34, 35-39, 40-44, 45-49, 50-59.
+
+Estimator
+    Weighted Kaplan-Meier on years since separation. People still unremarried at interview are
+    right-censored at the interview (SIPP: 2025.3 - (TSEP1_YR + 0.5); CPS: June 1990). The reported
+    quantity is 1 - S(t), the share remarried within t = 5 and 10 years of separation, for the people
+    who survive to be interviewed (so mortality is not a competing risk here: these are survivors'
+    histories). SIPP years are whole years, so &quot;within 5 years&quot; means a second-marriage year no more than
+    5 calendar years after the separation year. 95% intervals: 400 bootstrap resamples of households
+    (SIPP SSUID; CPS person), since the public extract lacks the SIPP replicate weights.
+
+Not counted
+    Cohabitation. Younger divorcees increasingly re-partner without remarrying, so &quot;remarriage&quot; undercounts
+    re-partnering, more so for recent separations.
+
+Outputs (data/): remarriage_by_age.csv (all estimates), km_curves.csv (SIPP 1990-2024 curves by band).
+&quot;&quot;&quot;
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parent
+DATA = Path(__file__).resolve().parents[1] / &quot;us_public_data&quot;
+OUT = ROOT / &quot;data&quot;
+OUT.mkdir(exist_ok=True)
+
+BANDS = [(0, 25, &quot;Under 25&quot;), (25, 30, &quot;25-29&quot;), (30, 35, &quot;30-34&quot;), (35, 40, &quot;35-39&quot;),
+         (40, 45, &quot;40-44&quot;), (45, 50, &quot;45-49&quot;), (50, 60, &quot;50-59&quot;)]
+HORIZONS = (5, 10)
+NBOOT = 400
+rng = np.random.default_rng(20261208)
+
+
+def band_of(age):
+    lab = pd.Series(pd.NA, index=age.index, dtype=&quot;object&quot;)
+    for lo, hi, name in BANDS:
+        lab[(age &gt;= lo) &amp; (age &lt; hi)] = name
+    return lab
+
+
+def km_cdf(t, event, w, horizons):
+    &quot;&quot;&quot;Weighted Kaplan-Meier: share with the event by each horizon (1 - S(h)).&quot;&quot;&quot;
+    order = np.argsort(t, kind=&quot;stable&quot;)
+    t, event, w = t[order], event[order], w[order]
+    times = np.unique(t[event])
+    s, out, hi_iter = 1.0, {}, iter(sorted(horizons))
+    h = next(hi_iter)
+    surv_at = []
+    for u in times:
+        at_risk = w[t &gt;= u].sum()
+        d = w[(t == u) &amp; event].sum()
+        if at_risk &gt; 0:
+            s *= 1 - d / at_risk
+        surv_at.append((u, s))
+    for h in horizons:
+        prior = [sv for u, sv in surv_at if u &lt;= h]
+        out[h] = 1 - (prior[-1] if prior else 1.0)
+    return out, surv_at
+
+
+def estimate(df, horizons=HORIZONS, cluster=&quot;cluster&quot;):
+    t, e, w = df.t.to_numpy(float), df.event.to_numpy(bool), df.w.to_numpy(float)
+    point, _ = km_cdf(t, e, w, horizons)
+    # cluster bootstrap
+    groups = df.groupby(cluster).indices
+    keys = np.array(list(groups))
+    boots = {h: [] for h in horizons}
+    for _ in range(NBOOT):
+        pick = rng.choice(len(keys), len(keys), replace=True)
+        idx = np.concatenate([groups[keys[i]] for i in pick])
+        b, _ = km_cdf(t[idx], e[idx], w[idx], horizons)
+        for h in horizons:
+            boots[h].append(b[h])
+    rows = []
+    for h in horizons:
+        lo, hi = np.percentile(boots[h], [2.5, 97.5])
+        rows.append(dict(horizon=h, pct=100 * point[h], lo=100 * lo, hi=100 * hi,
+                         n=len(df), n_event_by_h=int(((df.t &lt;= h) &amp; df.event).sum()),
+                         n_observed_full=int((df.t &gt;= h).sum() + ((df.t &lt;= h) &amp; df.event).sum())))
+    return rows
+
+
+# ---------------------------------------------------------------- SIPP 2025
+def sipp_spells():
+    d = pd.read_parquet(DATA / &quot;sipp/sipp2025_marhist.parquet&quot;)
+    d = d[(d.EWIDIV1 == 2) &amp; d.TSEP1_YR.notna()].copy()
+    d[&quot;sex&quot;] = d.ESEX.map({1: &quot;Men&quot;, 2: &quot;Women&quot;})
+    d[&quot;age_sep&quot;] = d.TAGE - (2024.96 - (d.TSEP1_YR + 0.5))
+    remarried = (d.EXMAR &gt;= 2) &amp; d.TMAR2_YR.notna()
+    d[&quot;event&quot;] = remarried
+    d[&quot;t&quot;] = np.where(remarried, d.TMAR2_YR - d.TSEP1_YR, 2025.3 - (d.TSEP1_YR + 0.5))
+    d.loc[d.t &lt; 0, &quot;t&quot;] = 0  # a handful report remarriage year before separation year (rounding / coding)
+    d[&quot;w&quot;] = d.WPFINWGT
+    d[&quot;cluster&quot;] = d.SSUID
+    d[&quot;sep_year&quot;] = d.TSEP1_YR
+    d[&quot;band&quot;] = band_of(d.age_sep)
+    return d[[&quot;sex&quot;, &quot;age_sep&quot;, &quot;band&quot;, &quot;event&quot;, &quot;t&quot;, &quot;w&quot;, &quot;cluster&quot;, &quot;sep_year&quot;]]
+
+
+# ---------------------------------------------------------------- CPS June 1990 (women)
+def cps1990_spells():
+    cols = [&quot;SEX&quot;, &quot;AGE&quot;, &quot;MARST&quot;, &quot;MHMARNUM&quot;, &quot;MHMAR1WIDIV&quot;, &quot;MHAGESEP1&quot;, &quot;MHMAR1SEPY&quot;, &quot;MHMAR2Y&quot;,
+            &quot;MHMAR2M&quot;, &quot;MHMAR1SEPM&quot;, &quot;MHAGESEPL&quot;, &quot;MHMARLSEPY&quot;, &quot;MHMARLSEPM&quot;, &quot;FRSUPPWT&quot;, &quot;SERIAL&quot;, &quot;PERNUM&quot;]
+    c = pd.read_parquet(DATA / &quot;ipums/cps_00001/YEAR=1990&quot;, columns=cols)
+    c = c[c.SEX == 2]
+    once = c[(c.MHMARNUM == 1) &amp; c.MARST.isin([3, 4]) &amp; (c.MHMARLSEPY &lt; 9000)].copy()
+    once[&quot;sep_ym&quot;] = once.MHMARLSEPY + (once.MHMARLSEPM.where(once.MHMARLSEPM &lt;= 12, 6) - 0.5) / 12
+    once[&quot;age_sep&quot;] = once.MHAGESEPL / 12
+    once[&quot;event&quot;] = False
+    once[&quot;t&quot;] = 1990 + 5.5 / 12 - once.sep_ym
+    re = c[(c.MHMARNUM &gt;= 2) &amp; (c.MHMAR1WIDIV == 2) &amp; (c.MHMAR1SEPY &lt; 9000) &amp; (c.MHMAR2Y &lt; 9000)].copy()
+    re[&quot;sep_ym&quot;] = re.MHMAR1SEPY + (re.MHMAR1SEPM.where(re.MHMAR1SEPM &lt;= 12, 6) - 0.5) / 12
+    re[&quot;age_sep&quot;] = re.MHAGESEP1 / 12
+    re[&quot;event&quot;] = True
+    re[&quot;t&quot;] = (re.MHMAR2Y + (re.MHMAR2M.where(re.MHMAR2M &lt;= 12, 6) - 0.5) / 12 - re.sep_ym).clip(lower=0)
+    d = pd.concat([once, re])
+    d = d[d.age_sep &lt; 900]
+    d[&quot;sex&quot;] = &quot;Women&quot;
+    d[&quot;w&quot;] = d.FRSUPPWT
+    d[&quot;cluster&quot;] = d.SERIAL.astype(str) + &quot;-&quot; + d.PERNUM.astype(str)
+    d[&quot;sep_year&quot;] = np.floor(d.sep_ym)
+    d[&quot;band&quot;] = band_of(d.age_sep)
+    return d[[&quot;sex&quot;, &quot;age_sep&quot;, &quot;band&quot;, &quot;event&quot;, &quot;t&quot;, &quot;w&quot;, &quot;cluster&quot;, &quot;sep_year&quot;]]
+
+
+def run(spells, source, period, years):
+    s = spells[(spells.sep_year &gt;= years[0]) &amp; (spells.sep_year &lt;= years[1]) &amp; spells.band.notna()]
+    rows = []
+    for (sex, band), g in s.groupby([&quot;sex&quot;, &quot;band&quot;]):
+        for r in estimate(g):
+            rows.append(dict(source=source, period=period, sex=sex, band=band, **r))
+    for sex, g in s.groupby(&quot;sex&quot;):
+        for r in estimate(g):
+            rows.append(dict(source=source, period=period, sex=sex, band=&quot;All ages&quot;, **r))
+    return rows
+
+
+if __name__ == &quot;__main__&quot;:
+    sipp = sipp_spells()
+    cps = cps1990_spells()
+    print(f&quot;SIPP first-marriage divorces: {len(sipp):,}; CPS 1990 women: {len(cps):,}&quot;)
+    rows = []
+    rows += run(sipp, &quot;SIPP 2025&quot;, &quot;Separated 1990-2024&quot;, (1990, 2024))
+    rows += run(sipp, &quot;SIPP 2025&quot;, &quot;Separated 1970-1989&quot;, (1970, 1989))
+    rows += run(cps, &quot;CPS June 1990&quot;, &quot;Separated 1970-1989&quot;, (1970, 1989))
+    res = pd.DataFrame(rows)
+    order = {name: i for i, (_, _, name) in enumerate(BANDS)} | {&quot;All ages&quot;: 99}
+    res = res.sort_values([&quot;source&quot;, &quot;period&quot;, &quot;horizon&quot;, &quot;sex&quot;, &quot;band&quot;], key=lambda s: s.map(order) if s.name == &quot;band&quot; else s)
+    res.round(1).to_csv(OUT / &quot;remarriage_by_age.csv&quot;, index=False)
+
+    # KM curves for the main sample, for the appendix / sanity
+    curves = []
+    main = sipp[(sipp.sep_year &gt;= 1990) &amp; sipp.band.notna()]
+    for (sex, band), g in main.groupby([&quot;sex&quot;, &quot;band&quot;]):
+        _, sa = km_cdf(g.t.to_numpy(float), g.event.to_numpy(bool), g.w.to_numpy(float), [0])
+        curves += [dict(sex=sex, band=band, years=u, pct_remarried=round(100 * (1 - s), 2)) for u, s in sa if u &lt;= 20]
+    pd.DataFrame(curves).to_csv(OUT / &quot;km_curves.csv&quot;, index=False)
+
+    with pd.option_context(&quot;display.width&quot;, 160, &quot;display.max_rows&quot;, 200):
+        for (src, per, h), g in res.groupby([&quot;source&quot;, &quot;period&quot;, &quot;horizon&quot;], sort=False):
+            print(f&quot;\n{src} | {per} | remarried within {h} years (%)&quot;)
+            print(g.pivot(index=&quot;band&quot;, columns=&quot;sex&quot;, values=&quot;pct&quot;).reindex([b[2] for b in BANDS] + [&quot;All ages&quot;]).round(0))
+            print(g.pivot(index=&quot;band&quot;, columns=&quot;sex&quot;, values=&quot;n&quot;).reindex([b[2] for b in BANDS] + [&quot;All ages&quot;]))
+</code></pre>
+<h3><code>remarriage_by_attendance.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Remarriage after a first divorce, by sex, age at separation and weekly religious attendance (US).
+
+Question
+    Does the &quot;divorce young and you'll remarry&quot; curve (remarriage_by_age.py, SIPP 2025) look different for
+    people who attend religious services weekly? SIPP and CPS do not ask about religion, so this uses the two
+    US surveys that have both dated marital histories and attendance.
+
+Data
+    1. NSFH Wave 1 (National Survey of Families and Households, 1987-88, ages 19+, n = 13,007), weight AWEIGHT.
+       First marriage ended in divorce (M99 == 1). Clock starts when the couple stopped living together
+       (M101M, century month), or 12 months before the divorce date (M100M) when that is missing. Event:
+       second marriage (M103T02M). Censored at interview (MYEAR/MMONTH).
+       Age at separation = current age (M2BP01) minus years since separation, minus half a year.
+       Attendance: M492A times per M492B unit (day/week/month/year), converted to times per year;
+       &quot;weekly&quot; = 45+ times a year, &quot;not weekly&quot; = less (including never).
+    2. NSFG 2022-23 (National Survey of Family Growth, ages 15-49), weight WGT2022_2023, as a recent check.
+       First marriage ended in divorce or separation (MAREND01 1 = divorced/annulled, 2 = separated). Dates are years (NSFG public file),
+       clock starts at the year the first marriage ended (MARDIS01), event = year of second marriage (MARDAT02).
+       Women only: the public male file has no usable second-marriage date for men whose second marriage ended.
+       Attendance: weekly now (ATTNDNOW 1-2, &quot;once a week or more&quot;). Attendance at age 14 (ATTND14) would
+       predate the marriage, but the public file has it for under 1% of these divorcees, so it is not used.
+       NSFG stops at age 49, so it only covers separations before about 45 and short follow-up for the oldest.
+
+Estimator
+    Weighted Kaplan-Meier, share remarried within 10 years of separation, as in remarriage_by_age.py, with
+    400-resample person bootstrap 95% intervals. Age bands are coarser than the main chart (under 30, 30-39,
+    40-59) because splitting by attendance halves the cells.
+
+Big caveat
+    NSFH attendance and NSFG &quot;attendance now&quot; are measured at interview, after the divorce and any
+    remarriage. Remarrying can change attendance (a new spouse's church, children), and so can divorce
+    (people drift away, or come back). Attendance at 14 avoids that but measures upbringing, not adult belief.
+&quot;&quot;&quot;
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from remarriage_by_age import km_cdf
+
+ROOT = Path(__file__).resolve().parent
+DATA = Path(__file__).resolve().parents[1] / &quot;us_public_data&quot;
+OUT = ROOT / &quot;data&quot;
+BANDS = [(0, 30, &quot;Under 30&quot;), (30, 40, &quot;30-39&quot;), (40, 60, &quot;40-59&quot;)]
+H = 10
+NBOOT = 400
+rng = np.random.default_rng(20261209)
+
+
+def band_of(age):
+    lab = pd.Series(pd.NA, index=age.index, dtype=&quot;object&quot;)
+    for lo, hi, name in BANDS:
+        lab[(age &gt;= lo) &amp; (age &lt; hi)] = name
+    return lab
+
+
+def est(g):
+    t, e, w = g.t.to_numpy(float), g.event.to_numpy(bool), g.w.to_numpy(float)
+    p = km_cdf(t, e, w, [H])[0][H]
+    b = []
+    for _ in range(NBOOT):
+        i = rng.integers(0, len(g), len(g))
+        b.append(km_cdf(t[i], e[i], w[i], [H])[0][H])
+    lo, hi = np.percentile(b, [2.5, 97.5])
+    return dict(pct=100 * p, lo=100 * lo, hi=100 * hi, n=len(g))
+
+
+def nsfh():
+    cols = [&quot;AWEIGHT&quot;, &quot;M2BP01&quot;, &quot;M2DP01&quot;, &quot;MYEAR&quot;, &quot;MMONTH&quot;, &quot;M99&quot;, &quot;M100M&quot;, &quot;M101M&quot;, &quot;M103NUM&quot;, &quot;M103T02M&quot;,
+            &quot;M492A&quot;, &quot;M492B&quot;]
+    d = pd.read_stata(DATA / &quot;nsfh/wave1/ICPSR_06041/DS0001/06041-0001-Data.dta&quot;, columns=cols,
+                      convert_categoricals=False)
+    d = d[d.M99 == 1].copy()
+    icm = d.MYEAR * 12 + d.MMONTH
+    sep = d.M101M.where(d.M101M &lt; 9000, d.M100M.where(d.M100M &lt; 9000) - 12)
+    d = d[sep.notna() &amp; (sep &lt;= icm) &amp; (d.M2BP01 &lt; 99)].copy()
+    sep = sep[d.index]
+    icm = icm[d.index]
+    rem = (d.M103NUM.between(1, 5)) &amp; (d.M103T02M &lt; 9000)
+    d[&quot;event&quot;] = rem
+    d[&quot;t&quot;] = np.where(rem, (d.M103T02M - sep) / 12, (icm - sep) / 12).clip(min=0)
+    d[&quot;age_sep&quot;] = d.M2BP01 - (icm - sep) / 12 - 0.5
+    per = d.M492B.map({1: 365, 2: 52, 3: 12, 4: 1})
+    yearly = np.where(d.M492B == 6, 0, d.M492A.where(d.M492A &lt; 99) * per)
+    d[&quot;weekly&quot;] = pd.Series(yearly, index=d.index).map(lambda v: np.nan if pd.isna(v) else v &gt;= 45)
+    d[&quot;sex&quot;] = d.M2DP01.map({1: &quot;Men&quot;, 2: &quot;Women&quot;})
+    d[&quot;w&quot;] = d.AWEIGHT
+    d[&quot;band&quot;] = band_of(d.age_sep)
+    return d.dropna(subset=[&quot;weekly&quot;])
+
+
+
+def nsfg2223():
+    base = DATA / &quot;nsfg&quot;
+    rows = []
+    for f, sexname in ((&quot;NSFG-2022-2023-FemRespPUFData.sas7bdat&quot;, &quot;Women&quot;),):
+        d = pd.read_sas(base / f)
+        d.columns = [c.upper() for c in d.columns]
+        d = d[d.MAREND01.isin([1, 2]) &amp; d.MARDIS01.notna()].copy()
+        yr_int = (d.CMINTVW - 1) // 12 + 1900  # century month -&gt; year
+        second = d.MARDAT02
+        rem = (d.FMARNO &gt;= 2) &amp; second.notna()
+        d[&quot;event&quot;] = rem
+        d[&quot;t&quot;] = np.where(rem, second - d.MARDIS01, yr_int + 0.5 - (d.MARDIS01 + 0.5)).clip(min=0)
+        d[&quot;age_sep&quot;] = d.AGE_R - (yr_int - d.MARDIS01)
+        d[&quot;weekly14&quot;] = d.ATTND14.map(lambda v: np.nan if v not in (1, 2, 3, 4, 5, 6, 7) else v in (1, 2))
+        d[&quot;weeklynow&quot;] = d.ATTNDNOW.map(lambda v: np.nan if v not in (1, 2, 3, 4, 5, 6, 7) else v in (1, 2))
+        d[&quot;sex&quot;] = sexname
+        d[&quot;w&quot;] = d.WGT2022_2023
+        d[&quot;band&quot;] = band_of(d.age_sep)
+        rows.append(d[[&quot;sex&quot;, &quot;band&quot;, &quot;age_sep&quot;, &quot;event&quot;, &quot;t&quot;, &quot;w&quot;, &quot;weekly14&quot;, &quot;weeklynow&quot;]])
+    return pd.concat(rows)
+
+
+def table(d, flag, source, measure):
+    out = []
+    for (sex, band, wk), g in d.dropna(subset=[&quot;band&quot;, flag]).groupby([&quot;sex&quot;, &quot;band&quot;, flag]):
+        out.append(dict(source=source, measure=measure, sex=sex, band=band,
+                        group=&quot;Weekly&quot; if wk else &quot;Not weekly&quot;, **est(g)))
+    for (sex, wk), g in d.dropna(subset=[&quot;band&quot;, flag]).groupby([&quot;sex&quot;, flag]):
+        out.append(dict(source=source, measure=measure, sex=sex, band=&quot;All ages&quot;,
+                        group=&quot;Weekly&quot; if wk else &quot;Not weekly&quot;, **est(g)))
+    for (sex, band), g in d.dropna(subset=[&quot;band&quot;]).groupby([&quot;sex&quot;, &quot;band&quot;]):
+        out.append(dict(source=source, measure=measure, sex=sex, band=band, group=&quot;Everyone&quot;, **est(g)))
+    return out
+
+
+if __name__ == &quot;__main__&quot;:
+    a = nsfh()
+    print(f&quot;NSFH first-marriage divorces with attendance: {len(a):,}; weekly share &quot;
+          f&quot;{np.average(a.weekly, weights=a.w):.0%}&quot;)
+    rows = table(a, &quot;weekly&quot;, &quot;NSFH 1987-88&quot;, &quot;Weekly attendance at interview&quot;)
+    b = nsfg2223()
+    print(f&quot;NSFG 2022-23 first marriages ended: {len(b):,}&quot;)
+    rows += table(b, &quot;weeklynow&quot;, &quot;NSFG 2022-23&quot;, &quot;Weekly attendance now&quot;)
+    res = pd.DataFrame(rows)
+    res.round(1).to_csv(OUT / &quot;remarriage_by_attendance.csv&quot;, index=False)
+    order = [x[2] for x in BANDS] + [&quot;All ages&quot;]
+    with pd.option_context(&quot;display.width&quot;, 200):
+        for (src, m), g in res.groupby([&quot;source&quot;, &quot;measure&quot;], sort=False):
+            print(f&quot;\n{src} | {m} | % remarried within {H} years of separation [95% CI] (n)&quot;)
+            g = g.assign(cell=g.apply(lambda r: f&quot;{r.pct:4.0f} [{r.lo:.0f}-{r.hi:.0f}] ({r.n})&quot;, axis=1))
+            print(g.pivot(index=&quot;band&quot;, columns=[&quot;sex&quot;, &quot;group&quot;], values=&quot;cell&quot;).reindex(order).T.to_string())
+</code></pre>
+<h3><code>chart_attendance.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart: share remarried within 10 years of separating from a first spouse, weekly religious attenders vs
+everyone else, by sex and age at separation.
+
+Reads data/remarriage_by_attendance.csv from remarriage_by_attendance.py (full method in that docstring:
+NSFH Wave 1 1987-88 marital histories, weighted Kaplan-Meier, person bootstrap 95% intervals; attendance
+measured at interview). Panels: A men, B women (NSFH). Writes the unmarked PNG to
+Substack Notes/Unwatermarked graphs/ and the watermarked copy to Substack Notes/.
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+ROOT = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+RAW = NOTES / &quot;Unwatermarked graphs/remarriage_by_attendance.png&quot;
+WM = NOTES / &quot;remarriage_by_attendance_wm.png&quot;
+
+BANDS = [&quot;Under 30&quot;, &quot;30-39&quot;, &quot;40-59&quot;]
+LABELS = [&quot;Under 30&quot;, &quot;30–39&quot;, &quot;40–59&quot;]
+
+pal = pb.apply()
+res = pd.read_csv(ROOT / &quot;data/remarriage_by_attendance.csv&quot;)
+res = res[res.source == &quot;NSFH 1987-88&quot;]
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 6.4), dpi=200, sharey=True)
+fig.subplots_adjust(left=0.07, right=0.97, top=0.74, bottom=0.2, wspace=0.12)
+
+for ax, sex, tag in zip(axes, [&quot;Men&quot;, &quot;Women&quot;], [&quot;A&quot;, &quot;B&quot;]):
+    allages = res[(res.sex == sex) &amp; (res.band == &quot;All ages&quot;)].set_index(&quot;group&quot;)
+    for group, col, dx in ((&quot;Not weekly&quot;, pb.NAVY, -0.09), (&quot;Weekly&quot;, pb.RED, 0.09)):
+        s = res[(res.sex == sex) &amp; (res.group == group)].set_index(&quot;band&quot;).reindex(BANDS)
+        x = [i + dx for i in range(len(BANDS))]
+        ax.vlines(x, s.lo, s.hi, color=col, lw=1.6, alpha=0.45, zorder=2)
+        ax.plot(x, s.pct, color=col, lw=2.4, marker=&quot;o&quot;, ms=8, zorder=3)
+        for xi, v in zip(x, s.pct):
+            ax.annotate(f&quot;{v:.0f}%&quot;, (xi, v), xytext=(-9 if dx &lt; 0 else 9, 0), textcoords=&quot;offset points&quot;,
+                        ha=&quot;right&quot; if dx &lt; 0 else &quot;left&quot;, va=&quot;center&quot;, fontsize=10.5, fontweight=&quot;bold&quot;,
+                        color=pal[&quot;INK&quot;])
+    a_w, a_n = allages.loc[&quot;Weekly&quot;, &quot;pct&quot;], allages.loc[&quot;Not weekly&quot;, &quot;pct&quot;]
+    ax.set_title(f&quot;{tag}  {sex}&quot;, loc=&quot;left&quot;, fontsize=13.5, fontweight=&quot;bold&quot;, color=pal[&quot;INK&quot;], pad=26)
+    ax.text(0, 1.035, f&quot;All ages: weekly {a_w:.0f}%, not weekly {a_n:.0f}%&quot;, transform=ax.transAxes,
+            fontsize=10, color=pal[&quot;INK2&quot;])
+    ax.set_xticks(range(len(BANDS)), LABELS, fontsize=11)
+    ax.set_xlim(-0.5, len(BANDS) - 0.5)
+    ax.set_ylim(0, 100)
+    ax.set_yticks(range(0, 101, 20), [f&quot;{v}%&quot; for v in range(0, 101, 20)], fontsize=10.5)
+    ax.set_xlabel(&quot;Age when the first marriage broke up&quot;, fontsize=10.5, labelpad=8)
+
+# direct series labels on panel A
+axA = axes[0]
+axA.text(0.06, 0.06, &quot;●&quot;, color=pb.RED, transform=axA.transAxes, fontsize=12, va=&quot;center&quot;)
+axA.text(0.11, 0.06, &quot;Attends religious services weekly&quot;, color=pal[&quot;INK&quot;], transform=axA.transAxes,
+         fontsize=10.5, fontweight=&quot;bold&quot;, va=&quot;center&quot;)
+axA.text(0.06, 0.135, &quot;●&quot;, color=pb.NAVY, transform=axA.transAxes, fontsize=12, va=&quot;center&quot;)
+axA.text(0.11, 0.135, &quot;Less than weekly or never&quot;, color=pal[&quot;INK&quot;], transform=axA.transAxes,
+         fontsize=10.5, fontweight=&quot;bold&quot;, va=&quot;center&quot;)
+
+fig.text(0.07, 0.94, &quot;Churchgoing divorced men remarry more. For women, only age matters&quot;,
+         fontsize=17, fontweight=&quot;bold&quot;, color=pal[&quot;INK&quot;])
+fig.text(0.07, 0.895, &quot;Share remarried within 10 years of separating from their first spouse, by religious &quot;
+         &quot;attendance and age at separation.\nUS, divorces mostly 1960s–80s. Vertical bars: 95% interval.&quot;,
+         fontsize=11.5, color=pal[&quot;INK2&quot;], va=&quot;top&quot;, linespacing=1.35)
+fig.text(0.07, 0.035,
+         &quot;Source: National Survey of Families and Households 1987–88 (n = 3,282 first marriages ended by divorce; &quot;
+         &quot;weighted Kaplan–Meier).\nAttendance was asked at interview, after any remarriage, so it may partly be &quot;
+         &quot;an effect of remarrying. Recent check (NSFG 2022–23,\nwomen 15–49): 52% of weekly attenders vs 51% of &quot;
+         &quot;others remarried within 10 years. Cohabitation not counted.&quot;,
+         fontsize=8.6, color=pal[&quot;MUTED&quot;], linespacing=1.4)
+
+fig.savefig(RAW)
+print(&quot;wrote&quot;, RAW)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(RAW), str(WM)], check=True)
+print(&quot;wrote&quot;, WM)
+</code></pre>
+</main></body></html>

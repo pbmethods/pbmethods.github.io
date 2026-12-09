@@ -1,0 +1,34 @@
+source,measure,sex,band,group,pct,lo,hi,n
+NSFH 1987-88,Weekly attendance at interview,Men,30-39,Not weekly,67.9,60.1,74.8,242
+NSFH 1987-88,Weekly attendance at interview,Men,30-39,Weekly,69.9,55.7,81.3,85
+NSFH 1987-88,Weekly attendance at interview,Men,40-59,Not weekly,53.6,37.0,70.4,87
+NSFH 1987-88,Weekly attendance at interview,Men,40-59,Weekly,83.4,68.2,95.5,39
+NSFH 1987-88,Weekly attendance at interview,Men,Under 30,Not weekly,74.3,70.2,79.1,595
+NSFH 1987-88,Weekly attendance at interview,Men,Under 30,Weekly,85.2,76.5,93.6,120
+NSFH 1987-88,Weekly attendance at interview,Women,30-39,Not weekly,59.1,49.9,67.7,271
+NSFH 1987-88,Weekly attendance at interview,Women,30-39,Weekly,41.7,31.2,51.7,169
+NSFH 1987-88,Weekly attendance at interview,Women,40-59,Not weekly,29.6,13.5,45.1,70
+NSFH 1987-88,Weekly attendance at interview,Women,40-59,Weekly,41.4,27.4,54.2,74
+NSFH 1987-88,Weekly attendance at interview,Women,Under 30,Not weekly,67.5,63.9,71.2,1060
+NSFH 1987-88,Weekly attendance at interview,Women,Under 30,Weekly,72.0,67.3,77.9,463
+NSFH 1987-88,Weekly attendance at interview,Men,All ages,Not weekly,71.1,67.1,75.0,924
+NSFH 1987-88,Weekly attendance at interview,Men,All ages,Weekly,80.3,74.1,86.5,244
+NSFH 1987-88,Weekly attendance at interview,Women,All ages,Not weekly,64.1,60.6,67.1,1401
+NSFH 1987-88,Weekly attendance at interview,Women,All ages,Weekly,62.2,57.2,66.4,706
+NSFH 1987-88,Weekly attendance at interview,Men,30-39,Everyone,68.4,61.2,73.7,327
+NSFH 1987-88,Weekly attendance at interview,Men,40-59,Everyone,64.0,50.3,75.4,126
+NSFH 1987-88,Weekly attendance at interview,Men,Under 30,Everyone,76.5,72.5,80.2,715
+NSFH 1987-88,Weekly attendance at interview,Women,30-39,Everyone,52.6,45.5,59.7,440
+NSFH 1987-88,Weekly attendance at interview,Women,40-59,Everyone,35.9,25.4,46.4,144
+NSFH 1987-88,Weekly attendance at interview,Women,Under 30,Everyone,69.0,65.6,72.3,1523
+NSFG 2022-23,Weekly attendance now,Women,30-39,Not weekly,34.6,25.6,44.6,196
+NSFG 2022-23,Weekly attendance now,Women,30-39,Weekly,24.4,9.2,47.4,39
+NSFG 2022-23,Weekly attendance now,Women,40-59,Not weekly,19.8,2.1,42.9,46
+NSFG 2022-23,Weekly attendance now,Women,40-59,Weekly,5.6,0.0,20.6,13
+NSFG 2022-23,Weekly attendance now,Women,Under 30,Not weekly,58.1,49.6,66.3,336
+NSFG 2022-23,Weekly attendance now,Women,Under 30,Weekly,63.4,49.1,79.2,70
+NSFG 2022-23,Weekly attendance now,Women,All ages,Not weekly,51.0,43.8,58.3,578
+NSFG 2022-23,Weekly attendance now,Women,All ages,Weekly,51.9,38.6,65.2,122
+NSFG 2022-23,Weekly attendance now,Women,30-39,Everyone,32.5,24.4,41.1,237
+NSFG 2022-23,Weekly attendance now,Women,40-59,Everyone,17.6,2.6,37.3,60
+NSFG 2022-23,Weekly attendance now,Women,Under 30,Everyone,59.3,52.5,65.6,415
