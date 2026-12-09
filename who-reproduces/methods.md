@@ -18,13 +18,13 @@ Writes notebooks/fertility/who_reproduces.csv (one row per era x sex: share, low
 
 Four eras, three kinds of evidence:
 
-1. Deep past (DNA estimate, not measured). Roy Baumeister's 2007 APA address "Is there anything good about men?",
-   citing Wilder, Mobasher & Hammer (2004, Mol Biol Evol): across human history about 80% of women but only about 40%
-   of men reproduced, i.e. today's people descend from roughly twice as many women as men. This is an inference from
-   the ratio of female to male effective population sizes (mtDNA vs Y-chromosome diversity), not a headcount, so it
-   carries no interval here. Karmin et al. (2015, Genome Research) found a much sharper Y-chromosome bottleneck about
-   5,000-7,000 years ago (female:male effective population ratio up to ~17:1); that is a short Neolithic episode
-   driven by patrilineal clan structure, so it is noted on the chart rather than plotted as a bar.
+1. Deep past (illustrative, built from a DNA ratio, not measured). Karmin et al. (2015, Genome Research), as charted
+   by Lyman Stone: the ratio of reproducing women to reproducing men, from mtDNA vs Y-chromosome effective population
+   sizes, ran about 2-4:1 over most of the last 150,000 years, then spiked to ~12-17:1 about 5,000-7,000 years ago
+   (a short Neolithic bottleneck tied to patrilineal clans). The bar pair uses 90% of women and 30% of men, a 3:1
+   ratio inside that long-run range. Only the ratio comes from the DNA; the 90% level for women is an assumption,
+   so the pair carries no interval. For comparison, Baumeister's 2007 APA address (citing Wilder, Mobasher & Hammer
+   2004) gives 80% / 40%, a 2:1 ratio.
 
 2. 1950s parents (measured). General Social Survey 1972-2024 cumulative file (gss7224_r2.dta): respondents born
    1925-1934 (the baby-boom parents), observed at ages 45-79. "Ever had a child" = CHILDS > 0 (children ever born,
@@ -56,8 +56,9 @@ Share of men and women who ever have a child: deep past, 1950s parents, today, a
 Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/fertility/who_reproduces_chart.py
 Data: notebooks/fertility/who_reproduces.csv, built by who_reproduces_data.py. That script's docstring is the full
   method; in short:
-  - Deep past: Baumeister (2007 APA address) citing Wilder, Mobasher & Hammer (2004): ~80% of women and ~40% of men
-    reproduced over human history, inferred from mtDNA vs Y-chromosome diversity. Not a headcount; no interval.
+  - Deep past: illustrative 90% of women / 30% of men, a 3:1 ratio within the ~2-4:1 range of reproducing women to men
+    that Karmin et al. (2015) infer from mtDNA vs Y-chromosome diversity over most of the last 150,000 years. Only the
+    ratio comes from DNA; the 90% level is assumed. Not a headcount; no interval.
   - 1950s parents and today: General Social Survey 1972-2024, share with CHILDS > 0, weighted (WTSSPS); people born
     1925-34 (ages 45-79) and 1965-79 (ages 45-59). Whiskers are 95% intervals (Kish effective n).
   - 2065: a scenario model, not data: share = M * p_married + (1 - M) * p_never_married, with the ever-married share M
@@ -73,8 +74,8 @@ Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the origina
 
 | era | sex | share | lo | hi | n | kind |
 |---|---|---|---|---|---|---|
-| deep past | men | 0.400 |  |  |  | DNA estimate |
-| deep past | women | 0.800 |  |  |  | DNA estimate |
+| deep past | men | 0.300 |  |  |  | DNA ratio, illustrative |
+| deep past | women | 0.900 |  |  |  | DNA ratio, illustrative |
 | 1950s parents | men | 0.895 | 0.881 | 0.910 | 2240.000 | GSS measured |
 | 1950s parents | women | 0.916 | 0.905 | 0.928 | 2963.000 | GSS measured |
 | today | men | 0.807 | 0.779 | 0.835 | 1353.000 | GSS measured |
@@ -86,11 +87,11 @@ Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the origina
 
 # Caveats: who ever has a child
 
-- **Deep past is an inference, not a count.** The 80% / 40% figures (Baumeister 2007, citing Wilder, Mobasher &
-  Hammer 2004) come from the ratio of female to male effective population sizes estimated from mtDNA and
-  Y-chromosome diversity. Effective population size is not the share of people who reproduced, and the estimate
-  averages over very long periods and many populations. Treat it as "about twice as many women as men left
-  descendants", not as a precise pair of percentages.
+- **Deep past is illustrative.** Only the ratio comes from genetics: Karmin et al. (2015) estimate about 2–4
+  reproducing women per reproducing man over most of the last 150,000 years, from female vs male effective
+  population sizes (mtDNA vs Y-chromosome diversity). The chart's 90% / 30% (3:1) picks a level for women and
+  applies a ratio inside that range; effective population size is not literally the share who reproduced.
+  Baumeister (2007, citing Wilder, Mobasher & Hammer 2004) gives 80% / 40%, a 2:1 version of the same idea.
 - **The Karmin et al. (2015) bottleneck** (up to ~17 reproducing women per man, ~5,000–7,000 years ago) is a
   short Neolithic episode tied to patrilineal clan competition, and is about lineage survival, so it is mentioned
   but not plotted.
@@ -119,13 +120,13 @@ Writes notebooks/fertility/who_reproduces.csv (one row per era x sex: share, low
 
 Four eras, three kinds of evidence:
 
-1. Deep past (DNA estimate, not measured). Roy Baumeister's 2007 APA address "Is there anything good about men?",
-   citing Wilder, Mobasher & Hammer (2004, Mol Biol Evol): across human history about 80% of women but only about 40%
-   of men reproduced, i.e. today's people descend from roughly twice as many women as men. This is an inference from
-   the ratio of female to male effective population sizes (mtDNA vs Y-chromosome diversity), not a headcount, so it
-   carries no interval here. Karmin et al. (2015, Genome Research) found a much sharper Y-chromosome bottleneck about
-   5,000-7,000 years ago (female:male effective population ratio up to ~17:1); that is a short Neolithic episode
-   driven by patrilineal clan structure, so it is noted on the chart rather than plotted as a bar.
+1. Deep past (illustrative, built from a DNA ratio, not measured). Karmin et al. (2015, Genome Research), as charted
+   by Lyman Stone: the ratio of reproducing women to reproducing men, from mtDNA vs Y-chromosome effective population
+   sizes, ran about 2-4:1 over most of the last 150,000 years, then spiked to ~12-17:1 about 5,000-7,000 years ago
+   (a short Neolithic bottleneck tied to patrilineal clans). The bar pair uses 90% of women and 30% of men, a 3:1
+   ratio inside that long-run range. Only the ratio comes from the DNA; the 90% level for women is an assumption,
+   so the pair carries no interval. For comparison, Baumeister's 2007 APA address (citing Wilder, Mobasher & Hammer
+   2004) gives 80% / 40%, a 2:1 ratio.
 
 2. 1950s parents (measured). General Social Survey 1972-2024 cumulative file (gss7224_r2.dta): respondents born
    1925-1934 (the baby-boom parents), observed at ages 45-79. "Ever had a child" = CHILDS > 0 (children ever born,
@@ -184,8 +185,8 @@ def main():
     d["kid"] = (d.childs > 0).astype(float)
 
     rows = []
-    for sex, p in [("men", 0.40), ("women", 0.80)]:
-        rows.append(dict(era="deep past", sex=sex, share=p, lo=np.nan, hi=np.nan, n=np.nan, kind="DNA estimate"))
+    for sex, p in [("men", 0.30), ("women", 0.90)]:
+        rows.append(dict(era="deep past", sex=sex, share=p, lo=np.nan, hi=np.nan, n=np.nan, kind="DNA ratio, illustrative"))
     for era, lo, hi, amax in [("1950s parents", 1925, 1934, 79), ("today", 1965, 1979, 59)]:
         for sex, (p, l, h, n) in gss_share(d, lo, hi, amax).items():
             rows.append(dict(era=era, sex=sex, share=p, lo=l, hi=h, n=n, kind="GSS measured"))
@@ -210,8 +211,9 @@ if __name__ == "__main__":
 Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/fertility/who_reproduces_chart.py
 Data: notebooks/fertility/who_reproduces.csv, built by who_reproduces_data.py. That script's docstring is the full
   method; in short:
-  - Deep past: Baumeister (2007 APA address) citing Wilder, Mobasher & Hammer (2004): ~80% of women and ~40% of men
-    reproduced over human history, inferred from mtDNA vs Y-chromosome diversity. Not a headcount; no interval.
+  - Deep past: illustrative 90% of women / 30% of men, a 3:1 ratio within the ~2-4:1 range of reproducing women to men
+    that Karmin et al. (2015) infer from mtDNA vs Y-chromosome diversity over most of the last 150,000 years. Only the
+    ratio comes from DNA; the 90% level is assumed. Not a headcount; no interval.
   - 1950s parents and today: General Social Survey 1972-2024, share with CHILDS > 0, weighted (WTSSPS); people born
     1925-34 (ages 45-79) and 1965-79 (ages 45-59). Whiskers are 95% intervals (Kish effective n).
   - 2065: a scenario model, not data: share = M * p_married + (1 - M) * p_never_married, with the ever-married share M
@@ -237,7 +239,7 @@ import pb_style as pb  # noqa: E402
 pb.apply()
 INK, INK2, MUTED = pb.INK, pb.INK2, pb.MUTED
 ERAS = ["deep past", "1950s parents", "today", "2065"]
-LABELS = ["Deep past\nDNA estimate", "1950s parents\nborn 1925–34", "Today\nborn 1965–79", "2065\nprojection"]
+LABELS = ["Deep past\nfrom DNA ratios", "1950s parents\nborn 1925–34", "Today\nborn 1965–79", "2065\nprojection"]
 COL = {"women": pb.NAVY, "men": pb.GRAYS[1]}
 ESTIMATED = {"deep past", "2065"}
 
@@ -281,9 +283,9 @@ def main():
              "it reopens, with men falling faster.", fontsize=11.5, color=INK2, ha="left", linespacing=1.4)
 
     foot = (
-        "Sources: Deep past: Baumeister (2007 APA address), citing Wilder, Mobasher & Hammer (2004): ~80% of women and ~40% "
-        "of men reproduced, inferred from mtDNA vs Y-chromosome\ndiversity, not counted. (Karmin et al. 2015 find a much "
-        "sharper Y bottleneck ~5,000–7,000 years ago, up to ~17 women reproducing per man.)\n1950s and today: General Social "
+        "Sources: Deep past: Karmin et al. (2015), mtDNA vs Y-chromosome diversity: about 2–4 reproducing women per reproducing "
+        "man over most of the last 150,000 years (spiking to ~17 about\n5,000–7,000 years ago). Bars show an illustrative "
+        "3:1 split, 90% vs 30%; only the ratio comes from DNA, the levels are assumed (Baumeister 2007 gives 80% vs 40%).\n1950s and today: General Social "
         "Survey 1972–2024, share with any children ever born, weighted, ages 45–79 (born 1925–34; n = 5,203) and 45–59 "
         "(born 1965–79; n = 2,988); whiskers 95% intervals.\n2065: scenario model, not data: the share ever married by 45 "
         "extrapolated from cohort marriage curves (~45–50%), times parenthood rates among married and never-married people\n"
