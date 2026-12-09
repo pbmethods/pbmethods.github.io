@@ -68,7 +68,7 @@ from 0 to 80%, so the levers parents pull and the genes they pass on are on one 
    .55, temperament and personality .47, depressive episode .40, weight maintenance .75, height .73, alcohol use
    disorders .44); educational attainment .40 (Branigan et al. 2013 grand mean); lifetime earnings .39 women to
    .54 men (Hyytinen et al. 2019).
-5. Genes measured in DNA: SNP heritability from GWAS (light red, paired with each twin estimate). The share of variance captured by measured
+5. Genes measured in DNA: SNP heritability from GWAS (red, paired with each twin estimate in gray). The share of variance captured by measured
    genetic variants in unrelated people, so no twin assumptions. Where two estimates differ by method, the row shows
    the range (lower: common SNPs by LD score regression or GREML; upper: a second method or whole-genome sequence).
      - Weight (BMI) .24 common SNPs to .30 whole-genome; height .48 to .68 (Wainschtein et al. 2022, Nat Genet
@@ -105,13 +105,6 @@ script. Run with:
 <tbody>
 <tr>
 <td>adopt</td>
-<td>Years of education</td>
-<td>0.053</td>
-<td>0.053</td>
-<td>Sacerdote 2004</td>
-</tr>
-<tr>
-<td>adopt</td>
 <td>College degree</td>
 <td>0.060</td>
 <td>0.060</td>
@@ -146,6 +139,20 @@ script. Run with:
 <td>Sacerdote 2004</td>
 </tr>
 <tr>
+<td>adopt</td>
+<td>Years of education</td>
+<td>0.053</td>
+<td>0.053</td>
+<td>Sacerdote 2004</td>
+</tr>
+<tr>
+<td>twin_c</td>
+<td>Educational attainment</td>
+<td>0.361</td>
+<td>0.361</td>
+<td>Branigan et al. 2013</td>
+</tr>
+<tr>
 <td>twin_c</td>
 <td>Cognitive ability</td>
 <td>0.096</td>
@@ -172,13 +179,6 @@ script. Run with:
 <td>0.000</td>
 <td>0.000</td>
 <td>Hyytinen et al. 2019</td>
-</tr>
-<tr>
-<td>twin_c</td>
-<td>Educational attainment</td>
-<td>0.361</td>
-<td>0.361</td>
-<td>Branigan et al. 2013</td>
 </tr>
 <tr>
 <td>lever</td>
@@ -425,7 +425,7 @@ from 0 to 80%, so the levers parents pull and the genes they pass on are on one 
    .55, temperament and personality .47, depressive episode .40, weight maintenance .75, height .73, alcohol use
    disorders .44); educational attainment .40 (Branigan et al. 2013 grand mean); lifetime earnings .39 women to
    .54 men (Hyytinen et al. 2019).
-5. Genes measured in DNA: SNP heritability from GWAS (light red, paired with each twin estimate). The share of variance captured by measured
+5. Genes measured in DNA: SNP heritability from GWAS (red, paired with each twin estimate in gray). The share of variance captured by measured
    genetic variants in unrelated people, so no twin assumptions. Where two estimates differ by method, the row shows
    the range (lower: common SNPs by LD score regression or GREML; upper: a second method or whole-genome sequence).
      - Weight (BMI) .24 common SNPs to .30 whole-genome; height .48 to .68 (Wainschtein et al. 2022, Nat Genet
@@ -482,17 +482,17 @@ weight, height, alc = fal(.810, .437), fal(.908, .543), fal(.630, .409)
 
 # group, short label (chart), full outcome (csv), lo, hi, source (chart, \n wraps), full source (csv)
 ROWS = [
-    (&quot;adopt&quot;, &quot;Educa-\ntion&quot;, &quot;Years of education&quot;, .053, .053, &quot;Sacerdote\n2004&quot;, &quot;Sacerdote 2004&quot;),
     (&quot;adopt&quot;, &quot;College\ndegree&quot;, &quot;College degree&quot;, .060, .060, &quot;Sacerdote\n2004&quot;, &quot;Sacerdote 2004&quot;),
     (&quot;adopt&quot;, &quot;Income&quot;, &quot;Household income (level, log)&quot;, .069, .113, &quot;Sacerdote\n2004&quot;, &quot;Sacerdote 2004&quot;),
     (&quot;adopt&quot;, &quot;Smoking&quot;, &quot;Smoking&quot;, .024, .024, &quot;Sacerdote\n2004&quot;, &quot;Sacerdote 2004&quot;),
     (&quot;adopt&quot;, &quot;Height&quot;, &quot;Height&quot;, .016, .016, &quot;Sacerdote\n2004&quot;, &quot;Sacerdote 2004&quot;),
     (&quot;adopt&quot;, &quot;Weight\n(BMI)&quot;, &quot;Body mass index&quot;, .012, .012, &quot;Sacerdote\n2004&quot;, &quot;Sacerdote 2004&quot;),
+    (&quot;adopt&quot;, &quot;Educa-\ntion&quot;, &quot;Years of education&quot;, .053, .053, &quot;Sacerdote\n2004&quot;, &quot;Sacerdote 2004&quot;),
+    (&quot;twin_c&quot;, &quot;Educa-\ntion†&quot;, &quot;Educational attainment&quot;, .361, .361, &quot;Branigan\n2013&quot;, &quot;Branigan et al. 2013&quot;),
     (&quot;twin_c&quot;, &quot;IQ&quot;, &quot;Cognitive ability&quot;, cog[1], cog[1], &quot;Polderman\n2015&quot;, &quot;Polderman et al. 2015&quot;),
     (&quot;twin_c&quot;, &quot;Person-\nality&quot;, &quot;Personality&quot;, per[1], per[1], &quot;Polderman\n2015&quot;, &quot;Polderman et al. 2015&quot;),
     (&quot;twin_c&quot;, &quot;Depres-\nsion&quot;, &quot;Depression&quot;, dep[1], dep[1], &quot;Polderman\n2015&quot;, &quot;Polderman et al. 2015&quot;),
     (&quot;twin_c&quot;, &quot;Earnings&quot;, &quot;Lifetime earnings&quot;, 0, 0, &quot;Hyytinen\n2019&quot;, &quot;Hyytinen et al. 2019&quot;),
-    (&quot;twin_c&quot;, &quot;Educa-\ntion†&quot;, &quot;Educational attainment&quot;, .361, .361, &quot;Branigan\n2013&quot;, &quot;Branigan et al. 2013&quot;),
     (&quot;lever&quot;, &quot;Better\nneighbor-\nhood&quot;, &quot;Neighbourhood: 1 SD better county for all of childhood, adult income&quot;,
      (0.10 / SIG_LNEARN) ** 2, (0.10 / SIG_LNEARN) ** 2, &quot;Chetty &amp;\nHendren 2018&quot;, &quot;Chetty &amp; Hendren 2018&quot;),
     (&quot;lever&quot;, &quot;Tutoring&quot;, &quot;Intensive math tutoring, short-run test scores&quot;, d2var(.16), d2var(.37),
@@ -530,7 +530,7 @@ GENES = [
     (&quot;Depression&quot;, &quot;Depression&quot;, (dep[0], dep[0], &quot;Polderman 2015&quot;, &quot;Polderman et al. 2015&quot;),
      (.087, .087, &quot;Wray 2018&quot;, &quot;Wray et al. 2018&quot;)),
 ]
-GWAS_RED = &quot;#e8827c&quot;
+TWIN_H2 = pb.GRAYS[0]  # twin heritability recedes; GWAS is the point
 # group -&gt; mark color, band tint, section title (superscript = footnote)
 GROUPS = {
     &quot;adopt&quot;: (pb.NAVY, &quot;#eef1f6&quot;, &quot;The family that\nadopted them¹&quot;),
@@ -558,13 +558,14 @@ FOOTNOTE = (
     &quot;Ranges are shown as a solid segment. The study behind each column is named under it.\n&quot;
     &quot;1. Korean American adoptees placed with US families by waiting list (Sacerdote 2004, NBER WP 10894): share of &quot;
     &quot;adult outcomes explained by the adoptive family's education, income, size, habits and body size.\n&quot;
-    &quot;2. Twins: shared family environment, c² = 2rDZ − rMZ. †Twin designs inflate this when spouses match on &quot;
-    &quot;education; the adoption estimate is about 5%.   3. Effects reviewed by Caplan (Bet On It), converted to a share &quot;
-    &quot;of variance as if half of\n    children got each one; tutoring and SAT prep are short-run test scores.   &quot;
+    &quot;2. Twins: shared family environment, c² = 2rDZ − rMZ. †Spouses who match on education make fraternal twins more &quot;
+    &quot;alike, which twin models count as shared home; adoption, which has no such bias, puts it near 5%.\n&quot;
+    &quot;3. Effects reviewed by Caplan (Bet On It), converted to a share of variance as if half of children got each one; &quot;
+    &quot;tutoring and SAT prep are short-run test scores.\n&quot;
     &quot;4. Twin heritability, h² = 2(rMZ − rDZ). DNA: SNP heritability from GWAS of unrelated people, ranges from common &quot;
-    &quot;SNPs to a second method or whole\n    genome; it misses rare variants, so it is a floor. DNA earnings are &quot;
-    &quot;household income, personality is neuroticism, disorders on the liability scale. Full sources and conversions: &quot;
-    &quot;methods page.&quot;
+    &quot;SNPs to a second method or whole genome; it misses rare variants, so it is a floor.\n&quot;
+    &quot;    DNA earnings are household income, personality is neuroticism, disorders on the liability scale. Full sources &quot;
+    &quot;and conversions: methods page.&quot;
 )
 
 
@@ -589,7 +590,7 @@ def main():
         HERE / &quot;parenting_vs_genes.csv&quot;, index=False, float_format=&quot;%.4f&quot;)
 
     fig, ax = plt.subplots(figsize=(20, 9.4))
-    fig.subplots_adjust(left=0.04, right=0.99, top=0.81, bottom=0.25)
+    fig.subplots_adjust(left=0.04, right=0.99, top=0.81, bottom=0.27)
     GAP, TOP, PAIR, STEP = 1.0, 0.93, 0.72, 1.75
     x, xs, spans = 0.0, [], {}
     for g in df.group:
@@ -613,7 +614,7 @@ def main():
 
     # gene panel key, to the right of its title
     gx = centers[5] - 0.6
-    for i, (col, txt) in enumerate([(pb.RED, &quot;Twin studies&quot;), (GWAS_RED, &quot;Measured DNA (GWAS), a floor&quot;)]):
+    for i, (col, txt) in enumerate([(TWIN_H2, &quot;Twin studies&quot;), (pb.RED, &quot;Measured DNA (GWAS), a floor&quot;)]):
         yk = 0.74 - i * 0.045
         ax.scatter([gx], [yk], s=70, color=col, edgecolor=SURFACE, linewidth=1.2, zorder=5)
         ax.text(gx + 0.25, yk, txt, va=&quot;center&quot;, fontsize=10.5, color=INK, zorder=5)
@@ -624,10 +625,19 @@ def main():
         ax.text(r.x, -0.13, r.src, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=7.4, color=MUTED, linespacing=1.1)
 
     for c, (short, _, tw, gw) in zip(centers, GENES):
-        lollipop(ax, c - PAIR / 2, tw[0], tw[1], pb.RED, True)
-        lollipop(ax, c + PAIR / 2, gw[0], gw[1], GWAS_RED, True)
+        lollipop(ax, c - PAIR / 2, tw[0], tw[1], TWIN_H2, True)
+        lollipop(ax, c + PAIR / 2, gw[0], gw[1], pb.RED, True)
         ax.text(c, -0.018, short, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=9.6, color=INK)
         ax.text(c, -0.13, f&quot;{tw[2]}\n{gw[2]}&quot;, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=7.4, color=MUTED, linespacing=1.25)
+
+    # the one outcome measured both ways: adoption vs twins on education
+    xa = df.loc[(df.group == &quot;adopt&quot;) &amp; df.outcome.str.startswith(&quot;Years of education&quot;), &quot;x&quot;].item()
+    xt = df.loc[(df.group == &quot;twin_c&quot;) &amp; df.outcome.str.startswith(&quot;Educational&quot;), &quot;x&quot;].item()
+    yb = 0.5
+    ax.plot([xa, xa, xt, xt], [0.11, yb, yb, 0.42], color=INK2, linewidth=1.1, zorder=4)
+    ax.text((xa + xt) / 2, yb + 0.012, &quot;Education measured two ways: 5% by adoption, 36% in twins.\n&quot;
+            &quot;The twin number is inflated by assortative mating†&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=10,
+            color=INK, linespacing=1.3, zorder=5, bbox=dict(facecolor=SURFACE, edgecolor=&quot;none&quot;, pad=2))
 
     ax.set_xlim(-0.6, xmax + 0.1)
     ax.set_ylim(0, TOP)
