@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How many divorces involve children? Divorces with a child of the marriage, by age at first marriage (SIPP 2025)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>How many divorces involve children? Divorces with a child of the marriage, by age at first marriage (SIPP 2025)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-09.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/divorce-kids/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>divorce_kids_by_marriage_age_data.py</code></h3>
+<pre><code class="language-text">Of first marriages that ended in divorce, the share that had a child together, by age at first marriage (SIPP 2025).
+
+Run:  uv run --with polars,pandas,pyarrow python notebooks/divorce/divorce_kids_by_marriage_age_data.py
+Input: SIPP 2025 public-use file (notebooks/us_public_data/sipp/raw/pu2025.csv). Marital history comes from
+  sipp/sipp2025_marhist.parquet (as in divorce_by_marriage_age_data.py); fertility history (TCEB, children ever
+  born or fathered, and TCBYR_1..20, each biological child's birth year) is pulled from the raw file on first run
+  into sipp/sipp2025_fert.parquet.
+Writes notebooks/divorce/divorce_kids_by_marriage_age.csv.
+
+Sample: the same as the divorce-by-age-at-marriage chart. Everyone whose first marriage began 1980-2014, one record
+per person (December 2024), weighted by WPFINWGT, age at marriage = wedding year - (2024 - age), +/-1 year, ages
+18-45 with under-18 pooled into 18. &quot;Divorced&quot; = the first marriage ended in divorce (EWIDIV1 = 2) and the couple
+separated within 10 years of the wedding (TSEP1_YR - TMAR1_YR &lt;= 10). Robustness: all divorces of those marriages,
+whenever they separated.
+
+Outcomes, among the divorced:
+  - kid_marriage: the respondent had a biological child born from the wedding year through the separation year.
+    SIPP does not name each child's other parent, so this treats a birth during the marriage as a child of the
+    marriage. Births in the wedding year are included (some were conceived, or born, just before the wedding).
+  - kid_strict: the same, from the year after the wedding through the separation year.
+  - kid_before_sep: any biological child born by the separation year, including children born before the wedding.
+  Men report children fathered, which is known to be under-reported for children who don't live with them; the
+  table is also split by sex, and women's answers are the better measure.
+For comparison, kid_marriage is also given for first marriages of the same cohorts that did not end within 10 years,
+over their first 10 years (wedding year through wedding year + 10).
+Over all first marriages in the sample: div10 (divorced within 10 years) and div10_kid (divorced within 10 years
+after having a child during the marriage), i.e. divorces with a child per first marriage.
+Interval: normal approximation with Kish's effective sample size.
+</code></pre>
+<h3><code>divorce_kids_by_marriage_age_chart.py</code></h3>
+<pre><code class="language-text">How many US first-marriage divorces involve a child of the marriage, by age at the wedding (SIPP 2025).
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/divorce/divorce_kids_by_marriage_age_chart.py
+Data: notebooks/divorce/divorce_kids_by_marriage_age.csv, built by divorce_kids_by_marriage_age_data.py from the US
+  Census Bureau's Survey of Income and Program Participation 2025 (reference year 2024, panels 2022-2025):
+  retrospective marital histories plus each respondent's biological children's birth years. See that script's
+  docstring for the full method; in short:
+  - Sample: men and women whose first marriage began 1980-2014 (9,725 people), weighted by the SIPP person weight;
+    the same sample as the divorce_by_marriage_age chart.
+  - Divorced = the first marriage ended in divorce and the couple separated within 10 years of the wedding year.
+  - &quot;With a child&quot; = the respondent had a biological child born from the wedding year through the separation year.
+    SIPP does not name each child's other parent, so a birth during the marriage is taken to be the couple's child.
+    Children born before the wedding year are not counted.
+  - Panel A: among divorces within 10 years, the share with such a child.
+  - Panel B: among all first marriages, the share that ended within 10 years in a divorce with such a child.
+  - Age at marriage is +/-1 year (birth year from age in December 2024); under-18 weddings pooled with 18.
+  - Whiskers are 95% intervals using Kish's effective sample size.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/:
+  divorce_kids_by_marriage_age.png
+</code></pre>
+<h2>Results</h2>
+<h3><code>divorce_kids_by_marriage_age.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>group</th>
+<th>sex</th>
+<th>outcome</th>
+<th>age_band</th>
+<th>share</th>
+<th>lo</th>
+<th>hi</th>
+<th>n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>divorced within 10y</td>
+<td>all</td>
+<td>kid_marriage</td>
+<td>20 or younger</td>
+<td>0.488</td>
+<td>0.439</td>
+<td>0.536</td>
+<td>600</td>
+</tr>
+<tr>
+<td>divorced within 10y</td>
+<td>all</td>
+<td>kid_marriage</td>
+<td>31-34</td>
+<td>0.352</td>
+<td>0.275</td>
+<td>0.429</td>
+<td>204</td>
+</tr>
+<tr>
+<td>divorced within 10y</td>
+<td>all</td>
+<td>kid_strict</td>
+<td>25-26</td>
+<td>0.407</td>
+<td>0.340</td>
+<td>0.475</td>
+<td>303</td>
+</tr>
+<tr>
+<td>divorced within 10y</td>
+<td>all</td>
+<td>kid_before_sep</td>
+<td>20 or younger</td>
+<td>0.547</td>
+<td>0.498</td>
+<td>0.595</td>
+<td>600</td>
+</tr>
+<tr>
+<td>divorced within 10y</td>
+<td>all</td>
+<td>kid_before_sep</td>
+<td>31-34</td>
+<td>0.556</td>
+<td>0.476</td>
+<td>0.637</td>
+<td>204</td>
+</tr>
+<tr>
+<td>divorced within 10y</td>
+<td>women</td>
+<td>kid_marriage</td>
+<td>25-26</td>
+<td>0.433</td>
+<td>0.328</td>
+<td>0.538</td>
+<td>121</td>
+</tr>
+<tr>
+<td>divorced within 10y</td>
+<td>women</td>
+<td>kid_strict</td>
+<td>20 or younger</td>
+<td>0.438</td>
+<td>0.379</td>
+<td>0.498</td>
+<td>402</td>
+</tr>
+<tr>
+<td>divorced within 10y</td>
+<td>women</td>
+<td>kid_strict</td>
+<td>31-34</td>
+<td>0.305</td>
+<td>0.189</td>
+<td>0.420</td>
+<td>89</td>
+</tr>
+<tr>
+<td>divorced within 10y</td>
+<td>women</td>
+<td>kid_before_sep</td>
+<td>25-26</td>
+<td>0.596</td>
+<td>0.492</td>
+<td>0.700</td>
+<td>121</td>
+</tr>
+<tr>
+<td>divorced within 10y</td>
+<td>men</td>
+<td>kid_marriage</td>
+<td>20 or younger</td>
+<td>0.482</td>
+<td>0.400</td>
+<td>0.565</td>
+<td>198</td>
+</tr>
+<tr>
+<td>divorced within 10y</td>
+<td>men</td>
+<td>kid_marriage</td>
+<td>31-34</td>
+<td>0.354</td>
+<td>0.254</td>
+<td>0.453</td>
+<td>115</td>
+</tr>
+<tr>
+<td>divorced within 10y</td>
+<td>men</td>
+<td>kid_strict</td>
+<td>25-26</td>
+<td>0.430</td>
+<td>0.341</td>
+<td>0.519</td>
+<td>182</td>
+</tr>
+<tr>
+<td>divorced within 10y</td>
+<td>men</td>
+<td>kid_before_sep</td>
+<td>20 or younger</td>
+<td>0.496</td>
+<td>0.414</td>
+<td>0.579</td>
+<td>198</td>
+</tr>
+<tr>
+<td>divorced within 10y</td>
+<td>men</td>
+<td>kid_before_sep</td>
+<td>31-34</td>
+<td>0.492</td>
+<td>0.388</td>
+<td>0.597</td>
+<td>115</td>
+</tr>
+<tr>
+<td>divorced ever</td>
+<td>all</td>
+<td>kid_marriage</td>
+<td>25-26</td>
+<td>0.601</td>
+<td>0.547</td>
+<td>0.654</td>
+<td>480</td>
+</tr>
+<tr>
+<td>divorced ever</td>
+<td>all</td>
+<td>kid_strict</td>
+<td>20 or younger</td>
+<td>0.521</td>
+<td>0.478</td>
+<td>0.564</td>
+<td>771</td>
+</tr>
+<tr>
+<td>divorced ever</td>
+<td>all</td>
+<td>kid_strict</td>
+<td>31-34</td>
+<td>0.395</td>
+<td>0.331</td>
+<td>0.459</td>
+<td>311</td>
+</tr>
+<tr>
+<td>divorced ever</td>
+<td>all</td>
+<td>kid_before_sep</td>
+<td>25-26</td>
+<td>0.706</td>
+<td>0.655</td>
+<td>0.756</td>
+<td>480</td>
+</tr>
+<tr>
+<td>divorced ever</td>
+<td>women</td>
+<td>kid_marriage</td>
+<td>20 or younger</td>
+<td>0.574</td>
+<td>0.522</td>
+<td>0.627</td>
+<td>514</td>
+</tr>
+<tr>
+<td>divorced ever</td>
+<td>women</td>
+<td>kid_marriage</td>
+<td>31-34</td>
+<td>0.411</td>
+<td>0.313</td>
+<td>0.509</td>
+<td>139</td>
+</tr>
+<tr>
+<td>divorced ever</td>
+<td>women</td>
+<td>kid_strict</td>
+<td>25-26</td>
+<td>0.549</td>
+<td>0.467</td>
+<td>0.632</td>
+<td>214</td>
+</tr>
+<tr>
+<td>divorced ever</td>
+<td>women</td>
+<td>kid_before_sep</td>
+<td>20 or younger</td>
+<td>0.642</td>
+<td>0.591</td>
+<td>0.693</td>
+<td>514</td>
+</tr>
+<tr>
+<td>divorced ever</td>
+<td>women</td>
+<td>kid_before_sep</td>
+<td>31-34</td>
+<td>0.665</td>
+<td>0.571</td>
+<td>0.759</td>
+<td>139</td>
+</tr>
+<tr>
+<td>divorced ever</td>
+<td>men</td>
+<td>kid_marriage</td>
+<td>25-26</td>
+<td>0.605</td>
+<td>0.534</td>
+<td>0.676</td>
+<td>266</td>
+</tr>
+<tr>
+<td>divorced ever</td>
+<td>men</td>
+<td>kid_strict</td>
+<td>20 or younger</td>
+<td>0.503</td>
+<td>0.431</td>
+<td>0.576</td>
+<td>257</td>
+</tr>
+<tr>
+<td>divorced ever</td>
+<td>men</td>
+<td>kid_strict</td>
+<td>31-34</td>
+<td>0.413</td>
+<td>0.328</td>
+<td>0.499</td>
+<td>172</td>
+</tr>
+<tr>
+<td>divorced ever</td>
+<td>men</td>
+<td>kid_before_sep</td>
+<td>25-26</td>
+<td>0.701</td>
+<td>0.634</td>
+<td>0.768</td>
+<td>266</td>
+</tr>
+<tr>
+<td>not divorced within 10y</td>
+<td>all</td>
+<td>kid_marriage</td>
+<td>20 or younger</td>
+<td>0.844</td>
+<td>0.811</td>
+<td>0.876</td>
+<td>679</td>
+</tr>
+<tr>
+<td>not divorced within 10y</td>
+<td>all</td>
+<td>kid_marriage</td>
+<td>31-34</td>
+<td>0.667</td>
+<td>0.631</td>
+<td>0.702</td>
+<td>922</td>
+</tr>
+<tr>
+<td>not divorced within 10y</td>
+<td>women</td>
+<td>kid_marriage</td>
+<td>25-26</td>
+<td>0.868</td>
+<td>0.834</td>
+<td>0.901</td>
+<td>573</td>
+</tr>
+<tr>
+<td>not divorced within 10y</td>
+<td>men</td>
+<td>kid_marriage</td>
+<td>20 or younger</td>
+<td>0.809</td>
+<td>0.744</td>
+<td>0.874</td>
+<td>187</td>
+</tr>
+<tr>
+<td>not divorced within 10y</td>
+<td>men</td>
+<td>kid_marriage</td>
+<td>31-34</td>
+<td>0.726</td>
+<td>0.680</td>
+<td>0.772</td>
+<td>482</td>
+</tr>
+<tr>
+<td>all first marriages</td>
+<td>all</td>
+<td>div10</td>
+<td>25-26</td>
+<td>0.207</td>
+<td>0.182</td>
+<td>0.233</td>
+<td>1404</td>
+</tr>
+<tr>
+<td>all first marriages</td>
+<td>all</td>
+<td>div10_kid</td>
+<td>20 or younger</td>
+<td>0.242</td>
+<td>0.214</td>
+<td>0.270</td>
+<td>1279</td>
+</tr>
+<tr>
+<td>all first marriages</td>
+<td>all</td>
+<td>div10_kid</td>
+<td>31-34</td>
+<td>0.061</td>
+<td>0.045</td>
+<td>0.078</td>
+<td>1126</td>
+</tr>
+<tr>
+<td>all first marriages</td>
+<td>women</td>
+<td>div10</td>
+<td>25-26</td>
+<td>0.171</td>
+<td>0.138</td>
+<td>0.205</td>
+<td>694</td>
+</tr>
+<tr>
+<td>all first marriages</td>
+<td>women</td>
+<td>div10_kid</td>
+<td>20 or younger</td>
+<td>0.230</td>
+<td>0.197</td>
+<td>0.264</td>
+<td>894</td>
+</tr>
+<tr>
+<td>all first marriages</td>
+<td>women</td>
+<td>div10_kid</td>
+<td>31-34</td>
+<td>0.061</td>
+<td>0.036</td>
+<td>0.085</td>
+<td>529</td>
+</tr>
+<tr>
+<td>all first marriages</td>
+<td>men</td>
+<td>div10</td>
+<td>25-26</td>
+<td>0.241</td>
+<td>0.203</td>
+<td>0.279</td>
+<td>710</td>
+</tr>
+<tr>
+<td>all first marriages</td>
+<td>men</td>
+<td>div10_kid</td>
+<td>20 or younger</td>
+<td>0.269</td>
+<td>0.216</td>
+<td>0.321</td>
+<td>385</td>
+</tr>
+<tr>
+<td>all first marriages</td>
+<td>men</td>
+<td>div10_kid</td>
+<td>31-34</td>
+<td>0.061</td>
+<td>0.039</td>
+<td>0.084</td>
+<td>597</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 6th row of 243 shown; full file: <a href="divorce_kids_by_marriage_age.csv">divorce_kids_by_marriage_age.csv</a>.</em></p>
+<h2>Notes and caveats</h2>
+<h1>Caveats: divorces with children, by age at first marriage</h1>
+<ul>
+<li><strong>Child of the marriage is inferred.</strong> SIPP records each respondent's biological children's birth years, not the other
+  parent. A child born between the wedding year and the separation year is treated as the couple's. Births from an
+  affair or a separation that wasn't recorded would be miscounted, but these should be rare.</li>
+<li><strong>Children born before the wedding are left out.</strong> This matters most for the youngest brides and grooms. Counting
+  any child born by the separation adds 6–10 points in most age bands.</li>
+<li><strong>Men under-report children they fathered</strong>, especially children who don't live with them. Women's answers alone give
+  much the same picture (49% at 20 or younger, 21% at 35–45), but the cells for ages 25–30 have fewer than 100 divorces
+  each and are noisy.</li>
+<li><strong>Wedding-year births are counted.</strong> A stricter version that starts the year after the wedding lowers each band by
+  about 3–8 points (in the CSV as <code>kid_strict</code>).</li>
+<li><strong>Only the first 10 years are covered.</strong> Over all divorces of these marriages, whenever they happened, the shares are
+  about 10 points higher (57% at 20 or younger, 34% at 35–45).</li>
+<li><strong>Retrospective recall.</strong> The histories come from people alive and living in the US in 2022–2025, and separation
+  years are recalled.</li>
+<li><strong>Age at marriage is ±1 year</strong>, because birth year is derived from age in December 2024.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>divorce_kids_by_marriage_age_data.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Of first marriages that ended in divorce, the share that had a child together, by age at first marriage (SIPP 2025).
+
+Run:  uv run --with polars,pandas,pyarrow python notebooks/divorce/divorce_kids_by_marriage_age_data.py
+Input: SIPP 2025 public-use file (notebooks/us_public_data/sipp/raw/pu2025.csv). Marital history comes from
+  sipp/sipp2025_marhist.parquet (as in divorce_by_marriage_age_data.py); fertility history (TCEB, children ever
+  born or fathered, and TCBYR_1..20, each biological child's birth year) is pulled from the raw file on first run
+  into sipp/sipp2025_fert.parquet.
+Writes notebooks/divorce/divorce_kids_by_marriage_age.csv.
+
+Sample: the same as the divorce-by-age-at-marriage chart. Everyone whose first marriage began 1980-2014, one record
+per person (December 2024), weighted by WPFINWGT, age at marriage = wedding year - (2024 - age), +/-1 year, ages
+18-45 with under-18 pooled into 18. &quot;Divorced&quot; = the first marriage ended in divorce (EWIDIV1 = 2) and the couple
+separated within 10 years of the wedding (TSEP1_YR - TMAR1_YR &lt;= 10). Robustness: all divorces of those marriages,
+whenever they separated.
+
+Outcomes, among the divorced:
+  - kid_marriage: the respondent had a biological child born from the wedding year through the separation year.
+    SIPP does not name each child's other parent, so this treats a birth during the marriage as a child of the
+    marriage. Births in the wedding year are included (some were conceived, or born, just before the wedding).
+  - kid_strict: the same, from the year after the wedding through the separation year.
+  - kid_before_sep: any biological child born by the separation year, including children born before the wedding.
+  Men report children fathered, which is known to be under-reported for children who don't live with them; the
+  table is also split by sex, and women's answers are the better measure.
+For comparison, kid_marriage is also given for first marriages of the same cohorts that did not end within 10 years,
+over their first 10 years (wedding year through wedding year + 10).
+Over all first marriages in the sample: div10 (divorced within 10 years) and div10_kid (divorced within 10 years
+after having a child during the marriage), i.e. divorces with a child per first marriage.
+Interval: normal approximation with Kish's effective sample size.
+&quot;&quot;&quot;
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import polars as pl
+
+HERE = Path(__file__).resolve().parent
+SIPP = HERE.parent / &quot;us_public_data&quot; / &quot;sipp&quot;
+MARHIST = SIPP / &quot;sipp2025_marhist.parquet&quot;
+FERT = SIPP / &quot;sipp2025_fert.parquet&quot;
+OUT = HERE / &quot;divorce_kids_by_marriage_age.csv&quot;
+REF_YEAR = 2024
+FIRST_MAR, LAST_MAR = 1980, 2014
+HORIZON = 10
+AGE_LO, AGE_HI = 18, 45
+KIDS = [f&quot;TCBYR_{i}&quot; for i in range(1, 21)]
+BINS = [(&quot;20 or younger&quot;, 18, 20), (&quot;21-22&quot;, 21, 22), (&quot;23-24&quot;, 23, 24), (&quot;25-26&quot;, 25, 26), (&quot;27-28&quot;, 27, 28),
+        (&quot;29-30&quot;, 29, 30), (&quot;31-34&quot;, 31, 34), (&quot;35-45&quot;, 35, 45)]
+
+
+def extract_fert():
+    cols = [&quot;SSUID&quot;, &quot;PNUM&quot;, &quot;SPANEL&quot;, &quot;MONTHCODE&quot;, &quot;TCEB&quot;] + KIDS
+    df = (pl.scan_csv(SIPP / &quot;raw&quot; / &quot;pu2025.csv&quot;, separator=&quot;|&quot;, infer_schema=False).select(cols)
+          .filter(pl.col(&quot;MONTHCODE&quot;) == &quot;12&quot;).collect())
+    df = df.with_columns([pl.col(c).cast(pl.Int64, strict=False) for c in cols if c != &quot;SSUID&quot;]).drop(&quot;MONTHCODE&quot;)
+    df.write_parquet(FERT)
+
+
+def share(g, col):
+    w = g.WPFINWGT.to_numpy()
+    y = g[col].to_numpy().astype(float)
+    p = (w * y).sum() / w.sum()
+    neff = w.sum() ** 2 / (w ** 2).sum()
+    se = np.sqrt(p * (1 - p) / neff)
+    return dict(share=p, lo=max(p - 1.96 * se, 0), hi=min(p + 1.96 * se, 1), n=len(g))
+
+
+def born_between(d, lo, hi):
+    yrs = d[KIDS].to_numpy(float)
+    return (np.nan_to_num((yrs &gt;= lo.to_numpy()[:, None]) &amp; (yrs &lt;= hi.to_numpy()[:, None]))).any(axis=1)
+
+
+def main():
+    if not FERT.exists():
+        extract_fert()
+    d = pd.read_parquet(MARHIST).merge(pd.read_parquet(FERT), on=[&quot;SSUID&quot;, &quot;PNUM&quot;, &quot;SPANEL&quot;], how=&quot;left&quot;)
+    d = d[d.TMAR1_YR.between(FIRST_MAR, LAST_MAR)].copy()
+    d[&quot;mar_age&quot;] = (d.TMAR1_YR - (REF_YEAR - d.TAGE)).clip(lower=AGE_LO)
+    d = d[d.mar_age &lt;= AGE_HI]
+    print(&quot;TCEB missing:&quot;, d.TCEB.isna().sum(), &quot;| TCEB&gt;20:&quot;, (d.TCEB &gt; 20).sum())
+    d[KIDS] = d[KIDS].where(d[KIDS] &gt; 1900)
+    sep = d.TSEP1_YR.where(d.TSEP1_YR &gt; 1900)
+    divorced = (d.EWIDIV1 == 2) &amp; sep.notna()
+    d[&quot;div10&quot;] = divorced &amp; ((sep - d.TMAR1_YR) &lt;= HORIZON)
+    end = sep.where(divorced, d.TMAR1_YR + HORIZON)
+    d[&quot;kid_marriage&quot;] = born_between(d, d.TMAR1_YR, end)
+    d[&quot;kid_strict&quot;] = born_between(d, d.TMAR1_YR + 1, end)
+    d[&quot;kid_before_sep&quot;] = born_between(d, pd.Series(0, index=d.index), end)
+    d[&quot;intact10&quot;] = ~divorced | ((sep - d.TMAR1_YR) &gt; HORIZON)
+    d[&quot;sex&quot;] = d.ESEX.map({1: &quot;men&quot;, 2: &quot;women&quot;})
+    d[&quot;div10_kid&quot;] = d.div10 &amp; d.kid_marriage
+    groups = {&quot;divorced within 10y&quot;: d[d.div10], &quot;divorced ever&quot;: d[divorced],
+              &quot;not divorced within 10y&quot;: d[d.intact10]}
+    rows = []
+    for gname, g in groups.items():
+        for sname, gs in [(&quot;all&quot;, g), (&quot;women&quot;, g[g.sex == &quot;women&quot;]), (&quot;men&quot;, g[g.sex == &quot;men&quot;])]:
+            for col in [&quot;kid_marriage&quot;, &quot;kid_strict&quot;, &quot;kid_before_sep&quot;]:
+                if gname.startswith(&quot;not&quot;) and col != &quot;kid_marriage&quot;:
+                    continue
+                for lab, a0, a1 in BINS + [(&quot;all ages&quot;, AGE_LO, AGE_HI)]:
+                    rows.append(dict(group=gname, sex=sname, outcome=col, age_band=lab,
+                                     **share(gs[gs.mar_age.between(a0, a1)], col)))
+    for sname, gs in [(&quot;all&quot;, d), (&quot;women&quot;, d[d.sex == &quot;women&quot;]), (&quot;men&quot;, d[d.sex == &quot;men&quot;])]:
+        for col in [&quot;div10&quot;, &quot;div10_kid&quot;]:
+            for lab, a0, a1 in BINS + [(&quot;all ages&quot;, AGE_LO, AGE_HI)]:
+                rows.append(dict(group=&quot;all first marriages&quot;, sex=sname, outcome=col, age_band=lab,
+                                 **share(gs[gs.mar_age.between(a0, a1)], col)))
+    out = pd.DataFrame(rows)
+    out.to_csv(OUT, index=False, float_format=&quot;%.4f&quot;)
+    pd.set_option(&quot;display.width&quot;, 220)
+    for sname in [&quot;all&quot;, &quot;women&quot;, &quot;men&quot;]:
+        t = out[out.sex == sname].assign(col=lambda x: x.group + &quot; | &quot; + x.outcome)
+        print(f&quot;\n== {sname}: share&quot;)
+        print(t.pivot(index=&quot;age_band&quot;, columns=&quot;col&quot;, values=&quot;share&quot;).reindex([b[0] for b in BINS] + [&quot;all ages&quot;])
+              .round(3).to_string())
+    print(&quot;\nn (all, kid_marriage):&quot;)
+    t = out[(out.sex == &quot;all&quot;) &amp; (out.outcome == &quot;kid_marriage&quot;)]
+    print(t.pivot(index=&quot;age_band&quot;, columns=&quot;group&quot;, values=&quot;n&quot;).reindex([b[0] for b in BINS] + [&quot;all ages&quot;]))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<h3><code>divorce_kids_by_marriage_age_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;How many US first-marriage divorces involve a child of the marriage, by age at the wedding (SIPP 2025).
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/divorce/divorce_kids_by_marriage_age_chart.py
+Data: notebooks/divorce/divorce_kids_by_marriage_age.csv, built by divorce_kids_by_marriage_age_data.py from the US
+  Census Bureau's Survey of Income and Program Participation 2025 (reference year 2024, panels 2022-2025):
+  retrospective marital histories plus each respondent's biological children's birth years. See that script's
+  docstring for the full method; in short:
+  - Sample: men and women whose first marriage began 1980-2014 (9,725 people), weighted by the SIPP person weight;
+    the same sample as the divorce_by_marriage_age chart.
+  - Divorced = the first marriage ended in divorce and the couple separated within 10 years of the wedding year.
+  - &quot;With a child&quot; = the respondent had a biological child born from the wedding year through the separation year.
+    SIPP does not name each child's other parent, so a birth during the marriage is taken to be the couple's child.
+    Children born before the wedding year are not counted.
+  - Panel A: among divorces within 10 years, the share with such a child.
+  - Panel B: among all first marriages, the share that ended within 10 years in a divorce with such a child.
+  - Age at marriage is +/-1 year (birth year from age in December 2024); under-18 weddings pooled with 18.
+  - Whiskers are 95% intervals using Kish's effective sample size.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/:
+  divorce_kids_by_marriage_age.png
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+NAME = &quot;divorce_kids_by_marriage_age&quot;
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+pb.apply()
+INK, INK2, MUTED = pb.INK, pb.INK2, pb.MUTED
+BANDS = [&quot;20 or younger&quot;, &quot;21-22&quot;, &quot;23-24&quot;, &quot;25-26&quot;, &quot;27-28&quot;, &quot;29-30&quot;, &quot;31-34&quot;, &quot;35-45&quot;]
+LABELS = [&quot;20 or\nyounger&quot;, &quot;21–22&quot;, &quot;23–24&quot;, &quot;25–26&quot;, &quot;27–28&quot;, &quot;29–30&quot;, &quot;31–34&quot;, &quot;35–45&quot;]
+
+
+def get(d, group, outcome):
+    t = d[(d.sex == &quot;all&quot;) &amp; (d.group == group) &amp; (d.outcome == outcome)].set_index(&quot;age_band&quot;)
+    return t.reindex(BANDS), t.loc[&quot;all ages&quot;]
+
+
+def bars(ax, t, colors, ymax):
+    x = np.arange(len(t))
+    y = t.share.to_numpy() * 100
+    ax.bar(x, y, width=0.72, color=colors, zorder=2)
+    ax.errorbar(x, y, yerr=[y - t.lo * 100, t.hi * 100 - y], fmt=&quot;none&quot;, ecolor=MUTED, elinewidth=1, capsize=0,
+                zorder=3)
+    for xi, yi, hi in zip(x, y, t.hi * 100):
+        ax.text(xi, hi + ymax * 0.015, f&quot;{yi:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=10, fontweight=&quot;bold&quot;,
+                color=INK)
+    ax.set_xticks(x)
+    ax.set_xticklabels(LABELS, fontsize=9.5)
+    ax.set_xlim(-0.6, len(t) - 0.4)
+    ax.set_ylim(0, ymax)
+    ticks = range(0, ymax + 1, 10)
+    ax.set_yticks(ticks)
+    ax.set_yticklabels([f&quot;{v}%&quot; for v in ticks])
+    ax.set_xlabel(&quot;Age at first marriage&quot;, color=INK2)
+    ax.grid(axis=&quot;x&quot;, visible=False)
+    return x, y
+
+
+def main():
+    d = pd.read_csv(HERE / &quot;divorce_kids_by_marriage_age.csv&quot;)
+    a_t, a_all = get(d, &quot;divorced within 10y&quot;, &quot;kid_marriage&quot;)
+    b_t, b_all = get(d, &quot;all first marriages&quot;, &quot;div10_kid&quot;)
+    n_div = int(a_all.n)
+    young, ref = b_t.share.iloc[0] * 100, b_t.share.loc[&quot;27-28&quot;] * 100
+
+    fig = plt.figure(figsize=(13, 7.6))
+    gs = fig.add_gridspec(1, 2, left=0.055, right=0.975, top=0.80, bottom=0.2, wspace=0.13)
+    a, b = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
+
+    fig.text(0.055, 0.945, f&quot;Marry at 20 or younger, and 1 in 4 marriages ends in a divorce with kids within 10 years&quot;,
+             fontsize=19, fontweight=&quot;bold&quot;, ha=&quot;left&quot;)
+    fig.text(0.055, 0.88, f&quot;About half of early divorces from marriages begun in the early-to-mid 20s involve a child &quot;
+             f&quot;born during the marriage; after 30 it's about a third. Combined with higher\ndivorce rates, a divorce &quot;
+             f&quot;with a child is {young / ref:.1f} times as common for weddings at 20 or younger ({young:.0f}%) as at &quot;
+             f&quot;27–28 ({ref:.0f}%).&quot;, fontsize=11.5, color=INK2, ha=&quot;left&quot;, linespacing=1.4)
+
+    bars(a, a_t, [pb.NAVY] * len(a_t), 70)
+    a.set_title(&quot;A  Of first marriages divorced within 10 years: share with a child&quot;, loc=&quot;left&quot;, fontsize=12.5,
+                fontweight=&quot;bold&quot;, pad=10)
+
+    bars(b, b_t, [pb.RED] + [pb.GRAYS[0]] * (len(b_t) - 1), 30)
+    b.set_title(&quot;B  Of all first marriages: divorced within 10 years, with a child&quot;, loc=&quot;left&quot;, fontsize=12.5,
+                fontweight=&quot;bold&quot;, pad=10)
+
+    foot = (
+        &quot;Source: US Census Bureau, Survey of Income and Program Participation 2025 (panels 2022–2025), retrospective marital &quot;
+        f&quot;and fertility histories; men and women whose first marriage\nbegan 1980–2014 (n = 9,725; {n_div:,} divorced within &quot;
+        &quot;10 years), weighted. Divorced = separated within 10 years of the wedding and later divorced. With a child = the &quot;
+        &quot;respondent had a\nbiological child born between the wedding year and the separation year (SIPP doesn't name the &quot;
+        &quot;other parent; children born before the wedding year not counted). Age at marriage ±1 year.\n&quot;
+        &quot;Whiskers: 95% intervals.&quot;
+    )
+    fig.text(0.055, 0.025, foot, fontsize=8.3, color=MUTED, ha=&quot;left&quot;, va=&quot;bottom&quot;, linespacing=1.45)
+
+    orig = NOTES / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;
+    wm = NOTES / f&quot;{NAME}_wm.png&quot;
+    orig.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(orig, dpi=200)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(orig), str(wm)], check=True)
+    print(&quot;wrote&quot;, orig, &quot;and&quot;, wm)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>

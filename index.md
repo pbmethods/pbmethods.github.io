@@ -4,6 +4,7 @@ Methodology, results and code behind charts from <a href="https://performativeba
 
 - [Parenting vs genes: what adoptive families, shared homes, school levers and genes explain about how kids turn out](parenting-genes/) (2026-12-09)
 - [Remarriage after divorce by weekly religious attendance, age at separation and sex](remarriage-by-attendance/) (2026-12-09)
+- [How many divorces involve children? Divorces with a child of the marriage, by age at first marriage (SIPP 2025)](divorce-kids/) (2026-12-09)
 - [Divorce risk by age at first marriage for weekly churchgoers vs others, and how selected they are (NLSY79, GSS)](early-marriage-religion-divorce/) (2026-12-08)
 - [Is the teen-marriage divorce gap just who marries young? Selection checks in the NLSY79 (nested models, Gelbach decomposition, sibling fixed effects, Oster bounds)](early-marriage-selection/) (2026-12-08)
 - [College grads' fertility and marriage timing by politics (GSS 2010-2024, ACS 2019-2024)](ba-ideology-fertility/) (2026-12-07)
