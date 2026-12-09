@@ -27,7 +27,7 @@ gene,Alcohol use disorders,0.4420,0.4420,Polderman
 gene,Educational attainment,0.4000,0.4000,Branigan
 gene,Depression,0.4020,0.4020,Polderman
 gwas,Weight (BMI),0.2400,0.3000,"Wainschtein 2022 (common SNPs, whole genome)"
-gwas,Height,0.4800,0.6800,"Wainschtein 2022 (common SNPs, whole genome)"
+gwas,Height,0.4800,0.6800,Wainschtein 2022
 gwas,Cognitive ability,0.1900,0.1900,"Savage 2018, n = 270k"
 gwas,Household income,0.0740,0.1100,"Hill 2019, Hill 2016 (UK Biobank)"
 gwas,Personality (neuroticism),0.1000,0.1500,"Nagel 2018, Power & Pluess 2015"

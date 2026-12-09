@@ -107,7 +107,7 @@ script. Run with:
 | gene | Educational attainment | 0.400 | 0.400 | Branigan |
 | gene | Depression | 0.402 | 0.402 | Polderman |
 | gwas | Weight (BMI) | 0.240 | 0.300 | Wainschtein 2022 (common SNPs, whole genome) |
-| gwas | Height | 0.480 | 0.680 | Wainschtein 2022 (common SNPs, whole genome) |
+| gwas | Height | 0.480 | 0.680 | Wainschtein 2022 |
 | gwas | Cognitive ability | 0.190 | 0.190 | Savage 2018, n = 270k |
 | gwas | Household income | 0.074 | 0.110 | Hill 2019, Hill 2016 (UK Biobank) |
 | gwas | Personality (neuroticism) | 0.100 | 0.150 | Nagel 2018, Power & Pluess 2015 |
@@ -276,7 +276,7 @@ ROWS = [
     ("gene", "Educational attainment", .400, .400, "Branigan"),
     ("gene", "Depression", dep[0], dep[0], "Polderman"),
     ("gwas", "Weight (BMI)", .24, .30, "Wainschtein 2022 (common SNPs, whole genome)"),
-    ("gwas", "Height", .48, .68, "Wainschtein 2022 (common SNPs, whole genome)"),
+    ("gwas", "Height", .48, .68, "Wainschtein 2022"),
     ("gwas", "Cognitive ability", .19, .19, "Savage 2018, n = 270k"),
     ("gwas", "Household income", .074, .11, "Hill 2019, Hill 2016 (UK Biobank)"),
     ("gwas", "Personality (neuroticism)", .10, .15, "Nagel 2018, Power & Pluess 2015"),
@@ -307,7 +307,7 @@ def main():
                                                                 float_format="%.4f")
 
     fig, ax = plt.subplots(figsize=(13, 16))
-    fig.subplots_adjust(left=0.27, right=0.97, top=0.905, bottom=0.09)
+    fig.subplots_adjust(left=0.27, right=0.97, top=0.905, bottom=0.1)
     y, prev = 0.0, None
     for r in df.itertuples():
         col, head = GROUPS[r.group]
@@ -342,7 +342,7 @@ def main():
              fontsize=17, fontweight="bold", color=INK)
     fig.text(0.03, 0.947, "Share of the variation in adult outcomes explained by the adoptive family, by growing up "
              "in the same home (twins), by school and neighbourhood levers,\nand by genes, from twin studies and from "
-             "measured DNA. Even the DNA lower bound beats every parenting and school lever except twins' education.",
+             "measured DNA. GWAS counts only the variants it can see, so it is a floor, and it still tops every school lever.",
              fontsize=11, color=INK2, va="top", linespacing=1.4)
     fig.text(0.03, 0.012,
              "Adoption: Sacerdote (2004, NBER WP 10894), Korean American adoptees assigned to families by queue; "

@@ -304,7 +304,7 @@ script. Run with:
 <td>Height</td>
 <td>0.480</td>
 <td>0.680</td>
-<td>Wainschtein 2022 (common SNPs, whole genome)</td>
+<td>Wainschtein 2022</td>
 </tr>
 <tr>
 <td>gwas</td>
@@ -506,7 +506,7 @@ ROWS = [
     (&quot;gene&quot;, &quot;Educational attainment&quot;, .400, .400, &quot;Branigan&quot;),
     (&quot;gene&quot;, &quot;Depression&quot;, dep[0], dep[0], &quot;Polderman&quot;),
     (&quot;gwas&quot;, &quot;Weight (BMI)&quot;, .24, .30, &quot;Wainschtein 2022 (common SNPs, whole genome)&quot;),
-    (&quot;gwas&quot;, &quot;Height&quot;, .48, .68, &quot;Wainschtein 2022 (common SNPs, whole genome)&quot;),
+    (&quot;gwas&quot;, &quot;Height&quot;, .48, .68, &quot;Wainschtein 2022&quot;),
     (&quot;gwas&quot;, &quot;Cognitive ability&quot;, .19, .19, &quot;Savage 2018, n = 270k&quot;),
     (&quot;gwas&quot;, &quot;Household income&quot;, .074, .11, &quot;Hill 2019, Hill 2016 (UK Biobank)&quot;),
     (&quot;gwas&quot;, &quot;Personality (neuroticism)&quot;, .10, .15, &quot;Nagel 2018, Power &amp; Pluess 2015&quot;),
@@ -537,7 +537,7 @@ def main():
                                                                 float_format=&quot;%.4f&quot;)
 
     fig, ax = plt.subplots(figsize=(13, 16))
-    fig.subplots_adjust(left=0.27, right=0.97, top=0.905, bottom=0.09)
+    fig.subplots_adjust(left=0.27, right=0.97, top=0.905, bottom=0.1)
     y, prev = 0.0, None
     for r in df.itertuples():
         col, head = GROUPS[r.group]
@@ -572,7 +572,7 @@ def main():
              fontsize=17, fontweight=&quot;bold&quot;, color=INK)
     fig.text(0.03, 0.947, &quot;Share of the variation in adult outcomes explained by the adoptive family, by growing up &quot;
              &quot;in the same home (twins), by school and neighbourhood levers,\nand by genes, from twin studies and from &quot;
-             &quot;measured DNA. Even the DNA lower bound beats every parenting and school lever except twins' education.&quot;,
+             &quot;measured DNA. GWAS counts only the variants it can see, so it is a floor, and it still tops every school lever.&quot;,
              fontsize=11, color=INK2, va=&quot;top&quot;, linespacing=1.4)
     fig.text(0.03, 0.012,
              &quot;Adoption: Sacerdote (2004, NBER WP 10894), Korean American adoptees assigned to families by queue; &quot;
