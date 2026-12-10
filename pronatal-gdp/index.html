@@ -2154,6 +2154,9 @@ for j, (k, (lab, c)) in enumerate(SC.items()):
     for yi, vi in zip(yy, v):
         ax.text(vi + 3, yi + (h / 2 if j == 0 else -h / 2), f&quot;+{vi:.0f}%&quot;, va=&quot;center&quot;, fontsize=10,
                 fontweight=&quot;bold&quot;, color=pb.INK)
+for j, (k, (lab, c)) in enumerate(SC.items()):
+    ax.text(3, yy[1] + (h / 2 if j == 0 else -h / 2), lab.split(&quot; (&quot;)[0], va=&quot;center&quot;, fontsize=9.5,
+            fontweight=&quot;bold&quot;, color=&quot;white&quot;)
 ax.axvline(100, color=pb.MUTED, lw=1, ls=(0, (3, 3)))
 ax.text(101, 2.62, &quot;doubled&quot;, fontsize=9.5, color=pb.INK2, va=&quot;center&quot;)
 ax.set_yticks(yy)
@@ -2170,7 +2173,7 @@ ax.set_xlabel(&quot;Per birth cohort, as a share of the people above the line to
 ax = axes[1]
 for k, (lab, c) in SC.items():
     ax.plot(years, paths[k], color=c, lw=3 if k == &quot;flat 0.483&quot; else 2.4)
-    ax.annotate(f&quot;{lab}\n+{plateau[k]:.0f}%&quot;, (years[-1], paths[k][-1]), xytext=(-4, 10 if k != &quot;flat 0.483&quot; else -24),
+    ax.annotate(f&quot;{lab}\n+{plateau[k]:.0f}%&quot;, (years[-1], paths[k][-1]), xytext=(-4, 10 if k != &quot;flat 0.483&quot; else -42),
                 textcoords=&quot;offset points&quot;, ha=&quot;right&quot;, fontsize=10, fontweight=&quot;bold&quot;, color=pb.INK)
 ax.axvspan(0, 22, color=pb.GRID, alpha=0.6, lw=0)
 ax.text(11, 41, &quot;Extra kids\nstill growing up&quot;, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=9.5, color=pb.INK2)
@@ -2193,7 +2196,7 @@ for xi, g, v in zip(x0, gdp, gov):
     ax.text(xi - w / 2, g + 0.2, f&quot;${g:.1f}T&quot;, ha=&quot;center&quot;, fontsize=10, fontweight=&quot;bold&quot;, color=pb.INK)
     ax.text(xi + w / 2, v + 0.2, f&quot;${v:.2f}T&quot;, ha=&quot;center&quot;, fontsize=10, fontweight=&quot;bold&quot;, color=pb.INK)
 ax.text(x0[0] - w / 2, gdp[0] / 2, &quot;GDP\nadded&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=9.5, color=&quot;white&quot;, fontweight=&quot;bold&quot;)
-ax.annotate(&quot;Government's\nnet gain&quot;, (x0[0] + w / 2, gov[0] + 0.9), xytext=(x0[0] + w / 2 + 0.05, 5.0),
+ax.annotate(&quot;Government's\nnet gain&quot;, (x0[0] + w / 2 + 0.05, gov[0] + 0.3), xytext=(x0[0] + 0.5, 3.6),
             ha=&quot;center&quot;, fontsize=9.5, color=pb.INK2, arrowprops=dict(arrowstyle=&quot;-&quot;, color=pb.MUTED, lw=1))
 ax.set_xticks(x0)
 ax.set_xticklabels([&quot;PSID\npersistence&quot;, &quot;Stronger at\nthe top&quot;])
