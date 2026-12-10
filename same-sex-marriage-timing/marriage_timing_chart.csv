@@ -1,0 +1,10 @@
+panel,group,type,est,lo,hi,n,events
+A,Married 2005+,F-M (straight),2.833,2.583,3.167,611,
+A,Married 2005+,M-M (gay),9.583,6.083,12.083,43,
+A,Married 2005+,F-F (lesbian),9.917,5.833,17.333,28,
+B,Married,F-M (straight),4.688,3.459,5.897,1332,63.0
+B,Married,M-M (gay),6.268,0.0,16.186,33,2.0
+B,Married,F-F (lesbian),9.295,0.0,25.176,17,2.0
+B,Unmarried partners,F-M (straight),36.095,30.47,41.585,343,119.0
+B,Unmarried partners,M-M (gay),37.527,23.968,52.804,58,20.0
+B,Unmarried partners,F-F (lesbian),44.025,24.434,64.631,30,13.0

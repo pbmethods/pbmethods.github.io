@@ -6,6 +6,7 @@ Methodology, results and code behind charts from <a href="https://performativeba
 - [Lineage inequality by sex from ancient DNA, by region, 8000 BP to present (AADR v66 + YFull), with per-person Ginis for mid-century and today (GSS, Natsal-3)](lineage-gini/) (2026-12-10)
 - [Pro-natal income tax cut for top earners: GDP added vs the government's net gain](pronatal-gdp/) (2026-12-10)
 - [Pro-natal income tax cut: what top-earning families keep vs what their extra kids pay back](pronatal-savings/) (2026-12-10)
+- [Same-sex vs straight couples: years from dating to wedding, and breakups 2017-2022 (HCMST)](same-sex-marriage-timing/) (2026-12-10)
 - [How many divorces involve children? Divorces with a child of the marriage, by age at first marriage (SIPP 2025)](divorce-kids/) (2026-12-09)
 - [Parenting vs genes: what adoptive families, shared homes, school levers and genes explain about how kids turn out](parenting-genes/) (2026-12-09)
 - [Remarriage after divorce by weekly religious attendance, age at separation and sex](remarriage-by-attendance/) (2026-12-09)

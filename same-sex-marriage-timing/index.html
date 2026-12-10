@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Same-sex vs straight couples: years from dating to wedding, and breakups 2017-2022 (HCMST)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Same-sex vs straight couples: years from dating to wedding, and breakups 2017-2022 (HCMST)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-10.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/same-sex-marriage-timing/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>hcmst_timing.py</code></h3>
+<pre><code class="language-text">Same-sex vs different-sex marriage timing and dissolution in HCMST 2017-2022.
+
+Tests a commenter's objections to the female-female / male-male / female-male
+divorce chart (Socius 2019, doi 10.1177/2378023119829312, which used the
+original 2009-2015 HCMST):
+
+  1. Lesbians marry more often than gay men (selection into marriage).
+  2. Lesbians marry earlier in the relationship (&quot;year 0 of marriage is preceded
+     by 5+ years of cohabitation for straight and gay couples but only 2 for
+     lesbians&quot;), so a marriage-duration clock counts their fragile early years.
+  3. Married gay men are richer and more educated.
+
+Data: How Couples Meet and Stay Together 2017-2022 v2.2 (Rosenfeld, Thomas &amp;
+Hausen), wave 1 (2017, n=3,510 incl. LGB oversample) with follow-ups in 2020
+and 2022. Couple type from w1_same_sex_couple_gender. Dates from Q21 (met,
+relationship start, first cohabitation, marriage, breakup), year + month
+(month midpoint; missing month -&gt; mid-year).
+
+Timing sample: everyone who married the partner they report in 2017, current
+spouses and, for unpartnered respondents, their most recent ex (who may have
+divorced), so timing is not computed on intact marriages only.
+
+Weights: w1_weight_combo (general population plus LGB oversample weighted
+down). Medians and shares are weighted; n is unweighted.
+
+Dissolution: wave-1 couples followed to 2020/2022 (w2_relationship_end,
+w3_relationship_end_combo; partner death treated as censoring). Counts are
+tiny for same-sex married couples, so these are descriptive only.
+</code></pre>
+<h3><code>marriage_timing_chart.py</code></h3>
+<pre><code class="language-text">Same-sex couples married about a decade into their relationships; straight couples about three years in.
+
+Method
+------
+Data: How Couples Meet and Stay Together (HCMST) 2017-2022, v2.2 (Rosenfeld, Thomas &amp; Hausen; Stanford). Wave 1
+(2017) is a probability sample of US adults from the Ipsos KnowledgePanel plus an LGB oversample; respondents were
+re-interviewed in 2020 and 2022. All estimates use the wave-1 combined weight (w1_weight_combo), which folds the LGB
+oversample back to population proportions. Couple type is HCMST's w1_same_sex_couple_gender (straight, gay male,
+lesbian), from respondent and partner sex.
+
+Panel A: years from the start of the romantic relationship (Q21B, year and month; missing month set to mid-year) to
+the wedding (Q21D), for everyone who married the partner they reported in 2017, restricted to weddings in 2005 or
+later. The sample includes divorced respondents' most recent ex-spouse, not only intact marriages. Bars are weighted
+medians; whiskers are 95% bootstrap intervals (2,000 resamples of respondents).
+
+Panel B: share of couples together in 2017 (married, or unmarried partners) who reported a divorce, separation or
+breakup by their 2020 or 2022 interview, among those re-interviewed at least once. A partner's death is not counted
+as a breakup. Bars are weighted shares; whiskers are 95% bootstrap intervals.
+
+Purpose: tests the objection that lesbian couples' higher divorce rate on a marriage-duration clock (Socius 2019,
+doi 10.1177/2378023119829312, from the 2009-2015 HCMST) arises because lesbians marry earlier in their relationships.
+Calculations live in hcmst_timing.py (same folder), which this script imports.
+
+Writes ~/Desktop/Recent Projects/Substack Notes/same_sex_marriage_timing_wm.png, the unwatermarked original under
+Unwatermarked graphs/, and marriage_timing_chart.csv next to this script.
+
+Run: uv run --with matplotlib,pillow,fonttools,pandas,pyreadstat python notebooks/same_sex_divorce/marriage_timing_chart.py
+</code></pre>
+<h2>Results</h2>
+<h3><code>marriage_timing_chart.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>panel</th>
+<th>group</th>
+<th>type</th>
+<th>est</th>
+<th>lo</th>
+<th>hi</th>
+<th>n</th>
+<th>events</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Married 2005+</td>
+<td>F-M (straight)</td>
+<td>2.833</td>
+<td>2.583</td>
+<td>3.167</td>
+<td>611</td>
+<td></td>
+</tr>
+<tr>
+<td>A</td>
+<td>Married 2005+</td>
+<td>M-M (gay)</td>
+<td>9.583</td>
+<td>6.083</td>
+<td>12.083</td>
+<td>43</td>
+<td></td>
+</tr>
+<tr>
+<td>A</td>
+<td>Married 2005+</td>
+<td>F-F (lesbian)</td>
+<td>9.917</td>
+<td>5.833</td>
+<td>17.333</td>
+<td>28</td>
+<td></td>
+</tr>
+<tr>
+<td>B</td>
+<td>Married</td>
+<td>F-M (straight)</td>
+<td>4.688</td>
+<td>3.459</td>
+<td>5.897</td>
+<td>1332</td>
+<td>63.000</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Married</td>
+<td>M-M (gay)</td>
+<td>6.268</td>
+<td>0.000</td>
+<td>16.186</td>
+<td>33</td>
+<td>2.000</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Married</td>
+<td>F-F (lesbian)</td>
+<td>9.295</td>
+<td>0.000</td>
+<td>25.176</td>
+<td>17</td>
+<td>2.000</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Unmarried partners</td>
+<td>F-M (straight)</td>
+<td>36.095</td>
+<td>30.470</td>
+<td>41.585</td>
+<td>343</td>
+<td>119.000</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Unmarried partners</td>
+<td>M-M (gay)</td>
+<td>37.527</td>
+<td>23.968</td>
+<td>52.804</td>
+<td>58</td>
+<td>20.000</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Unmarried partners</td>
+<td>F-F (lesbian)</td>
+<td>44.025</td>
+<td>24.434</td>
+<td>64.631</td>
+<td>30</td>
+<td>13.000</td>
+</tr>
+</tbody>
+</table>
+<h3><code>hcmst_timing_results.txt</code></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>## 1. Share of currently partnered couples who are married (2017</td>
+</tr>
+<tr>
+<td>F-M (straight)   n= 2638  married 75%</td>
+</tr>
+<tr>
+<td>M-M (gay)        n=  126  married 29%</td>
+</tr>
+<tr>
+<td>F-F (lesbian)    n=   92  married 33%</td>
+</tr>
+<tr>
+<td></td>
+</tr>
+<tr>
+<td>## 2. Years from relationship start to marriage (all who married the reported partner)</td>
+</tr>
+<tr>
+<td>type              n   median [95% CI]        mean   cohab first   start-&gt;cohab med   cohab-&gt;marr med</td>
+</tr>
+<tr>
+<td>F-M (straight)   2040    2.0 [ 2.0</td>
+</tr>
+<tr>
+<td>M-M (gay)          44    9.6 [ 5.2</td>
+</tr>
+<tr>
+<td>F-F (lesbian)      31    8.4 [ 5.8</td>
+</tr>
+<tr>
+<td></td>
+</tr>
+<tr>
+<td>## 2b. Same</td>
+</tr>
+<tr>
+<td>start&gt;=2004  F-M (straight)   n= 476  median  2.2  mean  2.7</td>
+</tr>
+<tr>
+<td>start&gt;=2004  M-M (gay)        n=  20  median  5.1  mean  5.5</td>
+</tr>
+<tr>
+<td>start&gt;=2004  F-F (lesbian)    n=  12  median  5.8  mean  5.2</td>
+</tr>
+<tr>
+<td>start&gt;=2010  F-M (straight)   n= 193  median  1.8  mean  2.0</td>
+</tr>
+<tr>
+<td>start&gt;=2010  M-M (gay)        n=  11  median  3.4  mean  3.0</td>
+</tr>
+<tr>
+<td>start&gt;=2010  F-F (lesbian)    n=   4  median  2.1  mean  2.2</td>
+</tr>
+<tr>
+<td></td>
+</tr>
+<tr>
+<td>## 2c. Same-sex 'backlog': share of same-sex marriages whose relationship began before 2004 / before 2013</td>
+</tr>
+<tr>
+<td>M-M (gay)        n=44  started&lt;2004: 43%   started&lt;2013: 94%   median marriage year 2015</td>
+</tr>
+<tr>
+<td>F-F (lesbian)    n=31  started&lt;2004: 59%   started&lt;2013: 89%   median marriage year 2014</td>
+</tr>
+<tr>
+<td></td>
+</tr>
+<tr>
+<td>## 2d. Partnered but NOT married in 2017: years together so far (weighted median)</td>
+</tr>
+<tr>
+<td>F-M (straight)   n= 611  median years together  3.6  cohabiting 46%</td>
+</tr>
+<tr>
+<td>M-M (gay)        n=  82  median years together  6.2  cohabiting 50%</td>
+</tr>
+<tr>
+<td>F-F (lesbian)    n=  61  median years together  4.0  cohabiting 60%</td>
+</tr>
+<tr>
+<td></td>
+</tr>
+<tr>
+<td>## 2e. Recent marriages only (married 2005+ / 2015+): start-&gt;marriage</td>
+</tr>
+<tr>
+<td>married 2005+  F-M (straight)   n= 614  start-&gt;marr med  2.8  cohab first  68%  cohab-&gt;marr med  2.1</td>
+</tr>
+<tr>
+<td>married 2005+  M-M (gay)        n=  43  start-&gt;marr med  9.6  cohab first  98%  cohab-&gt;marr med  9.2</td>
+</tr>
+<tr>
+<td>married 2005+  F-F (lesbian)    n=  28  start-&gt;marr med  9.9  cohab first 100%  cohab-&gt;marr med  8.4</td>
+</tr>
+<tr>
+<td>married 2015+  F-M (straight)   n= 121  start-&gt;marr med  3.5  cohab first  81%  cohab-&gt;marr med  2.2</td>
+</tr>
+<tr>
+<td>married 2015+  M-M (gay)        n=  16  start-&gt;marr med 11.0  cohab first  95%  cohab-&gt;marr med  9.8</td>
+</tr>
+<tr>
+<td>married 2015+  F-F (lesbian)    n=   8  start-&gt;marr med  6.8  cohab first 100%  cohab-&gt;marr med  1.8</td>
+</tr>
+<tr>
+<td></td>
+</tr>
+<tr>
+<td>## 3. Married in 2017: respondent BA+</td>
+</tr>
+<tr>
+<td>F-M (straight)   n=2004  BA+ 36%  median income cat 14/21  median age 53</td>
+</tr>
+<tr>
+<td>M-M (gay)        n=  44  BA+ 63%  median income cat 16/21  median age 43</td>
+</tr>
+<tr>
+<td>F-F (lesbian)    n=  31  BA+ 44%  median income cat 16/21  median age 50</td>
+</tr>
+<tr>
+<td></td>
+</tr>
+<tr>
+<td>## 4. Breakups/divorces 2017-&gt;2022 among couples intact in 2017 (followed in w2 or w3; death = censored)</td>
+</tr>
+<tr>
+<td>married            F-M (straight)   followed n=1332  ended  63  weighted share 4.7%</td>
+</tr>
+<tr>
+<td>married            M-M (gay)        followed n=  33  ended   2  weighted share 6.3%</td>
+</tr>
+<tr>
+<td>married            F-F (lesbian)    followed n=  17  ended   2  weighted share 9.3%</td>
+</tr>
+<tr>
+<td>unmarried partners F-M (straight)   followed n= 343  ended 119  weighted share 36.1%</td>
+</tr>
+<tr>
+<td>unmarried partners M-M (gay)        followed n=  58  ended  20  weighted share 37.5%</td>
+</tr>
+<tr>
+<td>unmarried partners F-F (lesbian)    followed n=  30  ended  13  weighted share 44.0%</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 1th row of 48 shown; full file: <a href="hcmst_timing_results.txt">hcmst_timing_results.txt</a>.</em></p>
+<h2>Notes and caveats</h2>
+<h1>Caveats: same-sex marriage timing and breakups (HCMST 2017-2022)</h1>
+<ul>
+<li><strong>Small same-sex samples.</strong> 2005+ weddings: 43 gay-male and 28 lesbian respondents. Breakup follow-up: 33 gay-male
+  and 17 lesbian married couples (2 breakups each), 58 and 30 unmarried. Panel B's same-sex differences are within
+  sampling error; treat them as direction only.</li>
+<li><strong>Not the original chart's data.</strong> The divorce curves this responds to (Socius 2019) used the 2009-2015 HCMST. This
+  uses the separate 2017-2022 HCMST panel, a newer cohort with only five years of follow-up.</li>
+<li><strong>Legalization backlog.</strong> Most same-sex weddings followed legalization (median wedding year 2014-2015), and about
+  90% were of relationships begun before 2013. The decade-long gap reflects law as much as preference. For
+  relationships begun in 2010 or later the gap shrinks (straight 1.8, gay 3.4, lesbian 2.1 years), but with only 11
+  gay and 4 lesbian couples.</li>
+<li><strong>Survivor and recall effects.</strong> Panel A covers marriages to the partner reported in 2017 (current spouse, or the
+  most recent ex for unpartnered respondents). Earlier marriages that ended are missing. Dates are self-reported;
+  missing months set to mid-year.</li>
+<li><strong>Attrition.</strong> Panel B covers only couples re-interviewed in 2020 or 2022; weights are wave-1 weights, not
+  attrition-adjusted.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>hcmst_timing.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Same-sex vs different-sex marriage timing and dissolution in HCMST 2017-2022.
+
+Tests a commenter's objections to the female-female / male-male / female-male
+divorce chart (Socius 2019, doi 10.1177/2378023119829312, which used the
+original 2009-2015 HCMST):
+
+  1. Lesbians marry more often than gay men (selection into marriage).
+  2. Lesbians marry earlier in the relationship (&quot;year 0 of marriage is preceded
+     by 5+ years of cohabitation for straight and gay couples but only 2 for
+     lesbians&quot;), so a marriage-duration clock counts their fragile early years.
+  3. Married gay men are richer and more educated.
+
+Data: How Couples Meet and Stay Together 2017-2022 v2.2 (Rosenfeld, Thomas &amp;
+Hausen), wave 1 (2017, n=3,510 incl. LGB oversample) with follow-ups in 2020
+and 2022. Couple type from w1_same_sex_couple_gender. Dates from Q21 (met,
+relationship start, first cohabitation, marriage, breakup), year + month
+(month midpoint; missing month -&gt; mid-year).
+
+Timing sample: everyone who married the partner they report in 2017, current
+spouses and, for unpartnered respondents, their most recent ex (who may have
+divorced), so timing is not computed on intact marriages only.
+
+Weights: w1_weight_combo (general population plus LGB oversample weighted
+down). Medians and shares are weighted; n is unweighted.
+
+Dissolution: wave-1 couples followed to 2020/2022 (w2_relationship_end,
+w3_relationship_end_combo; partner death treated as censoring). Counts are
+tiny for same-sex married couples, so these are descriptive only.
+&quot;&quot;&quot;
+import sys
+import numpy as np
+import pandas as pd
+
+PATH = &quot;~/src/revimg/notebooks/us_public_data/hcmst/hcmst_2017_2022_v2.2.dta&quot;
+TYPES = {0: &quot;F-M (straight)&quot;, 1: &quot;M-M (gay)&quot;, 2: &quot;F-F (lesbian)&quot;}
+
+
+def wq(x, w, q=0.5):
+    m = x.notna() &amp; w.notna()
+    x, w = x[m].to_numpy(), w[m].to_numpy()
+    if len(x) == 0:
+        return np.nan
+    o = np.argsort(x)
+    x, w = x[o], w[o]
+    c = np.cumsum(w) / w.sum()
+    return x[np.searchsorted(c, q)]
+
+
+def wmean(x, w):
+    m = x.notna() &amp; w.notna()
+    return np.average(x[m], weights=w[m]) if m.any() else np.nan
+
+
+def boot_median_ci(x, w, n=2000, seed=1):
+    m = x.notna()
+    x, w = x[m].reset_index(drop=True), w[m].reset_index(drop=True)
+    rng = np.random.default_rng(seed)
+    vals = [wq(x.iloc[i], w.iloc[i]) for i in (rng.integers(0, len(x), len(x)) for _ in range(n))]
+    return np.percentile(vals, [2.5, 97.5])
+
+
+def ym(y, m):
+    return y + (m.fillna(6.5).clip(1, 12) - 0.5) / 12
+
+
+d = pd.read_stata(PATH, convert_categoricals=False)
+d = d[d.w1_same_sex_couple_gender.notna()].copy()
+d[&quot;type&quot;] = d.w1_same_sex_couple_gender.map(TYPES)
+w = d.w1_weight_combo
+d[&quot;start&quot;] = ym(d.w1_q21b_year, d.w1_q21b_month)
+d[&quot;cohab&quot;] = ym(d.w1_q21c_year, d.w1_q21c_month)
+d[&quot;marr&quot;] = ym(d.w1_q21d_year, d.w1_q21d_month)
+d[&quot;start_to_marr&quot;] = d.marr - d.start
+d[&quot;start_to_cohab&quot;] = d.cohab - d.start
+d[&quot;cohab_to_marr&quot;] = d.marr - d.cohab
+d.loc[d.start_to_marr &lt; 0, [&quot;start_to_marr&quot;]] = np.nan
+d[&quot;cohab_first&quot;] = np.where(d.cohab.notna() &amp; d.marr.notna(), (d.cohab &lt; d.marr - 1 / 12).astype(float), np.nan)
+
+out = []
+P = lambda *a: (print(*a), out.append(&quot; &quot;.join(map(str, a))))
+
+# --- 1. Who marries -------------------------------------------------------
+P(&quot;\n## 1. Share of currently partnered couples who are married (2017, weighted)&quot;)
+cur = d[d.w1_partnership_status.isin([1, 2])]
+for t in TYPES.values():
+    s = cur[cur.type == t]
+    P(f&quot;  {t:16s} n={len(s):5d}  married {wmean((s.w1_partnership_status == 1).astype(float), s.w1_weight_combo):.0%}&quot;)
+
+# --- 2. Timing --------------------------------------------------------------
+mar = d[d.marr.notna() &amp; d.start.notna()]
+P(&quot;\n## 2. Years from relationship start to marriage (all who married the reported partner)&quot;)
+P(&quot;  type              n   median [95% CI]        mean   cohab first   start-&gt;cohab med   cohab-&gt;marr med&quot;)
+for t in TYPES.values():
+    s = mar[mar.type == t]
+    ws = s.w1_weight_combo
+    lo, hi = boot_median_ci(s.start_to_marr, ws)
+    P(f&quot;  {t:16s} {len(s):4d}   {wq(s.start_to_marr, ws):4.1f} [{lo:4.1f}, {hi:4.1f}]   {wmean(s.start_to_marr, ws):5.1f}&quot;
+      f&quot;   {wmean(s.cohab_first, ws):6.0%}        {wq(s.start_to_cohab, ws):5.1f}             {wq(s.cohab_to_marr, ws):5.1f}&quot;)
+
+P(&quot;\n## 2b. Same, relationships that began 2004 or later (any same-sex marriage legal somewhere in US)&quot;)
+for yr0, lab in [(2004, &quot;start&gt;=2004&quot;), (2010, &quot;start&gt;=2010&quot;)]:
+    s0 = mar[mar.start &gt;= yr0]
+    for t in TYPES.values():
+        s = s0[s0.type == t]
+        P(f&quot;  {lab}  {t:16s} n={len(s):4d}  median {wq(s.start_to_marr, s.w1_weight_combo):4.1f}  mean {wmean(s.start_to_marr, s.w1_weight_combo):4.1f}&quot;)
+
+P(&quot;\n## 2c. Same-sex 'backlog': share of same-sex marriages whose relationship began before 2004 / before 2013&quot;)
+for t in list(TYPES.values())[1:]:
+    s = mar[mar.type == t]
+    P(f&quot;  {t:16s} n={len(s)}  started&lt;2004: {wmean((s.start &lt; 2004).astype(float), s.w1_weight_combo):.0%}&quot;
+      f&quot;   started&lt;2013: {wmean((s.start &lt; 2013).astype(float), s.w1_weight_combo):.0%}&quot;
+      f&quot;   median marriage year {wq(s.marr, s.w1_weight_combo):.0f}&quot;)
+
+P(&quot;\n## 2d. Partnered but NOT married in 2017: years together so far (weighted median)&quot;)
+unm = d[(d.w1_partnership_status == 2) &amp; d.start.notna()]
+for t in TYPES.values():
+    s = unm[unm.type == t]
+    P(f&quot;  {t:16s} n={len(s):4d}  median years together {wq(2017.5 - s.start, s.w1_weight_combo):4.1f}  cohabiting {wmean((s.w1_q19 == 1).astype(float), s.w1_weight_combo):.0%}&quot;)
+
+P(&quot;\n## 2e. Recent marriages only (married 2005+ / 2015+): start-&gt;marriage, share cohabiting first, cohab-&gt;marriage among cohab-first&quot;)
+for yr0 in (2005, 2015):
+    s0 = mar[mar.marr &gt;= yr0]
+    for t in TYPES.values():
+        s = s0[s0.type == t]
+        cf = s[s.cohab_first == 1]
+        P(f&quot;  married {yr0}+  {t:16s} n={len(s):4d}  start-&gt;marr med {wq(s.start_to_marr, s.w1_weight_combo):4.1f}&quot;
+          f&quot;  cohab first {wmean(s.cohab_first, s.w1_weight_combo):4.0%}  cohab-&gt;marr med {wq(cf.cohab_to_marr, cf.w1_weight_combo):4.1f}&quot;)
+
+# --- 3. Selection on SES ---------------------------------------------------
+P(&quot;\n## 3. Married in 2017: respondent BA+, household income, age (weighted)&quot;)
+m17 = d[d.w1_partnership_status == 1]
+for t in TYPES.values():
+    s = m17[m17.type == t]
+    ws = s.w1_weight_combo
+    P(f&quot;  {t:16s} n={len(s):4d}  BA+ {wmean((s.w1_ppeducat == 4).astype(float), ws):.0%}&quot;
+      f&quot;  median income cat {wq(s.w1_ppincimp, ws):.0f}/21  median age {wq(s.w1_ppage, ws):.0f}&quot;)
+
+# --- 4. Prospective dissolution 2017 -&gt; 2022 -------------------------------
+P(&quot;\n## 4. Breakups/divorces 2017-&gt;2022 among couples intact in 2017 (followed in w2 or w3; death = censored)&quot;)
+d[&quot;followed&quot;] = d.w2_relationship_end.notna() | d.w3_relationship_end_combo.notna()
+d[&quot;ended&quot;] = d.w2_relationship_end.isin([1, 2]) | d.w3_relationship_end_combo.isin([1, 2])
+# codes: 1 = divorce, 2 = separation/breakup, 3 = partner died
+for st, lab in [(1, &quot;married&quot;), (2, &quot;unmarried partners&quot;)]:
+    s0 = d[(d.w1_partnership_status == st) &amp; d.followed]
+    for t in TYPES.values():
+        s = s0[s0.type == t]
+        P(f&quot;  {lab:18s} {t:16s} followed n={len(s):4d}  ended {int(s.ended.sum()):3d}  weighted share {wmean(s.ended.astype(float), s.w1_weight_combo):.1%}&quot;)
+
+open(__file__.replace(&quot;.py&quot;, &quot;_results.txt&quot;), &quot;w&quot;).write(&quot;\n&quot;.join(out) + &quot;\n&quot;)
+</code></pre>
+<h3><code>marriage_timing_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Same-sex couples married about a decade into their relationships; straight couples about three years in.
+
+Method
+------
+Data: How Couples Meet and Stay Together (HCMST) 2017-2022, v2.2 (Rosenfeld, Thomas &amp; Hausen; Stanford). Wave 1
+(2017) is a probability sample of US adults from the Ipsos KnowledgePanel plus an LGB oversample; respondents were
+re-interviewed in 2020 and 2022. All estimates use the wave-1 combined weight (w1_weight_combo), which folds the LGB
+oversample back to population proportions. Couple type is HCMST's w1_same_sex_couple_gender (straight, gay male,
+lesbian), from respondent and partner sex.
+
+Panel A: years from the start of the romantic relationship (Q21B, year and month; missing month set to mid-year) to
+the wedding (Q21D), for everyone who married the partner they reported in 2017, restricted to weddings in 2005 or
+later. The sample includes divorced respondents' most recent ex-spouse, not only intact marriages. Bars are weighted
+medians; whiskers are 95% bootstrap intervals (2,000 resamples of respondents).
+
+Panel B: share of couples together in 2017 (married, or unmarried partners) who reported a divorce, separation or
+breakup by their 2020 or 2022 interview, among those re-interviewed at least once. A partner's death is not counted
+as a breakup. Bars are weighted shares; whiskers are 95% bootstrap intervals.
+
+Purpose: tests the objection that lesbian couples' higher divorce rate on a marriage-duration clock (Socius 2019,
+doi 10.1177/2378023119829312, from the 2009-2015 HCMST) arises because lesbians marry earlier in their relationships.
+Calculations live in hcmst_timing.py (same folder), which this script imports.
+
+Writes ~/Desktop/Recent Projects/Substack Notes/same_sex_marriage_timing_wm.png, the unwatermarked original under
+Unwatermarked graphs/, and marriage_timing_chart.csv next to this script.
+
+Run: uv run --with matplotlib,pillow,fonttools,pandas,pyreadstat python notebooks/same_sex_divorce/marriage_timing_chart.py
+&quot;&quot;&quot;
+import contextlib
+import io
+import runpy
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+with contextlib.redirect_stdout(io.StringIO()):
+    g = runpy.run_path(str(HERE / &quot;hcmst_timing.py&quot;))
+d, mar, wq, wmean, TYPES = g[&quot;d&quot;], g[&quot;mar&quot;], g[&quot;wq&quot;], g[&quot;wmean&quot;], g[&quot;TYPES&quot;]
+ORDER = list(TYPES.values())
+LABEL = {ORDER[0]: &quot;Straight&quot;, ORDER[1]: &quot;Gay male&quot;, ORDER[2]: &quot;Lesbian&quot;}
+
+
+def boot(x, w, stat, n=2000, seed=7):
+    m = x.notna()
+    x, w = x[m].to_numpy(), w[m].to_numpy()
+    rng = np.random.default_rng(seed)
+    vals = []
+    for _ in range(n):
+        i = rng.integers(0, len(x), len(x))
+        vals.append(stat(pd.Series(x[i]), pd.Series(w[i])))
+    return stat(pd.Series(x), pd.Series(w)), *np.percentile(vals, [2.5, 97.5]), int(m.sum())
+
+
+rows = []
+recent = mar[mar.marr &gt;= 2005]
+for t in ORDER:
+    s = recent[recent.type == t]
+    est, lo, hi, n = boot(s.start_to_marr, s.w1_weight_combo, wq)
+    rows.append(dict(panel=&quot;A&quot;, group=&quot;Married 2005+&quot;, type=t, est=est, lo=lo, hi=hi, n=n))
+for st, lab in [(1, &quot;Married&quot;), (2, &quot;Unmarried partners&quot;)]:
+    s0 = d[(d.w1_partnership_status == st) &amp; d.followed]
+    for t in ORDER:
+        s = s0[s0.type == t]
+        est, lo, hi, n = boot(s.ended.astype(float), s.w1_weight_combo, wmean)
+        rows.append(dict(panel=&quot;B&quot;, group=lab, type=t, est=est * 100, lo=lo * 100, hi=hi * 100, n=n,
+                         events=int(s.ended.sum())))
+res = pd.DataFrame(rows)
+res.round(3).to_csv(HERE / &quot;marriage_timing_chart.csv&quot;, index=False)
+print(res.round(2).to_string(index=False))
+
+# ---- chart -------------------------------------------------------------------------------------------------
+pb.apply()
+COL = {ORDER[0]: pb.NAVY, ORDER[1]: pb.GRAYS[0], ORDER[2]: pb.GRAYS[2]}
+INK, INK2, MUTED = pb.INK, pb.INK2, pb.MUTED
+
+fig = plt.figure(figsize=(11, 6.4))
+axA = fig.add_axes([0.06, 0.17, 0.36, 0.56])
+axB = fig.add_axes([0.53, 0.17, 0.44, 0.56])
+fig.text(0.04, 0.94, &quot;Same-sex couples married about a decade into their relationships, not sooner&quot;,
+         fontsize=17, fontweight=&quot;bold&quot;, color=INK)
+fig.text(0.04, 0.865,
+         &quot;Straight couples wed about three years in, so a clock that starts at the wedding skips far more of the early, &quot;
+         &quot;fragile years\nfor gay and lesbian couples alike. Lesbian couples still split up somewhat more often, unmarried &quot;
+         &quot;as well as married.&quot;,
+         fontsize=10.5, color=INK2, va=&quot;top&quot;, linespacing=1.45)
+
+
+def bars(ax, sub, xs, fmt):
+    for x, (_, r) in zip(xs, sub.iterrows()):
+        ax.bar(x, r.est, width=0.72, color=COL[r.type], zorder=2)
+        ax.plot([x, x], [r.lo, r.hi], color=INK, lw=1.1, zorder=3)
+        ax.text(x, r.hi + ax.get_ylim()[1] * 0.02, fmt(r), ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=10.5,
+                fontweight=&quot;bold&quot;, color=INK)
+
+
+A = res[res.panel == &quot;A&quot;]
+axA.set_ylim(0, 14)
+bars(axA, A, range(3), lambda r: f&quot;{r.est:.1f} yrs&quot;)
+axA.set_xticks(range(3), [f&quot;{LABEL[t]}\n(n={n})&quot; for t, n in zip(A.type, A.n)], fontsize=10)
+axA.set_yticks([0, 3, 6, 9, 12])
+axA.tick_params(axis=&quot;y&quot;, labelsize=9.5)
+axA.set_title(&quot;A   Years from first dating to wedding&quot;, loc=&quot;left&quot;, fontsize=11.5, fontweight=&quot;bold&quot;,
+              color=INK, pad=12)
+axA.text(0, -0.25, &quot;Median, weddings 2005 or later&quot;, transform=axA.transAxes, fontsize=9, color=MUTED)
+
+B = res[res.panel == &quot;B&quot;]
+xs = [0, 1, 2, 3.6, 4.6, 5.6]
+axB.set_ylim(0, 75)
+bars(axB, B, xs, lambda r: f&quot;{r.est:.0f}%&quot;)
+axB.set_xticks(xs, [f&quot;{LABEL[t]}\n{e} of {n}&quot; for t, n, e in zip(B.type, B.n, B.events)], fontsize=9.5)
+axB.set_yticks([0, 20, 40, 60])
+axB.set_yticklabels([&quot;0&quot;, &quot;20&quot;, &quot;40&quot;, &quot;60%&quot;])
+axB.tick_params(axis=&quot;y&quot;, labelsize=9.5)
+for x, lab in [(1, &quot;Married in 2017&quot;), (4.6, &quot;Unmarried partners in 2017&quot;)]:
+    axB.text(x, -0.25, lab, transform=axB.get_xaxis_transform(), ha=&quot;center&quot;, fontsize=10, fontweight=&quot;bold&quot;,
+             color=INK)
+axB.set_title(&quot;B   Couples together in 2017 who split up by 2022&quot;, loc=&quot;left&quot;, fontsize=11.5,
+              fontweight=&quot;bold&quot;, color=INK, pad=12)
+
+fig.text(0.04, 0.035,
+         &quot;Source: How Couples Meet and Stay Together 2017-2022 (Rosenfeld, Thomas &amp; Hausen, Stanford), weighted. &quot;
+         &quot;Whiskers are 95% bootstrap intervals; same-sex samples are small.\n&quot;
+         &quot;A includes divorced respondents' ex-spouses. B: breakup, separation or divorce reported in 2020 or 2022; &quot;
+         &quot;partner deaths excluded. Labels show breakups of couples followed.&quot;,
+         fontsize=8.3, color=MUTED, linespacing=1.5)
+
+out = NOTES / &quot;Unwatermarked graphs&quot; / &quot;same_sex_marriage_timing.png&quot;
+out.parent.mkdir(parents=True, exist_ok=True)
+fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
+wm = NOTES / (out.stem + &quot;_wm.png&quot;)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(out), str(wm)], check=True)
+print(out, wm, sep=&quot;\n&quot;)
+</code></pre>
+</main></body></html>

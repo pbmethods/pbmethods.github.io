@@ -1,0 +1,49 @@
+
+## 1. Share of currently partnered couples who are married (2017, weighted)
+  F-M (straight)   n= 2638  married 75%
+  M-M (gay)        n=  126  married 29%
+  F-F (lesbian)    n=   92  married 33%
+
+## 2. Years from relationship start to marriage (all who married the reported partner)
+  type              n   median [95% CI]        mean   cohab first   start->cohab med   cohab->marr med
+  F-M (straight)   2040    2.0 [ 2.0,  2.2]     3.3      49%          1.1               0.1
+  M-M (gay)          44    9.6 [ 5.2, 12.1]    11.8      98%          0.5               9.2
+  F-F (lesbian)      31    8.4 [ 5.8, 16.9]    11.7     100%          0.6               6.9
+
+## 2b. Same, relationships that began 2004 or later (any same-sex marriage legal somewhere in US)
+  start>=2004  F-M (straight)   n= 476  median  2.2  mean  2.7
+  start>=2004  M-M (gay)        n=  20  median  5.1  mean  5.5
+  start>=2004  F-F (lesbian)    n=  12  median  5.8  mean  5.2
+  start>=2010  F-M (straight)   n= 193  median  1.8  mean  2.0
+  start>=2010  M-M (gay)        n=  11  median  3.4  mean  3.0
+  start>=2010  F-F (lesbian)    n=   4  median  2.1  mean  2.2
+
+## 2c. Same-sex 'backlog': share of same-sex marriages whose relationship began before 2004 / before 2013
+  M-M (gay)        n=44  started<2004: 43%   started<2013: 94%   median marriage year 2015
+  F-F (lesbian)    n=31  started<2004: 59%   started<2013: 89%   median marriage year 2014
+
+## 2d. Partnered but NOT married in 2017: years together so far (weighted median)
+  F-M (straight)   n= 611  median years together  3.6  cohabiting 46%
+  M-M (gay)        n=  82  median years together  6.2  cohabiting 50%
+  F-F (lesbian)    n=  61  median years together  4.0  cohabiting 60%
+
+## 2e. Recent marriages only (married 2005+ / 2015+): start->marriage, share cohabiting first, cohab->marriage among cohab-first
+  married 2005+  F-M (straight)   n= 614  start->marr med  2.8  cohab first  68%  cohab->marr med  2.1
+  married 2005+  M-M (gay)        n=  43  start->marr med  9.6  cohab first  98%  cohab->marr med  9.2
+  married 2005+  F-F (lesbian)    n=  28  start->marr med  9.9  cohab first 100%  cohab->marr med  8.4
+  married 2015+  F-M (straight)   n= 121  start->marr med  3.5  cohab first  81%  cohab->marr med  2.2
+  married 2015+  M-M (gay)        n=  16  start->marr med 11.0  cohab first  95%  cohab->marr med  9.8
+  married 2015+  F-F (lesbian)    n=   8  start->marr med  6.8  cohab first 100%  cohab->marr med  1.8
+
+## 3. Married in 2017: respondent BA+, household income, age (weighted)
+  F-M (straight)   n=2004  BA+ 36%  median income cat 14/21  median age 53
+  M-M (gay)        n=  44  BA+ 63%  median income cat 16/21  median age 43
+  F-F (lesbian)    n=  31  BA+ 44%  median income cat 16/21  median age 50
+
+## 4. Breakups/divorces 2017->2022 among couples intact in 2017 (followed in w2 or w3; death = censored)
+  married            F-M (straight)   followed n=1332  ended  63  weighted share 4.7%
+  married            M-M (gay)        followed n=  33  ended   2  weighted share 6.3%
+  married            F-F (lesbian)    followed n=  17  ended   2  weighted share 9.3%
+  unmarried partners F-M (straight)   followed n= 343  ended 119  weighted share 36.1%
+  unmarried partners M-M (gay)        followed n=  58  ended  20  weighted share 37.5%
+  unmarried partners F-F (lesbian)    followed n=  30  ended  13  weighted share 44.0%
