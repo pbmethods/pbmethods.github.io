@@ -501,7 +501,7 @@ import hypergamy_fiscal_chart as fc  # noqa: E402
 pb = fc.pb
 NOTES = Path.home() / "Desktop" / "Recent Projects" / "Substack Notes"
 OUT = NOTES / "Unwatermarked graphs" / "fiscal_neutrality.png"
-WM = NOTES / "fiscal_neutrality_wm.png"
+WM = NOTES / "fiscal_neutrality_wm.png"  # alts add _linx / _linear before _wm
 HEADLINE = 11_500
 # Combined line colored by its own ratio (log scale): deep burgundy in deficit, gray at break-even,
 # greening up to 2x, then emerald to deep green
@@ -535,7 +535,8 @@ def earnings(p, female):
     return y * (np.interp(p, fc.FEMALE_Q, fc.FEMALE_RATIO) if female else 1)
 
 
-def main():
+def main(linear_x=False, linear_y=False, suffix=""):
+    """linear_x / linear_y: plain percentile and ratio axes instead of the tail-stretched x and log y."""
     for lab, pub in [("All spending per head (headline)", HEADLINE), ("Services only", 6_000), ("Transfers only", 0)]:
         r = ratios(pub)
         print(lab + ": " + ", ".join(f"{k} break-even p{cross(v, 1):.1f}, 2x p{cross(v, 2):.1f}" for k, v in r.items()))
@@ -562,22 +563,35 @@ def main():
     ax.text(5.5, 1.04, "Break-even: pays in what they cost", fontsize=9.5, color=pb.INK2, va="bottom")
     ax.text(5.5, 2.08, "Pays in twice what they cost", fontsize=9.5, color=pb.INK2, va="bottom")
 
-    top = 9.5
-    for x, k, head, side in [(be, 1, "Break-even", "right"), (two, 2, "Pays in 2x", "left")]:
+    top = 6.2 if linear_y else 9.5
+    if linear_x:  # no room right of p95: both labels sit left of their lines, the break-even one lower
+        spots = [(be, 1, "Break-even", "right", 3.6 if linear_y else 3.4), (two, 2, "Pays in 2x", "right", top)]
+    else:
+        spots = [(be, 1, "Break-even", "right", top), (two, 2, "Pays in 2x", "left", top)]
+    for x, k, head, side, y in spots:
         ax.plot([x], [k], "o", color=pb.SURFACE, mec=pb.INK, mew=2.2, ms=11, zorder=6)
-        ax.plot([x, x], [.08, top * 1.35], color=pb.INK2, lw=.8, ls=(0, (2, 2)), zorder=1)
+        ax.plot([x, x], [0 if linear_y else .08, y * (1.12 if linear_y else 1.35)], color=pb.INK2, lw=.8,
+                ls=(0, (2, 2)), zorder=1)
         m, w = (int(round(earnings(x, f) / 1e3, -1)) for f in (False, True))
-        ax.text(x + (-.6 if side == "right" else .4), top, f"{head}: {ordinal(round(x))} percentile\n"
+        ax.text(x + (-.6 if side == "right" else .4), y, f"{head}: {ordinal(round(x))} percentile\n"
                 f"men earning ~\\${m}k, women ~\\${w}k a year", fontsize=9.5, color=pb.INK, ha=side, va="center",
                 fontweight="bold")
 
-    ax.set_yscale("log")
-    ax.set_yticks([.1, .25, .5, 1, 2, 4], ["0.1x", "0.25x", "0.5x", "1x", "2x", "4x"])
-    ax.minorticks_off()
-    ax.set_ylim(.08, 14)
-    ax.set_xscale("function", functions=(lambda x: -np.log(100.5 - x), lambda u: 100.5 - np.exp(-u)))
-    ax.set_xticks([10, 25, 50, 75, 90, 95, 99], ["p10", "p25", "p50", "p75", "p90", "p95", "p99"])
-    ax.set_xlim(5, 99.6)
+    if linear_y:
+        ax.set_yticks(range(6), ["0", "1x", "2x", "3x", "4x", "5x"])
+        ax.set_ylim(0, 7)
+    else:
+        ax.set_yscale("log")
+        ax.set_yticks([.1, .25, .5, 1, 2, 4], ["0.1x", "0.25x", "0.5x", "1x", "2x", "4x"])
+        ax.minorticks_off()
+        ax.set_ylim(.08, 14)
+    if linear_x:
+        ax.set_xticks([0, 25, 50, 75, 90, 95, 100], ["p0", "p25", "p50", "p75", "p90", "p95", "p100"])
+        ax.set_xlim(0, 100)
+    else:
+        ax.set_xscale("function", functions=(lambda x: -np.log(100.5 - x), lambda u: 100.5 - np.exp(-u)))
+        ax.set_xticks([10, 25, 50, 75, 90, 95, 99], ["p10", "p25", "p50", "p75", "p90", "p95", "p99"])
+        ax.set_xlim(5, 99.6)
     ax.set_xlabel("Lifetime earnings percentile, within own sex")
     ax.set_ylabel("Lifetime taxes paid ÷ public spending received")
     ax.grid(axis="y", color=pb.GRID, lw=.7)
@@ -595,12 +609,17 @@ def main():
              "Sources: ACS 2024 PUMS; IRS/SSA 2024 rules; ITEP Who Pays (2024); Chetty et al. (2016) life expectancy by income.",
              fontsize=7.8, color=pb.MUTED, va="bottom")
 
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(OUT, dpi=200, facecolor=pb.SURFACE)
-    subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(OUT), str(WM)], check=True)
-    print("wrote", OUT, WM)
+    out = OUT.with_name(OUT.stem + suffix + ".png")
+    wm = WM.with_name(OUT.stem + suffix + "_wm.png")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
+    plt.close(fig)
+    subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(out), str(wm)], check=True)
+    print("wrote", out, wm)
 
 
 if __name__ == "__main__":
     main()
+    main(linear_x=True, suffix="_linx")  # alt: plain percentile axis, log ratio
+    main(linear_x=True, linear_y=True, suffix="_linear")  # alt: both axes plain
 ```
