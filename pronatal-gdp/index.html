@@ -2173,7 +2173,7 @@ ax.set_xlabel(&quot;Per birth cohort, as a share of the people above the line to
 ax = axes[1]
 for k, (lab, c) in SC.items():
     ax.plot(years, paths[k], color=c, lw=3 if k == &quot;flat 0.483&quot; else 2.4)
-    ax.annotate(f&quot;{lab}\n+{plateau[k]:.0f}%&quot;, (years[-1], paths[k][-1]), xytext=(-4, 10 if k != &quot;flat 0.483&quot; else -42),
+    ax.annotate(f&quot;{lab}\n+{plateau[k]:.0f}%&quot;, (years[-1], paths[k][-1]), xytext=(-4, 10 if k != &quot;flat 0.483&quot; else -70),
                 textcoords=&quot;offset points&quot;, ha=&quot;right&quot;, fontsize=10, fontweight=&quot;bold&quot;, color=pb.INK)
 ax.axvspan(0, 22, color=pb.GRID, alpha=0.6, lw=0)
 ax.text(11, 41, &quot;Extra kids\nstill growing up&quot;, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=9.5, color=pb.INK2)
@@ -2196,8 +2196,8 @@ for xi, g, v in zip(x0, gdp, gov):
     ax.text(xi - w / 2, g + 0.2, f&quot;${g:.1f}T&quot;, ha=&quot;center&quot;, fontsize=10, fontweight=&quot;bold&quot;, color=pb.INK)
     ax.text(xi + w / 2, v + 0.2, f&quot;${v:.2f}T&quot;, ha=&quot;center&quot;, fontsize=10, fontweight=&quot;bold&quot;, color=pb.INK)
 ax.text(x0[0] - w / 2, gdp[0] / 2, &quot;GDP\nadded&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=9.5, color=&quot;white&quot;, fontweight=&quot;bold&quot;)
-ax.annotate(&quot;Government's\nnet gain&quot;, (x0[0] + w / 2 + 0.05, gov[0] + 0.3), xytext=(x0[0] + 0.5, 3.6),
-            ha=&quot;center&quot;, fontsize=9.5, color=pb.INK2, arrowprops=dict(arrowstyle=&quot;-&quot;, color=pb.MUTED, lw=1))
+ax.plot(x0[0] - w / 2 - 0.05, 11.4, &quot;s&quot;, color=pb.RED, ms=9, clip_on=False)
+ax.text(x0[0] - w / 2 + 0.03, 11.4, &quot;Government's net gain&quot;, va=&quot;center&quot;, fontsize=9.5, color=pb.INK2)
 ax.set_xticks(x0)
 ax.set_xticklabels([&quot;PSID\npersistence&quot;, &quot;Stronger at\nthe top&quot;])
 ax.set_ylim(0, 12.5)
