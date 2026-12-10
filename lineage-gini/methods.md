@@ -120,7 +120,7 @@ Data: ancient_lineage.csv (ancient_lineage_data.py), modern_children_gini.csv (m
      mtDNA lineages for women (maternal lines, carried by both sexes), both cut at the clades (YFull dated trees)
      that existed 3,000 years before the bin. Each draw takes one person from each of 20 different sites; Gini
      over their lineages, padded to 20 slots. Line = mean over 500 draws, band = 5th-95th percentile.
-     Regions shown are those with >= 2 bins that have 20+ sites for both sexes.
+     Only bins with 20+ sites for both sexes are plotted; regions shown have >= 2 such bins.
   B. Per-person Gini of number of children (childless included) for people 45+: US GSS (born 1925-34 vs
      1965-79) and UK Natsal-3 (born 1936-45 vs 1956-65). A different measure from A: compare sexes and eras
      within each panel, not levels across panels.
@@ -686,7 +686,7 @@ Data: ancient_lineage.csv (ancient_lineage_data.py), modern_children_gini.csv (m
      mtDNA lineages for women (maternal lines, carried by both sexes), both cut at the clades (YFull dated trees)
      that existed 3,000 years before the bin. Each draw takes one person from each of 20 different sites; Gini
      over their lineages, padded to 20 slots. Line = mean over 500 draws, band = 5th-95th percentile.
-     Regions shown are those with >= 2 bins that have 20+ sites for both sexes.
+     Only bins with 20+ sites for both sexes are plotted; regions shown have >= 2 such bins.
   B. Per-person Gini of number of children (childless included) for people 45+: US GSS (born 1925-34 vs
      1965-79) and UK Natsal-3 (born 1936-45 vs 1956-65). A different measure from A: compare sexes and eras
      within each panel, not levels across panels.
@@ -718,14 +718,16 @@ def year_label(y):
 
 def main():
     lin = pd.read_csv(HERE / "ancient_lineage.csv").dropna(subset=["gini"])
+    both = lin.groupby(["region", "bin_mid"]).sex.transform("nunique") == 2  # only bins with both sexes
+    lin = lin[both].copy()
     lin["year"] = 1950 - lin.bin_mid
     mod = pd.read_csv(HERE / "modern_children_gini.csv")
     mod = mod[mod.population == "everyone"]
 
     fig = plt.figure(figsize=(13, 8.6))
-    gs = fig.add_gridspec(2, 4, height_ratios=[1.35, 1], hspace=0.62, wspace=0.12,
-                          left=0.055, right=0.985, top=0.80, bottom=0.12)
-    xmin, xmax = 1950 - 8000, 1950
+    gs = fig.add_gridspec(2, 4, height_ratios=[1.35, 1], hspace=0.5, wspace=0.12,
+                          left=0.055, right=0.985, top=0.76, bottom=0.12)
+    xmin, xmax = -6200, 1950
     for i, reg in enumerate(REGIONS):
         ax = fig.add_subplot(gs[0, i])
         d = lin[lin.region == reg]
@@ -761,24 +763,29 @@ def main():
         for s in (w, m):
             ax.errorbar(s.gini, y, xerr=[[s.gini - s.lo], [s.hi - s.gini]], fmt="o", ms=8, color=COL[s.sex],
                         mec=pb.SURFACE, mew=1.5, elinewidth=1.2, capsize=0, zorder=3)
-        ax.text(max(m.gini, w.gini) + 0.03, y, f"men {m.gini:.2f} · women {w.gini:.2f}   "
-                f"({m.childless:.0%} / {w.childless:.0%} childless)", va="center", fontsize=9, color=INK2)
+        ax.text(0.62, y, f"men {m.gini:.2f} · women {w.gini:.2f}\n"
+                f"childless {m.childless:.0%} / {w.childless:.0%}", va="center", fontsize=8.5, color=INK2,
+                linespacing=1.3, clip_on=False)
     ax.set_yticks(range(len(rows)))
     ax.set_yticklabels([f"{c.replace('United States', 'US').replace('United Kingdom', 'UK')}, "
                         f"{mod[(mod.country == c) & (mod.era == e)].cohort.iloc[0]}"
                         for c, e in reversed(rows)], fontsize=9.5)
-    ax.set_xlim(0, 1)
+    ax.set_xlim(0, 0.6)
+    ax.set_xticks([0, 0.1, 0.2, 0.3, 0.4, 0.5])
     ax.set_ylim(-0.6, len(rows) - 0.4)
     ax.set_xlabel("Gini of number of children, everyone 45+ (childless count as 0)", color=INK2, fontsize=9.5)
     ax.grid(axis="y", visible=False)
+    pos = ax.get_position()
+    ax.set_position([0.15, pos.y0, 0.22, pos.height])
     ax.set_title("B  Per-person Gini of children: mid-century parents vs today", loc="left", fontweight="bold",
                  fontsize=11.5)
 
     # Right of panel B: how to read it
     tx = fig.add_subplot(gs[1, 2:])
     tx.axis("off")
-    tx.text(0.02, 0.98,
-            "How to read this\n"
+    tx.text(0.02, 1.0, "How to read this", va="top", fontsize=10, fontweight="bold", color=INK,
+            transform=tx.transAxes)
+    tx.text(0.02, 0.88,
             "Panel A is lineage inequality, not a count of children. It asks how unequally the\n"
             "paternal and maternal lines that existed 3,000 years earlier are spread among people\n"
             "buried in each period: 0 = everyone from a different line, 0.95 = all from one.\n"
@@ -793,13 +800,13 @@ def main():
 
     fig.text(0.055, 0.955, "Men's lineages bottlenecked in the Bronze Age; women's never did",
              fontsize=19, fontweight="bold", color=INK)
-    fig.text(0.055, 0.905,
-             "Lineage Gini from ancient DNA, by region: Y-chromosome lines (men) vs mtDNA lines (women), 1,000-year bins, "
-             "one person from each of 20 sites per draw. Band = 5th-95th percentile over 500 draws.",
+    fig.text(0.055, 0.872,
+             "Lineage Gini from ancient DNA, by region: Y-chromosome lines (men) vs mtDNA lines (women), 1,000-year bins,\n"
+             "one person from each of 20 different sites per draw. Band = 5th-95th percentile over 500 draws.",
              fontsize=10.5, color=INK2)
     h = [plt.Line2D([], [], color=pb.RED, marker="o", lw=2, label="Men (Y-chromosome lineages)"),
          plt.Line2D([], [], color=pb.NAVY, marker="o", lw=2, label="Women (mtDNA lineages)")]
-    fig.legend(handles=h, loc="upper left", bbox_to_anchor=(0.05, 0.885), ncol=2, frameon=False, fontsize=9.5)
+    fig.legend(handles=h, loc="upper left", bbox_to_anchor=(0.05, 0.86), ncol=2, frameon=False, fontsize=9.5)
     fig.text(0.055, 0.03,
              "Sources: Allen Ancient DNA Resource v66.p1 (Mallick et al. 2024), 15,339 quality-passing ancient individuals; "
              "YFull YTree/MTree clade ages; General Social Survey 1972-2024; Natsal-3 (2010-12).\n"
