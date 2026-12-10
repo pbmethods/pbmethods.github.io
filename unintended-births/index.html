@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How many US births are unintended? Two surveys, 2000-2023</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>How many US births are unintended? Two surveys, 2000-2023</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-10.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/unintended-births/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>nsfg_io.py</code></h3>
+<pre><code class="language-text">Readers for NSFG female pregnancy files (fixed-width .dat + Stata .dct).
+</code></pre>
+<h3><code>nsfg_series.py</code></h3>
+<pre><code class="language-text">Share of recent US births that were unintended, NSFG female pregnancy files 2002-2023.
+
+Unit: live births (OUTCOME==1) reported by women 15-44/49, weighted by the cycle's final weight.
+Window: births ending in calendar years [interview year - 3, interview year] (~3.5 years), using
+calendar year because the 2015+ public files give only the year of DATEND.
+Intendedness: WANTRESP recode (1 later/overdue, 2 right time, 3 too soon/mistimed, 4 didn't care,
+5 unwanted, 6 don't know). Unintended = mistimed + unwanted, over all births (NCHS convention).
+Each pregnancy counts once (twins count once).
+95% CIs: Taylor linearization of a weighted ratio with the cycle's strata (SEST/VEST) and PSUs
+(SECU/VECL), with-replacement PSU approximation.
+Validation: 2002 and 2006-10 match NCHS published births-intendedness (Mosher, Jones &amp; Abma 2012,
+NHSR 55: 35% and 37% unintended).
+</code></pre>
+<h3><code>prams_series.py</code></h3>
+<pre><code class="language-text">PRAMS all-sites aggregate pregnancy intention among recent live births, 2016-2022.
+
+Source: CDC PRAMS Selected MCH Indicators 2016-2022 workbook (sites aggregated row; not nationally
+representative, ~31-43 jurisdictions weighted by births). Phase 8 question: feelings just before pregnancy:
+wanted later (mistimed), wanted then/sooner (intended), didn't want then or ever (unwanted), unsure.
+Unintended = mistimed + unwanted; 'unsure' is a separate category in the denominator.
+</code></pre>
+<h3><code>unintended_births_chart.py</code></h3>
+<pre><code class="language-text">Chart: share of US births that were unintended, 2000-2023, from two independent surveys.
+
+Data
+- NSFG (National Survey of Family Growth, NCHS), female pregnancy files 2002, 2006-10, 2011-13,
+  2013-15, 2015-17, 2017-19, 2022-23. Live births in the ~3.5 calendar years before interview,
+  weighted; built by nsfg_series.py (nsfg_unintended_by_cycle.csv). Each point sits at the weighted
+  mean birth year of its window; whiskers are 95% CIs from the survey design (strata/PSU).
+- PRAMS (Pregnancy Risk Assessment Monitoring System, CDC), &quot;sites aggregated&quot; estimates from the
+  Selected MCH Indicators 2016-2022 workbook; built by prams_series.py (prams_intention_by_year.csv).
+  Mothers surveyed 2-6 months after a live birth in 31-43 participating states (not national).
+
+Definition (both surveys): unintended = mistimed (&quot;too soon&quot; / &quot;wanted it later&quot;) + unwanted
+(&quot;didn't want then or ever&quot;). Denominator is all births, so 'didn't care', 'don't know' and PRAMS's
+'unsure' (about 15% of births) count as not unintended. The dotted line adds PRAMS 'unsure' to show
+the &quot;not clearly planned&quot; upper bound.
+
+Checks: NSFG 2002 (35%) and 2006-10 (37%) reproduce NCHS published figures (Mosher, Jones &amp; Abma
+2012, NHSR 55). PRAMS 2019-&gt;2022 decline holds in a fixed 17-state panel (22.6% -&gt; 19.7%) and 25 of
+29 states with both years fell.
+</code></pre>
+<h2>Results</h2>
+<h3><code>nsfg_unintended_by_cycle.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>cycle</th>
+<th>n</th>
+<th>mid_birth_year</th>
+<th>later</th>
+<th>right</th>
+<th>mistimed</th>
+<th>indiff</th>
+<th>unwanted</th>
+<th>dk</th>
+<th>unintended</th>
+<th>lo</th>
+<th>hi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2002</td>
+<td>2005</td>
+<td>2000.500</td>
+<td>9.200</td>
+<td>54.500</td>
+<td>20.800</td>
+<td>0.800</td>
+<td>14.500</td>
+<td>0.200</td>
+<td>35.200</td>
+<td>32.400</td>
+<td>38.100</td>
+</tr>
+<tr>
+<td>2006-10</td>
+<td>3187</td>
+<td>2006.100</td>
+<td>9.300</td>
+<td>52.300</td>
+<td>24.300</td>
+<td>0.600</td>
+<td>13.100</td>
+<td>0.400</td>
+<td>37.500</td>
+<td>34.100</td>
+<td>40.800</td>
+</tr>
+<tr>
+<td>2011-13</td>
+<td>1407</td>
+<td>2010.400</td>
+<td>8.500</td>
+<td>57.600</td>
+<td>20.500</td>
+<td>1.600</td>
+<td>11.700</td>
+<td>0.100</td>
+<td>32.200</td>
+<td>28.200</td>
+<td>36.300</td>
+</tr>
+<tr>
+<td>2013-15</td>
+<td>1417</td>
+<td>2012.400</td>
+<td>11.100</td>
+<td>54.700</td>
+<td>17.800</td>
+<td>0.500</td>
+<td>15.800</td>
+<td>0.000</td>
+<td>33.600</td>
+<td>30.200</td>
+<td>37.100</td>
+</tr>
+<tr>
+<td>2015-17</td>
+<td>1238</td>
+<td>2014.500</td>
+<td>8.900</td>
+<td>57.400</td>
+<td>21.000</td>
+<td>0.700</td>
+<td>12.000</td>
+<td>0.000</td>
+<td>33.000</td>
+<td>28.800</td>
+<td>37.200</td>
+</tr>
+<tr>
+<td>2017-19</td>
+<td>1211</td>
+<td>2016.400</td>
+<td>10.000</td>
+<td>57.100</td>
+<td>18.500</td>
+<td>1.100</td>
+<td>13.100</td>
+<td>0.200</td>
+<td>31.600</td>
+<td>27.700</td>
+<td>35.600</td>
+</tr>
+<tr>
+<td>2022-23</td>
+<td>1048</td>
+<td>2020.800</td>
+<td>9.400</td>
+<td>64.500</td>
+<td>13.500</td>
+<td>0.600</td>
+<td>11.900</td>
+<td>0.100</td>
+<td>25.400</td>
+<td>21.000</td>
+<td>29.700</td>
+</tr>
+</tbody>
+</table>
+<h3><code>prams_intention_by_year.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>year</th>
+<th>mistimed</th>
+<th>mistimed_lo</th>
+<th>mistimed_hi</th>
+<th>N</th>
+<th>unwanted</th>
+<th>unwanted_lo</th>
+<th>unwanted_hi</th>
+<th>unsure</th>
+<th>unsure_lo</th>
+<th>unsure_hi</th>
+<th>intended</th>
+<th>intended_lo</th>
+<th>intended_hi</th>
+<th>unintended</th>
+<th>unintended_excl_unsure</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2016</td>
+<td>19.500</td>
+<td>18.800</td>
+<td>20.200</td>
+<td>35398</td>
+<td>6.300</td>
+<td>5.800</td>
+<td>6.700</td>
+<td>15.100</td>
+<td>14.500</td>
+<td>15.700</td>
+<td>59.200</td>
+<td>58.400</td>
+<td>60.000</td>
+<td>25.800</td>
+<td>30.400</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>19.500</td>
+<td>18.900</td>
+<td>20.100</td>
+<td>37901</td>
+<td>6.100</td>
+<td>5.700</td>
+<td>6.500</td>
+<td>15.500</td>
+<td>15.000</td>
+<td>16.100</td>
+<td>58.900</td>
+<td>58.100</td>
+<td>59.600</td>
+<td>25.600</td>
+<td>30.300</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>19.400</td>
+<td>18.800</td>
+<td>20.000</td>
+<td>43897</td>
+<td>6.500</td>
+<td>6.100</td>
+<td>6.900</td>
+<td>15.600</td>
+<td>15.100</td>
+<td>16.100</td>
+<td>58.500</td>
+<td>57.800</td>
+<td>59.200</td>
+<td>25.900</td>
+<td>30.700</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>19.300</td>
+<td>18.700</td>
+<td>19.900</td>
+<td>44548</td>
+<td>6.500</td>
+<td>6.200</td>
+<td>6.900</td>
+<td>15.700</td>
+<td>15.100</td>
+<td>16.200</td>
+<td>58.500</td>
+<td>57.700</td>
+<td>59.300</td>
+<td>25.800</td>
+<td>30.600</td>
+</tr>
+<tr>
+<td>2020</td>
+<td>17.700</td>
+<td>17.200</td>
+<td>18.400</td>
+<td>40960</td>
+<td>6.300</td>
+<td>6.000</td>
+<td>6.700</td>
+<td>15.500</td>
+<td>15.000</td>
+<td>16.100</td>
+<td>60.400</td>
+<td>59.600</td>
+<td>61.100</td>
+<td>24.000</td>
+<td>28.400</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>16.300</td>
+<td>15.700</td>
+<td>16.900</td>
+<td>35845</td>
+<td>5.400</td>
+<td>5.000</td>
+<td>5.800</td>
+<td>15.800</td>
+<td>15.200</td>
+<td>16.400</td>
+<td>62.500</td>
+<td>61.700</td>
+<td>63.300</td>
+<td>21.700</td>
+<td>25.800</td>
+</tr>
+<tr>
+<td>2022</td>
+<td>15.800</td>
+<td>15.200</td>
+<td>16.500</td>
+<td>30880</td>
+<td>5.400</td>
+<td>5.000</td>
+<td>5.800</td>
+<td>15.500</td>
+<td>14.800</td>
+<td>16.100</td>
+<td>63.300</td>
+<td>62.500</td>
+<td>64.200</td>
+<td>21.200</td>
+<td>25.100</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: unintended births, 2000-2023</h1>
+<ul>
+<li><strong>"Unintended" is not "unplanned."</strong> Both surveys ask how the mother felt about the timing just before
+  conception. Unintended = too soon (mistimed) + not wanted at all. Births she was 'unsure' about (PRAMS,
+  ~15%) or 'didn't care' about (NSFG, ~1%) are not counted. Counting PRAMS 'unsure' too gives ~37% in 2022:
+  that is the "not clearly planned" upper bound, not the unintended rate.</li>
+<li><strong>Retrospective reports.</strong> NSFG asks years later; PRAMS a few months after the birth. Mothers tend to
+  re-rate a child as intended once born, so both likely understate intent-at-conception problems.</li>
+<li><strong>Mostly mistimed, not unwanted.</strong> About half to two-thirds of unintended births were "too soon"
+  (often by under two years), not unwanted.</li>
+<li><strong>PRAMS is not national.</strong> 31-43 participating states each year, and the set changes (2022 lacks several
+  high-rate Southern states). The decline also holds in a fixed 17-state panel (22.6% to 19.7%, 2019-2022)
+  and in 25 of 29 states with both years.</li>
+<li><strong>NSFG 2022-23 changed mode</strong> (more self-administered web interviews). PRAMS, which did not change mode,
+  shows a similar post-2019 decline, so the drop is unlikely to be only a mode artifact.</li>
+<li><strong>Why it fell (not tested here):</strong> fewer teen and unmarried births, wider LARC use, and pandemic-era
+  drops in conception. Dobbs (2022) would push the other way; its effect is too recent for these data.</li>
+<li><strong>NSFG windows overlap time</strong> (each point covers ~3.5 birth years) and the 2022-23 point has n=1,048 births
+  (95% CI 21-30%).</li>
+<li>Pregnancies count once (twins once). Fathers' reports (NSFG male file) were not used.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>nsfg_io.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Readers for NSFG female pregnancy files (fixed-width .dat + Stata .dct).&quot;&quot;&quot;
+import re
+import pandas as pd
+
+D = &quot;~/src/revimg/notebooks/us_public_data&quot;
+
+def read_dct(dct, dat, want):
+    specs = []
+    pat = re.compile(r&quot;_column\((\d+)\)\s+\w+\s+(\w+)\s+%(\d+)&quot;)
+    for line in open(dct, encoding=&quot;latin1&quot;):
+        m = pat.search(line)
+        if m:
+            start, name, w = int(m[1]), m[2].upper(), int(m[3])
+            if name in want:
+                specs.append((name, start - 1, start - 1 + w))
+    names = [s[0] for s in specs]
+    df = pd.read_fwf(dat, colspecs=[(a, b) for _, a, b in specs], names=names, header=None)
+    return df
+
+CYCLES = {
+    &quot;2002&quot;: (&quot;nsfg_fempreg/2002FemPreg.dct&quot;, &quot;nsfg_fempreg/2002FemPreg.dat&quot;, &quot;FINALWGT&quot;),
+    &quot;2006-10&quot;: (&quot;nsfg_fempreg/2006_2010_FemPregSetup.dct&quot;, &quot;nsfg_fempreg/2006_2010_FemPreg.dat&quot;, &quot;WGTQ1Q16&quot;),
+    &quot;2011-13&quot;: (&quot;nsfg_fempreg/2011_2013_FemPregSetup.dct&quot;, &quot;nsfg_fempreg/2011_2013_FemPregData.dat&quot;, &quot;WGT2011_2013&quot;),
+    &quot;2013-15&quot;: (&quot;nsfg_fempreg/2013_2015_FemPregSetup.dct&quot;, &quot;nsfg_fempreg/2013_2015_FemPregData.dat&quot;, &quot;WGT2013_2015&quot;),
+    &quot;2015-17&quot;: (&quot;nsfg_fempreg/2015_2017_FemPregSetup.dct&quot;, &quot;nsfg_fempreg/2015_2017_FemPregData.dat&quot;, &quot;WGT2015_2017&quot;),
+    &quot;2017-19&quot;: (&quot;2017_2019_FemPregSetup.dct&quot;, &quot;2017_2019_FemPregData.dat&quot;, &quot;WGT2017_2019&quot;),
+}
+</code></pre>
+<h3><code>nsfg_series.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Share of recent US births that were unintended, NSFG female pregnancy files 2002-2023.
+
+Unit: live births (OUTCOME==1) reported by women 15-44/49, weighted by the cycle's final weight.
+Window: births ending in calendar years [interview year - 3, interview year] (~3.5 years), using
+calendar year because the 2015+ public files give only the year of DATEND.
+Intendedness: WANTRESP recode (1 later/overdue, 2 right time, 3 too soon/mistimed, 4 didn't care,
+5 unwanted, 6 don't know). Unintended = mistimed + unwanted, over all births (NCHS convention).
+Each pregnancy counts once (twins count once).
+95% CIs: Taylor linearization of a weighted ratio with the cycle's strata (SEST/VEST) and PSUs
+(SECU/VECL), with-replacement PSU approximation.
+Validation: 2002 and 2006-10 match NCHS published births-intendedness (Mosher, Jones &amp; Abma 2012,
+NHSR 55: 35% and 37% unintended).
+&quot;&quot;&quot;
+import sys, pandas as pd, numpy as np
+sys.path.insert(0, &quot;~/src/revimg/notebooks/unintended_births&quot;)
+from nsfg_io import read_dct, CYCLES, D
+
+def cm_year(cm): return 1900 + (cm - 1) // 12
+
+def ratio_ci(y, w, st, psu):
+    &quot;&quot;&quot;Weighted mean of y with linearized SE (strata, PSU).&quot;&quot;&quot;
+    r = np.sum(w * y) / np.sum(w)
+    z = w * (y - r) / np.sum(w)
+    d = pd.DataFrame({&quot;st&quot;: st, &quot;psu&quot;: psu, &quot;z&quot;: z}).groupby([&quot;st&quot;, &quot;psu&quot;]).z.sum().reset_index()
+    var = 0
+    for _, g in d.groupby(&quot;st&quot;):
+        n = len(g)
+        if n &gt; 1: var += n / (n - 1) * np.sum((g.z - g.z.mean()) ** 2)
+    se = np.sqrt(var)
+    return 100 * r, 100 * (r - 1.96 * se), 100 * (r + 1.96 * se)
+
+pooled = []
+for cyc, (dct, dat, w) in CYCLES.items():
+    want = {&quot;CASEID&quot;,&quot;OUTCOME&quot;,&quot;DATEND&quot;,&quot;CMINTVW&quot;,&quot;WANTRESP&quot;,w,&quot;SECU&quot;,&quot;SECU_P&quot;,&quot;SEST&quot;}
+    df = read_dct(f&quot;{D}/{dct}&quot;, f&quot;{D}/{dat}&quot;, want).rename(columns={w: &quot;W&quot;, &quot;SECU_P&quot;: &quot;SECU&quot;})
+    df[&quot;byear&quot;] = np.where(df.DATEND &gt;= 1950, df.DATEND, cm_year(df.DATEND))  # year in 2015+ files, CM before
+    df[&quot;iyear&quot;] = cm_year(df.CMINTVW); df[&quot;cycle&quot;] = cyc
+    pooled.append(df[[&quot;cycle&quot;,&quot;OUTCOME&quot;,&quot;byear&quot;,&quot;iyear&quot;,&quot;WANTRESP&quot;,&quot;W&quot;,&quot;SEST&quot;,&quot;SECU&quot;]])
+
+p = pd.read_sas(f&quot;{D}/nsfg/NSFG-2022-2023-FemPregPUFData.sas7bdat&quot;, format=&quot;sas7bdat&quot;, encoding=&quot;latin1&quot;)
+p = p.rename(columns={&quot;wantresp&quot;:&quot;WANTRESP&quot;,&quot;WGT2022_2023&quot;:&quot;W&quot;,&quot;VEST&quot;:&quot;SEST&quot;,&quot;VECL&quot;:&quot;SECU&quot;})
+p[&quot;byear&quot;] = p.DATEND; p[&quot;iyear&quot;] = cm_year(p.CMINTVW); p[&quot;cycle&quot;] = &quot;2022-23&quot;
+pooled.append(p[[&quot;cycle&quot;,&quot;OUTCOME&quot;,&quot;byear&quot;,&quot;iyear&quot;,&quot;WANTRESP&quot;,&quot;W&quot;,&quot;SEST&quot;,&quot;SECU&quot;]])
+allp = pd.concat(pooled)
+
+b = allp[(allp.OUTCOME == 1) &amp; (allp.byear &lt;= allp.iyear) &amp; (allp.byear &gt;= allp.iyear - 3)]
+lab = {1:&quot;later&quot;,2:&quot;right&quot;,3:&quot;mistimed&quot;,4:&quot;indiff&quot;,5:&quot;unwanted&quot;,6:&quot;dk&quot;}
+rows = []
+for cyc, g in b.groupby(&quot;cycle&quot;, sort=False):
+    r = {&quot;cycle&quot;: cyc, &quot;n&quot;: len(g), &quot;mid_birth_year&quot;: round(np.average(g.byear, weights=g.W), 1)}
+    for k, name in lab.items():
+        r[name] = round(100 * g.W[g.WANTRESP == k].sum() / g.W.sum(), 1)
+    est, lo, hi = ratio_ci(g.WANTRESP.isin([3, 5]).astype(float).values, g.W.values, g.SEST.values, g.SECU.values)
+    r.update(unintended=round(est, 1), lo=round(lo, 1), hi=round(hi, 1))
+    rows.append(r)
+out = pd.DataFrame(rows)
+print(out.to_string(index=False))
+out.to_csv(&quot;~/src/revimg/notebooks/unintended_births/nsfg_unintended_by_cycle.csv&quot;, index=False)
+</code></pre>
+<h3><code>prams_series.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;PRAMS all-sites aggregate pregnancy intention among recent live births, 2016-2022.
+
+Source: CDC PRAMS Selected MCH Indicators 2016-2022 workbook (sites aggregated row; not nationally
+representative, ~31-43 jurisdictions weighted by births). Phase 8 question: feelings just before pregnancy:
+wanted later (mistimed), wanted then/sooner (intended), didn't want then or ever (unwanted), unsure.
+Unintended = mistimed + unwanted; 'unsure' is a separate category in the denominator.
+&quot;&quot;&quot;
+import pandas as pd
+F = &quot;~/src/revimg/notebooks/us_public_data/prams/PRAMS-MCH-Indicators-2016-2022-508.xlsx&quot;
+x = pd.read_excel(F, sheet_name=None, header=None)
+rows = []
+for yr in map(str, range(2016, 2023)):
+    v = x[yr]
+    hi = v.iloc[3].astype(str).str.strip()
+    agg = v[v.iloc[:, 0].astype(str).str.startswith(&quot;Sites aggregated&quot;)].iloc[0]
+    r = {&quot;year&quot;: int(yr)}
+    for key, lab in [(&quot;Mistimed&quot;,&quot;mistimed&quot;),(&quot;Unwanted pregnancy&quot;,&quot;unwanted&quot;),(&quot;Unsure whether&quot;,&quot;unsure&quot;),(&quot;Intended pregnancy&quot;,&quot;intended&quot;)]:
+        j = [i for i, h in enumerate(hi) if h.startswith(key)][0]
+        r[lab] = float(agg.iloc[j+2]); r[lab+&quot;_lo&quot;] = float(agg.iloc[j+3]); r[lab+&quot;_hi&quot;] = float(agg.iloc[j+4])
+        r[&quot;N&quot;] = int(agg.iloc[j])
+    rows.append(r)
+out = pd.DataFrame(rows)
+out[&quot;unintended&quot;] = out.mistimed + out.unwanted
+out[&quot;unintended_excl_unsure&quot;] = (out.unintended / (100 - out.unsure) * 100).round(1)
+out.to_csv(&quot;prams_intention_by_year.csv&quot;, index=False)
+print(out.to_string(index=False))
+</code></pre>
+<h3><code>unintended_births_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart: share of US births that were unintended, 2000-2023, from two independent surveys.
+
+Data
+- NSFG (National Survey of Family Growth, NCHS), female pregnancy files 2002, 2006-10, 2011-13,
+  2013-15, 2015-17, 2017-19, 2022-23. Live births in the ~3.5 calendar years before interview,
+  weighted; built by nsfg_series.py (nsfg_unintended_by_cycle.csv). Each point sits at the weighted
+  mean birth year of its window; whiskers are 95% CIs from the survey design (strata/PSU).
+- PRAMS (Pregnancy Risk Assessment Monitoring System, CDC), &quot;sites aggregated&quot; estimates from the
+  Selected MCH Indicators 2016-2022 workbook; built by prams_series.py (prams_intention_by_year.csv).
+  Mothers surveyed 2-6 months after a live birth in 31-43 participating states (not national).
+
+Definition (both surveys): unintended = mistimed (&quot;too soon&quot; / &quot;wanted it later&quot;) + unwanted
+(&quot;didn't want then or ever&quot;). Denominator is all births, so 'didn't care', 'don't know' and PRAMS's
+'unsure' (about 15% of births) count as not unintended. The dotted line adds PRAMS 'unsure' to show
+the &quot;not clearly planned&quot; upper bound.
+
+Checks: NSFG 2002 (35%) and 2006-10 (37%) reproduce NCHS published figures (Mosher, Jones &amp; Abma
+2012, NHSR 55). PRAMS 2019-&gt;2022 decline holds in a fixed 17-state panel (22.6% -&gt; 19.7%) and 25 of
+29 states with both years fell.
+&quot;&quot;&quot;
+import sys, subprocess
+from pathlib import Path
+import pandas as pd
+import matplotlib.pyplot as plt
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+HERE = Path(__file__).resolve().parent
+OUT = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+RAW = OUT / &quot;Unwatermarked graphs&quot; / &quot;unintended_births.png&quot;
+WM = OUT / &quot;unintended_births_wm.png&quot;
+
+pb.apply()
+n = pd.read_csv(HERE / &quot;nsfg_unintended_by_cycle.csv&quot;)
+p = pd.read_csv(HERE / &quot;prams_intention_by_year.csv&quot;)
+
+fig, ax = plt.subplots(figsize=(8, 5.6), dpi=200)
+fig.subplots_adjust(left=0.09, right=0.80, top=0.80, bottom=0.14)
+
+ax.axhline(100 / 3, color=pb.MUTED, lw=0.9, ls=(0, (4, 3)), zorder=1)
+ax.text(2000.0, 100 / 3 + 0.6, &quot;1 in 3&quot;, color=pb.INK2, fontsize=9, va=&quot;bottom&quot;)
+
+# PRAMS unintended + CI band, and the 'counting unsure' upper bound
+ax.fill_between(p.year, p.mistimed_lo + p.unwanted_lo, p.mistimed_hi + p.unwanted_hi, color=pb.GRAYS[0], alpha=0.18, lw=0)
+ax.plot(p.year, p.unintended, color=pb.GRAYS[1], lw=2, marker=&quot;o&quot;, ms=3.5, zorder=3)
+ax.plot(p.year, p.unintended + p.unsure, color=pb.GRAYS[0], lw=1.3, ls=(0, (1, 2)), zorder=2)
+
+# NSFG points with design-based 95% CIs
+for i, r in n.iterrows():
+    last = i == len(n) - 1
+    c = pb.RED if last else pb.NAVY
+    ax.errorbar(r.mid_birth_year, r.unintended, yerr=[[r.unintended - r.lo], [r.hi - r.unintended]],
+                fmt=&quot;o&quot;, color=c, ms=7, capsize=0, elinewidth=1.6, zorder=4)
+ax.plot(n.mid_birth_year, n.unintended, color=pb.NAVY, lw=1, alpha=0.5, zorder=3)
+
+# direct labels
+lx = 2023.6
+ax.text(lx, n.unintended.iloc[-1], f&quot;NSFG\n{n.unintended.iloc[-1]:.0f}%&quot;, color=pb.INK, fontsize=10, fontweight=700, va=&quot;center&quot;)
+ax.text(lx, p.unintended.iloc[-1] - 1.2, f&quot;PRAMS\n{p.unintended.iloc[-1]:.0f}%&quot;, color=pb.INK2, fontsize=10, fontweight=700, va=&quot;center&quot;)
+ax.text(lx, (p.unintended + p.unsure).iloc[-1], f&quot;PRAMS incl.\n'unsure' {(p.unintended + p.unsure).iloc[-1]:.0f}%&quot;, color=pb.INK2, fontsize=9, va=&quot;center&quot;)
+ax.text(n.mid_birth_year.iloc[1], n.hi.iloc[1] + 1.0, &quot;37%&quot;, color=pb.INK, fontsize=10, fontweight=700, ha=&quot;center&quot;)
+
+ax.set_xlim(1999.5, 2023.3); ax.set_ylim(0, 45)
+ax.set_yticks(range(0, 46, 10)); ax.set_yticklabels([f&quot;{v}%&quot; for v in range(0, 46, 10)])
+ax.set_xticks(range(2000, 2024, 4))
+ax.set_xlabel(&quot;Year of birth&quot;, color=pb.INK2)
+ax.grid(axis=&quot;y&quot;, color=pb.GRID, lw=0.6); ax.grid(axis=&quot;x&quot;, visible=False)
+for s in ax.spines.values(): s.set_visible(False)
+ax.tick_params(length=0)
+
+fig.text(0.09, 0.945, &quot;About 1 in 4 US births is now unintended, down from 1 in 3&quot;, fontsize=14.5, fontweight=700, color=pb.INK)
+fig.text(0.09, 0.895, &quot;Share of births the mother says came too soon or weren't wanted at all, in two\n&quot;
+         &quot;independent surveys. 'Unsure' and 'didn't care' births count as not unintended.&quot;,
+         fontsize=10, color=pb.INK2, va=&quot;top&quot;)
+fig.text(0.09, 0.035, &quot;NSFG: births in the ~3.5 years before each survey wave (2002 to 2022-23), plotted at the window's mean year; bars are\n&quot;
+         &quot;95% CIs. PRAMS: mothers 2-6 months postpartum in 31-43 states (not national), 2016-2022. Sources: NCHS NSFG; CDC PRAMS.&quot;,
+         fontsize=7.5, color=pb.MUTED, va=&quot;bottom&quot;)
+
+RAW.parent.mkdir(parents=True, exist_ok=True)
+fig.savefig(RAW, facecolor=pb.SURFACE)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(RAW), str(WM)], check=True)
+print(WM)
+</code></pre>
+</main></body></html>
