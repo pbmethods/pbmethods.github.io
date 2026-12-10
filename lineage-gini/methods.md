@@ -296,6 +296,12 @@ mothers (Avar-period Mödling, Austria, and Rákóczifalva, Hungary, about 1225 
 Gini is 0.11-0.19, from about 1.2 sampled children each: most children were never sampled, so this mostly
 measures sampling and is shown as a footnote only.
 
+**Bar version (2000-1000 BCE).** The bars are computed directly on everyone dated in that window, with
+lineages cut at clades alive at 3450 + 3,000 BP, rather than by averaging the 1,000-year bins (which straddle
+it). The results match the 1550 BCE bin closely. The window's ratio of men's to women's Gini runs from 1.7
+(East Asia, 0.80 vs 0.46) to 3.0 (West Asia, 0.78 vs 0.26). South Asia and the Americas have fewer than 20
+resolved sites per sex in this window.
+
 ## Code
 
 Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.
