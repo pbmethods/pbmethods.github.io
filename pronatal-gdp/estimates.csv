@@ -1,0 +1,35 @@
+group,variant,n,families,rho,rho_lo,rho_hi,rank_slope,ige
+primary,"PRIMARY: P all years (>=8), child fam income 35-50",4855,2820,0.4829,0.4523,0.5126,0.483,0.4219
+calibration,"Chetty-like: P 5 yrs around child 15, child 28-32",7325,4053,0.4301,0.4027,0.458,0.4257,0.3708
+1 parent window,parent window 1 yr,4983,2917,0.426,0.3939,0.4543,0.4322,0.2686
+1 parent window,parent window 3 yr,4969,2904,0.4431,0.4132,0.473,0.4468,0.3668
+1 parent window,parent window 5 yr,4921,2869,0.4552,0.4263,0.4874,0.4582,0.3997
+1 parent window,parent window 10 yr,4781,2762,0.4699,0.4378,0.5005,0.4704,0.3759
+1 parent window,parent window 15 yr,4546,2590,0.4776,0.4445,0.5092,0.4766,0.3995
+1 parent window,parent window all yrs (>=8),4855,2820,0.4829,0.4507,0.5116,0.483,0.4219
+1 parent window,"same sample (>=15 parent yrs), window 1",4546,2590,0.4292,0.3958,0.4598,0.4362,0.2645
+1 parent window,"same sample (>=15 parent yrs), window 5",4546,2590,0.4559,0.421,0.49,0.4574,0.4061
+1 parent window,"same sample (>=15 parent yrs), window 15",4546,2590,0.4776,0.4425,0.511,0.4766,0.3995
+1 parent window,"same sample (>=15 parent yrs), all yrs",4546,2590,0.4856,0.4543,0.5133,0.484,0.4345
+2 child window,child ages 28-32,7245,3989,0.4585,0.4311,0.4809,0.4478,0.4001
+2 child window,child ages 30-39,6360,3578,0.502,0.4759,0.5258,0.4924,0.4278
+2 child window,child ages 35-50,4855,2820,0.4829,0.4515,0.5131,0.483,0.4219
+2 child window,child ages 40-55,3393,2018,0.4801,0.4435,0.5132,0.4847,0.402
+3 cohort,"cohort 1950s, child 35-50",2064,1250,0.4712,0.4266,0.5084,0.4762,0.3327
+3 cohort,"cohort 1960s, child 35-50",1359,933,0.4817,0.4223,0.5387,0.4797,0.4447
+3 cohort,"cohort 1970s, child 35-50",1432,1114,0.4991,0.448,0.5449,0.4955,0.5745
+3 cohort,"cohort 1980-85, child 30-39",991,827,0.5456,0.493,0.5984,0.5383,0.6189
+3 cohort,"cohort 1950s, child 30-39 (comparable to 1980s)",2258,1306,0.4566,0.4099,0.4954,0.4488,0.3133
+3 cohort,"cohort 1960s, child 30-39 (comparable to 1980s)",1548,1071,0.4966,0.4454,0.5452,0.4858,0.4013
+3 cohort,"cohort 1970s, child 30-39 (comparable to 1980s)",1563,1194,0.5347,0.4866,0.5787,0.5226,0.5447
+4 measure,child own earnings 35-50,4855,2820,0.3436,0.3063,0.3774,0.343,0.4097
+4 measure,sons,2140,1601,0.4627,0.4155,0.5033,0.4684,0.4448
+4 measure,daughters,2715,1934,0.5009,0.4631,0.5344,0.4965,0.4051
+4 measure,sons own earnings,2140,1601,0.4387,0.394,0.4805,0.4466,0.4917
+4 measure,net worth: parents 1984-99 vs child 40-55,3936,2300,0.4647,0.4332,0.4978,0.4791,0.4501
+4 measure,parent income vs child net worth 40-55,3910,2280,0.437,0.3996,0.4681,0.441,0.9122
+5 weights,unweighted,4856,2820,0.5122,0.4901,0.5362,0.5238,0.5173
+5 weights,"SRC sample only, weighted",2851,1621,0.4518,0.4116,0.486,0.4492,0.3755
+5 weights,both parents linked,4451,2514,0.473,0.4419,0.5035,0.4729,0.4047
+5 weights,one parent linked,404,313,0.3924,0.2194,0.5231,0.3869,0.5485
+6 age adjust,age-and-year adjusted incomes,4855,2820,0.4802,0.4511,0.5059,0.4797,0.499

@@ -1,0 +1,13 @@
+scenario,metric,value
+flat 0.483,"extra adults above today's top 10% line, % of today's group",36.65
+flat 0.483,"extra adults above today's top 1% line, % of today's group",61.27
+flat 0.483,"extra adults above today's top 0.1% line, % of today's group",81.4
+flat 0.483,"GDP added at plateau, % of today",28.23
+flat 0.483,"GDP added at plateau, $T/yr",8.243
+flat 0.483,"government net fiscal gain, $T/yr",0.264
+tail to 0.74,"extra adults above today's top 10% line, % of today's group",53.18
+tail to 0.74,"extra adults above today's top 1% line, % of today's group",110.0
+tail to 0.74,"extra adults above today's top 0.1% line, % of today's group",131.0
+tail to 0.74,"GDP added at plateau, % of today",38.0
+tail to 0.74,"GDP added at plateau, $T/yr",11.096
+tail to 0.74,"government net fiscal gain, $T/yr",0.702

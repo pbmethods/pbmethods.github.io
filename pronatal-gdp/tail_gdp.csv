@@ -1,0 +1,5 @@
+scenario,extra_kids_k,benefit_B,cut_extra_B,net_user_B,top1_child_value_M,extra_adults_top10_k,extra_top10_pct_of_cohort_group,extra_adults_top1_k,extra_top1_pct_of_cohort_group,extra_adults_top0.1_k,extra_top0.1_pct_of_cohort_group,earn_T_a1.5,earn_T_a1.7,earn_T_a2.0,gdp_T_a1.7,P_top1_given_parent_top1,P_top0.1_given_parent_top1
+flat 0.483,474.7,632,367.9,264.1,2.626,153.9,36.65,25.73,61.27,3.419,81.4,4.345,3.924,3.615,6.54,0.1081,0.01746
+tail to 0.74,474.7,1069,367.9,701.5,5.202,223.4,53.18,46.2,110,5.501,131,5.771,5.282,4.88,8.803,0.2657,0.03907
+tail to 0.90,474.7,1506,367.9,1138,8.119,273.5,65.11,69.36,165.1,4.676,111.3,6.41,6.044,5.708,10.07,0.492,0.03813
+flat 0.74,474.7,1177,367.9,809.4,5.202,248.6,59.18,46.73,111.3,5.072,120.8,5.918,5.475,5.107,9.126,0.2657,0.03907
