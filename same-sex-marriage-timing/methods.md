@@ -413,7 +413,7 @@ axA = fig.add_axes([0.06, 0.17, 0.36, 0.56])
 axB = fig.add_axes([0.53, 0.17, 0.44, 0.56])
 fig.text(0.04, 0.94, "Same-sex couples married a decade into their relationships",
          fontsize=17, fontweight="bold", color=INK)
-fig.text(0.04, 0.865,
+fig.text(0.04, 0.895,
          "Straight couples wed about three years in, so a clock that starts at the wedding skips far more of the early, "
          "fragile years\nfor gay and lesbian couples alike. Lesbian couples still split up somewhat more often, unmarried "
          "as well as married.",
@@ -450,7 +450,7 @@ for x, lab in [(1, "Married in 2017"), (4.6, "Unmarried partners in 2017")]:
     axB.text(x, 71, lab, ha="center", fontsize=10.5, fontweight="bold", color=INK)
 axB.set_title("B   Couples together in 2017 who split up by 2022", loc="left", fontsize=11.5,
               fontweight="bold", color=INK, pad=18)
-axB.text(0, 1.0, "Share who broke up, separated or divorced; labels show breakups of couples followed",
+axB.text(0, 1.0, "Breakups out of couples re-interviewed in 2020 or 2022",
          transform=axB.transAxes, fontsize=9.5, color=INK2, va="bottom")
 
 fig.text(0.04, 0.035,
