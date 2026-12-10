@@ -1,0 +1,5 @@
+locality,country,group,date_bp,sex,n_parents,mean_kids,share_3plus,max_kids,gini,lo,hi
+"Mödling-An der Goldenen Stiege (Lower Austria, Mödling District)",Austria,Austria_Avar,1225.0,Men,45,1.1555555555555554,0.0,2,0.11367521367521378,0.058333333333333175,0.14841269841269847
+"Mödling-An der Goldenen Stiege (Lower Austria, Mödling District)",Austria,Austria_Avar,1225.0,Women,21,1.1904761904761905,0.047619047619047616,3,0.140952380952381,0.04329004329004334,0.21730510752688167
+"Rákóczifalva-Bagi-földek (Jász-Nagykun-Szolnok Coiunty, Szolnok)",Hungary,Hungary_LateAvar-oLowEastAsia,1225.0,Men,68,1.2647058823529411,0.07352941176470588,5,0.18707250341997272,0.1067608861726509,0.2503220136738906
+"Rákóczifalva-Bagi-földek (Jász-Nagykun-Szolnok Coiunty, Szolnok)",Hungary,Hungary_LateAvar-oLowEastAsia,1225.0,Women,49,1.163265306122449,0.02040816326530612,3,0.12244897959183673,0.06931074316519047,0.1685319289005925
