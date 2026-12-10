@@ -520,6 +520,10 @@ def cross(r, k):
     return np.interp(k, r[: np.argmax(r >= k) + 1], PS[: np.argmax(r >= k) + 1])
 
 
+def ordinal(n):
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
 def earnings(p, female):
     y = np.exp(np.interp(p, fc.LIFE_Q, np.log(fc.LIFE_Y)))
     return y * (np.interp(p, fc.FEMALE_Q, fc.FEMALE_RATIO) if female else 1)
@@ -551,7 +555,7 @@ def main():
         ax.plot([x], [k], "o", color=pb.RED, ms=8, zorder=6)
         ax.plot([x, x], [.08, top * 1.35], color=pb.RED, lw=.8, ls=(0, (2, 2)), zorder=1)
         m, w = (int(round(earnings(x, f) / 1e3, -1)) for f in (False, True))
-        ax.text(x + (-.6 if side == "right" else .4), top, f"{head}: {round(x)}th percentile\n"
+        ax.text(x + (-.6 if side == "right" else .4), top, f"{head}: {ordinal(round(x))} percentile\n"
                 f"men earning ~\\${m}k, women ~\\${w}k a year", fontsize=9.5, color=pb.INK, ha=side, va="center",
                 fontweight="bold")
 
