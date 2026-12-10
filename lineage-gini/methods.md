@@ -4,6 +4,8 @@
 
 ![chart 1](chart.png)
 
+![chart 2](chart2.png)
+
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/lineage-gini/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
 ## Method
@@ -54,6 +56,10 @@ Method.
    sites, not a full sampling-error interval).
 7. Also reported: effective number of lineages 1 / sum(p^2) over the cell's resolved, one-per-site people
    (the analog of Karmin et al.'s effective population size ratio).
+
+8. Bar-chart version (ancient_lineage_window.csv): the same Gini for one window per region, 2000-1000 BCE
+   (3950-2950 BP), with lineages cut at clades alive at 3450 + DEPTH BP. Computed directly on the window's
+   people rather than by averaging the 1,000-year bins, which straddle it.
 
 Present-day people (date 0) are excluded: AADR has 1,545 with a Y call but only 79 with an mtDNA call.
 ```
@@ -127,6 +133,26 @@ Data: ancient_lineage.csv (ancient_lineage_data.py), modern_children_gini.csv (m
 Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/.
 ```
 
+### `ancient_lineage_bars_chart.py`
+
+```text
+Chart (bar version): men's vs women's Gini, 2000-1000 BCE by region (lineages, ancient DNA) next to mid-century
+and today (children per person, US and UK).
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/fertility/ancient_lineage_bars_chart.py
+Data: ancient_lineage_window.csv (ancient_lineage_data.py) and modern_children_gini.csv
+      (modern_children_gini_data.py). Those scripts' docstrings are the method:
+  - Ancient bars: lineage Gini for all AADR v66.p1 individuals dated 2000-1000 BCE in each region. Y-chromosome
+    lineages for men, mtDNA lineages for women, both cut at the YFull clades alive at 3450 + 3,000 BP. Each of
+    500 draws takes one person from each of 20 different sites; bar = mean, whisker = 5th-95th percentile.
+    Regions shown have 20+ such sites for both sexes.
+  - Modern bars: per-person Gini of number of children (childless included) for people 45+. US GSS, born
+    1925-34 (mid-century parents) and 1965-79 (today); UK Natsal-3, born 1936-45 and 1956-65. Whisker = 95%
+    bootstrap interval.
+  The two halves are different measures: compare men with women within a bar pair, not heights across halves.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/.
+```
+
 ## Results
 
 ### `ancient_lineage.csv`
@@ -179,6 +205,27 @@ Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the origina
 | West Asia | 26500.000 | Men (Y) | 0 | 0 |  |  |  |  |  |  | 3000 |
 
 _Every 6th row of 260 shown; full file: [ancient_lineage.csv](ancient_lineage.csv)._
+
+### `ancient_lineage_window.csv`
+
+| region | window_bp | window | sex | n_people | n_sites | gini | lo | hi | eff_lineages | top_lineage | top_share | depth |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Africa | 3950-2950 | 2000-1000 BCE | Men (Y) | 1 | 1 |  |  |  |  |  |  | 3000 |
+| Africa | 3950-2950 | 2000-1000 BCE | Women (mtDNA) | 0 | 0 |  |  |  |  |  |  | 3000 |
+| Americas | 3950-2950 | 2000-1000 BCE | Men (Y) | 2 | 2 |  |  |  |  |  |  | 3000 |
+| Americas | 3950-2950 | 2000-1000 BCE | Women (mtDNA) | 5 | 4 |  |  |  |  |  |  | 3000 |
+| Central Asia & Siberia | 3950-2950 | 2000-1000 BCE | Men (Y) | 84 | 28 | 0.891 | 0.845 | 0.935 | 1.922 | R-M417 | 0.714 | 3000 |
+| Central Asia & Siberia | 3950-2950 | 2000-1000 BCE | Women (mtDNA) | 168 | 50 | 0.321 | 0.180 | 0.515 | 23.585 | N1a1a1a1 | 0.080 | 3000 |
+| East Asia | 3950-2950 | 2000-1000 BCE | Men (Y) | 39 | 28 | 0.797 | 0.755 | 0.840 | 4.455 | Q-BZ180 | 0.321 | 3000 |
+| East Asia | 3950-2950 | 2000-1000 BCE | Women (mtDNA) | 37 | 32 | 0.463 | 0.335 | 0.600 | 10.039 | C4a1 | 0.250 | 3000 |
+| Europe | 3950-2950 | 2000-1000 BCE | Men (Y) | 309 | 157 | 0.757 | 0.645 | 0.845 | 4.499 | R-M269 | 0.420 | 3000 |
+| Europe | 3950-2950 | 2000-1000 BCE | Women (mtDNA) | 484 | 189 | 0.288 | 0.095 | 0.465 | 36.045 | T2b | 0.074 | 3000 |
+| South Asia | 3950-2950 | 2000-1000 BCE | Men (Y) | 1 | 1 |  |  |  |  |  |  | 3000 |
+| South Asia | 3950-2950 | 2000-1000 BCE | Women (mtDNA) | 4 | 4 |  |  |  |  |  |  | 3000 |
+| Southeast Asia & Oceania | 3950-2950 | 2000-1000 BCE | Men (Y) | 1 | 1 |  |  |  |  |  |  | 3000 |
+| Southeast Asia & Oceania | 3950-2950 | 2000-1000 BCE | Women (mtDNA) | 1 | 1 |  |  |  |  |  |  | 3000 |
+| West Asia | 3950-2950 | 2000-1000 BCE | Men (Y) | 85 | 33 | 0.775 | 0.685 | 0.840 | 3.960 | R-M269 | 0.333 | 3000 |
+| West Asia | 3950-2950 | 2000-1000 BCE | Women (mtDNA) | 127 | 35 | 0.260 | 0.095 | 0.445 | 24.020 | K1a4 | 0.086 | 3000 |
 
 ### `ancient_pedigree.csv`
 
@@ -300,6 +347,10 @@ Method.
 7. Also reported: effective number of lineages 1 / sum(p^2) over the cell's resolved, one-per-site people
    (the analog of Karmin et al.'s effective population size ratio).
 
+8. Bar-chart version (ancient_lineage_window.csv): the same Gini for one window per region, 2000-1000 BCE
+   (3950-2950 BP), with lineages cut at clades alive at 3450 + DEPTH BP. Computed directly on the window's
+   people rather than by averaging the 1,000-year bins, which straddle it.
+
 Present-day people (date 0) are excluded: AADR has 1,545 with a Y call but only 79 with an mtDNA call.
 """
 import argparse
@@ -320,6 +371,7 @@ MTREE = DATA / "yfull/mtree_current.json"
 N_SITES = 20
 N_DRAWS = 500
 BIN = 1000
+WINDOW = (2950, 3950)  # BP, i.e. 2000-1000 BCE, for the bar-chart version
 SEED = 20261210
 
 REGION = {
@@ -438,6 +490,44 @@ def load_people():
               "mt_call"]].dropna(subset=["region"])
 
 
+def cell(g, col, rng):
+    """Gini over N_SITES one-per-site draws for one region x period x sex."""
+    h = g.dropna(subset=[col])
+    sites = h.groupby("locality")[col].apply(list)
+    row = dict(n_people=len(h), n_sites=len(sites))
+    if len(sites) >= N_SITES:
+        site_lists = sites.to_list()
+        ginis = []
+        for _ in range(N_DRAWS):
+            pick = rng.choice(len(site_lists), N_SITES, replace=False)
+            ginis.append(padded_gini([site_lists[i][rng.integers(len(site_lists[i]))] for i in pick], N_SITES))
+        one_per_site = [l[rng.integers(len(l))] for l in site_lists]
+        q = pd.Series(one_per_site).value_counts(normalize=True)
+        row.update(gini=np.mean(ginis), lo=np.percentile(ginis, 5), hi=np.percentile(ginis, 95),
+                   eff_lineages=1 / (q ** 2).sum(), top_lineage=q.index[0], top_share=q.iloc[0])
+    return row
+
+
+def window(p, Y, M, depth, rng):
+    """One cell per region for the whole WINDOW (BP), lineages cut at its midpoint + depth."""
+    lo, hi = WINDOW
+    w = p[(p.date > lo) & (p.date <= hi)].copy()
+    T = (lo + hi) / 2 + depth
+    w["y_lin"] = [lineage_at(n, T, Y) if n else None for n in w.y_node]
+    w["mt_lin"] = [lineage_at(n, T, M) if n else None for n in w.mt_node]
+    rows = []
+    for reg, g in w.groupby("region"):
+        for sex, col in (("Men (Y)", "y_lin"), ("Women (mtDNA)", "mt_lin")):
+            rows.append(dict(region=reg, window_bp=f"{hi}-{lo}", window=f"{hi - 1950}-{lo - 1950} BCE",
+                             sex=sex, **cell(g, col, rng)))
+    out = pd.DataFrame(rows)
+    out["depth"] = depth
+    out.to_csv(OUT / "ancient_lineage_window.csv", index=False)
+    ok = out.dropna(subset=["gini"]).pivot_table(index="region", columns="sex", values=["gini", "n_sites"])
+    print(f"\nWindow {hi - 1950}-{lo - 1950} BCE:")
+    print(ok.round(2).to_string())
+
+
 def main(depth):
     Y, ysnp = load_tree(YTREE)
     M, _ = load_tree(MTREE)
@@ -454,26 +544,14 @@ def main(depth):
     rows = []
     for (reg, mid), g in p.groupby(["region", "bin_mid"]):
         for sex, col in (("Men (Y)", "y_lin"), ("Women (mtDNA)", "mt_lin")):
-            h = g.dropna(subset=[col])
-            sites = h.groupby("locality")[col].apply(list)
-            row = dict(region=reg, bin_mid=mid, sex=sex, n_people=len(h), n_sites=len(sites))
-            if len(sites) >= N_SITES:
-                site_lists = sites.to_list()
-                ginis = []
-                for _ in range(N_DRAWS):
-                    pick = rng.choice(len(site_lists), N_SITES, replace=False)
-                    ginis.append(padded_gini([site_lists[i][rng.integers(len(site_lists[i]))] for i in pick], N_SITES))
-                one_per_site = [l[rng.integers(len(l))] for l in site_lists]
-                q = pd.Series(one_per_site).value_counts(normalize=True)
-                row.update(gini=np.mean(ginis), lo=np.percentile(ginis, 5), hi=np.percentile(ginis, 95),
-                           eff_lineages=1 / (q ** 2).sum(), top_lineage=q.index[0], top_share=q.iloc[0])
-            rows.append(row)
+            rows.append(dict(region=reg, bin_mid=mid, sex=sex, **cell(g, col, rng)))
     out = pd.DataFrame(rows)
     out["depth"] = depth
     out.to_csv(OUT / "ancient_lineage.csv", index=False)
     p.to_csv(OUT / "ancient_lineage_samples.csv", index=False)
     ok = out.dropna(subset=["gini"]).pivot_table(index=["region", "bin_mid"], columns="sex", values="gini")
     print(ok.dropna().round(2).to_string())
+    window(p, Y, M, depth, rng)
     return out
 
 
@@ -812,6 +890,120 @@ def main():
              "YFull YTree/MTree clade ages; General Social Survey 1972-2024; Natsal-3 (2010-12).\n"
              "Regions shown need 20+ sites with resolved lineages for both sexes in at least two bins. "
              "Africa, the Americas, South and Southeast Asia have too few. Lineages cut at clades alive 3,000 years before each bin.",
+             fontsize=8, color=MUTED, linespacing=1.5)
+
+    orig = NOTES / "Unwatermarked graphs" / f"{NAME}.png"
+    wm = NOTES / f"{NAME}_wm.png"
+    orig.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(orig, dpi=200)
+    subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(orig), str(wm)],
+                   check=True)
+    print(wm)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### `ancient_lineage_bars_chart.py`
+
+```python
+"""Chart (bar version): men's vs women's Gini, 2000-1000 BCE by region (lineages, ancient DNA) next to mid-century
+and today (children per person, US and UK).
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/fertility/ancient_lineage_bars_chart.py
+Data: ancient_lineage_window.csv (ancient_lineage_data.py) and modern_children_gini.csv
+      (modern_children_gini_data.py). Those scripts' docstrings are the method:
+  - Ancient bars: lineage Gini for all AADR v66.p1 individuals dated 2000-1000 BCE in each region. Y-chromosome
+    lineages for men, mtDNA lineages for women, both cut at the YFull clades alive at 3450 + 3,000 BP. Each of
+    500 draws takes one person from each of 20 different sites; bar = mean, whisker = 5th-95th percentile.
+    Regions shown have 20+ such sites for both sexes.
+  - Modern bars: per-person Gini of number of children (childless included) for people 45+. US GSS, born
+    1925-34 (mid-century parents) and 1965-79 (today); UK Natsal-3, born 1936-45 and 1956-65. Whisker = 95%
+    bootstrap interval.
+  The two halves are different measures: compare men with women within a bar pair, not heights across halves.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/.
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / "Desktop" / "Recent Projects" / "Substack Notes"
+NAME = "ancient_lineage_gini_bars"
+sys.path.insert(0, str(Path.home() / "_watermark"))
+import pb_style as pb  # noqa: E402
+
+pb.apply()
+INK, INK2, MUTED = pb.INK, pb.INK2, pb.MUTED
+MEN, WOMEN = pb.RED, pb.NAVY
+REGIONS = ["Europe", "West Asia", "Central Asia & Siberia", "East Asia"]
+
+
+def main():
+    anc = pd.read_csv(HERE / "ancient_lineage_window.csv").dropna(subset=["gini"])
+    mod = pd.read_csv(HERE / "modern_children_gini.csv")
+    mod = mod[mod.population == "everyone"]
+
+    groups = []  # (label, men row, women row)
+    for reg in REGIONS:
+        d = anc[anc.region == reg]
+        groups.append((reg.replace(" & ", " &\n"), d[d.sex == "Men (Y)"].iloc[0], d[d.sex == "Women (mtDNA)"].iloc[0]))
+    for c, short in (("United States", "US"), ("United Kingdom", "UK")):
+        for era, lab in (("mid-century", "mid-century"), ("today", "today")):
+            d = mod[(mod.country == c) & (mod.era == era)]
+            groups.append((f"{short} {lab}\n({d.cohort.iloc[0]})", d[d.sex == "Men"].iloc[0], d[d.sex == "Women"].iloc[0]))
+
+    fig, ax = plt.subplots(figsize=(12, 7.4))
+    fig.subplots_adjust(left=0.06, right=0.985, top=0.74, bottom=0.2)
+    gap = 1.0  # extra space between the ancient and modern halves
+    w = 0.36
+    xs = []
+    for i, (lab, m, f) in enumerate(groups):
+        x = i + (gap if i >= len(REGIONS) else 0)
+        xs.append(x)
+        for r, dx, col in ((m, -w / 2 - 0.01, MEN), (f, w / 2 + 0.01, WOMEN)):
+            ax.bar(x + dx, r.gini, width=w, color=col, zorder=2)
+            ax.plot([x + dx] * 2, [r.lo, r.hi], color=INK2, lw=1, zorder=3)
+            ax.text(x + dx, r.hi + 0.015, f"{r.gini:.2f}", ha="center", va="bottom", fontsize=9.5,
+                    fontweight="bold", color=INK)
+    ax.set_xticks(xs)
+    ax.set_xticklabels([g[0] for g in groups], fontsize=9.5)
+    ax.set_ylim(0, 1)
+    ax.set_xlim(xs[0] - 0.6, xs[-1] + 0.6)
+    ax.set_ylabel("Gini", color=INK2)
+    ax.grid(axis="x", visible=False)
+
+    # section headers and divider
+    mid_div = (xs[len(REGIONS) - 1] + xs[len(REGIONS)]) / 2
+    ax.axvline(mid_div, color=pb.MUTE, lw=1, zorder=1)
+    ax.text(xs[0] - 0.45, 0.985, "A  2000-1000 BCE: lineage Gini from ancient DNA", fontsize=11.5,
+            fontweight="bold", color=INK, va="top")
+    ax.text(xs[0] - 0.45, 0.93, "How unequally the paternal (Y) and maternal (mtDNA)\nlines alive 3,000 years "
+            "earlier are spread", fontsize=9, color=INK2, va="top", linespacing=1.35)
+    ax.text(mid_div + 0.15, 0.985, "B  Children per person, people 45+", fontsize=11.5, fontweight="bold",
+            color=INK, va="top")
+    ax.text(mid_div + 0.15, 0.93, "Gini of number of children, childless count as 0\n(GSS for the US, Natsal-3 "
+            "for the UK)", fontsize=9, color=INK2, va="top", linespacing=1.35)
+
+    fig.text(0.06, 0.94, "In 2000-1000 BCE, men's lineages were 1.7-3x as unequal as women's",
+             fontsize=19, fontweight="bold", color=INK)
+    fig.text(0.06, 0.875,
+             "Men's vs women's Gini: lineages in four regions, 2000-1000 BCE, and children per person in the US and UK.\n"
+             "The halves are different measures: compare men with women within a pair, not bar heights across the line.",
+             fontsize=10.5, color=INK2, linespacing=1.45)
+    h = [plt.Rectangle((0, 0), 1, 1, color=MEN, label="Men (Y-chromosome lineages / own children)"),
+         plt.Rectangle((0, 0), 1, 1, color=WOMEN, label="Women (mtDNA lineages / own children)")]
+    fig.legend(handles=h, loc="upper left", bbox_to_anchor=(0.055, 0.815), ncol=2, frameon=False, fontsize=9.5)
+    fig.text(0.06, 0.035,
+             "Ancient: Allen Ancient DNA Resource v66.p1 (Mallick et al. 2024) with YFull YTree/MTree clade ages. Each of 500 "
+             "draws takes one person from each of 20 different sites;\nbar = mean, whisker = 5th-95th percentile. Lineage "
+             "inequality also rises when whole patrilineal clans win or die out, or when migrants replace a population, "
+             "\nwithout any one man fathering many children. Modern: GSS 1972-2024, Natsal-3 (2010-12); whisker = 95% "
+             "bootstrap interval. Men under-report children, so male figures may run slightly high.",
              fontsize=8, color=MUTED, linespacing=1.5)
 
     orig = NOTES / "Unwatermarked graphs" / f"{NAME}.png"
