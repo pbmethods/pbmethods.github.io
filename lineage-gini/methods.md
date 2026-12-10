@@ -958,7 +958,7 @@ def main():
             groups.append((f"{short} {lab}\n({d.cohort.iloc[0]})", d[d.sex == "Men"].iloc[0], d[d.sex == "Women"].iloc[0]))
 
     fig, ax = plt.subplots(figsize=(12, 7.4))
-    fig.subplots_adjust(left=0.06, right=0.985, top=0.74, bottom=0.2)
+    fig.subplots_adjust(left=0.06, right=0.985, top=0.79, bottom=0.2)
     gap = 1.0  # extra space between the ancient and modern halves
     w = 0.36
     xs = []
@@ -972,7 +972,8 @@ def main():
                     fontweight="bold", color=INK)
     ax.set_xticks(xs)
     ax.set_xticklabels([g[0] for g in groups], fontsize=9.5)
-    ax.set_ylim(0, 1)
+    ax.set_ylim(0, 1.22)
+    ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_xlim(xs[0] - 0.6, xs[-1] + 0.6)
     ax.set_ylabel("Gini", color=INK2)
     ax.grid(axis="x", visible=False)
@@ -980,13 +981,13 @@ def main():
     # section headers and divider
     mid_div = (xs[len(REGIONS) - 1] + xs[len(REGIONS)]) / 2
     ax.axvline(mid_div, color=pb.MUTE, lw=1, zorder=1)
-    ax.text(xs[0] - 0.45, 0.985, "A  2000-1000 BCE: lineage Gini from ancient DNA", fontsize=11.5,
+    ax.text(xs[0] - 0.45, 1.21, "A  2000-1000 BCE: lineage Gini from ancient DNA", fontsize=11.5,
             fontweight="bold", color=INK, va="top")
-    ax.text(xs[0] - 0.45, 0.93, "How unequally the paternal (Y) and maternal (mtDNA)\nlines alive 3,000 years "
+    ax.text(xs[0] - 0.45, 1.155, "How unequally the paternal (Y) and maternal (mtDNA)\nlines alive 3,000 years "
             "earlier are spread", fontsize=9, color=INK2, va="top", linespacing=1.35)
-    ax.text(mid_div + 0.15, 0.985, "B  Children per person, people 45+", fontsize=11.5, fontweight="bold",
+    ax.text(mid_div + 0.15, 1.21, "B  Children per person, people 45+", fontsize=11.5, fontweight="bold",
             color=INK, va="top")
-    ax.text(mid_div + 0.15, 0.93, "Gini of number of children, childless count as 0\n(GSS for the US, Natsal-3 "
+    ax.text(mid_div + 0.15, 1.155, "Gini of number of children, childless count as 0\n(GSS for the US, Natsal-3 "
             "for the UK)", fontsize=9, color=INK2, va="top", linespacing=1.35)
 
     fig.text(0.06, 0.94, "In 2000-1000 BCE, men's lineages were 1.7-3x as unequal as women's",
@@ -997,7 +998,7 @@ def main():
              fontsize=10.5, color=INK2, linespacing=1.45)
     h = [plt.Rectangle((0, 0), 1, 1, color=MEN, label="Men (Y-chromosome lineages / own children)"),
          plt.Rectangle((0, 0), 1, 1, color=WOMEN, label="Women (mtDNA lineages / own children)")]
-    fig.legend(handles=h, loc="upper left", bbox_to_anchor=(0.055, 0.815), ncol=2, frameon=False, fontsize=9.5)
+    fig.legend(handles=h, loc="upper left", bbox_to_anchor=(0.055, 0.83), ncol=2, frameon=False, fontsize=9.5)
     fig.text(0.06, 0.035,
              "Ancient: Allen Ancient DNA Resource v66.p1 (Mallick et al. 2024) with YFull YTree/MTree clade ages. Each of 500 "
              "draws takes one person from each of 20 different sites;\nbar = mean, whisker = 5th-95th percentile. Lineage "
