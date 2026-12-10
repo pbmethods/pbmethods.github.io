@@ -254,6 +254,26 @@ _Every 1th row of 47 shown; full file: [prams_states.csv](prams_states.csv)._
   (95% CI 21-30%).
 - Pregnancies count once (twins once). Fathers' reports (NSFG male file) were not used.
 
+## Cuts (second chart)
+
+- **Pooled NSFG 2017-19 + 2022-23** (births ~2014-2023, n=2,259), so its overall level (28%) sits between the
+  two waves. Subgroup CIs are wide (e.g. under-20 mothers: n=119, 52-81%).
+- **Education and income are measured at interview**, after the birth. An unintended birth can itself lower
+  income or interrupt schooling, so these gradients mix cause and consequence. Education is restricted to
+  mothers 25+ at interview so women still in school are not counted as low-education.
+- **2022-23 education codes were inferred.** The NSFG 2022-23 codebook could not be fetched, and its HIEDUC
+  codes are not the 2017-19 codes shifted. The mapping was inferred from each code's age and income profile.
+  The bachelor's and graduate groups are the same under the naive and inferred mappings. The three
+  non-degree groups shift by 1-2 points between them.
+- **The groups overlap heavily** (young, unmarried, low income, less education go together). These are raw
+  shares, not effects of any one factor holding the others fixed.
+- Not charted: race/ethnicity (Black 47%, Hispanic 32%, White 23%, Other 25%) and residence (big-city core
+  32%, suburbs 26%, non-metro 28%). Both are in `nsfg_cuts.csv`.
+- **Geography:** PRAMS is the only source below national level, and New York City is the only city-level
+  site. States run 16-32%, highest in the Deep South. Some states have only one of 2020-22 (open circles),
+  and some states don't take part in PRAMS (e.g. California, Texas and Ohio are absent in these years).
+  Puerto Rico (40%) is omitted from the chart.
+
 ## Code
 
 Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.

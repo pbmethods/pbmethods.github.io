@@ -949,6 +949,26 @@ births (~15%) in the denominator, NSFG asks later and covers older births in the
   (95% CI 21-30%).</li>
 <li>Pregnancies count once (twins once). Fathers' reports (NSFG male file) were not used.</li>
 </ul>
+<h2>Cuts (second chart)</h2>
+<ul>
+<li><strong>Pooled NSFG 2017-19 + 2022-23</strong> (births ~2014-2023, n=2,259), so its overall level (28%) sits between the
+  two waves. Subgroup CIs are wide (e.g. under-20 mothers: n=119, 52-81%).</li>
+<li><strong>Education and income are measured at interview</strong>, after the birth. An unintended birth can itself lower
+  income or interrupt schooling, so these gradients mix cause and consequence. Education is restricted to
+  mothers 25+ at interview so women still in school are not counted as low-education.</li>
+<li><strong>2022-23 education codes were inferred.</strong> The NSFG 2022-23 codebook could not be fetched, and its HIEDUC
+  codes are not the 2017-19 codes shifted. The mapping was inferred from each code's age and income profile.
+  The bachelor's and graduate groups are the same under the naive and inferred mappings. The three
+  non-degree groups shift by 1-2 points between them.</li>
+<li><strong>The groups overlap heavily</strong> (young, unmarried, low income, less education go together). These are raw
+  shares, not effects of any one factor holding the others fixed.</li>
+<li>Not charted: race/ethnicity (Black 47%, Hispanic 32%, White 23%, Other 25%) and residence (big-city core
+  32%, suburbs 26%, non-metro 28%). Both are in <code>nsfg_cuts.csv</code>.</li>
+<li><strong>Geography:</strong> PRAMS is the only source below national level, and New York City is the only city-level
+  site. States run 16-32%, highest in the Deep South. Some states have only one of 2020-22 (open circles),
+  and some states don't take part in PRAMS (e.g. California, Texas and Ohio are absent in these years).
+  Puerto Rico (40%) is omitted from the chart.</li>
+</ul>
 <h2>Code</h2>
 <p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
 <h3><code>nsfg_io.py</code></h3>
