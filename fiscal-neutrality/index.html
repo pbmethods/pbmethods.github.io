@@ -539,34 +539,32 @@ def main():
     be, two = cross(r[&quot;Both&quot;], 1), cross(r[&quot;Both&quot;], 2)
 
     fig, ax = plt.subplots(figsize=(10, 6.6))
-    fig.subplots_adjust(left=.085, right=.97, top=.80, bottom=.15)
+    fig.subplots_adjust(left=.085, right=.87, top=.80, bottom=.15)
     ax.plot(PS, r[&quot;Men&quot;], color=pb.GRAYS[0], lw=1.6, ls=&quot;--&quot;)
     ax.plot(PS, r[&quot;Women&quot;], color=pb.GRAYS[0], lw=1.6, ls=&quot;:&quot;)
     ax.plot(PS, r[&quot;Both&quot;], color=pb.NAVY, lw=2.8)
-    for x, lab in [(97.6, &quot;Men&quot;), (97.6, &quot;Women&quot;)]:
-        ax.text(x, np.interp(x, PS, r[lab]) * (1.12 if lab == &quot;Men&quot; else .87), lab, color=pb.INK2, fontsize=10,
-                ha=&quot;center&quot;, va=&quot;center&quot;)
-    ax.text(60, np.interp(60, PS, r[&quot;Both&quot;]) * 1.16, &quot;Men and women together&quot;, color=pb.INK, fontsize=10.5,
-            fontweight=&quot;bold&quot;, ha=&quot;right&quot;)
+    for lab, txt, bold in [(&quot;Men&quot;, &quot;Men&quot;, False), (&quot;Both&quot;, &quot;Men + women&quot;, True), (&quot;Women&quot;, &quot;Women&quot;, False)]:
+        ax.text(PS[-1] + .05, r[lab][-1], &quot;  &quot; + txt, color=pb.INK if bold else pb.INK2, fontsize=10,
+                fontweight=&quot;bold&quot; if bold else &quot;normal&quot;, va=&quot;center&quot;, ha=&quot;left&quot;, clip_on=False)
 
     for k in (1, 2):
         ax.axhline(k, color=pb.INK if k == 1 else pb.MUTED, lw=.9 if k == 1 else .8, zorder=1)
-    ax.text(3, 1.04, &quot;Break-even: pays in what they cost&quot;, fontsize=9.5, color=pb.INK2, va=&quot;bottom&quot;)
-    ax.text(3, 2.08, &quot;Pays in twice what they cost&quot;, fontsize=9.5, color=pb.INK2, va=&quot;bottom&quot;)
+    ax.text(5.5, 1.04, &quot;Break-even: pays in what they cost&quot;, fontsize=9.5, color=pb.INK2, va=&quot;bottom&quot;)
+    ax.text(5.5, 2.08, &quot;Pays in twice what they cost&quot;, fontsize=9.5, color=pb.INK2, va=&quot;bottom&quot;)
 
-    for x, k, txt in [(be, 1, &quot;Break-even at the {p}th percentile\nmen earning ~${m}k, women ~${w}k a year&quot;),
-                      (two, 2, &quot;2x at the {p}th percentile\nmen earning ~${m}k, women ~${w}k a year&quot;)]:
+    top = 9.5
+    for x, k, head, side in [(be, 1, &quot;Break-even&quot;, &quot;right&quot;), (two, 2, &quot;Pays in 2x&quot;, &quot;left&quot;)]:
         ax.plot([x], [k], &quot;o&quot;, color=pb.RED, ms=8, zorder=6)
-        ax.axvline(x, color=pb.RED, lw=.8, ls=(0, (2, 2)), ymax=.93, zorder=1)
-        label = txt.format(p=round(x), m=round(earnings(x, False) / 1e3, -1).__int__(),
-                           w=round(earnings(x, True) / 1e3, -1).__int__())
-        ax.annotate(label, xy=(x, k), xytext=(-10, -14 if k == 1 else 18), textcoords=&quot;offset points&quot;, fontsize=9.5,
-                    color=pb.INK, ha=&quot;right&quot;, va=&quot;top&quot; if k == 1 else &quot;bottom&quot;, fontweight=&quot;bold&quot;)
+        ax.plot([x, x], [.08, top * 1.35], color=pb.RED, lw=.8, ls=(0, (2, 2)), zorder=1)
+        m, w = (int(round(earnings(x, f) / 1e3, -1)) for f in (False, True))
+        ax.text(x + (-.6 if side == &quot;right&quot; else .4), top, f&quot;{head}: {round(x)}th percentile\n&quot;
+                f&quot;men earning ~\\${m}k, women ~\\${w}k a year&quot;, fontsize=9.5, color=pb.INK, ha=side, va=&quot;center&quot;,
+                fontweight=&quot;bold&quot;)
 
     ax.set_yscale(&quot;log&quot;)
     ax.set_yticks([.1, .25, .5, 1, 2, 4], [&quot;0.1x&quot;, &quot;0.25x&quot;, &quot;0.5x&quot;, &quot;1x&quot;, &quot;2x&quot;, &quot;4x&quot;])
     ax.minorticks_off()
-    ax.set_ylim(.08, 7)
+    ax.set_ylim(.08, 14)
     ax.set_xscale(&quot;function&quot;, functions=(lambda x: -np.log(100.5 - x), lambda u: 100.5 - np.exp(-u)))
     ax.set_xticks([10, 25, 50, 75, 90, 95, 99], [&quot;p10&quot;, &quot;p25&quot;, &quot;p50&quot;, &quot;p75&quot;, &quot;p90&quot;, &quot;p95&quot;, &quot;p99&quot;])
     ax.set_xlim(5, 99.6)
@@ -578,7 +576,7 @@ def main():
     fig.text(.085, .935, f&quot;Only the top {100 - round(be)}% pay in more than they cost; the top {100 - round(two)}% pay in twice as much&quot;,
              fontsize=15.5, fontweight=&quot;bold&quot;, color=pb.INK)
     fig.text(.085, .865, &quot;Lifetime taxes paid divided by lifetime public spending on a person, including their own schooling,\n&quot;
-             &quot;both valued at age 22. Men and women at the same within-sex percentile, averaged.&quot;,
+             &quot;both valued at age 22. Men and women at the same within-sex percentile, combined.&quot;,
              fontsize=10.5, color=pb.INK2, va=&quot;center&quot;)
     fig.text(.085, .03, &quot;Federal income, payroll (both halves) and state/local tax, 2024 law. Spending: Social Security, Medicare, &quot;
              &quot;means-tested programs, own K-12 and child health (~$389k at 22),\nand $11.5k per adult-year of other &quot;

@@ -533,34 +533,32 @@ def main():
     be, two = cross(r["Both"], 1), cross(r["Both"], 2)
 
     fig, ax = plt.subplots(figsize=(10, 6.6))
-    fig.subplots_adjust(left=.085, right=.97, top=.80, bottom=.15)
+    fig.subplots_adjust(left=.085, right=.87, top=.80, bottom=.15)
     ax.plot(PS, r["Men"], color=pb.GRAYS[0], lw=1.6, ls="--")
     ax.plot(PS, r["Women"], color=pb.GRAYS[0], lw=1.6, ls=":")
     ax.plot(PS, r["Both"], color=pb.NAVY, lw=2.8)
-    for x, lab in [(97.6, "Men"), (97.6, "Women")]:
-        ax.text(x, np.interp(x, PS, r[lab]) * (1.12 if lab == "Men" else .87), lab, color=pb.INK2, fontsize=10,
-                ha="center", va="center")
-    ax.text(60, np.interp(60, PS, r["Both"]) * 1.16, "Men and women together", color=pb.INK, fontsize=10.5,
-            fontweight="bold", ha="right")
+    for lab, txt, bold in [("Men", "Men", False), ("Both", "Men + women", True), ("Women", "Women", False)]:
+        ax.text(PS[-1] + .05, r[lab][-1], "  " + txt, color=pb.INK if bold else pb.INK2, fontsize=10,
+                fontweight="bold" if bold else "normal", va="center", ha="left", clip_on=False)
 
     for k in (1, 2):
         ax.axhline(k, color=pb.INK if k == 1 else pb.MUTED, lw=.9 if k == 1 else .8, zorder=1)
-    ax.text(3, 1.04, "Break-even: pays in what they cost", fontsize=9.5, color=pb.INK2, va="bottom")
-    ax.text(3, 2.08, "Pays in twice what they cost", fontsize=9.5, color=pb.INK2, va="bottom")
+    ax.text(5.5, 1.04, "Break-even: pays in what they cost", fontsize=9.5, color=pb.INK2, va="bottom")
+    ax.text(5.5, 2.08, "Pays in twice what they cost", fontsize=9.5, color=pb.INK2, va="bottom")
 
-    for x, k, txt in [(be, 1, "Break-even at the {p}th percentile\nmen earning ~${m}k, women ~${w}k a year"),
-                      (two, 2, "2x at the {p}th percentile\nmen earning ~${m}k, women ~${w}k a year")]:
+    top = 9.5
+    for x, k, head, side in [(be, 1, "Break-even", "right"), (two, 2, "Pays in 2x", "left")]:
         ax.plot([x], [k], "o", color=pb.RED, ms=8, zorder=6)
-        ax.axvline(x, color=pb.RED, lw=.8, ls=(0, (2, 2)), ymax=.93, zorder=1)
-        label = txt.format(p=round(x), m=round(earnings(x, False) / 1e3, -1).__int__(),
-                           w=round(earnings(x, True) / 1e3, -1).__int__())
-        ax.annotate(label, xy=(x, k), xytext=(-10, -14 if k == 1 else 18), textcoords="offset points", fontsize=9.5,
-                    color=pb.INK, ha="right", va="top" if k == 1 else "bottom", fontweight="bold")
+        ax.plot([x, x], [.08, top * 1.35], color=pb.RED, lw=.8, ls=(0, (2, 2)), zorder=1)
+        m, w = (int(round(earnings(x, f) / 1e3, -1)) for f in (False, True))
+        ax.text(x + (-.6 if side == "right" else .4), top, f"{head}: {round(x)}th percentile\n"
+                f"men earning ~\\${m}k, women ~\\${w}k a year", fontsize=9.5, color=pb.INK, ha=side, va="center",
+                fontweight="bold")
 
     ax.set_yscale("log")
     ax.set_yticks([.1, .25, .5, 1, 2, 4], ["0.1x", "0.25x", "0.5x", "1x", "2x", "4x"])
     ax.minorticks_off()
-    ax.set_ylim(.08, 7)
+    ax.set_ylim(.08, 14)
     ax.set_xscale("function", functions=(lambda x: -np.log(100.5 - x), lambda u: 100.5 - np.exp(-u)))
     ax.set_xticks([10, 25, 50, 75, 90, 95, 99], ["p10", "p25", "p50", "p75", "p90", "p95", "p99"])
     ax.set_xlim(5, 99.6)
@@ -572,7 +570,7 @@ def main():
     fig.text(.085, .935, f"Only the top {100 - round(be)}% pay in more than they cost; the top {100 - round(two)}% pay in twice as much",
              fontsize=15.5, fontweight="bold", color=pb.INK)
     fig.text(.085, .865, "Lifetime taxes paid divided by lifetime public spending on a person, including their own schooling,\n"
-             "both valued at age 22. Men and women at the same within-sex percentile, averaged.",
+             "both valued at age 22. Men and women at the same within-sex percentile, combined.",
              fontsize=10.5, color=pb.INK2, va="center")
     fig.text(.085, .03, "Federal income, payroll (both halves) and state/local tax, 2024 law. Spending: Social Security, Medicare, "
              "means-tested programs, own K-12 and child health (~$389k at 22),\nand $11.5k per adult-year of other "
