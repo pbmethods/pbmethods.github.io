@@ -1,0 +1,26 @@
+cut,group,n,unintended,lo,hi,unwanted
+All,All births,2259,28.3,25.3,31.2,12.4
+Education (mothers 25+),No HS diploma,208,34.1,25.6,42.5,19.7
+Education (mothers 25+),HS diploma,421,32.3,27.1,37.5,16.8
+Education (mothers 25+),Some college / AA,524,28.9,23.5,34.4,15.2
+Education (mothers 25+),Bachelor's,411,15.7,10.5,21.0,5.2
+Education (mothers 25+),Graduate degree,309,6.0,3.5,8.5,1.4
+Family income (% of poverty line),Under 100%,720,44.9,39.6,50.2,24.3
+Family income (% of poverty line),100-199%,564,33.4,27.8,39.0,13.1
+Family income (% of poverty line),200-399%,531,20.8,16.6,25.0,8.2
+Family income (% of poverty line),400%+,444,11.3,7.5,15.2,2.5
+Age at birth,Under 20,119,66.7,52.2,81.2,18.5
+Age at birth,20-24,457,45.8,39.2,52.5,17.9
+Age at birth,25-29,640,27.8,22.6,33.0,11.2
+Age at birth,30-34,621,17.2,13.3,21.1,8.7
+Age at birth,35+,422,18.7,13.8,23.7,12.7
+Relationship at birth,Married,1207,16.1,13.3,18.8,5.4
+Relationship at birth,Cohabiting,573,38.3,32.2,44.4,19.0
+Relationship at birth,Single,479,63.2,57.4,69.0,31.2
+Race / ethnicity,Black,437,46.8,40.7,52.8,22.0
+Race / ethnicity,Hispanic,625,31.5,26.1,36.9,14.5
+Race / ethnicity,Other,220,24.8,17.5,32.2,8.1
+Race / ethnicity,White,977,22.6,18.9,26.4,9.8
+Residence,Big-city core,829,32.3,27.8,36.8,16.8
+Residence,Non-metro,397,27.6,20.5,34.8,10.0
+Residence,Suburb / other metro,1033,26.0,22.0,29.9,10.5

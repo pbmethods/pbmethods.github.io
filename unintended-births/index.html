@@ -25,6 +25,7 @@ li{margin:.2rem 0}
 <p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-10.</p>
 
 <p><img alt="chart 1" src="chart.png" /></p>
+<p><img alt="chart 2" src="chart2.png" /></p>
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/unintended-births/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
 <h2>Method</h2>
@@ -53,6 +54,35 @@ representative, ~31-43 jurisdictions weighted by births). Phase 8 question: feel
 wanted later (mistimed), wanted then/sooner (intended), didn't want then or ever (unwanted), unsure.
 Unintended = mistimed + unwanted; 'unsure' is a separate category in the denominator.
 </code></pre>
+<h3><code>nsfg_cuts.py</code></h3>
+<pre><code class="language-text">Unintended births by mother's characteristics, NSFG 2017-19 + 2022-23 pooled (births ~2014-2023).
+
+Sample: live births in calendar years [interview year - 3, interview year], as in nsfg_series.py.
+Weights: each cycle's final weight divided by the number of cycles pooled (2), the NSFG-recommended
+way to pool cycles. CIs: Taylor linearization with strata/PSU (cycle-specific strata).
+Cuts:
+- education: highest degree AT INTERVIEW, mothers 25+ at interview only (younger mothers may still be
+  in school). The 2022-23 HIEDUC codebook was not reachable, and its 1-11 codes are NOT the 2017-19
+  codes shifted (a straight shift put 19% of mothers in '12th grade, no diploma', which is 0% in 2017-19).
+  Mapping inferred from each code's age and income profile (respondent file): 1-3 less than high school
+  (code 1 is 62% under 20), 4 high school, 5 some college, 6-7 associate, 8 bachelor's (no one under 20,
+  median income 390% of poverty), 9-11 graduate/professional. Weighted shares for women 30+ then match
+  ACS (about 48% BA+). RMAROUT3 2 = cohabiting confirmed by cross-tab with RMARITAL at interview.
+- poverty: family income as % of the federal poverty line AT INTERVIEW (after the birth, so partly
+  a consequence of it).
+- age at birth (AGEPREG), marital/cohabiting status at birth (RMAROUT6 / RMAROUT3),
+  race/Hispanic origin (HISPRACE2), metro residence at interview (METRO).
+Unintended = mistimed + unwanted (WANTRESP 3 or 5) over all births.
+</code></pre>
+<h3><code>prams_states.py</code></h3>
+<pre><code class="language-text">PRAMS unintended births by state (and New York City), 2020-2022.
+
+Source: CDC PRAMS Selected MCH Indicators 2016-2022 workbook, per-site columns. Unintended =
+mistimed + unwanted (% of recent live births; 'unsure' stays in the denominator). For each site the
+value is the mean of whichever of 2020, 2021 and 2022 it reported (sites drop out in years their
+response rate fell below 50%); n_years says how many. CIs are not combined: per-year state CIs run
+about +/-2-4 points. PRAMS covers only participating states; New York City is the only city-level site.
+</code></pre>
 <h3><code>unintended_births_chart.py</code></h3>
 <pre><code class="language-text">Chart: share of US births that were unintended, 2000-2023, from two independent surveys.
 
@@ -73,6 +103,21 @@ the &quot;not clearly planned&quot; upper bound.
 Checks: NSFG 2002 (35%) and 2006-10 (37%) reproduce NCHS published figures (Mosher, Jones &amp; Abma
 2012, NHSR 55). PRAMS 2019-&gt;2022 decline holds in a fixed 17-state panel (22.6% -&gt; 19.7%) and 25 of
 29 states with both years fell.
+</code></pre>
+<h3><code>unintended_cuts_chart.py</code></h3>
+<pre><code class="language-text">Chart: who has unintended births, and where. Two panels.
+
+A: NSFG 2017-19 + 2022-23 pooled (births ~2014-2023): share of births unintended (mistimed +
+   unwanted) by mother's education (mothers 25+, measured at interview), family income as % of the
+   poverty line (at interview), relationship status at birth, and age at birth. Bars with 95% design-
+   based CIs; built by nsfg_cuts.py (nsfg_cuts.csv). See that script for the inferred 2022-23
+   education codes.
+B: PRAMS 2020-2022, mean of available years per state; New York City is a separate PRAMS site (the
+   only city), and &quot;New York State&quot; there excludes NYC. Territories (Puerto Rico 40%, N. Mariana Is.)
+   omitted. Built by prams_states.py (prams_states.csv). Sites with only 1 of the 3 years are marked
+   with an open circle.
+Levels differ a little between surveys (NSFG pooled 28%, PRAMS 2020-22 22%): PRAMS keeps 'unsure'
+births (~15%) in the denominator, NSFG asks later and covers older births in the pool.
 </code></pre>
 <h2>Results</h2>
 <h3><code>nsfg_unintended_by_cycle.csv</code></h3>
@@ -345,6 +390,543 @@ Checks: NSFG 2002 (35%) and 2006-10 (37%) reproduce NCHS published figures (Mosh
 </tr>
 </tbody>
 </table>
+<h3><code>nsfg_cuts.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>cut</th>
+<th>group</th>
+<th>n</th>
+<th>unintended</th>
+<th>lo</th>
+<th>hi</th>
+<th>unwanted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All</td>
+<td>All births</td>
+<td>2259</td>
+<td>28.300</td>
+<td>25.300</td>
+<td>31.200</td>
+<td>12.400</td>
+</tr>
+<tr>
+<td>Education (mothers 25+)</td>
+<td>No HS diploma</td>
+<td>208</td>
+<td>34.100</td>
+<td>25.600</td>
+<td>42.500</td>
+<td>19.700</td>
+</tr>
+<tr>
+<td>Education (mothers 25+)</td>
+<td>HS diploma</td>
+<td>421</td>
+<td>32.300</td>
+<td>27.100</td>
+<td>37.500</td>
+<td>16.800</td>
+</tr>
+<tr>
+<td>Education (mothers 25+)</td>
+<td>Some college / AA</td>
+<td>524</td>
+<td>28.900</td>
+<td>23.500</td>
+<td>34.400</td>
+<td>15.200</td>
+</tr>
+<tr>
+<td>Education (mothers 25+)</td>
+<td>Bachelor's</td>
+<td>411</td>
+<td>15.700</td>
+<td>10.500</td>
+<td>21.000</td>
+<td>5.200</td>
+</tr>
+<tr>
+<td>Education (mothers 25+)</td>
+<td>Graduate degree</td>
+<td>309</td>
+<td>6.000</td>
+<td>3.500</td>
+<td>8.500</td>
+<td>1.400</td>
+</tr>
+<tr>
+<td>Family income (% of poverty line)</td>
+<td>Under 100%</td>
+<td>720</td>
+<td>44.900</td>
+<td>39.600</td>
+<td>50.200</td>
+<td>24.300</td>
+</tr>
+<tr>
+<td>Family income (% of poverty line)</td>
+<td>100-199%</td>
+<td>564</td>
+<td>33.400</td>
+<td>27.800</td>
+<td>39.000</td>
+<td>13.100</td>
+</tr>
+<tr>
+<td>Family income (% of poverty line)</td>
+<td>200-399%</td>
+<td>531</td>
+<td>20.800</td>
+<td>16.600</td>
+<td>25.000</td>
+<td>8.200</td>
+</tr>
+<tr>
+<td>Family income (% of poverty line)</td>
+<td>400%+</td>
+<td>444</td>
+<td>11.300</td>
+<td>7.500</td>
+<td>15.200</td>
+<td>2.500</td>
+</tr>
+<tr>
+<td>Age at birth</td>
+<td>Under 20</td>
+<td>119</td>
+<td>66.700</td>
+<td>52.200</td>
+<td>81.200</td>
+<td>18.500</td>
+</tr>
+<tr>
+<td>Age at birth</td>
+<td>20-24</td>
+<td>457</td>
+<td>45.800</td>
+<td>39.200</td>
+<td>52.500</td>
+<td>17.900</td>
+</tr>
+<tr>
+<td>Age at birth</td>
+<td>25-29</td>
+<td>640</td>
+<td>27.800</td>
+<td>22.600</td>
+<td>33.000</td>
+<td>11.200</td>
+</tr>
+<tr>
+<td>Age at birth</td>
+<td>30-34</td>
+<td>621</td>
+<td>17.200</td>
+<td>13.300</td>
+<td>21.100</td>
+<td>8.700</td>
+</tr>
+<tr>
+<td>Age at birth</td>
+<td>35+</td>
+<td>422</td>
+<td>18.700</td>
+<td>13.800</td>
+<td>23.700</td>
+<td>12.700</td>
+</tr>
+<tr>
+<td>Relationship at birth</td>
+<td>Married</td>
+<td>1207</td>
+<td>16.100</td>
+<td>13.300</td>
+<td>18.800</td>
+<td>5.400</td>
+</tr>
+<tr>
+<td>Relationship at birth</td>
+<td>Cohabiting</td>
+<td>573</td>
+<td>38.300</td>
+<td>32.200</td>
+<td>44.400</td>
+<td>19.000</td>
+</tr>
+<tr>
+<td>Relationship at birth</td>
+<td>Single</td>
+<td>479</td>
+<td>63.200</td>
+<td>57.400</td>
+<td>69.000</td>
+<td>31.200</td>
+</tr>
+<tr>
+<td>Race / ethnicity</td>
+<td>Black</td>
+<td>437</td>
+<td>46.800</td>
+<td>40.700</td>
+<td>52.800</td>
+<td>22.000</td>
+</tr>
+<tr>
+<td>Race / ethnicity</td>
+<td>Hispanic</td>
+<td>625</td>
+<td>31.500</td>
+<td>26.100</td>
+<td>36.900</td>
+<td>14.500</td>
+</tr>
+<tr>
+<td>Race / ethnicity</td>
+<td>Other</td>
+<td>220</td>
+<td>24.800</td>
+<td>17.500</td>
+<td>32.200</td>
+<td>8.100</td>
+</tr>
+<tr>
+<td>Race / ethnicity</td>
+<td>White</td>
+<td>977</td>
+<td>22.600</td>
+<td>18.900</td>
+<td>26.400</td>
+<td>9.800</td>
+</tr>
+<tr>
+<td>Residence</td>
+<td>Big-city core</td>
+<td>829</td>
+<td>32.300</td>
+<td>27.800</td>
+<td>36.800</td>
+<td>16.800</td>
+</tr>
+<tr>
+<td>Residence</td>
+<td>Non-metro</td>
+<td>397</td>
+<td>27.600</td>
+<td>20.500</td>
+<td>34.800</td>
+<td>10.000</td>
+</tr>
+<tr>
+<td>Residence</td>
+<td>Suburb / other metro</td>
+<td>1033</td>
+<td>26.000</td>
+<td>22.000</td>
+<td>29.900</td>
+<td>10.500</td>
+</tr>
+</tbody>
+</table>
+<h3><code>prams_states.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>unintended_2020_22</th>
+<th>n_years</th>
+<th>unintended_2016_19</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Vermont</td>
+<td>16.200</td>
+<td>3</td>
+<td>19.900</td>
+</tr>
+<tr>
+<td>West Virginia</td>
+<td>16.400</td>
+<td>2</td>
+<td>22.600</td>
+</tr>
+<tr>
+<td>Minnesota</td>
+<td>16.400</td>
+<td>2</td>
+<td>20.900</td>
+</tr>
+<tr>
+<td>Massachusetts</td>
+<td>16.600</td>
+<td>3</td>
+<td>19.600</td>
+</tr>
+<tr>
+<td>Iowa</td>
+<td>17.600</td>
+<td>1</td>
+<td>21.100</td>
+</tr>
+<tr>
+<td>North Dakota</td>
+<td>17.800</td>
+<td>3</td>
+<td>23.900</td>
+</tr>
+<tr>
+<td>Connecticut</td>
+<td>17.800</td>
+<td>3</td>
+<td>20.800</td>
+</tr>
+<tr>
+<td>Oregon</td>
+<td>18.200</td>
+<td>2</td>
+<td>19.400</td>
+</tr>
+<tr>
+<td>New Jersey</td>
+<td>18.400</td>
+<td>3</td>
+<td>21.800</td>
+</tr>
+<tr>
+<td>Hawaii</td>
+<td>18.800</td>
+<td>3</td>
+<td>21.100</td>
+</tr>
+<tr>
+<td>Utah</td>
+<td>18.900</td>
+<td>3</td>
+<td>20.800</td>
+</tr>
+<tr>
+<td>Wisconsin</td>
+<td>19.200</td>
+<td>3</td>
+<td>23.300</td>
+</tr>
+<tr>
+<td>Maine</td>
+<td>19.300</td>
+<td>3</td>
+<td>20.600</td>
+</tr>
+<tr>
+<td>Washington</td>
+<td>19.400</td>
+<td>3</td>
+<td>21.400</td>
+</tr>
+<tr>
+<td>New Hampshire</td>
+<td>19.400</td>
+<td>1</td>
+<td>17.800</td>
+</tr>
+<tr>
+<td>District of Columbia</td>
+<td>19.400</td>
+<td>3</td>
+<td>21.800</td>
+</tr>
+<tr>
+<td>New York City</td>
+<td>19.900</td>
+<td>3</td>
+<td>22.800</td>
+</tr>
+<tr>
+<td>Montana</td>
+<td>20.200</td>
+<td>3</td>
+<td>23.400</td>
+</tr>
+<tr>
+<td>Pennsylvania</td>
+<td>20.200</td>
+<td>3</td>
+<td>26.000</td>
+</tr>
+<tr>
+<td>Alaska</td>
+<td>20.500</td>
+<td>1</td>
+<td>21.700</td>
+</tr>
+<tr>
+<td>Colorado</td>
+<td>20.700</td>
+<td>3</td>
+<td>23.300</td>
+</tr>
+<tr>
+<td>Michigan</td>
+<td>21.500</td>
+<td>3</td>
+<td>25.000</td>
+</tr>
+<tr>
+<td>South Dakota</td>
+<td>21.800</td>
+<td>3</td>
+<td>24.000</td>
+</tr>
+<tr>
+<td>Virginia</td>
+<td>21.800</td>
+<td>3</td>
+<td>24.300</td>
+</tr>
+<tr>
+<td>Nebraska</td>
+<td>22.100</td>
+<td>3</td>
+<td>23.500</td>
+</tr>
+<tr>
+<td>New York State</td>
+<td>22.200</td>
+<td>2</td>
+<td>21.600</td>
+</tr>
+<tr>
+<td>Sites aggregated</td>
+<td>22.300</td>
+<td>3</td>
+<td>25.800</td>
+</tr>
+<tr>
+<td>Wyoming</td>
+<td>22.300</td>
+<td>3</td>
+<td>24.800</td>
+</tr>
+<tr>
+<td>Rhode Island</td>
+<td>22.500</td>
+<td>1</td>
+<td>22.600</td>
+</tr>
+<tr>
+<td>New Mexico</td>
+<td>22.600</td>
+<td>3</td>
+<td>23.600</td>
+</tr>
+<tr>
+<td>Georgia</td>
+<td>23.200</td>
+<td>2</td>
+<td>29.400</td>
+</tr>
+<tr>
+<td>Illinois</td>
+<td>23.600</td>
+<td>2</td>
+<td>26.800</td>
+</tr>
+<tr>
+<td>Arizona</td>
+<td>24.000</td>
+<td>2</td>
+<td></td>
+</tr>
+<tr>
+<td>Maryland</td>
+<td>24.300</td>
+<td>1</td>
+<td>26.600</td>
+</tr>
+<tr>
+<td>Kansas</td>
+<td>24.600</td>
+<td>3</td>
+<td>25.500</td>
+</tr>
+<tr>
+<td>Missouri</td>
+<td>24.700</td>
+<td>3</td>
+<td>29.300</td>
+</tr>
+<tr>
+<td>Delaware</td>
+<td>25.600</td>
+<td>3</td>
+<td>27.800</td>
+</tr>
+<tr>
+<td>Arkansas</td>
+<td>26.300</td>
+<td>2</td>
+<td>29.400</td>
+</tr>
+<tr>
+<td>Kentucky</td>
+<td>26.400</td>
+<td>2</td>
+<td>26.300</td>
+</tr>
+<tr>
+<td>Oklahoma</td>
+<td>26.600</td>
+<td>2</td>
+<td>29.300</td>
+</tr>
+<tr>
+<td>Alabama</td>
+<td>29.200</td>
+<td>3</td>
+<td>30.800</td>
+</tr>
+<tr>
+<td>Louisiana</td>
+<td>29.600</td>
+<td>2</td>
+<td>35.000</td>
+</tr>
+<tr>
+<td>Tennessee</td>
+<td>31.200</td>
+<td>2</td>
+<td>31.100</td>
+</tr>
+<tr>
+<td>Florida</td>
+<td>31.500</td>
+<td>1</td>
+<td>35.300</td>
+</tr>
+<tr>
+<td>Mississippi</td>
+<td>31.500</td>
+<td>2</td>
+<td>37.000</td>
+</tr>
+<tr>
+<td>Northern Mariana Islands</td>
+<td>36.700</td>
+<td>1</td>
+<td></td>
+</tr>
+<tr>
+<td>Puerto Rico</td>
+<td>40.300</td>
+<td>3</td>
+<td>44.100</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 1th row of 47 shown; full file: <a href="prams_states.csv">prams_states.csv</a>.</em></p>
 <h2>Notes and caveats</h2>
 <h1>Caveats: unintended births, 2000-2023</h1>
 <ul>
@@ -372,6 +954,7 @@ Checks: NSFG 2002 (35%) and 2006-10 (37%) reproduce NCHS published figures (Mosh
 <h3><code>nsfg_io.py</code></h3>
 <pre><code class="language-python">&quot;&quot;&quot;Readers for NSFG female pregnancy files (fixed-width .dat + Stata .dct).&quot;&quot;&quot;
 import re
+import numpy as np
 import pandas as pd
 
 D = &quot;~/src/revimg/notebooks/us_public_data&quot;
@@ -397,6 +980,21 @@ CYCLES = {
     &quot;2015-17&quot;: (&quot;nsfg_fempreg/2015_2017_FemPregSetup.dct&quot;, &quot;nsfg_fempreg/2015_2017_FemPregData.dat&quot;, &quot;WGT2015_2017&quot;),
     &quot;2017-19&quot;: (&quot;2017_2019_FemPregSetup.dct&quot;, &quot;2017_2019_FemPregData.dat&quot;, &quot;WGT2017_2019&quot;),
 }
+
+
+def cm_year(cm): return 1900 + (cm - 1) // 12
+
+def ratio_ci(y, w, st, psu):
+    &quot;&quot;&quot;Weighted mean of y with linearized SE (strata, PSU).&quot;&quot;&quot;
+    r = np.sum(w * y) / np.sum(w)
+    z = w * (y - r) / np.sum(w)
+    d = pd.DataFrame({&quot;st&quot;: st, &quot;psu&quot;: psu, &quot;z&quot;: z}).groupby([&quot;st&quot;, &quot;psu&quot;]).z.sum().reset_index()
+    var = 0
+    for _, g in d.groupby(&quot;st&quot;):
+        n = len(g)
+        if n &gt; 1: var += n / (n - 1) * np.sum((g.z - g.z.mean()) ** 2)
+    se = np.sqrt(var)
+    return 100 * r, 100 * (r - 1.96 * se), 100 * (r + 1.96 * se)
 </code></pre>
 <h3><code>nsfg_series.py</code></h3>
 <pre><code class="language-python">&quot;&quot;&quot;Share of recent US births that were unintended, NSFG female pregnancy files 2002-2023.
@@ -414,21 +1012,7 @@ NHSR 55: 35% and 37% unintended).
 &quot;&quot;&quot;
 import sys, pandas as pd, numpy as np
 sys.path.insert(0, &quot;~/src/revimg/notebooks/unintended_births&quot;)
-from nsfg_io import read_dct, CYCLES, D
-
-def cm_year(cm): return 1900 + (cm - 1) // 12
-
-def ratio_ci(y, w, st, psu):
-    &quot;&quot;&quot;Weighted mean of y with linearized SE (strata, PSU).&quot;&quot;&quot;
-    r = np.sum(w * y) / np.sum(w)
-    z = w * (y - r) / np.sum(w)
-    d = pd.DataFrame({&quot;st&quot;: st, &quot;psu&quot;: psu, &quot;z&quot;: z}).groupby([&quot;st&quot;, &quot;psu&quot;]).z.sum().reset_index()
-    var = 0
-    for _, g in d.groupby(&quot;st&quot;):
-        n = len(g)
-        if n &gt; 1: var += n / (n - 1) * np.sum((g.z - g.z.mean()) ** 2)
-    se = np.sqrt(var)
-    return 100 * r, 100 * (r - 1.96 * se), 100 * (r + 1.96 * se)
+from nsfg_io import read_dct, CYCLES, D, cm_year, ratio_ci
 
 pooled = []
 for cyc, (dct, dat, w) in CYCLES.items():
@@ -485,6 +1069,102 @@ out[&quot;unintended&quot;] = out.mistimed + out.unwanted
 out[&quot;unintended_excl_unsure&quot;] = (out.unintended / (100 - out.unsure) * 100).round(1)
 out.to_csv(&quot;prams_intention_by_year.csv&quot;, index=False)
 print(out.to_string(index=False))
+</code></pre>
+<h3><code>nsfg_cuts.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Unintended births by mother's characteristics, NSFG 2017-19 + 2022-23 pooled (births ~2014-2023).
+
+Sample: live births in calendar years [interview year - 3, interview year], as in nsfg_series.py.
+Weights: each cycle's final weight divided by the number of cycles pooled (2), the NSFG-recommended
+way to pool cycles. CIs: Taylor linearization with strata/PSU (cycle-specific strata).
+Cuts:
+- education: highest degree AT INTERVIEW, mothers 25+ at interview only (younger mothers may still be
+  in school). The 2022-23 HIEDUC codebook was not reachable, and its 1-11 codes are NOT the 2017-19
+  codes shifted (a straight shift put 19% of mothers in '12th grade, no diploma', which is 0% in 2017-19).
+  Mapping inferred from each code's age and income profile (respondent file): 1-3 less than high school
+  (code 1 is 62% under 20), 4 high school, 5 some college, 6-7 associate, 8 bachelor's (no one under 20,
+  median income 390% of poverty), 9-11 graduate/professional. Weighted shares for women 30+ then match
+  ACS (about 48% BA+). RMAROUT3 2 = cohabiting confirmed by cross-tab with RMARITAL at interview.
+- poverty: family income as % of the federal poverty line AT INTERVIEW (after the birth, so partly
+  a consequence of it).
+- age at birth (AGEPREG), marital/cohabiting status at birth (RMAROUT6 / RMAROUT3),
+  race/Hispanic origin (HISPRACE2), metro residence at interview (METRO).
+Unintended = mistimed + unwanted (WANTRESP 3 or 5) over all births.
+&quot;&quot;&quot;
+import sys, numpy as np, pandas as pd
+sys.path.insert(0, &quot;~/src/revimg/notebooks/unintended_births&quot;)
+from nsfg_io import read_dct, D, cm_year, ratio_ci
+
+V = {&quot;OUTCOME&quot;,&quot;DATEND&quot;,&quot;CMINTVW&quot;,&quot;WANTRESP&quot;,&quot;WGT2017_2019&quot;,&quot;SEST&quot;,&quot;SECU&quot;,&quot;AGEPREG&quot;,&quot;RMAROUT6&quot;,
+     &quot;HIEDUC&quot;,&quot;POVERTY&quot;,&quot;HISPRACE2&quot;,&quot;METRO&quot;,&quot;AGER&quot;}
+a = read_dct(f&quot;{D}/2017_2019_FemPregSetup.dct&quot;, f&quot;{D}/2017_2019_FemPregData.dat&quot;, V)
+a = a.rename(columns={&quot;WGT2017_2019&quot;: &quot;W&quot;}); a[&quot;cyc&quot;] = &quot;2017-19&quot;
+a[&quot;mar&quot;] = a.RMAROUT6.map({1: &quot;Married&quot;, 5: &quot;Cohabiting&quot;, 2: &quot;Single&quot;, 3: &quot;Single&quot;, 4: &quot;Single&quot;, 6: &quot;Single&quot;})
+b = pd.read_sas(f&quot;{D}/nsfg/NSFG-2022-2023-FemPregPUFData.sas7bdat&quot;, format=&quot;sas7bdat&quot;, encoding=&quot;latin1&quot;)
+b = b.rename(columns={&quot;wantresp&quot;: &quot;WANTRESP&quot;, &quot;WGT2022_2023&quot;: &quot;W&quot;, &quot;VEST&quot;: &quot;SEST&quot;, &quot;VECL&quot;: &quot;SECU&quot;, &quot;agepreg&quot;: &quot;AGEPREG&quot;})
+b[&quot;HIEDUC&quot;] = b.HIEDUC.map({1: 5, 2: 6, 3: 7, 4: 9, 5: 10, 6: 11, 7: 11, 8: 12, 9: 13, 10: 14, 11: 15}); b[&quot;cyc&quot;] = &quot;2022-23&quot;
+b[&quot;mar&quot;] = b.RMAROUT3.map({1: &quot;Married&quot;, 2: &quot;Cohabiting&quot;, 3: &quot;Single&quot;})
+cols = [&quot;cyc&quot;,&quot;OUTCOME&quot;,&quot;DATEND&quot;,&quot;CMINTVW&quot;,&quot;WANTRESP&quot;,&quot;W&quot;,&quot;SEST&quot;,&quot;SECU&quot;,&quot;AGEPREG&quot;,&quot;mar&quot;,&quot;HIEDUC&quot;,&quot;POVERTY&quot;,&quot;HISPRACE2&quot;,&quot;METRO&quot;,&quot;AGER&quot;]
+x = pd.concat([a[cols], b[cols]])
+x[&quot;iyear&quot;] = cm_year(x.CMINTVW)
+x = x[(x.OUTCOME == 1) &amp; (x.DATEND &lt;= x.iyear) &amp; (x.DATEND &gt;= x.iyear - 3)].copy()
+x[&quot;W&quot;] = x.W / 2
+x[&quot;SEST&quot;] = x.cyc + &quot;_&quot; + x.SEST.astype(int).astype(str)
+x[&quot;y&quot;] = x.WANTRESP.isin([3, 5]).astype(float)
+x[&quot;unw&quot;] = (x.WANTRESP == 5).astype(float)
+
+x[&quot;Education (mothers 25+)&quot;] = pd.cut(x.HIEDUC, [0, 8, 9, 11, 12, 99], labels=[&quot;No HS diploma&quot;, &quot;HS diploma&quot;, &quot;Some college / AA&quot;, &quot;Bachelor's&quot;, &quot;Graduate degree&quot;]).where(x.AGER &gt;= 25)
+x[&quot;Family income (% of poverty line)&quot;] = pd.cut(x.POVERTY, [0, 99, 199, 399, 9999], labels=[&quot;Under 100%&quot;, &quot;100-199%&quot;, &quot;200-399%&quot;, &quot;400%+&quot;])
+x[&quot;Age at birth&quot;] = pd.cut(x.AGEPREG, [0, 19, 24, 29, 34, 60], labels=[&quot;Under 20&quot;, &quot;20-24&quot;, &quot;25-29&quot;, &quot;30-34&quot;, &quot;35+&quot;])
+x[&quot;Relationship at birth&quot;] = pd.Categorical(x.mar, [&quot;Married&quot;, &quot;Cohabiting&quot;, &quot;Single&quot;])
+x[&quot;Race / ethnicity&quot;] = x.HISPRACE2.map({1: &quot;Hispanic&quot;, 2: &quot;White&quot;, 3: &quot;Black&quot;, 4: &quot;Other&quot;})
+x[&quot;Residence&quot;] = x.METRO.map({1: &quot;Big-city core&quot;, 2: &quot;Suburb / other metro&quot;, 3: &quot;Non-metro&quot;})
+
+rows = []
+est, lo, hi = ratio_ci(x.y.values, x.W.values, x.SEST.values, x.SECU.values)
+rows.append(dict(cut=&quot;All&quot;, group=&quot;All births&quot;, n=len(x), unintended=est, lo=lo, hi=hi,
+                 unwanted=100 * np.average(x.unw, weights=x.W)))
+for cut in [&quot;Education (mothers 25+)&quot;, &quot;Family income (% of poverty line)&quot;, &quot;Age at birth&quot;,
+            &quot;Relationship at birth&quot;, &quot;Race / ethnicity&quot;, &quot;Residence&quot;]:
+    for g, s in x.groupby(cut, observed=True, sort=True):
+        est, lo, hi = ratio_ci(s.y.values, s.W.values, s.SEST.values, s.SECU.values)
+        rows.append(dict(cut=cut, group=g, n=len(s), unintended=est, lo=lo, hi=hi,
+                         unwanted=100 * np.average(s.unw, weights=s.W)))
+out = pd.DataFrame(rows).round(1)
+print(out.to_string(index=False))
+out.to_csv(&quot;~/src/revimg/notebooks/unintended_births/nsfg_cuts.csv&quot;, index=False)
+# by cycle check for the education gradient
+for c, s in x.groupby(&quot;cyc&quot;):
+    print(c, s.groupby(&quot;Education (mothers 25+)&quot;, observed=True)[[&quot;y&quot;,&quot;W&quot;]].apply(lambda g: round(100*np.average(g.y, weights=g.W), 1)).to_dict())
+</code></pre>
+<h3><code>prams_states.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;PRAMS unintended births by state (and New York City), 2020-2022.
+
+Source: CDC PRAMS Selected MCH Indicators 2016-2022 workbook, per-site columns. Unintended =
+mistimed + unwanted (% of recent live births; 'unsure' stays in the denominator). For each site the
+value is the mean of whichever of 2020, 2021 and 2022 it reported (sites drop out in years their
+response rate fell below 50%); n_years says how many. CIs are not combined: per-year state CIs run
+about +/-2-4 points. PRAMS covers only participating states; New York City is the only city-level site.
+&quot;&quot;&quot;
+import pandas as pd
+F = &quot;~/src/revimg/notebooks/us_public_data/prams/PRAMS-MCH-Indicators-2016-2022-508.xlsx&quot;
+x = pd.read_excel(F, sheet_name=None, header=None)
+res = {}
+for yr in range(2016, 2023):
+    v = x[str(yr)]; hi = v.iloc[3].astype(str).str.strip()
+    jm = [i for i, h in enumerate(hi) if h.startswith(&quot;Mistimed&quot;)][0]
+    ju = [i for i, h in enumerate(hi) if h.startswith(&quot;Unwanted pregnancy&quot;)][0]
+    for _, r in v.iloc[5:].iterrows():
+        s = str(r.iloc[0]).strip()
+        try: res[(s, yr)] = float(r.iloc[jm + 2]) + float(r.iloc[ju + 2])
+        except (ValueError, TypeError): pass
+d = pd.Series(res).unstack()
+d.index = d.index.str.replace(r&quot;\*$&quot;, &quot;&quot;, regex=True)
+recent = d[[2020, 2021, 2022]]
+out = pd.DataFrame({&quot;unintended_2020_22&quot;: recent.mean(axis=1).round(1), &quot;n_years&quot;: recent.notna().sum(axis=1),
+                    &quot;unintended_2016_19&quot;: d[[2016, 2017, 2018, 2019]].mean(axis=1).round(1)})
+out = out[out.n_years &gt; 0].sort_values(&quot;unintended_2020_22&quot;)
+out.to_csv(&quot;~/src/revimg/notebooks/unintended_births/prams_states.csv&quot;)
+print(out.to_string())
 </code></pre>
 <h3><code>unintended_births_chart.py</code></h3>
 <pre><code class="language-python">&quot;&quot;&quot;Chart: share of US births that were unintended, 2000-2023, from two independent surveys.
@@ -563,6 +1243,93 @@ fig.text(0.09, 0.895, &quot;Share of births the mother says came too soon or wer
          fontsize=10, color=pb.INK2, va=&quot;top&quot;)
 fig.text(0.09, 0.02, &quot;NSFG: births in the ~3.5 years before each survey wave (2002 to 2022-23), plotted at the window's mean year; bars are\n&quot;
          &quot;95% CIs. PRAMS: mothers 2-6 months postpartum in 31-43 states (not national), 2016-2022. Sources: NCHS NSFG; CDC PRAMS.&quot;,
+         fontsize=7.5, color=pb.MUTED, va=&quot;bottom&quot;)
+
+RAW.parent.mkdir(parents=True, exist_ok=True)
+fig.savefig(RAW, facecolor=pb.SURFACE)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(RAW), str(WM)], check=True)
+print(WM)
+</code></pre>
+<h3><code>unintended_cuts_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart: who has unintended births, and where. Two panels.
+
+A: NSFG 2017-19 + 2022-23 pooled (births ~2014-2023): share of births unintended (mistimed +
+   unwanted) by mother's education (mothers 25+, measured at interview), family income as % of the
+   poverty line (at interview), relationship status at birth, and age at birth. Bars with 95% design-
+   based CIs; built by nsfg_cuts.py (nsfg_cuts.csv). See that script for the inferred 2022-23
+   education codes.
+B: PRAMS 2020-2022, mean of available years per state; New York City is a separate PRAMS site (the
+   only city), and &quot;New York State&quot; there excludes NYC. Territories (Puerto Rico 40%, N. Mariana Is.)
+   omitted. Built by prams_states.py (prams_states.csv). Sites with only 1 of the 3 years are marked
+   with an open circle.
+Levels differ a little between surveys (NSFG pooled 28%, PRAMS 2020-22 22%): PRAMS keeps 'unsure'
+births (~15%) in the denominator, NSFG asks later and covers older births in the pool.
+&quot;&quot;&quot;
+import sys, subprocess
+from pathlib import Path
+import pandas as pd
+import matplotlib.pyplot as plt
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+HERE = Path(__file__).resolve().parent
+OUT = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+RAW = OUT / &quot;Unwatermarked graphs&quot; / &quot;unintended_births_cuts.png&quot;
+WM = OUT / &quot;unintended_births_cuts_wm.png&quot;
+
+pb.apply()
+c = pd.read_csv(HERE / &quot;nsfg_cuts.csv&quot;)
+s = pd.read_csv(HERE / &quot;prams_states.csv&quot;, index_col=0)
+s = s.drop(index=[i for i in s.index if i in (&quot;Sites aggregated&quot;, &quot;Puerto Rico&quot;, &quot;Northern Mariana Islands&quot;)])
+s = s.sort_values(&quot;unintended_2020_22&quot;)
+overall = c.loc[c.cut == &quot;All&quot;, &quot;unintended&quot;].item()
+
+fig = plt.figure(figsize=(10, 10), dpi=200)
+axA = fig.add_axes([0.27, 0.10, 0.30, 0.72])
+axB = fig.add_axes([0.76, 0.10, 0.20, 0.72])
+
+cuts = [(&quot;Education (mothers 25+)&quot;, &quot;Mother's education&quot;), (&quot;Family income (% of poverty line)&quot;, &quot;Family income, % of poverty line&quot;),
+        (&quot;Relationship at birth&quot;, &quot;Relationship at birth&quot;), (&quot;Age at birth&quot;, &quot;Age at birth&quot;)]
+y, ticks, labels, heads = 0, [], [], []
+for key, head in cuts:
+    heads.append((y, head)); y += 1
+    for _, r in c[c.cut == key].iterrows():
+        axA.barh(y, r.unintended, color=pb.NAVY, height=0.66)
+        axA.plot([r.lo, r.hi], [y, y], color=pb.GRAYS[0], lw=1.1, solid_capstyle=&quot;butt&quot;)
+        axA.text(r.hi + 1.2, y, f&quot;{r.unintended:.0f}%&quot;, va=&quot;center&quot;, fontsize=9, fontweight=700, color=pb.INK)
+        ticks.append(y); labels.append(r.group.replace(&quot;Some college / AA&quot;, &quot;Some college / assoc.&quot;))
+        y += 1
+    y += 0.6
+axA.axvline(overall, color=pb.MUTED, lw=0.9, ls=(0, (4, 3)))
+axA.text(overall + 0.8, -0.9, f&quot;all births {overall:.0f}%&quot;, color=pb.INK2, fontsize=8.5, va=&quot;bottom&quot;)
+for yy, h in heads:
+    axA.text(-0.02, yy, h, transform=axA.get_yaxis_transform(), ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=9.5, fontweight=700, color=pb.INK)
+axA.set_yticks(ticks); axA.set_yticklabels(labels, fontsize=9, color=pb.INK2)
+axA.set_ylim(y - 0.4, -1.2); axA.set_xlim(0, 85)
+axA.set_xticks([0, 20, 40, 60, 80]); axA.set_xticklabels([&quot;0%&quot;, &quot;20%&quot;, &quot;40%&quot;, &quot;60%&quot;, &quot;80%&quot;], fontsize=8.5)
+
+ys = range(len(s))
+axB.hlines(list(ys), 0, s.unintended_2020_22, color=pb.GRID, lw=0.8)
+for i, (name, r) in enumerate(s.iterrows()):
+    one = r.n_years == 1
+    axB.plot(r.unintended_2020_22, i, &quot;o&quot;, ms=5, mfc=pb.SURFACE if one else pb.NAVY, mec=pb.NAVY, mew=1.2)
+    axB.text(r.unintended_2020_22 + 0.8, i, f&quot;{r.unintended_2020_22:.0f}&quot;, va=&quot;center&quot;, fontsize=7, color=pb.INK2)
+axB.set_yticks(list(ys)); axB.set_yticklabels(s.index, fontsize=7.4, color=pb.INK2)
+axB.set_ylim(-0.8, len(s) - 0.2); axB.set_xlim(10, 36)
+axB.set_xticks([10, 20, 30]); axB.set_xticklabels([&quot;10%&quot;, &quot;20%&quot;, &quot;30%&quot;], fontsize=8.5)
+
+for ax in (axA, axB):
+    for sp in ax.spines.values(): sp.set_visible(False)
+    ax.tick_params(length=0); ax.grid(axis=&quot;x&quot;, color=pb.GRID, lw=0.6); ax.grid(axis=&quot;y&quot;, visible=False)
+    ax.set_axisbelow(True)
+
+fig.text(0.04, 0.955, &quot;Unintended births track education, money and marriage&quot;, fontsize=15, fontweight=700, color=pb.INK)
+fig.text(0.04, 0.925, &quot;Share of US births the mother says came too soon or weren't wanted at all&quot;, fontsize=10.5, color=pb.INK2, va=&quot;top&quot;)
+fig.text(0.04, 0.865, &quot;A  Births ~2014-2023, by mother (NSFG)&quot;, fontsize=11, fontweight=700, color=pb.INK)
+fig.text(0.62, 0.865, &quot;B  By state, 2020-22 (PRAMS)&quot;, fontsize=11, fontweight=700, color=pb.INK)
+fig.text(0.04, 0.025, &quot;A: NSFG 2017-19 and 2022-23 pooled, n=2,259 births; bars show 95% CIs. Education and income are measured at interview, after\n&quot;
+         &quot;the birth. B: PRAMS mothers 2-6 months postpartum, mean of 2020-22 where available (open circle: one year only); New York City\n&quot;
+         &quot;is a separate site and New York State excludes it. Only participating states. Sources: NCHS NSFG; CDC PRAMS.&quot;,
          fontsize=7.5, color=pb.MUTED, va=&quot;bottom&quot;)
 
 RAW.parent.mkdir(parents=True, exist_ok=True)
