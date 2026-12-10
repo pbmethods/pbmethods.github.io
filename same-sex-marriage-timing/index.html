@@ -609,7 +609,7 @@ INK, INK2, MUTED = pb.INK, pb.INK2, pb.MUTED
 fig = plt.figure(figsize=(11, 6.4))
 axA = fig.add_axes([0.06, 0.17, 0.36, 0.56])
 axB = fig.add_axes([0.53, 0.17, 0.44, 0.56])
-fig.text(0.04, 0.94, &quot;Same-sex couples married about a decade into their relationships, not sooner&quot;,
+fig.text(0.04, 0.94, &quot;Same-sex couples married a decade into their relationships&quot;,
          fontsize=17, fontweight=&quot;bold&quot;, color=INK)
 fig.text(0.04, 0.865,
          &quot;Straight couples wed about three years in, so a clock that starts at the wedding skips far more of the early, &quot;
@@ -627,34 +627,35 @@ def bars(ax, sub, xs, fmt):
 
 
 A = res[res.panel == &quot;A&quot;]
-axA.set_ylim(0, 14)
+axA.set_ylim(0, 19)
 bars(axA, A, range(3), lambda r: f&quot;{r.est:.1f} yrs&quot;)
 axA.set_xticks(range(3), [f&quot;{LABEL[t]}\n(n={n})&quot; for t, n in zip(A.type, A.n)], fontsize=10)
-axA.set_yticks([0, 3, 6, 9, 12])
+axA.set_yticks([0, 5, 10, 15])
 axA.tick_params(axis=&quot;y&quot;, labelsize=9.5)
 axA.set_title(&quot;A   Years from first dating to wedding&quot;, loc=&quot;left&quot;, fontsize=11.5, fontweight=&quot;bold&quot;,
-              color=INK, pad=12)
-axA.text(0, -0.25, &quot;Median, weddings 2005 or later&quot;, transform=axA.transAxes, fontsize=9, color=MUTED)
+              color=INK, pad=18)
+axA.text(0, 1.0, &quot;Median, weddings in 2005 or later&quot;, transform=axA.transAxes, fontsize=9.5, color=INK2, va=&quot;bottom&quot;)
 
 B = res[res.panel == &quot;B&quot;]
 xs = [0, 1, 2, 3.6, 4.6, 5.6]
-axB.set_ylim(0, 75)
+axB.set_ylim(0, 76)
 bars(axB, B, xs, lambda r: f&quot;{r.est:.0f}%&quot;)
-axB.set_xticks(xs, [f&quot;{LABEL[t]}\n{e} of {n}&quot; for t, n, e in zip(B.type, B.n, B.events)], fontsize=9.5)
+axB.set_xticks(xs, [f&quot;{LABEL[t]}\n{e} of {n}&quot; for t, n, e in zip(B.type, B.n, B.events.astype(int))], fontsize=9.5)
 axB.set_yticks([0, 20, 40, 60])
 axB.set_yticklabels([&quot;0&quot;, &quot;20&quot;, &quot;40&quot;, &quot;60%&quot;])
 axB.tick_params(axis=&quot;y&quot;, labelsize=9.5)
 for x, lab in [(1, &quot;Married in 2017&quot;), (4.6, &quot;Unmarried partners in 2017&quot;)]:
-    axB.text(x, -0.25, lab, transform=axB.get_xaxis_transform(), ha=&quot;center&quot;, fontsize=10, fontweight=&quot;bold&quot;,
-             color=INK)
+    axB.text(x, 71, lab, ha=&quot;center&quot;, fontsize=10.5, fontweight=&quot;bold&quot;, color=INK)
 axB.set_title(&quot;B   Couples together in 2017 who split up by 2022&quot;, loc=&quot;left&quot;, fontsize=11.5,
-              fontweight=&quot;bold&quot;, color=INK, pad=12)
+              fontweight=&quot;bold&quot;, color=INK, pad=18)
+axB.text(0, 1.0, &quot;Share who broke up, separated or divorced; labels show breakups of couples followed&quot;,
+         transform=axB.transAxes, fontsize=9.5, color=INK2, va=&quot;bottom&quot;)
 
 fig.text(0.04, 0.035,
          &quot;Source: How Couples Meet and Stay Together 2017-2022 (Rosenfeld, Thomas &amp; Hausen, Stanford), weighted. &quot;
          &quot;Whiskers are 95% bootstrap intervals; same-sex samples are small.\n&quot;
          &quot;A includes divorced respondents' ex-spouses. B: breakup, separation or divorce reported in 2020 or 2022; &quot;
-         &quot;partner deaths excluded. Labels show breakups of couples followed.&quot;,
+         &quot;partner deaths excluded.&quot;,
          fontsize=8.3, color=MUTED, linespacing=1.5)
 
 out = NOTES / &quot;Unwatermarked graphs&quot; / &quot;same_sex_marriage_timing.png&quot;
