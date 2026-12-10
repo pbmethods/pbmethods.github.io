@@ -1484,15 +1484,15 @@ print(pd.DataFrame(dict(p=ps, kept=kept, cost=cost, value=value)).iloc[[0, 5, 10
 
 pb.apply()
 fig, axes = plt.subplots(1, 2, figsize=(12, 6.2), sharey=True)
-fig.subplots_adjust(left=0.07, right=0.88, top=0.76, bottom=0.17, wspace=0.42)
+fig.subplots_adjust(left=0.07, right=0.88, top=0.73, bottom=0.17, wspace=0.42)
 
 
 def style(ax, title):
     ax.set_xticks([-np.log10(100 - t) for t in TICKS])
     ax.set_xticklabels([f"{t:g}th" for t in TICKS])
-    ax.set_xlim(x[0] - 0.03, x[-1] + 0.03)
+    ax.set_xlim(x[0] - 0.09, x[-1] + 0.03)
     ax.set_ylim(0, 11.5)
-    ax.yaxis.set_major_formatter(lambda v, _: f"${v:.0f}M")
+    ax.yaxis.set_major_formatter(lambda v, _: f"${v:.0f}M" if v else "$0")
     ax.grid(axis="y")
     ax.set_xlabel("Parents' lifetime income percentile")
     ax.set_title(title, loc="left", fontweight="bold", fontsize=12.5)
@@ -1525,13 +1525,13 @@ label(ax, kept, f"Tax given up\n${kept[-1]:.1f}M", pb.MUTE, dy=-10)
 if gov_x:
     gx = -np.log10(100 - gov_x)
     ax.axvline(gx, color=pb.MUTED, lw=1, ls=(0, (3, 3)))
-    ax.text(gx - 0.04, 9.9, f"Kids repay more than\nthe cut above the {gov_x:.0f}th", ha="right", va="top", fontsize=9.5, color=pb.INK2)
+    ax.text(gx + 0.04, 9.9, f"Kids repay more than\nthe cut above the {gov_x:.0f}th", ha="left", va="top", fontsize=9.5, color=pb.INK2)
 
-fig.text(0.07, 0.94, "For top earners, a tax cut for kids 3 to 6 pays to raise them, and the kids pay it back",
+fig.text(0.07, 0.94, "Above the 82nd percentile, the extra kids repay their parents' tax cut",
          fontsize=16, fontweight="bold", color=pb.INK)
 fig.text(0.07, 0.885, "A couple going from 2 to 6 children. Each child from the 3rd on takes 20% off the parents' federal "
          "income tax while it is 0–22 (floor: they always pay 20%);\nonly couples at the 80th income percentile and up "
-         "qualify. Lifetime totals in 2024 dollars, not discounted.", fontsize=10.5, color=pb.INK2, va="top")
+         "qualify. For the family, the cut covers the cost of raising the kids only near the very top.\nLifetime totals in 2024 dollars, not discounted.", fontsize=10.5, color=pb.INK2, va="top")
 fig.text(0.07, 0.035, "Cost to raise: USDA spending to age 18 plus the mother's lost earnings (2.5 years per child). Kids pay "
          "back: each child's expected lifetime taxes minus public spending on them, given where children of\nthese parents "
          "end up (PSID 1968–2021, persistence 0.48), plus innovation spillovers. Taxes: 2024 law; capital income and wealth "
