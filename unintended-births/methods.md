@@ -285,10 +285,10 @@ n = pd.read_csv(HERE / "nsfg_unintended_by_cycle.csv")
 p = pd.read_csv(HERE / "prams_intention_by_year.csv")
 
 fig, ax = plt.subplots(figsize=(8, 5.6), dpi=200)
-fig.subplots_adjust(left=0.09, right=0.80, top=0.80, bottom=0.14)
+fig.subplots_adjust(left=0.09, right=0.80, top=0.80, bottom=0.17)
 
 ax.axhline(100 / 3, color=pb.MUTED, lw=0.9, ls=(0, (4, 3)), zorder=1)
-ax.text(2000.0, 100 / 3 + 0.6, "1 in 3", color=pb.INK2, fontsize=9, va="bottom")
+ax.text(2007.6, 100 / 3 - 0.8, "1 in 3", color=pb.INK2, fontsize=9, va="top")
 
 # PRAMS unintended + CI band, and the 'counting unsure' upper bound
 ax.fill_between(p.year, p.mistimed_lo + p.unwanted_lo, p.mistimed_hi + p.unwanted_hi, color=pb.GRAYS[0], alpha=0.18, lw=0)
@@ -322,7 +322,7 @@ fig.text(0.09, 0.945, "About 1 in 4 US births is now unintended, down from 1 in 
 fig.text(0.09, 0.895, "Share of births the mother says came too soon or weren't wanted at all, in two\n"
          "independent surveys. 'Unsure' and 'didn't care' births count as not unintended.",
          fontsize=10, color=pb.INK2, va="top")
-fig.text(0.09, 0.035, "NSFG: births in the ~3.5 years before each survey wave (2002 to 2022-23), plotted at the window's mean year; bars are\n"
+fig.text(0.09, 0.02, "NSFG: births in the ~3.5 years before each survey wave (2002 to 2022-23), plotted at the window's mean year; bars are\n"
          "95% CIs. PRAMS: mothers 2-6 months postpartum in 31-43 states (not national), 2016-2022. Sources: NCHS NSFG; CDC PRAMS.",
          fontsize=7.5, color=pb.MUTED, va="bottom")
 
