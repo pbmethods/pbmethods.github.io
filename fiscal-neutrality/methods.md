@@ -492,6 +492,8 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.collections import LineCollection
+from matplotlib.colors import LinearSegmentedColormap
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hypergamy_fiscal_chart as fc  # noqa: E402
@@ -501,6 +503,10 @@ NOTES = Path.home() / "Desktop" / "Recent Projects" / "Substack Notes"
 OUT = NOTES / "Unwatermarked graphs" / "fiscal_neutrality.png"
 WM = NOTES / "fiscal_neutrality_wm.png"
 HEADLINE = 11_500
+# Combined line colored by its own ratio (log scale): deep burgundy in deficit, gray at break-even,
+# greening up to 2x, then emerald to deep green
+GRADIENT = [(.08, "#3d0612"), (.3, "#6e0f22"), (.65, "#93404c"), (1, "#9a9893"), (1.5, "#86b08f"),
+            (2, "#2f9a64"), (3, "#0f7a50"), (6, "#08452b")]
 PS = np.linspace(1, 99.6, 1200)
 
 
@@ -540,7 +546,13 @@ def main():
     fig.subplots_adjust(left=.085, right=.87, top=.80, bottom=.15)
     ax.plot(PS, r["Men"], color=pb.GRAYS[0], lw=1.6, ls="--")
     ax.plot(PS, r["Women"], color=pb.GRAYS[0], lw=1.6, ls=":")
-    ax.plot(PS, r["Both"], color=pb.NAVY, lw=2.8)
+    lo, hi = np.log(GRADIENT[0][0]), np.log(GRADIENT[-1][0])
+    cmap = LinearSegmentedColormap.from_list("deficit_surplus", [((np.log(v) - lo) / (hi - lo), c) for v, c in GRADIENT])
+    pts = np.column_stack([PS, r["Both"]])
+    seg = np.stack([pts[:-1], pts[1:]], axis=1)
+    lc = LineCollection(seg, cmap=cmap, norm=plt.Normalize(lo, hi), lw=6, capstyle="round", zorder=4)
+    lc.set_array(np.log(np.sqrt(r["Both"][:-1] * r["Both"][1:])))
+    ax.add_collection(lc)
     for lab, txt, bold in [("Men", "Men", False), ("Both", "Men + women", True), ("Women", "Women", False)]:
         ax.text(PS[-1] + .05, r[lab][-1], "  " + txt, color=pb.INK if bold else pb.INK2, fontsize=10,
                 fontweight="bold" if bold else "normal", va="center", ha="left", clip_on=False)
@@ -552,8 +564,8 @@ def main():
 
     top = 9.5
     for x, k, head, side in [(be, 1, "Break-even", "right"), (two, 2, "Pays in 2x", "left")]:
-        ax.plot([x], [k], "o", color=pb.RED, ms=8, zorder=6)
-        ax.plot([x, x], [.08, top * 1.35], color=pb.RED, lw=.8, ls=(0, (2, 2)), zorder=1)
+        ax.plot([x], [k], "o", color=pb.SURFACE, mec=pb.INK, mew=2.2, ms=11, zorder=6)
+        ax.plot([x, x], [.08, top * 1.35], color=pb.INK2, lw=.8, ls=(0, (2, 2)), zorder=1)
         m, w = (int(round(earnings(x, f) / 1e3, -1)) for f in (False, True))
         ax.text(x + (-.6 if side == "right" else .4), top, f"{head}: {ordinal(round(x))} percentile\n"
                 f"men earning ~\\${m}k, women ~\\${w}k a year", fontsize=9.5, color=pb.INK, ha=side, va="center",
