@@ -18,7 +18,7 @@ Who is in a non-monogamous relationship, and how much of the high-body-count tai
 Method
 ------
 Data 1: How Couples Meet and Stay Together (HCMST) 2017-2022, v2.2 (Rosenfeld, Thomas & Hausen; Stanford),
-wave 3 (2020 interview). Ipsos KnowledgePanel probability sample of US adults. Estimates use the wave-3 combined
+wave 3 (2022 interview; wave 2 was 2020). Ipsos KnowledgePanel probability sample of US adults. Estimates use the wave-3 combined
 weight (w3_combo_weight). Sample: men in a man-woman couple (w3_ppgender == 1, w3_same_sex_couple == 0) who
 answered both exclusivity items:
   w3_monogamy   "Do YOU expect to have sex only with [partner]?"
@@ -30,7 +30,7 @@ Classification:
       or an unequal arrangement; the survey cannot tell consent apart.
 Lifetime sexual partners = w3_past_partners_gender_1 + w3_past_partners_gender_2 (female + male partners; missing
 only if both are missing). The top decile of men on lifetime partners, by weighted quantile, starts at 30.
-Education: BA or higher (w3_ppeducat == 4) vs. less. Age: w3_ppage at the 2020 interview.
+Education: BA or higher (w3_ppeducat == 4) vs. less. Age: w3_ppage at the 2022 interview.
 Whiskers in chart 2 panel B are 90% bootstrap intervals for the total (mutual + one-sided) share, from 2,000
 resamples of respondents, with weights carried along.
 
@@ -39,11 +39,25 @@ Respondents under 18 are dropped. "Preferred relationship style" was released wi
 "Not monogamous". The survey has no direct libido item; "How horny have you been in the last 24 hours?" (four
 levels) is the libido proxy. Biological sex is biomale. Unweighted (an opt-in internet sample).
 
+Chart 3 (cnm_quality): three checks on how much of the non-exclusive group is consensual.
+  A: HCMST wave 3, men and women in man-woman couples pooled (both exclusivity items answered): weighted share rating
+     the relationship "excellent" (w3_rel_qual == 1 on a 5-point scale), by monogamous / open both ways / one-sided
+     (either direction). 90% bootstrap intervals.
+  B: HCMST prospective: respondents in man-woman couples at wave 2 (2020) who answered w2_p_monogamy ("Do you expect
+     [partner] to have sexual activity only with you?"; wave 2 did not ask about the respondent's own exclusivity),
+     followed into wave 3 (2022). Breakup = w3_relationship_end_combo in (divorce, separation/breakup); a partner's
+     death is not a breakup. Weighted by w2_combo_weight, 90% bootstrap intervals.
+  C: GSS 2000-2024, currently married men with no male partners since 18: XMARSEX ("a married person having sexual
+     relations with someone other than the marriage partner" is always / almost always / sometimes / not wrong at all),
+     for men with 2+ sex partners in the past 12 months (PARTNERS >= 2, a proxy for outside sex in the past year) vs.
+     0-1. Weighted by WTSSPS (WTSSALL where missing). Men in open marriages should rarely call it "always wrong", so
+     this bounds how much past-year outside sex is consensual.
+
 Purpose: a reader argued that CNM people make up a disproportionate share of high-libido, high-body-count men.
 This checks that against a probability sample (HCMST) and against Aella's survey for the libido link.
 
-Writes ~/Desktop/Recent Projects/Substack Notes/cnm_who_wm.png and cnm_body_count_wm.png, the unwatermarked
-originals under Unwatermarked graphs/, and cnm_results.csv next to this script.
+Writes ~/Desktop/Recent Projects/Substack Notes/cnm_who_wm.png, cnm_body_count_wm.png and cnm_quality_wm.png, the unwatermarked
+originals under Unwatermarked graphs/, and cnm_results.csv plus cnm_quality_results.csv next to this script.
 
 Run: uv run --with matplotlib,pillow,fonttools,pandas,pyarrow python notebooks/cnm/cnm_charts.py
 ```
@@ -74,6 +88,24 @@ Run: uv run --with matplotlib,pillow,fonttools,pandas,pyarrow python notebooks/c
 | aella_horny | women: Moderately horny | 298.000 |  |  |  | 21.140 |
 | aella_horny | men: Real horny | 397.000 |  |  |  | 35.010 |
 | aella_horny | women: Real horny | 240.000 |  |  |  | 21.250 |
+
+### `cnm_quality_results.csv`
+
+| panel | group | share | lo | hi | n |
+|---|---|---|---|---|---|
+| A_rel_excellent | Monogamous | 52.010 | 49.170 | 54.780 | 1155 |
+| A_rel_excellent | Open both ways | 9.090 | 0.650 | 22.410 | 20 |
+| A_rel_excellent | One-sided | 14.020 | 2.330 | 28.740 | 28 |
+| B_breakup_2020_2022 | Expects partner to be exclusive | 3.000 | 2.040 | 4.020 | 1115 |
+| B_breakup_2020_2022 | Expects partner to have others | 31.820 | 12.990 | 52.820 | 24 |
+| C_gss_xmarsex | 2+ partners in past year: Always wrong | 50.840 |  |  | 89 |
+| C_gss_xmarsex | 2+ partners in past year: Almost always | 12.560 |  |  | 89 |
+| C_gss_xmarsex | 2+ partners in past year: Sometimes | 30.260 |  |  | 89 |
+| C_gss_xmarsex | 2+ partners in past year: Not wrong at all | 6.350 |  |  | 89 |
+| C_gss_xmarsex | 0–1 partners in past year: Always wrong | 78.500 |  |  | 2922 |
+| C_gss_xmarsex | 0–1 partners in past year: Almost always | 14.240 |  |  | 2922 |
+| C_gss_xmarsex | 0–1 partners in past year: Sometimes | 5.810 |  |  | 2922 |
+| C_gss_xmarsex | 0–1 partners in past year: Not wrong at all | 1.450 |  |  | 2922 |
 
 ## Notes and caveats
 
@@ -107,7 +139,7 @@ Run in the order listed. Data paths point at the author's local copies of the pu
 Method
 ------
 Data 1: How Couples Meet and Stay Together (HCMST) 2017-2022, v2.2 (Rosenfeld, Thomas & Hausen; Stanford),
-wave 3 (2020 interview). Ipsos KnowledgePanel probability sample of US adults. Estimates use the wave-3 combined
+wave 3 (2022 interview; wave 2 was 2020). Ipsos KnowledgePanel probability sample of US adults. Estimates use the wave-3 combined
 weight (w3_combo_weight). Sample: men in a man-woman couple (w3_ppgender == 1, w3_same_sex_couple == 0) who
 answered both exclusivity items:
   w3_monogamy   "Do YOU expect to have sex only with [partner]?"
@@ -119,7 +151,7 @@ Classification:
       or an unequal arrangement; the survey cannot tell consent apart.
 Lifetime sexual partners = w3_past_partners_gender_1 + w3_past_partners_gender_2 (female + male partners; missing
 only if both are missing). The top decile of men on lifetime partners, by weighted quantile, starts at 30.
-Education: BA or higher (w3_ppeducat == 4) vs. less. Age: w3_ppage at the 2020 interview.
+Education: BA or higher (w3_ppeducat == 4) vs. less. Age: w3_ppage at the 2022 interview.
 Whiskers in chart 2 panel B are 90% bootstrap intervals for the total (mutual + one-sided) share, from 2,000
 resamples of respondents, with weights carried along.
 
@@ -128,11 +160,25 @@ Respondents under 18 are dropped. "Preferred relationship style" was released wi
 "Not monogamous". The survey has no direct libido item; "How horny have you been in the last 24 hours?" (four
 levels) is the libido proxy. Biological sex is biomale. Unweighted (an opt-in internet sample).
 
+Chart 3 (cnm_quality): three checks on how much of the non-exclusive group is consensual.
+  A: HCMST wave 3, men and women in man-woman couples pooled (both exclusivity items answered): weighted share rating
+     the relationship "excellent" (w3_rel_qual == 1 on a 5-point scale), by monogamous / open both ways / one-sided
+     (either direction). 90% bootstrap intervals.
+  B: HCMST prospective: respondents in man-woman couples at wave 2 (2020) who answered w2_p_monogamy ("Do you expect
+     [partner] to have sexual activity only with you?"; wave 2 did not ask about the respondent's own exclusivity),
+     followed into wave 3 (2022). Breakup = w3_relationship_end_combo in (divorce, separation/breakup); a partner's
+     death is not a breakup. Weighted by w2_combo_weight, 90% bootstrap intervals.
+  C: GSS 2000-2024, currently married men with no male partners since 18: XMARSEX ("a married person having sexual
+     relations with someone other than the marriage partner" is always / almost always / sometimes / not wrong at all),
+     for men with 2+ sex partners in the past 12 months (PARTNERS >= 2, a proxy for outside sex in the past year) vs.
+     0-1. Weighted by WTSSPS (WTSSALL where missing). Men in open marriages should rarely call it "always wrong", so
+     this bounds how much past-year outside sex is consensual.
+
 Purpose: a reader argued that CNM people make up a disproportionate share of high-libido, high-body-count men.
 This checks that against a probability sample (HCMST) and against Aella's survey for the libido link.
 
-Writes ~/Desktop/Recent Projects/Substack Notes/cnm_who_wm.png and cnm_body_count_wm.png, the unwatermarked
-originals under Unwatermarked graphs/, and cnm_results.csv next to this script.
+Writes ~/Desktop/Recent Projects/Substack Notes/cnm_who_wm.png, cnm_body_count_wm.png and cnm_quality_wm.png, the unwatermarked
+originals under Unwatermarked graphs/, and cnm_results.csv plus cnm_quality_results.csv next to this script.
 
 Run: uv run --with matplotlib,pillow,fonttools,pandas,pyarrow python notebooks/cnm/cnm_charts.py
 """
@@ -211,6 +257,45 @@ for lev in LEV:
                          pref_nonmono=ak[("mean", sx)][lev]))
 pd.DataFrame(rows).round(2).to_csv(HERE / "cnm_results.csv", index=False)
 
+# ---------------------------------------------------------------- Chart 3 data: quality, breakups, attitudes
+hh = pd.read_stata(DATA / "hcmst" / "hcmst_2017_2022_v2.2.dta", convert_categoricals=False)
+
+
+def wshare(v, w, reps=2000):
+    v, w = np.asarray(v, float), np.asarray(w, float)
+    idx = rng.integers(0, len(v), (reps, len(v)))
+    lo, hi = np.percentile((v[idx] * w[idx]).sum(1) / w[idx].sum(1) * 100, [5, 95])
+    return np.average(v, weights=w) * 100, lo, hi, len(v)
+
+
+q = hh[(hh.w3_same_sex_couple == 0) & hh.w3_monogamy.notna() & hh.w3_p_monogamy.notna() & hh.w3_rel_qual.notna()].copy()
+q["cat"] = np.select([(q.w3_monogamy == 0) & (q.w3_p_monogamy == 0), (q.w3_monogamy == 0) | (q.w3_p_monogamy == 0)],
+                     ["Open both ways", "One-sided"], "Monogamous")
+QC = ["Monogamous", "Open both ways", "One-sided"]
+qa = {c: wshare(q[q.cat == c].w3_rel_qual == 1, q[q.cat == c][W]) for c in QC}
+
+f = hh[(hh.w2_same_sex_couple == 0) & hh.w2_p_monogamy.isin([1, 2])].copy()
+f = f[f.w3_relationship_end_combo.notna() | f.w3_monogamy.notna() | f.w3_rel_qual.notna()]
+f["ended"] = f.w3_relationship_end_combo.isin([1, 2])
+QB = {"Expects partner\nto be exclusive": 1, "Expects partner\nto have others": 2}
+qb = {k: wshare(f[f.w2_p_monogamy == v].ended, f[f.w2_p_monogamy == v].w2_combo_weight) for k, v in QB.items()}
+
+g = pd.read_stata(DATA / "gss7224_r2.dta", convert_categoricals=False,
+                  columns=["year", "sex", "marital", "nummen", "partners", "xmarsex", "wtssall", "wtssps"])
+g = g[(g.sex == 1) & (g.year >= 2000) & (g.marital == 1) & ((g.nummen == 0) | g.nummen.isna())
+      & g.partners.between(0, 8) & g.xmarsex.between(1, 4)].copy()
+g["w"] = g.wtssps.fillna(g.wtssall)
+XL = ["Always wrong", "Almost always", "Sometimes", "Not wrong at all"]
+QG = {"2+ partners\nin past year": g[g.partners >= 2], "0–1 partners\nin past year": g[g.partners < 2]}
+qc = {k: [np.average(x.xmarsex == i, weights=x.w) * 100 for i in (1, 2, 3, 4)] + [len(x)] for k, x in QG.items()}
+
+out = [dict(panel="A_rel_excellent", group=k, share=v[0], lo=v[1], hi=v[2], n=v[3]) for k, v in qa.items()]
+out += [dict(panel="B_breakup_2020_2022", group=k.replace("\n", " "), share=v[0], lo=v[1], hi=v[2], n=v[3])
+        for k, v in qb.items()]
+out += [dict(panel="C_gss_xmarsex", group=f"{k.replace(chr(10), ' ')}: {lab}", share=v[i], n=v[4])
+        for k, v in qc.items() for i, lab in enumerate(XL)]
+pd.DataFrame(out).round(2).to_csv(HERE / "cnm_quality_results.csv", index=False)
+
 # ---------------------------------------------------------------- charts
 pb.apply()
 
@@ -253,7 +338,7 @@ def save(fig, stem):
 fig, axs = plt.subplots(1, 3, figsize=(15, 6.4), gridspec_kw=dict(width_ratios=[2, 4, 4.6], wspace=0.28))
 fig.subplots_adjust(left=0.05, right=0.98, top=0.76, bottom=0.17)
 head(fig, "Non-monogamy is rarest among degree-holders and peaks in mid-life",
-     "Men in man–woman couples, HCMST 2020 (A, B): share not expecting sexual exclusivity in their relationship.\n"
+     "Men in man–woman couples, HCMST 2022 (A, B): share not expecting sexual exclusivity in their relationship.\n"
      "Aella's Big Kink Survey, adults 18–32 (C): share preferring a non-monogamous relationship style.")
 ax = axs[0]
 stacked(ax, edu, ["No BA", "BA+"], pb.NAVY, ONE_SIDED)
@@ -295,7 +380,7 @@ fig, axs = plt.subplots(1, 2, figsize=(13, 6.4), gridspec_kw=dict(width_ratios=[
 fig.subplots_adjust(left=0.06, right=0.97, top=0.76, bottom=0.2)
 t_tot = td.mutual + td.one
 head(fig, f"Men with 30+ partners are about {td.mutual.iloc[0] / td.mutual.iloc[1]:.0f}x as likely to be in an open relationship",
-     "Men in man–woman couples, HCMST 2020: share not expecting sexual exclusivity, by lifetime sexual partners.\n"
+     "Men in man–woman couples, HCMST 2022: share not expecting sexual exclusivity, by lifetime sexual partners.\n"
      "Only about half of it is open both ways; the rest is one-sided, mostly men who expect only their partner to be exclusive.")
 ax = axs[0]
 stacked(ax, bc, list(bc.index), pb.NAVY, ONE_SIDED)
@@ -321,7 +406,7 @@ ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
 ax.set_ylim(0, 32)
 ax.set_title("B  Top decile vs. the rest", loc="left", fontsize=12.5, fontweight=700, pad=12)
 fig.text(0.04, 0.035,
-         "Source: How Couples Meet and Stay Together 2017–2022 v2.2, wave 3 (2020), weighted. Partners = lifetime female "
+         "Source: How Couples Meet and Stay Together 2017–2022 v2.2, wave 3 (2022), weighted. Partners = lifetime female "
          "plus male partners. Top decile cut (30+) is the weighted 90th percentile among these men.\n"
          "Whiskers: 90% bootstrap interval for the total. Inside labels: open both ways. Current arrangements only; "
          "“ever been non-monogamous” rates run about five times higher in other surveys.",
@@ -329,4 +414,60 @@ fig.text(0.04, 0.035,
 save(fig, "cnm_body_count")
 
 print(edu.round(2), age.round(2), bc.round(2), td.round(2), ci, ak.round(1), sep="\n\n")
+
+# ---------------------------------------------------------------- Chart 3 plot
+fig, axs = plt.subplots(1, 3, figsize=(15, 6.4), gridspec_kw=dict(width_ratios=[3, 2.4, 4.2], wspace=0.3))
+fig.subplots_adjust(left=0.05, right=0.98, top=0.76, bottom=0.17)
+head(fig, "Non-exclusive couples are unhappier and break up far more, and most outside sex is disapproved of",
+     "HCMST (A, B): people in man–woman couples, weighted. GSS 2000–2024 (C): currently married men, weighted.\n"
+     "The pattern fits troubled relationships and cheating better than contented, negotiated non-monogamy.")
+
+
+def bars(ax, d, cols, ylim, fmt="{:.0f}%"):
+    for i, (k, (v, lo, hi, n)) in enumerate(d.items()):
+        ax.bar(i, v, color=cols[i], width=0.62)
+        ax.plot([i + 0.36] * 2, [lo, hi], color=pb.INK2, lw=1.1)
+        ax.text(i, v + ylim * 0.012, fmt.format(v), ha="center", va="bottom", fontsize=11, fontweight=700, color=pb.INK)
+        ax.text(i, -ylim * 0.012, f"n={n}", ha="center", va="top", fontsize=8.5, color=pb.MUTED)
+    ax.set_xticks(range(len(d)), list(d))
+    ax.tick_params(axis="x", length=0, pad=16)
+    ax.set_ylim(0, ylim)
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+
+
+ax = axs[0]
+bars(ax, qa, [pb.NAVY, pb.GRAYS[0], ONE_SIDED], 80)
+ax.set_title("A  Rate their relationship “excellent”", loc="left", fontsize=12.5, fontweight=700, pad=12)
+ax = axs[1]
+bars(ax, qb, [pb.NAVY, pb.RED], 60)
+ax.set_title("B  Broke up, 2020 → 2022", loc="left", fontsize=12.5, fontweight=700, pad=12)
+ax = axs[2]
+XC = [pb.GRAYS[2], pb.GRAYS[1], pb.GRAYS[0], pb.RED]
+for j, (k, v) in enumerate(qc.items()):
+    left = 0
+    for i in range(4):
+        ax.barh(j, v[i], left=left, color=XC[i], height=0.55)
+        if v[i] >= 4:
+            ax.text(left + v[i] / 2, j, f"{v[i]:.0f}%", ha="center", va="center", fontsize=10, fontweight=700,
+                    color="white")
+        left += v[i]
+    ax.text(101, j, f"n={v[4]}", va="center", fontsize=8.5, color=pb.MUTED)
+ax.set_yticks(range(2), list(qc))
+ax.invert_yaxis()
+ax.set_xlim(0, 108)
+ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0f}%" if v <= 100 else "")
+ax.tick_params(axis="y", length=0)
+ax.grid(axis="y", visible=False)
+for i, lab in enumerate(XL):
+    ax.add_patch(plt.Rectangle((0.0 + i * 0.25, 1.02), 0.025, 0.04, color=XC[i], transform=ax.transAxes, clip_on=False))
+    ax.text(0.032 + i * 0.25, 1.04, lab, transform=ax.transAxes, fontsize=9, color=pb.INK2, va="center")
+ax.set_title("C  Married men's view of extramarital sex", loc="left", fontsize=12.5, fontweight=700, pad=30)
+fig.text(0.04, 0.035,
+         "A: HCMST wave 3 (2022), one-sided = only one partner expected to be exclusive, either direction. B: HCMST wave 2 "
+         "(2020) asked only whether the partner was expected to be exclusive; breakups by the 2022 interview.\n"
+         "C: GSS men with no male partners; 2+ partners in the past year is a proxy for outside sex. Whiskers: 90% "
+         "bootstrap intervals. Small groups: read as direction, not precise rates.",
+         fontsize=8.5, color=pb.MUTED, va="bottom", linespacing=1.5)
+save(fig, "cnm_quality")
+print(qa, qb, qc, sep="\n")
 ```

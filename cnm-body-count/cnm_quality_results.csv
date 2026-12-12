@@ -1,0 +1,14 @@
+panel,group,share,lo,hi,n
+A_rel_excellent,Monogamous,52.01,49.17,54.78,1155
+A_rel_excellent,Open both ways,9.09,0.65,22.41,20
+A_rel_excellent,One-sided,14.02,2.33,28.74,28
+B_breakup_2020_2022,Expects partner to be exclusive,3.0,2.04,4.02,1115
+B_breakup_2020_2022,Expects partner to have others,31.82,12.99,52.82,24
+C_gss_xmarsex,2+ partners in past year: Always wrong,50.84,,,89
+C_gss_xmarsex,2+ partners in past year: Almost always,12.56,,,89
+C_gss_xmarsex,2+ partners in past year: Sometimes,30.26,,,89
+C_gss_xmarsex,2+ partners in past year: Not wrong at all,6.35,,,89
+C_gss_xmarsex,0–1 partners in past year: Always wrong,78.5,,,2922
+C_gss_xmarsex,0–1 partners in past year: Almost always,14.24,,,2922
+C_gss_xmarsex,0–1 partners in past year: Sometimes,5.81,,,2922
+C_gss_xmarsex,0–1 partners in past year: Not wrong at all,1.45,,,2922
