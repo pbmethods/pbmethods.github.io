@@ -97,7 +97,7 @@ and its Unwatermarked graphs/ subfolder.
   paid you". For men this is mostly paying, but the series is not purely "visited a prostitute".
 - **"Ever since 18" is a stock, not a flow.** The US decline mixes less paying now with cohort turnover: men
   who came of age before the 1970s, when paying was more common, have been aging out of the sample. The
-  18–44 line falls too (about 17% to 8%), so the drop is not only older cohorts dying off.
+  18–44 line falls too (about 14% in 1991–93 to about 6% in 2021–24), so the drop is not only older cohorts dying off.
 - **Mode changes.** GSS 2021 was web-only and 2022/2024 mixed web and face-to-face. The item was already
   self-completed before 2021, which limits but does not rule out a mode effect. Nothing jumps at 2021.
 - **2024 item renamed** (SEXPAID instead of EVPAIDSX) with the same wording; treated as one series.
@@ -218,7 +218,7 @@ axA.set_ylim(0, 25)
 axA.set_xlim(1989.5, 2030)
 axA.set_xticks([1991, 2000, 2010, 2024])
 axA.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
-axA.set_title("A  US: ever paid (or was paid) for sex since age 18", loc="left", fontsize=11.5, fontweight=700, pad=10)
+axA.set_title("A  US: ever paid (or was paid) for sex\n     since age 18 (men)", loc="left", fontsize=11.5, fontweight=700, pad=10)
 
 xs = np.arange(3)
 axB.bar(xs, natsal.pct, color=pb.NAVY, width=0.6)
@@ -239,7 +239,7 @@ fig.text(0.04, 0.89, f"Share of US men who report ever having paid for sex fell 
 fig.text(0.04, 0.025,
          "Sources: General Social Survey 1991–2024 (EVPAIDSX; SEXPAID in 2024), men, weighted (WTSSPS), shaded band = 95% CI for 18+; "
          "the question also counts being paid.\nNatsal-1–3 from Mercer et al. 2013, Lancet (Natsal-3 checked against "
-         "microdata). Natsal-4 (2022–24) has not published this measure. Panels use different measures: compare direction, not level.",
+         "microdata). No Natsal-4 (2022–24) figure available yet. Panels use different measures: compare direction, not level.",
          fontsize=8, color=pb.MUTED, va="bottom", linespacing=1.5)
 
 uw = NOTES / "Unwatermarked graphs" / f"{STEM}.png"
