@@ -826,7 +826,7 @@ ax.xaxis.set_visible(False)
 for s in ax.spines.values():
     s.set_visible(False)
 ax.tick_params(axis="y", length=0)
-fig.text(ax.get_position().x0, ax.get_position().y1 + 0.052, "A  The lottery: exit cash per founder", fontsize=13.5, fontweight=700, color=pb.INK, va="bottom")
+fig.text(ax.get_position().x0, ax.get_position().y1 + 0.056, "A  The lottery: exit cash per founder", fontsize=13.5, fontweight=700, color=pb.INK, va="bottom")
 ax.text(0, 1.035, "", transform=ax.transAxes)
 ax.text(0.0, 1.02, "■", color=pb.NAVY, transform=ax.transAxes, fontsize=11, va="bottom")
 ax.text(0.04, 1.02, " share of founders", color=pb.INK2, transform=ax.transAxes, fontsize=11, va="bottom")
@@ -879,8 +879,8 @@ bx.set_axisbelow(True)
 for s_ in bx.spines.values():
     s_.set_visible(False)
 bx.tick_params(axis="x", length=0)
-fig.text(bx.get_position().x0 - 0.215, bx.get_position().y1 + 0.052, "B  What founding is worth vs. staying in the job", fontsize=13.5, fontweight=700, color=pb.INK, va="bottom")
-fig.text(bx.get_position().x0 - 0.215, bx.get_position().y1 + 0.012, "Cash you'd pay up front to swap the job for the founder seat (certainty equivalent).\n"
+fig.text(bx.get_position().x0 - 0.215, bx.get_position().y1 + 0.056, "B  What founding is worth vs. staying in the job", fontsize=13.5, fontweight=700, color=pb.INK, va="bottom")
+fig.text(bx.get_position().x0 - 0.215, bx.get_position().y1 + 0.004, "Cash you'd pay up front to swap the job for the founder seat (certainty equivalent).\n"
         "Dot: risk aversion 2, the paper's base case. Line: risk aversion 1 to 3.", fontsize=10.5,
         color=pb.INK2, va="bottom", linespacing=1.35)
 bx.text(2.3, ypos[0] - 0.05, "Expected value if you could diversify: +$5.8M →", fontsize=10.5, color=pb.INK2, ha="right", va="center")
