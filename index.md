@@ -4,6 +4,7 @@ Methodology, results and code behind charts from <a href="https://performativeba
 
 - [Non-monogamy among high-body-count men: HCMST 2020 and Aella's Big Kink Survey](cnm-body-count/) (2026-12-12)
 - [What a VC-backed startup is worth to its founder: replicating and stress-testing Hall & Woodward (2010)](founder-risk/) (2026-12-12)
+- [Men who pay for sex: GSS 1991-2024 and Natsal 1990-2010](paid-sex/) (2026-12-12)
 - [Who pays in more than they cost? Lifetime taxes vs public spending, men and women](fiscal-neutrality/) (2026-12-10)
 - [Lineage inequality by sex from ancient DNA, by region, 8000 BP to present (AADR v66 + YFull), with per-person Ginis for mid-century and today (GSS, Natsal-3)](lineage-gini/) (2026-12-10)
 - [Pro-natal income tax cut for top earners: GDP added vs the government's net gain](pronatal-gdp/) (2026-12-10)
