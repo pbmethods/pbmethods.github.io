@@ -1622,6 +1622,7 @@ RAW = OUT_DIR / &quot;Unwatermarked graphs/founder_risk.png&quot;
 WM = OUT_DIR / &quot;founder_risk_wm.png&quot;
 
 pb.apply()
+plt.rcParams[&quot;text.parse_math&quot;] = False
 res = {r[&quot;key&quot;]: r for r in csv.DictReader(open(HERE / &quot;results.csv&quot;))}
 
 # ---- panel A data: payout bands
@@ -1637,11 +1638,11 @@ share_v = [(pw * val)[m].sum() / (pw * val).sum() for _, m in bands]
 
 fig = plt.figure(figsize=(13.5, 8.2))
 fig.patch.set_facecolor(pb.SURFACE)
-gs = fig.add_gridspec(1, 2, width_ratios=[0.78, 1.32], left=0.035, right=0.975, top=0.80, bottom=0.10, wspace=0.42)
+gs = fig.add_gridspec(1, 2, width_ratios=[0.72, 1.0], left=0.035, right=0.975, top=0.75, bottom=0.12, wspace=0.62)
 
 fig.text(0.035, 0.955, &quot;A VC-backed startup is worth almost nothing extra to a typical founder&quot;,
          fontsize=21, fontweight=700, color=pb.INK, ha=&quot;left&quot;)
-fig.text(0.035, 0.905, &quot;The average payout is millions, but 3 in 4 founders get nothing, so for anyone who can't diversify the bet &quot;
+fig.text(0.035, 0.91, &quot;The average payout is millions, but 3 in 4 founders get nothing, so for anyone who can't diversify the bet &quot;
          &quot;is worth about as much as a\n$300k job. Insuring the downside by pooling equity with other founders adds more &quot;
          &quot;value than saving an extra $4M first.&quot;, fontsize=12.5, color=pb.INK2, ha=&quot;left&quot;, va=&quot;top&quot;, linespacing=1.4)
 
@@ -1656,13 +1657,16 @@ ax.barh(y - h / 2, share_v, height=h, color=cols_v)
 for yi, f, v in zip(y, share_f, share_v):
     ax.text(f + 0.015, yi + h / 2, f&quot;{f:.0%}&quot; if f &gt;= 0.01 else f&quot;{f:.1%}&quot;, va=&quot;center&quot;, fontsize=11.5, fontweight=700, color=pb.INK)
     ax.text(v + 0.015, yi - h / 2, f&quot;{v:.0%}&quot;, va=&quot;center&quot;, fontsize=11.5, fontweight=700, color=pb.INK)
-ax.set_yticks(y, [b for b, _ in bands], fontsize=12)
+ax.set_yticks([])
+for yi, (b, _) in zip(y, bands):
+    ax.text(0, yi + h + 0.08, b, fontsize=12, fontweight=700, color=pb.INK, va=&quot;bottom&quot;, ha=&quot;left&quot;)
+ax.set_ylim(-0.6, len(bands) - 0.2)
 ax.set_xlim(0, 1.0)
 ax.xaxis.set_visible(False)
 for s in ax.spines.values():
     s.set_visible(False)
 ax.tick_params(axis=&quot;y&quot;, length=0)
-ax.set_title(&quot;A  The lottery: founders' exit cash at the first VC round&quot;, loc=&quot;left&quot;, fontsize=13.5, fontweight=700, color=pb.INK, pad=26)
+ax.text(0, 1.075, &quot;A  The lottery: founders' exit cash at the first VC round&quot;, transform=ax.transAxes, fontsize=13.5, fontweight=700, color=pb.INK, va=&quot;bottom&quot;)
 ax.text(0, 1.035, &quot;&quot;, transform=ax.transAxes)
 ax.text(0.0, 1.02, &quot;■&quot;, color=pb.NAVY, transform=ax.transAxes, fontsize=11, va=&quot;bottom&quot;)
 ax.text(0.04, 1.02, &quot;share of founders&quot;, color=pb.INK2, transform=ax.transAxes, fontsize=11, va=&quot;bottom&quot;)
@@ -1696,32 +1700,31 @@ colmap = {&quot;navy&quot;: pb.NAVY, &quot;gray&quot;: pb.GRAYS[1], &quot;red&qu
 bx.axvline(0, color=pb.INK2, lw=1.1, zorder=1)
 for (lbl, key, c), yv in zip(rows, ypos):
     if key is None:
-        bx.text(-2.12, yv - 0.05, lbl, fontsize=11.5, fontweight=700, color=pb.INK2, va=&quot;center&quot;, ha=&quot;left&quot;)
+        bx.text(-0.02, yv - 0.05, lbl, fontsize=11.5, fontweight=700, color=pb.INK2, va=&quot;center&quot;, ha=&quot;right&quot;,
+                transform=bx.get_yaxis_transform())
         continue
     r = res[key]
     g1, g2, g3 = float(r[&quot;ce_g1&quot;]), float(r[&quot;ce_g2&quot;]), float(r[&quot;ce_g3&quot;])
     col = colmap[c]
     bx.plot([g3, g1], [yv, yv], color=col, lw=2.4, solid_capstyle=&quot;round&quot;, alpha=0.45, zorder=2)
     bx.scatter([g2], [yv], s=95, color=col, zorder=3, edgecolor=pb.SURFACE, linewidth=1.2)
-    bx.text(max(g1, g2) + 0.07, yv, f&quot;{'+' if g2 &gt;= 0 else '−'}${abs(g2):.2f}M&quot;, va=&quot;center&quot;, fontsize=11.5, fontweight=700, color=pb.INK)
-    bx.text(-2.04, yv, lbl, fontsize=11.5, color=pb.INK, va=&quot;center&quot;, ha=&quot;left&quot;)
-bx.set_xlim(-2.15, 2.25)
-bx.set_ylim(min(ypos) - 0.8, max(ypos) + 0.6)
+    bx.text(max(g1, g2) + 0.06, yv, f&quot;{'+' if g2 &gt;= 0 else '−'}${abs(g2):.2f}M&quot;, va=&quot;center&quot;, fontsize=11.5, fontweight=700, color=pb.INK)
+    bx.text(-0.02, yv, lbl, fontsize=11.5, color=pb.INK, va=&quot;center&quot;, ha=&quot;right&quot;, transform=bx.get_yaxis_transform())
+bx.set_xlim(-1.5, 2.3)
+bx.set_ylim(min(ypos) - 0.6, max(ypos) + 0.4)
 bx.set_yticks([])
-bx.set_xticks([-0.5, 0, 0.5, 1, 1.5, 2], [&quot;−$0.5M&quot;, &quot;0&quot;, &quot;+$0.5M&quot;, &quot;+$1M&quot;, &quot;+$1.5M&quot;, &quot;+$2M&quot;], fontsize=11)
+bx.set_xticks([-1, -0.5, 0, 0.5, 1, 1.5, 2], [&quot;−$1M&quot;, &quot;−$0.5M&quot;, &quot;0&quot;, &quot;+$0.5M&quot;, &quot;+$1M&quot;, &quot;+$1.5M&quot;, &quot;+$2M&quot;], fontsize=11)
 bx.grid(axis=&quot;x&quot;, color=pb.GRID, lw=0.8)
 bx.set_axisbelow(True)
-for s in bx.spines.values():
-    s.set_visible(False)
+for s_ in bx.spines.values():
+    s_.set_visible(False)
 bx.tick_params(axis=&quot;x&quot;, length=0)
-bx.axvspan(-2.15, -0.55, color=pb.SURFACE, zorder=1.5)  # label gutter
-bx.set_title(&quot;B  What founding is worth vs. staying in the job&quot;, loc=&quot;left&quot;, fontsize=13.5, fontweight=700, color=pb.INK, pad=26, x=0.0)
-bx.text(0.0, 1.02, &quot;Certainty equivalent: cash you'd pay up front to swap the job for the founder seat.  &quot;
-        &quot;Dot: risk aversion 2;  line: 1 to 3&quot;, transform=bx.transAxes, fontsize=10.5, color=pb.INK2, va=&quot;bottom&quot;)
-bx.annotate(&quot;Expected value, if you could\ndiversify: +$5.8M  →&quot;, xy=(2.2, ypos[1]), xytext=(2.2, ypos[1] + 0.05),
-            fontsize=10.5, color=pb.INK2, ha=&quot;right&quot;, va=&quot;center&quot;)
-bx.text(0.03, min(ypos) - 0.62, &quot;← take the job      found the company →&quot;, fontsize=10, color=pb.MUTED, ha=&quot;center&quot;, va=&quot;center&quot;,
-        transform=bx.get_xaxis_transform() if False else bx.transData)
+bx.text(-0.62, 1.075, &quot;B  What founding is worth vs. staying in the job&quot;, transform=bx.transAxes, fontsize=13.5, fontweight=700, color=pb.INK, va=&quot;bottom&quot;)
+bx.text(-0.62, 1.02, &quot;Cash you'd pay up front to swap the job for the founder seat (certainty equivalent).\n&quot;
+        &quot;Dot: risk aversion 2, the paper's base case. Line: risk aversion 1 to 3.&quot;, transform=bx.transAxes, fontsize=10.5,
+        color=pb.INK2, va=&quot;bottom&quot;, linespacing=1.35)
+bx.text(2.3, ypos[0] - 0.05, &quot;Expected value if you could diversify: +$5.8M →&quot;, fontsize=10.5, color=pb.INK2, ha=&quot;right&quot;, va=&quot;center&quot;)
+bx.set_xlabel(&quot;← take the job is better          founding is better →&quot;, fontsize=10.5, color=pb.MUTED, labelpad=8)
 
 fig.text(0.035, 0.025, &quot;Source: Hall &amp; Woodward (2010), \&quot;The Burden of the Nondiversifiable Risk of Entrepreneurship,\&quot; AER 100(3), &quot;
          &quot;22,004 US VC-backed companies first funded 1987–2008; replication of their dynamic program\n&quot;

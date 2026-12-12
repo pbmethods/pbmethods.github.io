@@ -782,6 +782,7 @@ RAW = OUT_DIR / "Unwatermarked graphs/founder_risk.png"
 WM = OUT_DIR / "founder_risk_wm.png"
 
 pb.apply()
+plt.rcParams["text.parse_math"] = False
 res = {r["key"]: r for r in csv.DictReader(open(HERE / "results.csv"))}
 
 # ---- panel A data: payout bands
@@ -797,11 +798,11 @@ share_v = [(pw * val)[m].sum() / (pw * val).sum() for _, m in bands]
 
 fig = plt.figure(figsize=(13.5, 8.2))
 fig.patch.set_facecolor(pb.SURFACE)
-gs = fig.add_gridspec(1, 2, width_ratios=[0.78, 1.32], left=0.035, right=0.975, top=0.80, bottom=0.10, wspace=0.42)
+gs = fig.add_gridspec(1, 2, width_ratios=[0.72, 1.0], left=0.035, right=0.975, top=0.75, bottom=0.12, wspace=0.62)
 
 fig.text(0.035, 0.955, "A VC-backed startup is worth almost nothing extra to a typical founder",
          fontsize=21, fontweight=700, color=pb.INK, ha="left")
-fig.text(0.035, 0.905, "The average payout is millions, but 3 in 4 founders get nothing, so for anyone who can't diversify the bet "
+fig.text(0.035, 0.91, "The average payout is millions, but 3 in 4 founders get nothing, so for anyone who can't diversify the bet "
          "is worth about as much as a\n$300k job. Insuring the downside by pooling equity with other founders adds more "
          "value than saving an extra $4M first.", fontsize=12.5, color=pb.INK2, ha="left", va="top", linespacing=1.4)
 
@@ -816,13 +817,16 @@ ax.barh(y - h / 2, share_v, height=h, color=cols_v)
 for yi, f, v in zip(y, share_f, share_v):
     ax.text(f + 0.015, yi + h / 2, f"{f:.0%}" if f >= 0.01 else f"{f:.1%}", va="center", fontsize=11.5, fontweight=700, color=pb.INK)
     ax.text(v + 0.015, yi - h / 2, f"{v:.0%}", va="center", fontsize=11.5, fontweight=700, color=pb.INK)
-ax.set_yticks(y, [b for b, _ in bands], fontsize=12)
+ax.set_yticks([])
+for yi, (b, _) in zip(y, bands):
+    ax.text(0, yi + h + 0.08, b, fontsize=12, fontweight=700, color=pb.INK, va="bottom", ha="left")
+ax.set_ylim(-0.6, len(bands) - 0.2)
 ax.set_xlim(0, 1.0)
 ax.xaxis.set_visible(False)
 for s in ax.spines.values():
     s.set_visible(False)
 ax.tick_params(axis="y", length=0)
-ax.set_title("A  The lottery: founders' exit cash at the first VC round", loc="left", fontsize=13.5, fontweight=700, color=pb.INK, pad=26)
+ax.text(0, 1.075, "A  The lottery: founders' exit cash at the first VC round", transform=ax.transAxes, fontsize=13.5, fontweight=700, color=pb.INK, va="bottom")
 ax.text(0, 1.035, "", transform=ax.transAxes)
 ax.text(0.0, 1.02, "■", color=pb.NAVY, transform=ax.transAxes, fontsize=11, va="bottom")
 ax.text(0.04, 1.02, "share of founders", color=pb.INK2, transform=ax.transAxes, fontsize=11, va="bottom")
@@ -856,32 +860,31 @@ colmap = {"navy": pb.NAVY, "gray": pb.GRAYS[1], "red": pb.RED}
 bx.axvline(0, color=pb.INK2, lw=1.1, zorder=1)
 for (lbl, key, c), yv in zip(rows, ypos):
     if key is None:
-        bx.text(-2.12, yv - 0.05, lbl, fontsize=11.5, fontweight=700, color=pb.INK2, va="center", ha="left")
+        bx.text(-0.02, yv - 0.05, lbl, fontsize=11.5, fontweight=700, color=pb.INK2, va="center", ha="right",
+                transform=bx.get_yaxis_transform())
         continue
     r = res[key]
     g1, g2, g3 = float(r["ce_g1"]), float(r["ce_g2"]), float(r["ce_g3"])
     col = colmap[c]
     bx.plot([g3, g1], [yv, yv], color=col, lw=2.4, solid_capstyle="round", alpha=0.45, zorder=2)
     bx.scatter([g2], [yv], s=95, color=col, zorder=3, edgecolor=pb.SURFACE, linewidth=1.2)
-    bx.text(max(g1, g2) + 0.07, yv, f"{'+' if g2 >= 0 else '−'}${abs(g2):.2f}M", va="center", fontsize=11.5, fontweight=700, color=pb.INK)
-    bx.text(-2.04, yv, lbl, fontsize=11.5, color=pb.INK, va="center", ha="left")
-bx.set_xlim(-2.15, 2.25)
-bx.set_ylim(min(ypos) - 0.8, max(ypos) + 0.6)
+    bx.text(max(g1, g2) + 0.06, yv, f"{'+' if g2 >= 0 else '−'}${abs(g2):.2f}M", va="center", fontsize=11.5, fontweight=700, color=pb.INK)
+    bx.text(-0.02, yv, lbl, fontsize=11.5, color=pb.INK, va="center", ha="right", transform=bx.get_yaxis_transform())
+bx.set_xlim(-1.5, 2.3)
+bx.set_ylim(min(ypos) - 0.6, max(ypos) + 0.4)
 bx.set_yticks([])
-bx.set_xticks([-0.5, 0, 0.5, 1, 1.5, 2], ["−$0.5M", "0", "+$0.5M", "+$1M", "+$1.5M", "+$2M"], fontsize=11)
+bx.set_xticks([-1, -0.5, 0, 0.5, 1, 1.5, 2], ["−$1M", "−$0.5M", "0", "+$0.5M", "+$1M", "+$1.5M", "+$2M"], fontsize=11)
 bx.grid(axis="x", color=pb.GRID, lw=0.8)
 bx.set_axisbelow(True)
-for s in bx.spines.values():
-    s.set_visible(False)
+for s_ in bx.spines.values():
+    s_.set_visible(False)
 bx.tick_params(axis="x", length=0)
-bx.axvspan(-2.15, -0.55, color=pb.SURFACE, zorder=1.5)  # label gutter
-bx.set_title("B  What founding is worth vs. staying in the job", loc="left", fontsize=13.5, fontweight=700, color=pb.INK, pad=26, x=0.0)
-bx.text(0.0, 1.02, "Certainty equivalent: cash you'd pay up front to swap the job for the founder seat.  "
-        "Dot: risk aversion 2;  line: 1 to 3", transform=bx.transAxes, fontsize=10.5, color=pb.INK2, va="bottom")
-bx.annotate("Expected value, if you could\ndiversify: +$5.8M  →", xy=(2.2, ypos[1]), xytext=(2.2, ypos[1] + 0.05),
-            fontsize=10.5, color=pb.INK2, ha="right", va="center")
-bx.text(0.03, min(ypos) - 0.62, "← take the job      found the company →", fontsize=10, color=pb.MUTED, ha="center", va="center",
-        transform=bx.get_xaxis_transform() if False else bx.transData)
+bx.text(-0.62, 1.075, "B  What founding is worth vs. staying in the job", transform=bx.transAxes, fontsize=13.5, fontweight=700, color=pb.INK, va="bottom")
+bx.text(-0.62, 1.02, "Cash you'd pay up front to swap the job for the founder seat (certainty equivalent).\n"
+        "Dot: risk aversion 2, the paper's base case. Line: risk aversion 1 to 3.", transform=bx.transAxes, fontsize=10.5,
+        color=pb.INK2, va="bottom", linespacing=1.35)
+bx.text(2.3, ypos[0] - 0.05, "Expected value if you could diversify: +$5.8M →", fontsize=10.5, color=pb.INK2, ha="right", va="center")
+bx.set_xlabel("← take the job is better          founding is better →", fontsize=10.5, color=pb.MUTED, labelpad=8)
 
 fig.text(0.035, 0.025, "Source: Hall & Woodward (2010), \"The Burden of the Nondiversifiable Risk of Entrepreneurship,\" AER 100(3), "
          "22,004 US VC-backed companies first funded 1987–2008; replication of their dynamic program\n"
