@@ -826,12 +826,12 @@ ax.xaxis.set_visible(False)
 for s in ax.spines.values():
     s.set_visible(False)
 ax.tick_params(axis="y", length=0)
-ax.text(0, 1.075, "A  The lottery: founders' exit cash at the first VC round", transform=ax.transAxes, fontsize=13.5, fontweight=700, color=pb.INK, va="bottom")
+fig.text(ax.get_position().x0, ax.get_position().y1 + 0.052, "A  The lottery: exit cash per founder", fontsize=13.5, fontweight=700, color=pb.INK, va="bottom")
 ax.text(0, 1.035, "", transform=ax.transAxes)
 ax.text(0.0, 1.02, "■", color=pb.NAVY, transform=ax.transAxes, fontsize=11, va="bottom")
-ax.text(0.04, 1.02, "share of founders", color=pb.INK2, transform=ax.transAxes, fontsize=11, va="bottom")
-ax.text(0.46, 1.02, "■", color=pb.MUTED, transform=ax.transAxes, fontsize=11, va="bottom")
-ax.text(0.50, 1.02, "share of payout $", color=pb.INK2, transform=ax.transAxes, fontsize=11, va="bottom")
+ax.text(0.04, 1.02, " share of founders", color=pb.INK2, transform=ax.transAxes, fontsize=11, va="bottom")
+ax.text(0.50, 1.02, "■", color=pb.MUTED, transform=ax.transAxes, fontsize=11, va="bottom")
+ax.text(0.54, 1.02, " share of payout $", color=pb.INK2, transform=ax.transAxes, fontsize=11, va="bottom")
 
 # ---- Panel B
 bx = fig.add_subplot(gs[1])

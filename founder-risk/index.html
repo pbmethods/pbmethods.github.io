@@ -1666,12 +1666,12 @@ ax.xaxis.set_visible(False)
 for s in ax.spines.values():
     s.set_visible(False)
 ax.tick_params(axis=&quot;y&quot;, length=0)
-ax.text(0, 1.075, &quot;A  The lottery: founders' exit cash at the first VC round&quot;, transform=ax.transAxes, fontsize=13.5, fontweight=700, color=pb.INK, va=&quot;bottom&quot;)
+fig.text(ax.get_position().x0, ax.get_position().y1 + 0.052, &quot;A  The lottery: exit cash per founder&quot;, fontsize=13.5, fontweight=700, color=pb.INK, va=&quot;bottom&quot;)
 ax.text(0, 1.035, &quot;&quot;, transform=ax.transAxes)
 ax.text(0.0, 1.02, &quot;■&quot;, color=pb.NAVY, transform=ax.transAxes, fontsize=11, va=&quot;bottom&quot;)
-ax.text(0.04, 1.02, &quot;share of founders&quot;, color=pb.INK2, transform=ax.transAxes, fontsize=11, va=&quot;bottom&quot;)
-ax.text(0.46, 1.02, &quot;■&quot;, color=pb.MUTED, transform=ax.transAxes, fontsize=11, va=&quot;bottom&quot;)
-ax.text(0.50, 1.02, &quot;share of payout $&quot;, color=pb.INK2, transform=ax.transAxes, fontsize=11, va=&quot;bottom&quot;)
+ax.text(0.04, 1.02, &quot; share of founders&quot;, color=pb.INK2, transform=ax.transAxes, fontsize=11, va=&quot;bottom&quot;)
+ax.text(0.50, 1.02, &quot;■&quot;, color=pb.MUTED, transform=ax.transAxes, fontsize=11, va=&quot;bottom&quot;)
+ax.text(0.54, 1.02, &quot; share of payout $&quot;, color=pb.INK2, transform=ax.transAxes, fontsize=11, va=&quot;bottom&quot;)
 
 # ---- Panel B
 bx = fig.add_subplot(gs[1])
