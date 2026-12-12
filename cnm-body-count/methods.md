@@ -259,7 +259,7 @@ ax = axs[0]
 stacked(ax, edu, ["No BA", "BA+"], pb.NAVY, ONE_SIDED)
 drop = 1 - edu["mutual"].add(edu["one"])["BA or higher"] / edu["mutual"].add(edu["one"])["No BA"]
 ax.set_title("A  By education", loc="left", fontsize=12.5, fontweight=700, pad=12)
-ax.text(0.5, 5.4, f"−{drop:.0%}", ha="center", fontsize=15, fontweight=700, color=pb.RED)
+ax.text(0.68, 5.4, f"−{drop:.0%}", ha="center", fontsize=15, fontweight=700, color=pb.RED)
 ax.set_ylim(0, 11)
 ax = axs[1]
 stacked(ax, age, list(age.index), pb.NAVY, ONE_SIDED)
