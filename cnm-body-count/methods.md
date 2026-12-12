@@ -64,6 +64,53 @@ originals under Unwatermarked graphs/, and cnm_results.csv plus cnm_quality_resu
 Run: uv run --with matplotlib,pillow,fonttools,pandas,pyarrow python notebooks/cnm/cnm_charts.py
 ```
 
+### `inputs.py`
+
+```text
+Observed inputs for the CNM Monte Carlo, computed from HCMST 2017-2022 v2.2 and the GSS 1972-2024 R2 file.
+
+Writes inputs.json (point values), inputs_boot.npz (bootstrap draws), data-profile.md (data preflight) and small
+extracts of the public analysis samples under extracts/, so a reviewer can recompute the observed claims.
+Run: uv run --with pandas,numpy python runs/2026-12-13-cnm-montecarlo/inputs.py
+```
+
+### `model.py`
+
+```text
+Monte Carlo: how much HCMST non-exclusivity is consensual, and how many CNM couples beat a matched monogamous one.
+
+Model (see assumptions.md for every input, its range and source):
+
+A. Consensual share among men with actual outside sex (GSS route).
+   Among currently married GSS men with 2+ partners in the past year, a share p_dis calls extramarital sex always
+   or almost always wrong. That group mixes consensual (C) and cheating (X) men:
+       p_dis = s * a_C + (1 - s) * a_X   =>   s = (a_X - p_dis) / (a_X - a_C), clipped to [0, 1]
+   where a_C, a_X are the disapproval rates within each class.
+
+B. Convert to the HCMST non-exclusive group. Every consensual man answers "non-exclusive", but a share h of men
+   having affairs still says he expects to be exclusive, so they're missing from the HCMST bars. With r the ratio of
+   past-year outside-sex rates (consensual / cheating),
+       odds(consensual | HCMST non-exclusive) = odds(s) / r / (1 - h).
+   Second, independent route: NSSHB 2012 heterosexual men (Levine et al. 2018) report open 3% vs. cheating
+   ("supposedly monogamous") 8%; the same 1/(1-h) correction converts it.
+
+C. Split into navy (both not exclusive) and gray (one-sided): navy's consensual odds are m times gray's, solved so
+   the weighted mix matches route A's overall share for the top decile.
+
+D. Bet 1, among real CNM couples: P(couple happy and 3+/week total sex)
+       = P(total sex >= 3/wk) * min(1, q_C * kappa * lift)
+   q_C = Phi(Phi^-1(HCMST monogamous "excellent" share) + d), d the CNM-vs-monogamous shift in SD units;
+   kappa = P(partner also excellent | respondent excellent); lift = P(excellent | 3+/wk) / P(excellent).
+   Total sex = partner sex (HCMST monogamous distribution times f) + outside sex for the share p_act who are active
+   in a given week-average sense, lognormal with median mu_out per week.
+
+E. Per 100 partnered top-decile men: monogamous, cheating-type, consensual, and happy sex-rich CNM (consensual x
+   bet 1).
+
+Run: uv run --with numpy,scipy python runs/2026-12-13-cnm-montecarlo/model.py
+Writes results.json, sensitivity.csv, draws_summary.csv. Seed 20261213, 200,000 draws.
+```
+
 ## Results
 
 ### `cnm_results.csv`
@@ -108,6 +155,36 @@ Run: uv run --with matplotlib,pillow,fonttools,pandas,pyarrow python notebooks/c
 | C_gss_xmarsex | 0–1 partners in past year: Almost always | 14.240 |  |  | 2922 |
 | C_gss_xmarsex | 0–1 partners in past year: Sometimes | 5.810 |  |  | 2922 |
 | C_gss_xmarsex | 0–1 partners in past year: Not wrong at all | 1.450 |  |  | 2922 |
+
+### `draws_summary.csv`
+
+| quantity | median | p05 | p95 |
+|---|---|---|---|
+| s_active | 0.266 | 0.003 | 0.519 |
+| s_levine | 0.275 | 0.203 | 0.356 |
+| c_all | 0.473 | 0.007 | 0.792 |
+| c_all_levine | 0.491 | 0.350 | 0.657 |
+| cheat_all | 0.527 | 0.208 | 0.993 |
+| cheat_all_levine | 0.509 | 0.343 | 0.649 |
+| cheat_navy | 0.408 | 0.116 | 0.991 |
+| cheat_gray | 0.670 | 0.288 | 0.997 |
+| psex | 0.162 | 0.105 | 0.244 |
+| q_c | 0.421 | 0.332 | 0.515 |
+| bet1 | 0.051 | 0.030 | 0.087 |
+| mono_couple_uncond | 0.054 | 0.041 | 0.070 |
+| cnm_couple_cond | 0.319 | 0.231 | 0.437 |
+| mono_couple_cond | 0.447 | 0.357 | 0.551 |
+| per100_self_reported_monogamous | 82.885 | 72.577 | 92.061 |
+| per100_monogamous | 69.520 | 38.609 | 86.658 |
+| per100_cheating | 8.560 | 2.647 | 19.523 |
+| per100_hidden_cheating | 12.477 | 3.862 | 38.346 |
+| per100_total_cheating | 21.726 | 7.233 | 54.763 |
+| per100_consensual | 7.405 | 0.098 | 16.749 |
+| per100_happy_rich | 0.367 | 0.005 | 1.017 |
+| per100lev_cheating | 8.408 | 3.634 | 14.922 |
+| per100lev_hidden_cheating | 12.629 | 4.939 | 28.241 |
+| per100lev_consensual | 8.288 | 3.631 | 14.820 |
+| per100lev_happy_rich | 0.419 | 0.159 | 0.939 |
 
 ## Notes and caveats
 
@@ -176,6 +253,41 @@ troubled relationships and infidelity than like contented consensual non-monogam
 - **The gap between the two kinds of sample is itself informative.** Survey questions about non-exclusivity in
   general-population samples catch self-identified CNM, tolerated affairs and failing relationships alike. Self-selected
   CNM samples catch only the first.
+
+## Monte Carlo: putting numbers on it (rigor-kit Working run, 2026-12-13)
+
+Run folder: `runs/2026-12-13-cnm-montecarlo/` (task card, assumptions register, claims ledger, tests, sensitivity,
+and an external review by Gemini `gemini-4-neon`: rework twice, then pass). 200,000 draws, seed 20261213. All
+ranges are 90% intervals.
+
+Definitions: *real CNM* means both partners openly agreed either may have sex with others. *Basically cheating*
+means outside sex, or the expectation of it, that both haven't agreed to: secret affairs, tolerated affairs, and
+"we both stray and don't discuss it". *Happy* means both partners rate the relationship "excellent". The *benchmark
+couple* has sex 3+ times a week.
+
+Per 100 partnered men with 30+ lifetime partners:
+
+| | Main route (GSS attitudes) | Second route (NSSHB, Levine et al. 2018) |
+| --- | --- | --- |
+| Say they expect exclusivity | 83 (73-92) | same data |
+| ...of whom hiding cheating (assumed 40-80% of cheaters hide it) | 12 (4-38) | 13 (5-28) |
+| Openly non-exclusive and basically cheating | 8.6 (2.6-19.5) | 8.4 (3.6-14.9) |
+| In something consensual | 7.4 (0.1-16.7) | 8.3 (3.6-14.8) |
+| In a happy, sex-rich open relationship | 0.4 (0.0-1.0) | 0.4 (0.2-0.9) |
+
+- **About half of the openly non-exclusive group is basically cheating:** 53% (21-99%), or 51% (34-65%) by the
+  second route. One-sided (gray) about 67%, open both ways (navy) about 41%; that split rests on an assumed ratio.
+- **Real CNM couples both happy and having sex 3+ times a week: about 5% (3-9%).** Monogamous couples on the same
+  basis: 5.4% (4.1-7.1%). The bar is high for everyone. Among couples who reach 3+ a week, both partners are happy
+  in 32% of CNM couples vs 45% of monogamous ones. Only if CNM people are assumed to be much more sexually active,
+  with no happiness penalty, does the CNM figure rise to 25%.
+- **Validation:** the GSS route puts the consensual share of past-year outside sex at 27%, matching NSSHB's 27%
+  for straight men's current non-monogamy, which the model is not fitted to.
+- **Failed check, reported as a finding:** a mix of NSSHB-like CNM and cheating couples would put 38% of HCMST's
+  non-exclusive people at "excellent"; HCMST observes 12%. Many of these relationships look like they're coming
+  apart, which also fits the 32% two-year breakup rate.
+- **Not measured anywhere here:** CNM couples' total sex frequency, and how many cheaters hide it from a survey.
+  The largest single driver of the cheating share is the GSS disapproval figure (n=89).
 
 ## Code
 
@@ -520,4 +632,481 @@ fig.text(0.04, 0.035,
          fontsize=8.5, color=pb.MUTED, va="bottom", linespacing=1.5)
 save(fig, "cnm_quality")
 print(qa, qb, qc, sep="\n")
+```
+
+### `inputs.py`
+
+```python
+"""Observed inputs for the CNM Monte Carlo, computed from HCMST 2017-2022 v2.2 and the GSS 1972-2024 R2 file.
+
+Writes inputs.json (point values), inputs_boot.npz (bootstrap draws), data-profile.md (data preflight) and small
+extracts of the public analysis samples under extracts/, so a reviewer can recompute the observed claims.
+Run: uv run --with pandas,numpy python runs/2026-12-13-cnm-montecarlo/inputs.py
+"""
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parents[1] / "notebooks" / "us_public_data"
+HCMST = DATA / "hcmst" / "hcmst_2017_2022_v2.2.dta"
+GSS = DATA / "gss7224_r2.dta"
+B = 4000
+rng = np.random.default_rng(1213)
+prof = ["# Data profile", "", "Produced by `inputs.py` (same folder). Seed 1213, 4,000 bootstrap resamples of respondents.", ""]
+
+
+def sha(p, n=2**24):
+    with open(p, "rb") as f:
+        return hashlib.sha256(f.read(n)).hexdigest()[:16]
+
+
+def wmean(v, w):
+    return float(np.average(np.asarray(v, float), weights=np.asarray(w, float)))
+
+
+def boot(df, fn, b=B):
+    n = len(df)
+    return [fn(df.iloc[rng.integers(0, n, n)]) for _ in range(b)]
+
+
+# ------------------------------------------------------------------ HCMST
+h = pd.read_stata(HCMST, convert_categoricals=False)
+cols = ["w3_ppgender", "w3_same_sex_couple", "w3_monogamy", "w3_p_monogamy", "w3_past_partners_gender_1",
+        "w3_past_partners_gender_2", "w3_rel_qual", "w3_weekly_sex_frequency", "w3_combo_weight"]
+prof += ["## HCMST 2017-2022 v2.2", f"File `{HCMST.name}`, first-16MiB sha256 prefix `{sha(HCMST)}`. Producer: Rosenfeld, "
+         "Thomas & Hausen, Stanford. Wave 3 fielded 2022 (wave 2 2020, wave 1 2017).",
+         f"Rows {len(h)}, columns {h.shape[1]}. Key: respondent (one row per person); `CaseID` duplicates: "
+         f"{int(h.CaseID.duplicated().sum()) if 'CaseID' in h else 'n/a'}.", "",
+         "| column | dtype | non-missing | min | max |", "| --- | --- | --- | --- | --- |"]
+for c in cols:
+    s = h[c]
+    prof.append(f"| {c} | {s.dtype} | {int(s.notna().sum())} | {s.min():g} | {s.max():g} |")
+s = h[cols].dropna(subset=["w3_monogamy"])
+prof += ["", "Raw rows (start, middle, end of the analysis sample):", "", "```",
+         pd.concat([s.head(4), s.iloc[len(s) // 2:len(s) // 2 + 3], s.tail(3)]).to_string(), "```", ""]
+
+m = h[(h.w3_same_sex_couple == 0) & h.w3_monogamy.notna() & h.w3_p_monogamy.notna()].copy()
+a, b = m.w3_past_partners_gender_1, m.w3_past_partners_gender_2
+m["np"] = a.fillna(0) + b.fillna(0)
+m.loc[a.isna() & b.isna(), "np"] = np.nan
+m["navy"] = ((m.w3_monogamy == 0) & (m.w3_p_monogamy == 0)).astype(float)
+m["gray"] = ((m.w3_monogamy == 0) ^ (m.w3_p_monogamy == 0)).astype(float)
+m["me_not_her_yes"] = ((m.w3_monogamy == 0) & (m.w3_p_monogamy == 1)).astype(float)
+m["me_yes_him_not"] = ((m.w3_monogamy == 1) & (m.w3_p_monogamy == 0)).astype(float)
+W = "w3_combo_weight"
+men = m[m.w3_ppgender == 1]
+women = m[m.w3_ppgender == 2]
+top = men[men.np >= 30]
+prof += [f"Analysis samples: men in man-woman couples answering both items n={len(men)}; with partner count "
+         f"n={int(men.np.notna().sum())}; top decile (30+) n={len(top)}; women n={len(women)}.",
+         f"Lifetime partners (men): median {men.np.median():g}, p90 {men.np.quantile(.9):g}, max {men.np.max():g} "
+         "(top-coded values up to 1000 kept; only the 30+ threshold is used).", ""]
+
+inp, bt = {}, {}
+inp["top_navy"] = wmean(top.navy, top[W])
+inp["top_gray"] = wmean(top.gray, top[W])
+tb = boot(top, lambda d: (wmean(d.navy, d[W]), wmean(d.gray, d[W])))
+bt["top_navy_boot"] = [x[0] for x in tb]
+bt["top_gray_boot"] = [x[1] for x in tb]
+inp["top_n"], inp["top_n_navy"], inp["top_n_gray"] = len(top), int(top.navy.sum()), int(top.gray.sum())
+
+# women's mirror: share of women saying "I'm exclusive, he isn't" over share of men saying "I'm not, she is"
+inp["men_me_not_her_yes"] = wmean(men.me_not_her_yes, men[W])
+inp["women_me_yes_him_not"] = wmean(women.me_yes_him_not, women[W])
+mb = boot(men, lambda d: wmean(d.me_not_her_yes, d[W]))
+wb = boot(women, lambda d: wmean(d.me_yes_him_not, d[W]))
+bt["mirror_k_boot"] = [w_ / m_ if m_ > 0 else np.nan for w_, m_ in zip(wb, mb)]
+inp["mirror_k"] = inp["women_me_yes_him_not"] / inp["men_me_not_her_yes"]
+inp["mirror_n_men"], inp["mirror_n_women"] = int(men.me_not_her_yes.sum()), int(women.me_yes_him_not.sum())
+
+# relationship quality and sex frequency, both sexes pooled (man-woman couples)
+mq = m[m.w3_rel_qual.notna()]
+mono = mq[(mq.navy == 0) & (mq.gray == 0)]
+ne = mq[(mq.navy == 1) | (mq.gray == 1)]
+inp["mono_excellent"] = wmean(mono.w3_rel_qual == 1, mono[W])
+inp["ne_excellent"] = wmean(ne.w3_rel_qual == 1, ne[W])
+inp["ne_n"] = len(ne)
+bt["ne_excellent_boot"] = boot(ne, lambda d: wmean(d.w3_rel_qual == 1, d[W]))
+ms = mono[mono.w3_weekly_sex_frequency.notna()]
+inp["mono_3plus"] = wmean(ms.w3_weekly_sex_frequency >= 3, ms[W])
+hi = ms[ms.w3_weekly_sex_frequency >= 3]
+inp["mono_excellent_given_3plus"] = wmean(hi.w3_rel_qual == 1, hi[W])
+inp["mono_n_3plus"] = len(hi)
+CATS = [0.25, 0.625, 1.5, 4.5, 8.0]
+
+
+def cat_weights(d):
+    tot = d[W].sum()
+    return [float(d[W][d.w3_weekly_sex_frequency.round(3) == c].sum() / tot) for c in CATS]
+
+
+inp["mono_sexfreq_values"] = CATS
+inp["mono_sexfreq_weights"] = cat_weights(ms)
+bt["mono_sexfreq_weights_boot"] = boot(ms, cat_weights)
+bt["mono_excellent_boot"] = boot(mono, lambda d: wmean(d.w3_rel_qual == 1, d[W]))
+bt["mono_excellent_given_3plus_boot"] = boot(hi, lambda d: wmean(d.w3_rel_qual == 1, d[W]))
+
+# independent observed check for bet 1: non-exclusive respondents both "excellent" and 3+/week partner sex
+nes = ne[ne.w3_weekly_sex_frequency.notna()]
+inp["ne_excellent_and_3plus"] = wmean((nes.w3_rel_qual == 1) & (nes.w3_weekly_sex_frequency >= 3), nes[W])
+inp["ne_excellent_and_3plus_n"] = len(nes)
+inp["ne_excellent_and_3plus_count"] = int(((nes.w3_rel_qual == 1) & (nes.w3_weekly_sex_frequency >= 3)).sum())
+inp["mono_excellent_and_3plus"] = wmean((ms.w3_rel_qual == 1) & (ms.w3_weekly_sex_frequency >= 3), ms[W])
+
+# prospective breakups: wave 2 (2020) partner-exclusivity expectation -> breakup by wave 3 (2022)
+f2 = h[(h.w2_same_sex_couple == 0) & h.w2_p_monogamy.isin([1, 2])].copy()
+f2 = f2[f2.w3_relationship_end_combo.notna() | f2.w3_monogamy.notna() | f2.w3_rel_qual.notna()]
+f2["ended"] = f2.w3_relationship_end_combo.isin([1, 2]).astype(float)
+for code, lab in [(1, "excl"), (2, "nonexcl")]:
+    x = f2[f2.w2_p_monogamy == code]
+    inp[f"breakup_{lab}"] = wmean(x.ended, x.w2_combo_weight)
+    inp[f"breakup_{lab}_n"], inp[f"breakup_{lab}_count"] = len(x), int(x.ended.sum())
+
+EX = HERE / "extracts"
+EX.mkdir(exist_ok=True)
+f2[["w2_ppgender", "w2_p_monogamy", "w3_relationship_end_combo", "ended", "w2_combo_weight"]].to_csv(
+    EX / "hcmst_w2_to_w3_breakups.csv", index=False)
+prof += ["### Prospective breakups (wave 2, 2020 -> wave 3, 2022)",
+         "Value labels from the HCMST v2.2 codebook:",
+         "- `w2_p_monogamy` (\"Do you expect [partner] to have sexual activity only with you?\"): 1 = Yes, I expect that "
+         "[partner] will only have sex with me; 2 = No, I expect [partner] to have sex with other people besides me. "
+         "(Wave 3 recodes the same item 0/1.)",
+         "- `w3_relationship_end_combo` (wave 3 reports of relationships ending): 0 = no report of breakup or partner "
+         "death; 1 = got divorced; 2 = separated/broke up; 3 = partner died. Breakup = 1 or 2; a partner's death is "
+         "not a breakup.",
+         f"Sample: wave-2 respondents in man-woman couples (`w2_same_sex_couple` == 0) answering `w2_p_monogamy`, "
+         f"followed into wave 3 (any of `w3_relationship_end_combo`, `w3_monogamy`, `w3_rel_qual` non-missing): "
+         f"n={len(f2)}. Weight `w2_combo_weight`. Extract: extracts/hcmst_w2_to_w3_breakups.csv.", ""]
+m[["w3_ppgender", "w3_monogamy", "w3_p_monogamy", "np", "w3_rel_qual", "w3_weekly_sex_frequency", W]].to_csv(
+    EX / "hcmst_w3_man_woman_couples.csv", index=False)
+prof += ["Weekly sex frequency with partner (`w3_weekly_sex_frequency`, per week), monogamous: distinct values "
+         f"{sorted(ms.w3_weekly_sex_frequency.round(3).unique().tolist())}; weighted share 3+/week "
+         f"{inp['mono_3plus']:.3f}.", ""]
+
+# ------------------------------------------------------------------ GSS
+g = pd.read_stata(GSS, convert_categoricals=False,
+                  columns=["year", "sex", "marital", "nummen", "numwomen", "partners", "xmarsex", "wtssall", "wtssps"])
+prof += ["## GSS cumulative 1972-2024 R2", f"File `{GSS.name}`, first-16MiB sha256 prefix `{sha(GSS)}`. NORC.",
+         f"Rows read {len(g)} (9 columns). Years {int(g.year.min())}-{int(g.year.max())}.", "",
+         "| column | non-missing | min | max |", "| --- | --- | --- | --- |"]
+for c in g.columns:
+    prof.append(f"| {c} | {int(g[c].notna().sum())} | {g[c].min():g} | {g[c].max():g} |")
+g = g[(g.sex == 1) & (g.year >= 2000) & (g.marital == 1) & ((g.nummen == 0) | g.nummen.isna())
+      & g.partners.between(0, 8) & g.xmarsex.between(1, 4)].copy()
+g["w"] = g.wtssps.fillna(g.wtssall)
+act = g[g.partners >= 2]
+prof += ["", f"Analysis sample: currently married men 2000-2024, no male partners, PARTNERS 0-8 (9 = 'some, "
+         f"number unknown' and missing excluded), XMARSEX 1-4: n={len(g)}; with 2+ past-year partners n={len(act)}.",
+         "Rows per year in the 2+ group: " + ", ".join(f"{int(k)}:{v}" for k, v in act.year.value_counts().sort_index().items()),
+         "", "Raw rows (2+ group):", "", "```", act.head(6).to_string(), "```", ""]
+inp["gss_act_n"] = len(act)
+inp["gss_act_disapprove"] = wmean(act.xmarsex <= 2, act.w)
+inp["gss_act_not_wrong"] = wmean(act.xmarsex == 4, act.w)
+bt["gss_act_disapprove_boot"] = boot(act, lambda d: wmean(d.xmarsex <= 2, d.w))
+# benchmark for the hidden-cheating tension: married men with 30+ female partners since 18 and 2+ past-year partners
+t30 = g[g.numwomen.between(30, 988)]
+inp["gss_top30_married_n"] = len(t30)
+inp["gss_top30_married_2plus_pastyear"] = wmean(t30.partners >= 2, t30.w)
+prof += [f"Top-decile benchmark: currently married men in this sample with NUMWOMEN 30-988 (989+ = top-code/missing "
+         f"excluded): n={len(t30)}; weighted share with 2+ partners in the past year "
+         f"{inp['gss_top30_married_2plus_pastyear']:.3f}.", ""]
+g[["year", "numwomen", "partners", "xmarsex", "w"]].to_csv(EX / "gss_married_men_2000_2024.csv", index=False)
+inp["gss_faithful_disapprove"] = wmean(g[g.partners < 2].xmarsex <= 2, g[g.partners < 2].w)
+
+(HERE / "inputs.json").write_text(json.dumps(inp, indent=1))
+np.savez_compressed(HERE / "inputs_boot.npz", **{k: np.asarray(v, float) for k, v in bt.items()})
+(HERE / "data-profile.md").write_text("\n".join(prof) + "\n")
+print({k: (round(v, 4) if isinstance(v, float) else v) for k, v in inp.items() if not isinstance(v, list)})
+```
+
+### `model.py`
+
+```python
+"""Monte Carlo: how much HCMST non-exclusivity is consensual, and how many CNM couples beat a matched monogamous one.
+
+Model (see assumptions.md for every input, its range and source):
+
+A. Consensual share among men with actual outside sex (GSS route).
+   Among currently married GSS men with 2+ partners in the past year, a share p_dis calls extramarital sex always
+   or almost always wrong. That group mixes consensual (C) and cheating (X) men:
+       p_dis = s * a_C + (1 - s) * a_X   =>   s = (a_X - p_dis) / (a_X - a_C), clipped to [0, 1]
+   where a_C, a_X are the disapproval rates within each class.
+
+B. Convert to the HCMST non-exclusive group. Every consensual man answers "non-exclusive", but a share h of men
+   having affairs still says he expects to be exclusive, so they're missing from the HCMST bars. With r the ratio of
+   past-year outside-sex rates (consensual / cheating),
+       odds(consensual | HCMST non-exclusive) = odds(s) / r / (1 - h).
+   Second, independent route: NSSHB 2012 heterosexual men (Levine et al. 2018) report open 3% vs. cheating
+   ("supposedly monogamous") 8%; the same 1/(1-h) correction converts it.
+
+C. Split into navy (both not exclusive) and gray (one-sided): navy's consensual odds are m times gray's, solved so
+   the weighted mix matches route A's overall share for the top decile.
+
+D. Bet 1, among real CNM couples: P(couple happy and 3+/week total sex)
+       = P(total sex >= 3/wk) * min(1, q_C * kappa * lift)
+   q_C = Phi(Phi^-1(HCMST monogamous "excellent" share) + d), d the CNM-vs-monogamous shift in SD units;
+   kappa = P(partner also excellent | respondent excellent); lift = P(excellent | 3+/wk) / P(excellent).
+   Total sex = partner sex (HCMST monogamous distribution times f) + outside sex for the share p_act who are active
+   in a given week-average sense, lognormal with median mu_out per week.
+
+E. Per 100 partnered top-decile men: monogamous, cheating-type, consensual, and happy sex-rich CNM (consensual x
+   bet 1).
+
+Run: uv run --with numpy,scipy python runs/2026-12-13-cnm-montecarlo/model.py
+Writes results.json, sensitivity.csv, draws_summary.csv. Seed 20261213, 200,000 draws.
+"""
+import csv
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import norm
+
+HERE = Path(__file__).resolve().parent
+N = 200_000
+SEED = 20261213
+
+# assumed ranges (low, high); 'log' marks log-uniform. Mirrors assumptions.md.
+PRIORS = {
+    "a_C": (0.05, 0.40, "lin"),      # consensual outside-sex men calling extramarital sex (almost) always wrong
+    "a_X": (0.66, 0.90, "lin"),      # cheaters calling it (almost) always wrong; faithful married men: 0.93
+    "r": (0.5, 2.0, "log"),          # past-year outside-sex rate, consensual / cheating
+    "h": (0.4, 0.8, "lin"),          # share of men having affairs who still tell HCMST they expect exclusivity
+    "m": (1.5, 6.0, "log"),          # navy vs gray odds ratio of being consensual
+    "d": (-0.5, 0.0, "lin"),         # happiness shift of real CNM vs monogamous, SD units
+    "kappa": (0.55, 0.80, "lin"),    # P(partner excellent | respondent excellent)
+    "f": (0.7, 1.2, "lin"),          # CNM partner-sex frequency relative to monogamous
+    "p_act": (0.3, 0.7, "lin"),      # share of CNM men with ongoing outside sex
+    "mu_out": (0.15, 0.8, "log"),    # median outside-sex frequency per week among the active
+    "lift_u": (0.0, 1.0, "lin"),     # lift = 1 + lift_u * (observed monogamous lift - 1)
+}
+SIGMA_OUT = 0.8
+# HCMST w3_sex_frequency answer options, stored as one point each (0.25, 0.625, 1.5, 4.5, 8.0 per week).
+# Main ("contiguous"): bins meet at the midpoints of the gaps between answer options, so frequencies between 2 and 3
+# per week are possible, and "3+/week" means a total that would be reported as "3 to 6 times a week" or more, i.e.
+# >= 2.5 under this convention. This keeps the benchmark exact: with no outside sex and f = 1 it reproduces the
+# observed 12.1%. Alternative ("gapped"): the literal answer ranges with a threshold of 3.0 (sensitivity row).
+CATS = [0.25, 0.625, 1.5, 4.5, 8.0]
+BINS = {"contiguous": ([(0.0, 0.375), (0.375, 0.875), (0.875, 2.5), (2.5, 6.5), (6.5, 9.0)], 2.5),
+        "gapped": ([(0.0, 0.25), (0.5, 0.75), (1.0, 2.0), (3.0, 6.0), (7.0, 9.0)], 3.0)}
+DISCRETIZATION = "contiguous"
+# Generous structural alternative (reported separately, not the main estimate): CNM men are high-libido and active.
+GENEROUS = {"f": 1.5, "p_act": 0.8, "mu_out": 1.5, "d": 0.0, "kappa": 0.8}
+LEVINE = dict(open=0.03, ncnm=0.08, n_nonmono=110)  # heterosexual men, NSSHB 2012; n approx (see assumptions)
+
+
+def load_inputs():
+    inp = json.loads((HERE / "inputs.json").read_text())
+    with np.load(HERE / "inputs_boot.npz") as z:
+        inp.update({k: z[k] for k in z.files})
+    return inp
+
+
+def draw_priors(rng, n, fixed=None):
+    out = {}
+    for k, (lo, hi, kind) in PRIORS.items():
+        if fixed and k in fixed:
+            out[k] = np.full(n, fixed[k], float)
+        elif kind == "log":
+            out[k] = np.exp(rng.uniform(np.log(lo), np.log(hi), n))
+        else:
+            out[k] = rng.uniform(lo, hi, n)
+    return out
+
+
+def share_consensual_active(p_dis, a_C, a_X):
+    """Route A: consensual share among men with 2+ past-year partners (outside-sex proxy). Returns (s, clipped)."""
+    raw = (a_X - p_dis) / (a_X - a_C)
+    return np.clip(raw, 0.0, 1.0), (raw < 0) | (raw > 1)
+
+
+def to_nonexclusive(s, r, h):
+    """Consensual share among HCMST non-exclusive, from the consensual share among the past-year active."""
+    s = np.clip(s, 1e-9, 1 - 1e-9)
+    odds = s / (1 - s) / r / (1 - h)
+    return odds / (1 + odds)
+
+
+def split_navy_gray(c_all, navy, gray, m, iters=60):
+    """Find gray consensual share x so that (navy*c_navy + gray*c_gray)/(navy+gray) = c_all, c_navy odds = m*odds(x)."""
+    lo, hi = np.zeros_like(c_all), np.ones_like(c_all)
+    for _ in range(iters):
+        x = (lo + hi) / 2
+        cn = m * x / (1 - x + m * x)
+        mix = (navy * cn + gray * x) / (navy + gray)
+        too_high = mix > c_all
+        hi = np.where(too_high, x, hi)
+        lo = np.where(too_high, lo, x)
+    x = (lo + hi) / 2
+    return m * x / (1 - x + m * x), x
+
+
+def spread_categories(cat_w, mode=DISCRETIZATION, k=21):
+    """Spread the five category weights (1-D, or 2-D with one row per draw) uniformly over each bin.
+    Returns (values, weights, threshold); weights keep the leading draw dimension if given."""
+    bins, thr = BINS[mode]
+    cat_w = np.atleast_2d(np.asarray(cat_w, float))
+    vals = np.concatenate([lo + (np.arange(k) + 0.5) * (hi - lo) / k for lo, hi in bins])  # sub-interval midpoints
+    wts = np.repeat(cat_w / k, k, axis=1)
+    return vals, (wts[0] if wts.shape[0] == 1 else wts), thr
+
+
+def p_sex_3plus(vals, wts, f, p_act, mu_out, thr=3.0):
+    """P(total weekly sex >= thr): partner sex from the monogamous distribution scaled by f, plus lognormal outside
+    sex for the active share. Vectorised over draws; wts may be one distribution or one row per draw."""
+    v = np.asarray(vals)[None, :] * f[:, None]
+    w = np.asarray(wts)
+    w = w[None, :] if w.ndim == 1 else w
+    need = np.maximum(thr - v, 0.0)
+    p_out = np.where(need <= 0, 1.0, norm.sf((np.log(np.maximum(need, 1e-12)) - np.log(mu_out[:, None])) / SIGMA_OUT))
+    inactive = (v >= thr).astype(float)
+    return ((1 - p_act[:, None]) * inactive * w + p_act[:, None] * p_out * w).sum(1)
+
+
+def bet1(mono_exc, lift, d, kappa, psex):
+    q_c = norm.cdf(norm.ppf(mono_exc) + d)
+    return psex * np.minimum(1.0, q_c * kappa * lift), q_c
+
+
+def per100(navy, gray, c_navy, c_gray, b1, h):
+    """Per 100 partnered top-decile men. 'cheating' is the visible kind (in the HCMST bars); 'hidden_cheating' is the
+    implied number of cheaters who tell HCMST they expect to be exclusive (visible * h / (1 - h)), capped at the
+    self-reported monogamous count."""
+    ne = 100 * (navy + gray)
+    cons = 100 * (navy * c_navy + gray * c_gray)
+    vis = ne - cons
+    hidden = np.minimum(vis * h / (1 - h), 100 - ne)
+    return dict(self_reported_monogamous=100 - ne, monogamous=100 - ne - hidden, cheating=vis,
+                hidden_cheating=hidden, total_cheating=vis + hidden, consensual=cons, happy_rich=cons * b1)
+
+
+def simulate(inp, n=N, seed=SEED, fixed=None):
+    rng = np.random.default_rng(seed)
+    pr = draw_priors(rng, n, fixed)
+    ib = rng.integers(0, len(inp["top_navy_boot"]), n)
+    navy = np.asarray(inp["top_navy_boot"])[ib]
+    gray = np.asarray(inp["top_gray_boot"])[ib]
+    p_dis = np.asarray(inp["gss_act_disapprove_boot"])[rng.integers(0, len(inp["gss_act_disapprove_boot"]), n)]
+    if fixed and "p_dis" in fixed:
+        p_dis = np.full(n, fixed["p_dis"])
+    s, clipped = share_consensual_active(p_dis, pr["a_C"], pr["a_X"])
+    c_all = to_nonexclusive(s, pr["r"], pr["h"])
+    ok = (navy + gray) > 0
+    c_navy, c_gray = np.full(n, np.nan), np.full(n, np.nan)
+    c_navy[ok], c_gray[ok] = split_navy_gray(c_all[ok], navy[ok], gray[ok], pr["m"][ok])
+    # route B: NSSHB (independent data), same 1/(1-h) correction
+    rounding = rng.uniform(-0.005, 0.005, (2, n))
+    lev_open = np.clip(LEVINE["open"] + rounding[0], 1e-4, None)
+    lev_ncnm = np.clip(LEVINE["ncnm"] + rounding[1], 1e-4, None)
+    s_lev = rng.beta(lev_open / (lev_open + lev_ncnm) * LEVINE["n_nonmono"] + 1,
+                     lev_ncnm / (lev_open + lev_ncnm) * LEVINE["n_nonmono"] + 1)
+    c_all_lev = to_nonexclusive(s_lev, np.ones(n), pr["h"])
+    # monogamous HCMST inputs: one bootstrap replicate per draw
+    jb = rng.integers(0, len(inp["mono_excellent_boot"]), n)
+    mono_exc = np.asarray(inp["mono_excellent_boot"])[jb]
+    mono_exc3 = np.asarray(inp["mono_excellent_given_3plus_boot"])[jb]
+    cat_w = np.asarray(inp["mono_sexfreq_weights_boot"])[jb]
+    mode = (fixed or {}).get("disc", DISCRETIZATION)
+    sv, sw, thr = spread_categories(cat_w, mode)
+    psex = p_sex_3plus(sv, sw, pr["f"], pr["p_act"], pr["mu_out"], thr)
+    mono_3plus = cat_w[:, 3] + cat_w[:, 4]
+    lift = 1 + pr["lift_u"] * (mono_exc3 / mono_exc - 1)
+    b1, q_c = bet1(mono_exc, lift, pr["d"], pr["kappa"], psex)
+    # like-for-like monogamous comparison at the couple level (same kappa)
+    mono_couple_cond = np.minimum(1.0, mono_exc3 * pr["kappa"])          # both happy | 3+/week
+    mono_couple_uncond = mono_3plus * mono_couple_cond                  # both happy and 3+/week
+    cnm_couple_cond = np.minimum(1.0, q_c * pr["kappa"] * lift)          # both happy | 3+/week, real CNM
+    p100 = per100(navy, gray, np.nan_to_num(c_navy), np.nan_to_num(c_gray), b1, pr["h"])
+    p100_lev = per100(navy, gray, c_all_lev, c_all_lev, b1, pr["h"])     # route B carried to the per-100 counts
+    return dict(s_active=s, clipped=clipped, c_all=c_all, c_all_levine=c_all_lev, s_levine=s_lev,
+                c_navy=c_navy, c_gray=c_gray, cheat_all=1 - c_all, cheat_all_levine=1 - c_all_lev,
+                cheat_navy=1 - c_navy, cheat_gray=1 - c_gray, psex=psex, q_c=q_c, bet1=b1,
+                mono_couple_uncond=mono_couple_uncond, mono_couple_cond=mono_couple_cond,
+                cnm_couple_cond=cnm_couple_cond,
+                **{f"per100_{k}": v for k, v in p100.items()},
+                **{f"per100lev_{k}": v for k, v in p100_lev.items()},
+                mirror_violation=c_gray > np.asarray(inp["mirror_k_boot"])[rng.integers(0, len(inp["mirror_k_boot"]), n)])
+
+
+def summ(x):
+    x = np.asarray(x, float)
+    x = x[np.isfinite(x)]
+    return dict(median=float(np.median(x)), p05=float(np.quantile(x, .05)), p95=float(np.quantile(x, .95)),
+                p10=float(np.quantile(x, .10)), p90=float(np.quantile(x, .90)), mean=float(x.mean()))
+
+
+KEYS = ["s_active", "s_levine", "c_all", "c_all_levine", "cheat_all", "cheat_all_levine", "cheat_navy", "cheat_gray",
+        "psex", "q_c", "bet1", "mono_couple_uncond", "cnm_couple_cond", "mono_couple_cond",
+        "per100_self_reported_monogamous", "per100_monogamous", "per100_cheating", "per100_hidden_cheating",
+        "per100_total_cheating", "per100_consensual", "per100_happy_rich",
+        "per100lev_cheating", "per100lev_hidden_cheating", "per100lev_consensual", "per100lev_happy_rich"]
+
+
+def main():
+    inp = load_inputs()
+    sim = simulate(inp)
+    res = {k: summ(sim[k]) for k in KEYS}
+    res["share_clipped_routeA"] = float(sim["clipped"].mean())
+    res["share_mirror_violation"] = float(np.nanmean(sim["mirror_violation"]))
+    res["P_cheat_gray_gt_50"] = float(np.nanmean(sim["cheat_gray"] > .5))
+    res["P_cheat_navy_gt_50"] = float(np.nanmean(sim["cheat_navy"] > .5))
+    res["P_cheat_all_gt_50"] = float(np.nanmean(sim["cheat_all"] > .5))
+    res["P_happy_rich_lt_4"] = float(np.mean(sim["per100_happy_rich"] < 4))
+    res["P_bet1_lt_40"] = float(np.mean(sim["bet1"] < .4))
+    # posterior predictive check: HCMST non-exclusive "excellent" implied by a C/X mixture with Levine's NCNM shift
+    rng = np.random.default_rng(SEED + 1)
+    d_x = rng.uniform(-0.6, -0.25, N)  # Levine NCNM: -0.69 points on SD ~1.6 => about -0.44 SD
+    q_x = norm.cdf(norm.ppf(np.asarray(inp["mono_excellent_boot"])[rng.integers(0, len(inp["mono_excellent_boot"]), N)]) + d_x)
+    res["ppc_ne_excellent_implied"] = summ(sim["c_all"] * sim["q_c"] + (1 - sim["c_all"]) * q_x)
+    res["ppc_ne_excellent_observed"] = summ(inp["ne_excellent_boot"])
+    res["observed_ne_excellent_and_3plus"] = inp["ne_excellent_and_3plus"]
+    res["observed_mono_excellent_and_3plus"] = inp["mono_excellent_and_3plus"]
+    gen = simulate(inp, n=50_000, seed=SEED + 3, fixed=GENEROUS)
+    res["generous_bet1"] = summ(gen["bet1"])
+    res["generous_psex"] = summ(gen["psex"])
+    res["generous_cnm_couple_cond"] = summ(gen["cnm_couple_cond"])
+    res["generous_per100_happy_rich"] = summ(gen["per100_happy_rich"])
+    res["meta"] = dict(n=N, seed=SEED, priors={k: list(v) for k, v in PRIORS.items()}, sigma_out=SIGMA_OUT, levine=LEVINE,
+                       discretization=DISCRETIZATION, bins=BINS)
+    (HERE / "results.json").write_text(json.dumps(res, indent=1))
+    with open(HERE / "draws_summary.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["quantity", "median", "p05", "p95"])
+        for k in KEYS:
+            w.writerow([k, round(res[k]["median"], 4), round(res[k]["p05"], 4), round(res[k]["p95"], 4)])
+
+    # one-at-a-time sensitivity: fix each assumed input at its low and high end, everything else drawn
+    outs = ["cheat_all", "cheat_gray", "cheat_navy", "bet1", "per100_happy_rich", "per100_total_cheating"]
+    rows = []
+    for k, (lo, hi, _) in list(PRIORS.items()) + [("p_dis", (0.53, 0.73, None))]:
+        r_lo = simulate(inp, n=40_000, seed=SEED + 7, fixed={k: lo})
+        r_hi = simulate(inp, n=40_000, seed=SEED + 7, fixed={k: hi})
+        for o in outs:
+            rows.append([k, lo, hi, o, round(float(np.nanmedian(r_lo[o])), 4), round(float(np.nanmedian(r_hi[o])), 4)])
+    r_g = simulate(inp, n=40_000, seed=SEED + 7, fixed={"disc": "gapped"})
+    r_c = simulate(inp, n=40_000, seed=SEED + 7, fixed={"disc": "contiguous"})
+    for o in outs:
+        rows.append(["discretization", "contiguous", "gapped", o, round(float(np.nanmedian(r_c[o])), 4),
+                     round(float(np.nanmedian(r_g[o])), 4)])
+    with open(HERE / "sensitivity.csv", "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["input", "low", "high", "output", "output_at_low", "output_at_high"])
+        w.writerows(rows)
+    for k in KEYS:
+        print(f"{k:22s} median {res[k]['median']:.3f}  90% [{res[k]['p05']:.3f}, {res[k]['p95']:.3f}]")
+    for k in ["share_clipped_routeA", "share_mirror_violation", "P_cheat_gray_gt_50", "P_cheat_navy_gt_50",
+              "P_cheat_all_gt_50", "P_happy_rich_lt_4", "P_bet1_lt_40"]:
+        print(f"{k:22s} {res[k]:.3f}")
+    for k in ["generous_bet1", "generous_psex", "generous_cnm_couple_cond", "generous_per100_happy_rich"]:
+        print(f"{k:26s} median {res[k]['median']:.3f}  90% [{res[k]['p05']:.3f}, {res[k]['p95']:.3f}]")
+    print("PPC NE excellent implied", {k: round(v, 3) for k, v in res["ppc_ne_excellent_implied"].items()},
+          "observed", {k: round(v, 3) for k, v in res["ppc_ne_excellent_observed"].items()})
+
+
+if __name__ == "__main__":
+    main()
 ```
