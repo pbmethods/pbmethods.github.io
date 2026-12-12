@@ -1197,7 +1197,7 @@ LIGHT = "#b9b7b0"
 
 pb.apply()
 fig = plt.figure(figsize=(15, 7.2))
-gs = fig.add_gridspec(1, 3, width_ratios=[4.3, 2.6, 3.4], wspace=0.32, left=0.04, right=0.97, top=0.75, bottom=0.15)
+gs = fig.add_gridspec(1, 3, width_ratios=[4.3, 2.6, 3.4], wspace=0.32, left=0.04, right=0.97, top=0.75, bottom=0.17)
 fig.text(0.04, 0.945, "Among men with 30+ partners, cheating is far more common than happy open relationships",
          fontsize=17, fontweight=700, color=pb.INK)
 fig.text(0.04, 0.905, "Monte Carlo combining HCMST 2022, GSS 2000–2024 and NSSHB 2012 (200,000 draws). Ranges are "
@@ -1222,20 +1222,21 @@ for idx, col in enumerate(cells):
 hr = R["per100_happy_rich"]["mean"]
 r, c = divmod(99, 10)
 ax.add_patch(plt.Rectangle((c, 9 - r), 0.88 * hr, 0.88, color=pb.RED, lw=0))
-ax.set_xlim(-0.1, 17.5)
-ax.set_ylim(-0.4, 10)
+ax.set_xlim(-0.1, 18.2)
+ax.set_ylim(-1.2, 10)
 ax.set_aspect("equal")
+ax.set_anchor("N")
 ax.axis("off")
-ys = [8.6, 3.4, 1.9, 0.75]
+ys = [8.4, 6.0, 3.6, 1.2]
 for (lab, k, col), n, y in zip(groups, counts, ys):
     q = R[k]
-    ax.text(10.5, y, f"{n}", fontsize=15, fontweight=700, color=pb.INK, va="center")
-    ax.text(11.9, y, f"{lab}\n", fontsize=10, color=pb.INK, va="center", linespacing=1.2)
-    ax.text(11.9, y - 0.42 * (lab.count("\n") + 1), f"range {q['p05']:.0f}–{q['p95']:.0f}", fontsize=8.5,
-            color=pb.MUTED, va="center")
+    ax.add_patch(plt.Rectangle((10.35, y - 0.3), 0.6, 0.6, color=col, lw=0))
+    ax.text(11.25, y, f"{n}", fontsize=15, fontweight=700, color=pb.INK, va="center")
+    ax.text(12.6, y + 0.08, lab, fontsize=10, color=pb.INK, va="bottom", linespacing=1.15)
+    ax.text(12.6, y - 0.08, f"range {q['p05']:.0f}–{q['p95']:.0f}", fontsize=8.5, color=pb.MUTED, va="top")
 q = R["per100_happy_rich"]
 ax.annotate(f"Happy, sex-rich open relationship:\n{hr:.1f} in 100 (range {q['p05']:.1f}–{q['p95']:.1f})",
-            xy=(9 + 0.88 * hr / 2, 0.44), xytext=(11.9, -0.95), fontsize=10, fontweight=700, color=pb.RED,
+            xy=(9 + 0.88 * hr / 2, 0.44), xytext=(12.6, -0.55), fontsize=10, fontweight=700, color=pb.RED,
             va="center", arrowprops=dict(arrowstyle="-", color=pb.RED, lw=1, connectionstyle="angle,angleA=0,angleB=90"),
             annotation_clip=False)
 ax.set_title("A  Out of 100 partnered men with 30+ partners", loc="left", fontsize=12.5, fontweight=700, pad=12)
@@ -1272,10 +1273,10 @@ rows = [("One-sided\n(gray bars)", R["cheat_gray"], pb.GRAYS[2]),
 for j, (lab, q, col) in enumerate(rows):
     v, lo, hi = (q[x] * 100 for x in ("median", "p05", "p95"))
     ax.barh(j, v, height=0.58, color=col)
-    ax.plot([lo, hi], [j + 0.36] * 2, color=pb.INK2, lw=1.1)
+    ax.plot([lo, hi], [j + 0.38] * 2, color=pb.INK2, lw=1.1, marker="|", ms=6)
     ax.text(3, j, f"{v:.0f}%", va="center", fontsize=11, fontweight=700, color="white" if col != LIGHT else pb.INK)
 ax.axvline(50, color=pb.MUTED, lw=0.8, ls=(0, (3, 3)))
-ax.text(50.8, 3.55, "half", fontsize=8.5, color=pb.MUTED, va="center")
+ax.text(50.8, -0.55, "half", fontsize=8.5, color=pb.MUTED, va="center")
 ax.set_yticks(range(len(rows)), [r[0] for r in rows])
 ax.invert_yaxis()
 ax.set_xlim(0, 100)
@@ -1287,10 +1288,11 @@ ax.set_title("C  Share of openly non-exclusive men\n     whose arrangement is ba
 
 fig.text(0.04, 0.03,
          "Sources: How Couples Meet and Stay Together 2017–2022 (Rosenfeld et al.), weighted; General Social Survey "
-         "2000–2024; Levine et al. 2018 (NSSHB 2012). Real CNM = both partners openly agreed either may have sex with "
-         "others. Basically cheating = not agreed by both:\nsecret or tolerated affairs, or both straying without "
-         "discussing it. Secret cheating rests on an assumption that 40–80% of cheaters tell surveys they're exclusive. "
-         "No dataset measures CNM couples' total sex; B's hatched bar shows a generous assumption.",
+         "2000–2024; Levine et al. 2018 (NSSHB 2012). Whiskers are 90% intervals.\n"
+         "Real CNM = both partners openly agreed either may have sex with others. Basically cheating = not agreed by "
+         "both: secret or tolerated affairs, or both straying without discussing it.\n"
+         "Secret cheating rests on an assumption that 40–80% of cheaters tell surveys they're exclusive. No dataset "
+         "measures CNM couples' total sex; B's hatched bar shows a generous assumption.",
          fontsize=8.5, color=pb.MUTED, va="bottom", linespacing=1.5)
 
 out = NOTES / "Unwatermarked graphs" / "cnm_montecarlo.png"
