@@ -61,10 +61,8 @@ Run: uv run --with matplotlib,pillow,fonttools,pandas,pyarrow python notebooks/c
 | age | 50–64 | 244.000 | 11.000 | 2.030 | 2.910 |  |
 | age | 65+ | 224.000 | 7.000 | 0.210 | 0.690 |  |
 | partners | 0–2 | 214.000 | 5.000 | 1.300 | 2.770 |  |
-| partners | 3–5 | 151.000 | 3.000 | 0.000 | 1.480 |  |
-| partners | 6–9 | 80.000 | 6.000 | 3.580 | 7.080 |  |
-| partners | 10–19 | 83.000 | 6.000 | 6.000 | 0.090 |  |
-| partners | 20–29 | 39.000 | 0.000 | 0.000 | 0.000 |  |
+| partners | 3–9 | 231.000 | 9.000 | 1.230 | 3.410 |  |
+| partners | 10–29 | 122.000 | 6.000 | 4.070 | 0.060 |  |
 | partners | 30+ | 66.000 | 9.000 | 9.770 | 7.870 |  |
 | top_decile | Top 10% (30+ partners) | 66.000 | 9.000 | 9.770 | 7.870 |  |
 | top_decile | Other 90% | 567.000 | 20.000 | 1.810 | 2.520 |  |
@@ -189,7 +187,7 @@ hp = h[h.np.notna()]
 s = hp.sort_values("np")
 cw = s[W].cumsum() / s[W].sum()
 P90 = s.np[cw >= 0.9].iloc[0]
-bins = pd.cut(hp.np, [-1, 2, 5, 9, 19, 29, 10_000], labels=["0–2", "3–5", "6–9", "10–19", "20–29", "30+"])
+bins = pd.cut(hp.np, [-1, 2, 9, 29, 10_000], labels=["0–2", "3–9", "10–29", "30+"])
 bc = hp.groupby(bins, observed=True).apply(shares)
 top = hp.np >= P90
 td = pd.DataFrame({"Top 10%\n(30+ partners)": shares(hp[top]), "Other 90%": shares(hp[~top])}).T
@@ -254,19 +252,19 @@ def save(fig, stem):
 # Chart 1: who
 fig, axs = plt.subplots(1, 3, figsize=(15, 6.4), gridspec_kw=dict(width_ratios=[2, 4, 4.6], wspace=0.28))
 fig.subplots_adjust(left=0.05, right=0.98, top=0.76, bottom=0.17)
-head(fig, "Non-monogamy is a minority taste, and least common among degree-holders",
+head(fig, "Non-monogamy is rarest among degree-holders and peaks in mid-life",
      "Men in man–woman couples, HCMST 2020 (A, B): share not expecting sexual exclusivity in their relationship.\n"
      "Aella's Big Kink Survey, adults 18–32 (C): share preferring a non-monogamous relationship style.")
 ax = axs[0]
 stacked(ax, edu, ["No BA", "BA+"], pb.NAVY, ONE_SIDED)
 drop = 1 - edu["mutual"].add(edu["one"])["BA or higher"] / edu["mutual"].add(edu["one"])["No BA"]
 ax.set_title("A  By education", loc="left", fontsize=12.5, fontweight=700, pad=12)
-ax.text(0.5, 0.80, f"−{drop:.0%}", transform=ax.transAxes, ha="center", fontsize=15, fontweight=700, color=pb.RED)
-ax.set_ylim(0, 9)
+ax.text(0.5, 5.4, f"−{drop:.0%}", ha="center", fontsize=15, fontweight=700, color=pb.RED)
+ax.set_ylim(0, 11)
 ax = axs[1]
 stacked(ax, age, list(age.index), pb.NAVY, ONE_SIDED)
 ax.set_title("B  By age", loc="left", fontsize=12.5, fontweight=700, pad=12)
-ax.set_ylim(0, 9)
+ax.set_ylim(0, 11)
 legend(ax, 0.48, 0.93, pb.NAVY, ONE_SIDED)
 ax = axs[2]
 x = np.arange(len(LEV))
@@ -275,13 +273,15 @@ for off, sx, col, lab in [(-0.2, 1.0, pb.NAVY, "Men"), (0.2, 0.0, pb.GRAYS[0], "
     ax.bar(x + off, v, width=0.38, color=col)
     for xi, vi in zip(x + off, v):
         ax.text(xi, vi + 0.5, f"{vi:.0f}%", ha="center", va="bottom", fontsize=9.5, fontweight=700, color=pb.INK)
-    ax.text(x[-1] + off, v.iloc[-1] + 3.4, lab, ha="center", fontsize=9.5, color=pb.INK2)
 ax.set_xticks(x, ["Not at all", "A little", "Moderately", "Real horny"])
 ax.tick_params(axis="x", length=0)
 ax.set_xlabel("Horny in the last 24 hours (libido proxy)", fontsize=10, color=pb.INK2)
 ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
 ax.set_ylim(0, 42)
-ax.set_title("C  Higher libido, somewhat more non-monogamous", loc="left", fontsize=12.5, fontweight=700, pad=12)
+for i, (c, t) in enumerate([(pb.NAVY, "Men"), (pb.GRAYS[0], "Women")]):
+    ax.add_patch(plt.Rectangle((0.03, 0.93 - i * 0.075), 0.03, 0.045, color=c, transform=ax.transAxes, clip_on=False))
+    ax.text(0.075, 0.952 - i * 0.075, t, transform=ax.transAxes, fontsize=9.5, color=pb.INK2, va="center")
+ax.set_title("C  Hornier men lean non-monogamous; women don't", loc="left", fontsize=12.5, fontweight=700, pad=12)
 fig.text(0.04, 0.035,
          "Sources: HCMST 2017–2022 v2.2, wave 3 (Rosenfeld, Thomas & Hausen), weighted; Aella Big Kink Survey public "
          "subsample, unweighted opt-in sample; “not monogamous” merges middle and poly preferences.\n"
@@ -292,16 +292,16 @@ save(fig, "cnm_who")
 
 # Chart 2: body count
 fig, axs = plt.subplots(1, 2, figsize=(13, 6.4), gridspec_kw=dict(width_ratios=[6, 2.6], wspace=0.22))
-fig.subplots_adjust(left=0.06, right=0.97, top=0.76, bottom=0.17)
+fig.subplots_adjust(left=0.06, right=0.97, top=0.76, bottom=0.2)
 t_tot = td.mutual + td.one
-head(fig, f"About 1 in {round(100 / t_tot.iloc[0])} men with 30+ partners is in a non-monogamous relationship",
+head(fig, f"Men with 30+ partners are about {td.mutual.iloc[0] / td.mutual.iloc[1]:.0f}x as likely to be in an open relationship",
      "Men in man–woman couples, HCMST 2020: share not expecting sexual exclusivity, by lifetime sexual partners.\n"
      "Only about half of it is open both ways; the rest is one-sided, mostly men who expect only their partner to be exclusive.")
 ax = axs[0]
 stacked(ax, bc, list(bc.index), pb.NAVY, ONE_SIDED)
 ax.set_xlabel("Lifetime sexual partners", fontsize=10.5, color=pb.INK2, labelpad=4)
 ax.set_title("A  By lifetime partners", loc="left", fontsize=12.5, fontweight=700, pad=12)
-ax.set_ylim(0, 22)
+ax.set_ylim(0, 20)
 legend(ax, 0.03, 0.93, pb.NAVY, ONE_SIDED)
 ax = axs[1]
 xs = np.arange(2)
@@ -309,8 +309,8 @@ ax.bar(xs, td.mutual, color=[pb.RED, pb.GRAYS[1]], width=0.62)
 ax.bar(xs, td.one, bottom=td.mutual, color=[pb.MUTE, ONE_SIDED], width=0.62)
 for i, lab in enumerate(td.index):
     lo, hi = ci[lab]
-    ax.plot([i, i], [lo, hi], color=pb.INK2, lw=1.1)
-    ax.text(i + 0.06, hi + 0.4, f"{t_tot.iloc[i]:.1f}%", ha="center", va="bottom", fontsize=11, fontweight=700,
+    ax.plot([i + 0.38] * 2, [lo, hi], color=pb.INK2, lw=1.1)
+    ax.text(i, t_tot.iloc[i] + 0.5, f"{t_tot.iloc[i]:.1f}%", ha="center", va="bottom", fontsize=11, fontweight=700,
             color=pb.INK)
     ax.text(i, td.mutual.iloc[i] / 2, f"{td.mutual.iloc[i]:.1f}%", ha="center", va="center", fontsize=9.5,
             fontweight=700, color="white")

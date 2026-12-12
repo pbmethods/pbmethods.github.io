@@ -144,38 +144,20 @@ Run: uv run --with matplotlib,pillow,fonttools,pandas,pyarrow python notebooks/c
 </tr>
 <tr>
 <td>partners</td>
-<td>3–5</td>
-<td>151.000</td>
-<td>3.000</td>
-<td>0.000</td>
-<td>1.480</td>
+<td>3–9</td>
+<td>231.000</td>
+<td>9.000</td>
+<td>1.230</td>
+<td>3.410</td>
 <td></td>
 </tr>
 <tr>
 <td>partners</td>
-<td>6–9</td>
-<td>80.000</td>
+<td>10–29</td>
+<td>122.000</td>
 <td>6.000</td>
-<td>3.580</td>
-<td>7.080</td>
-<td></td>
-</tr>
-<tr>
-<td>partners</td>
-<td>10–19</td>
-<td>83.000</td>
-<td>6.000</td>
-<td>6.000</td>
-<td>0.090</td>
-<td></td>
-</tr>
-<tr>
-<td>partners</td>
-<td>20–29</td>
-<td>39.000</td>
-<td>0.000</td>
-<td>0.000</td>
-<td>0.000</td>
+<td>4.070</td>
+<td>0.060</td>
 <td></td>
 </tr>
 <tr>
@@ -386,7 +368,7 @@ hp = h[h.np.notna()]
 s = hp.sort_values(&quot;np&quot;)
 cw = s[W].cumsum() / s[W].sum()
 P90 = s.np[cw &gt;= 0.9].iloc[0]
-bins = pd.cut(hp.np, [-1, 2, 5, 9, 19, 29, 10_000], labels=[&quot;0–2&quot;, &quot;3–5&quot;, &quot;6–9&quot;, &quot;10–19&quot;, &quot;20–29&quot;, &quot;30+&quot;])
+bins = pd.cut(hp.np, [-1, 2, 9, 29, 10_000], labels=[&quot;0–2&quot;, &quot;3–9&quot;, &quot;10–29&quot;, &quot;30+&quot;])
 bc = hp.groupby(bins, observed=True).apply(shares)
 top = hp.np &gt;= P90
 td = pd.DataFrame({&quot;Top 10%\n(30+ partners)&quot;: shares(hp[top]), &quot;Other 90%&quot;: shares(hp[~top])}).T
@@ -451,19 +433,19 @@ def save(fig, stem):
 # Chart 1: who
 fig, axs = plt.subplots(1, 3, figsize=(15, 6.4), gridspec_kw=dict(width_ratios=[2, 4, 4.6], wspace=0.28))
 fig.subplots_adjust(left=0.05, right=0.98, top=0.76, bottom=0.17)
-head(fig, &quot;Non-monogamy is a minority taste, and least common among degree-holders&quot;,
+head(fig, &quot;Non-monogamy is rarest among degree-holders and peaks in mid-life&quot;,
      &quot;Men in man–woman couples, HCMST 2020 (A, B): share not expecting sexual exclusivity in their relationship.\n&quot;
      &quot;Aella's Big Kink Survey, adults 18–32 (C): share preferring a non-monogamous relationship style.&quot;)
 ax = axs[0]
 stacked(ax, edu, [&quot;No BA&quot;, &quot;BA+&quot;], pb.NAVY, ONE_SIDED)
 drop = 1 - edu[&quot;mutual&quot;].add(edu[&quot;one&quot;])[&quot;BA or higher&quot;] / edu[&quot;mutual&quot;].add(edu[&quot;one&quot;])[&quot;No BA&quot;]
 ax.set_title(&quot;A  By education&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=700, pad=12)
-ax.text(0.5, 0.80, f&quot;−{drop:.0%}&quot;, transform=ax.transAxes, ha=&quot;center&quot;, fontsize=15, fontweight=700, color=pb.RED)
-ax.set_ylim(0, 9)
+ax.text(0.5, 5.4, f&quot;−{drop:.0%}&quot;, ha=&quot;center&quot;, fontsize=15, fontweight=700, color=pb.RED)
+ax.set_ylim(0, 11)
 ax = axs[1]
 stacked(ax, age, list(age.index), pb.NAVY, ONE_SIDED)
 ax.set_title(&quot;B  By age&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=700, pad=12)
-ax.set_ylim(0, 9)
+ax.set_ylim(0, 11)
 legend(ax, 0.48, 0.93, pb.NAVY, ONE_SIDED)
 ax = axs[2]
 x = np.arange(len(LEV))
@@ -472,13 +454,15 @@ for off, sx, col, lab in [(-0.2, 1.0, pb.NAVY, &quot;Men&quot;), (0.2, 0.0, pb.G
     ax.bar(x + off, v, width=0.38, color=col)
     for xi, vi in zip(x + off, v):
         ax.text(xi, vi + 0.5, f&quot;{vi:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=9.5, fontweight=700, color=pb.INK)
-    ax.text(x[-1] + off, v.iloc[-1] + 3.4, lab, ha=&quot;center&quot;, fontsize=9.5, color=pb.INK2)
 ax.set_xticks(x, [&quot;Not at all&quot;, &quot;A little&quot;, &quot;Moderately&quot;, &quot;Real horny&quot;])
 ax.tick_params(axis=&quot;x&quot;, length=0)
 ax.set_xlabel(&quot;Horny in the last 24 hours (libido proxy)&quot;, fontsize=10, color=pb.INK2)
 ax.yaxis.set_major_formatter(lambda v, _: f&quot;{v:.0f}%&quot;)
 ax.set_ylim(0, 42)
-ax.set_title(&quot;C  Higher libido, somewhat more non-monogamous&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=700, pad=12)
+for i, (c, t) in enumerate([(pb.NAVY, &quot;Men&quot;), (pb.GRAYS[0], &quot;Women&quot;)]):
+    ax.add_patch(plt.Rectangle((0.03, 0.93 - i * 0.075), 0.03, 0.045, color=c, transform=ax.transAxes, clip_on=False))
+    ax.text(0.075, 0.952 - i * 0.075, t, transform=ax.transAxes, fontsize=9.5, color=pb.INK2, va=&quot;center&quot;)
+ax.set_title(&quot;C  Hornier men lean non-monogamous; women don't&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=700, pad=12)
 fig.text(0.04, 0.035,
          &quot;Sources: HCMST 2017–2022 v2.2, wave 3 (Rosenfeld, Thomas &amp; Hausen), weighted; Aella Big Kink Survey public &quot;
          &quot;subsample, unweighted opt-in sample; “not monogamous” merges middle and poly preferences.\n&quot;
@@ -489,16 +473,16 @@ save(fig, &quot;cnm_who&quot;)
 
 # Chart 2: body count
 fig, axs = plt.subplots(1, 2, figsize=(13, 6.4), gridspec_kw=dict(width_ratios=[6, 2.6], wspace=0.22))
-fig.subplots_adjust(left=0.06, right=0.97, top=0.76, bottom=0.17)
+fig.subplots_adjust(left=0.06, right=0.97, top=0.76, bottom=0.2)
 t_tot = td.mutual + td.one
-head(fig, f&quot;About 1 in {round(100 / t_tot.iloc[0])} men with 30+ partners is in a non-monogamous relationship&quot;,
+head(fig, f&quot;Men with 30+ partners are about {td.mutual.iloc[0] / td.mutual.iloc[1]:.0f}x as likely to be in an open relationship&quot;,
      &quot;Men in man–woman couples, HCMST 2020: share not expecting sexual exclusivity, by lifetime sexual partners.\n&quot;
      &quot;Only about half of it is open both ways; the rest is one-sided, mostly men who expect only their partner to be exclusive.&quot;)
 ax = axs[0]
 stacked(ax, bc, list(bc.index), pb.NAVY, ONE_SIDED)
 ax.set_xlabel(&quot;Lifetime sexual partners&quot;, fontsize=10.5, color=pb.INK2, labelpad=4)
 ax.set_title(&quot;A  By lifetime partners&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=700, pad=12)
-ax.set_ylim(0, 22)
+ax.set_ylim(0, 20)
 legend(ax, 0.03, 0.93, pb.NAVY, ONE_SIDED)
 ax = axs[1]
 xs = np.arange(2)
@@ -506,8 +490,8 @@ ax.bar(xs, td.mutual, color=[pb.RED, pb.GRAYS[1]], width=0.62)
 ax.bar(xs, td.one, bottom=td.mutual, color=[pb.MUTE, ONE_SIDED], width=0.62)
 for i, lab in enumerate(td.index):
     lo, hi = ci[lab]
-    ax.plot([i, i], [lo, hi], color=pb.INK2, lw=1.1)
-    ax.text(i + 0.06, hi + 0.4, f&quot;{t_tot.iloc[i]:.1f}%&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=11, fontweight=700,
+    ax.plot([i + 0.38] * 2, [lo, hi], color=pb.INK2, lw=1.1)
+    ax.text(i, t_tot.iloc[i] + 0.5, f&quot;{t_tot.iloc[i]:.1f}%&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=11, fontweight=700,
             color=pb.INK)
     ax.text(i, td.mutual.iloc[i] / 2, f&quot;{td.mutual.iloc[i]:.1f}%&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=9.5,
             fontweight=700, color=&quot;white&quot;)
