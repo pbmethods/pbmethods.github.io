@@ -1,0 +1,23 @@
+panel,group,n,n_cnm,mutual,one,pref_nonmono
+education,No BA,344.0,20.0,2.9,4.59,
+education,BA or higher,315.0,9.0,2.08,0.78,
+age,18–34,54.0,2.0,1.12,5.27,
+age,35–49,137.0,9.0,5.98,3.76,
+age,50–64,244.0,11.0,2.03,2.91,
+age,65+,224.0,7.0,0.21,0.69,
+partners,0–2,214.0,5.0,1.3,2.77,
+partners,3–5,151.0,3.0,0.0,1.48,
+partners,6–9,80.0,6.0,3.58,7.08,
+partners,10–19,83.0,6.0,6.0,0.09,
+partners,20–29,39.0,0.0,0.0,0.0,
+partners,30+,66.0,9.0,9.77,7.87,
+top_decile,Top 10% (30+ partners),66.0,9.0,9.77,7.87,
+top_decile,Other 90%,567.0,20.0,1.81,2.52,
+aella_horny,men: Not horny at all,104.0,,,,20.19
+aella_horny,women: Not horny at all,95.0,,,,23.16
+aella_horny,men: A little horny,248.0,,,,18.95
+aella_horny,women: A little horny,228.0,,,,18.42
+aella_horny,men: Moderately horny,492.0,,,,29.67
+aella_horny,women: Moderately horny,298.0,,,,21.14
+aella_horny,men: Real horny,397.0,,,,35.01
+aella_horny,women: Real horny,240.0,,,,21.25

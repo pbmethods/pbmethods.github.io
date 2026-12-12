@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Non-monogamy among high-body-count men: HCMST 2020 and Aella&#x27;s Big Kink Survey</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Non-monogamy among high-body-count men: HCMST 2020 and Aella's Big Kink Survey</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-12.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/cnm-body-count/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>cnm_charts.py</code></h3>
+<pre><code class="language-text">Who is in a non-monogamous relationship, and how much of the high-body-count tail they make up.
+
+Method
+------
+Data 1: How Couples Meet and Stay Together (HCMST) 2017-2022, v2.2 (Rosenfeld, Thomas &amp; Hausen; Stanford),
+wave 3 (2020 interview). Ipsos KnowledgePanel probability sample of US adults. Estimates use the wave-3 combined
+weight (w3_combo_weight). Sample: men in a man-woman couple (w3_ppgender == 1, w3_same_sex_couple == 0) who
+answered both exclusivity items:
+  w3_monogamy   &quot;Do YOU expect to have sex only with [partner]?&quot;
+  w3_p_monogamy &quot;Do you expect [partner] to have sexual activity only with you?&quot;
+Classification:
+  mutual (open both ways): no to both, i.e. neither partner is expected to be exclusive. This is the stricter
+      consensual non-monogamy (CNM) measure.
+  one-sided: no to exactly one. Mostly &quot;I won't be exclusive, but she will&quot; (13 of 15 men), which can be cheating
+      or an unequal arrangement; the survey cannot tell consent apart.
+Lifetime sexual partners = w3_past_partners_gender_1 + w3_past_partners_gender_2 (female + male partners; missing
+only if both are missing). The top decile of men on lifetime partners, by weighted quantile, starts at 30.
+Education: BA or higher (w3_ppeducat == 4) vs. less. Age: w3_ppage at the 2020 interview.
+Whiskers in chart 2 panel B are 90% bootstrap intervals for the total (mutual + one-sided) share, from 2,000
+resamples of respondents, with weights carried along.
+
+Data 2: Aella's Big Kink Survey, public stratified subsample (15,511 rows of ~980k; ages 14-32 in this file).
+Respondents under 18 are dropped. &quot;Preferred relationship style&quot; was released with Middle and Poly merged into
+&quot;Not monogamous&quot;. The survey has no direct libido item; &quot;How horny have you been in the last 24 hours?&quot; (four
+levels) is the libido proxy. Biological sex is biomale. Unweighted (an opt-in internet sample).
+
+Purpose: a reader argued that CNM people make up a disproportionate share of high-libido, high-body-count men.
+This checks that against a probability sample (HCMST) and against Aella's survey for the libido link.
+
+Writes ~/Desktop/Recent Projects/Substack Notes/cnm_who_wm.png and cnm_body_count_wm.png, the unwatermarked
+originals under Unwatermarked graphs/, and cnm_results.csv next to this script.
+
+Run: uv run --with matplotlib,pillow,fonttools,pandas,pyarrow python notebooks/cnm/cnm_charts.py
+</code></pre>
+<h2>Results</h2>
+<h3><code>cnm_results.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>panel</th>
+<th>group</th>
+<th>n</th>
+<th>n_cnm</th>
+<th>mutual</th>
+<th>one</th>
+<th>pref_nonmono</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>education</td>
+<td>No BA</td>
+<td>344.000</td>
+<td>20.000</td>
+<td>2.900</td>
+<td>4.590</td>
+<td></td>
+</tr>
+<tr>
+<td>education</td>
+<td>BA or higher</td>
+<td>315.000</td>
+<td>9.000</td>
+<td>2.080</td>
+<td>0.780</td>
+<td></td>
+</tr>
+<tr>
+<td>age</td>
+<td>18–34</td>
+<td>54.000</td>
+<td>2.000</td>
+<td>1.120</td>
+<td>5.270</td>
+<td></td>
+</tr>
+<tr>
+<td>age</td>
+<td>35–49</td>
+<td>137.000</td>
+<td>9.000</td>
+<td>5.980</td>
+<td>3.760</td>
+<td></td>
+</tr>
+<tr>
+<td>age</td>
+<td>50–64</td>
+<td>244.000</td>
+<td>11.000</td>
+<td>2.030</td>
+<td>2.910</td>
+<td></td>
+</tr>
+<tr>
+<td>age</td>
+<td>65+</td>
+<td>224.000</td>
+<td>7.000</td>
+<td>0.210</td>
+<td>0.690</td>
+<td></td>
+</tr>
+<tr>
+<td>partners</td>
+<td>0–2</td>
+<td>214.000</td>
+<td>5.000</td>
+<td>1.300</td>
+<td>2.770</td>
+<td></td>
+</tr>
+<tr>
+<td>partners</td>
+<td>3–5</td>
+<td>151.000</td>
+<td>3.000</td>
+<td>0.000</td>
+<td>1.480</td>
+<td></td>
+</tr>
+<tr>
+<td>partners</td>
+<td>6–9</td>
+<td>80.000</td>
+<td>6.000</td>
+<td>3.580</td>
+<td>7.080</td>
+<td></td>
+</tr>
+<tr>
+<td>partners</td>
+<td>10–19</td>
+<td>83.000</td>
+<td>6.000</td>
+<td>6.000</td>
+<td>0.090</td>
+<td></td>
+</tr>
+<tr>
+<td>partners</td>
+<td>20–29</td>
+<td>39.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td></td>
+</tr>
+<tr>
+<td>partners</td>
+<td>30+</td>
+<td>66.000</td>
+<td>9.000</td>
+<td>9.770</td>
+<td>7.870</td>
+<td></td>
+</tr>
+<tr>
+<td>top_decile</td>
+<td>Top 10% (30+ partners)</td>
+<td>66.000</td>
+<td>9.000</td>
+<td>9.770</td>
+<td>7.870</td>
+<td></td>
+</tr>
+<tr>
+<td>top_decile</td>
+<td>Other 90%</td>
+<td>567.000</td>
+<td>20.000</td>
+<td>1.810</td>
+<td>2.520</td>
+<td></td>
+</tr>
+<tr>
+<td>aella_horny</td>
+<td>men: Not horny at all</td>
+<td>104.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td>20.190</td>
+</tr>
+<tr>
+<td>aella_horny</td>
+<td>women: Not horny at all</td>
+<td>95.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td>23.160</td>
+</tr>
+<tr>
+<td>aella_horny</td>
+<td>men: A little horny</td>
+<td>248.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td>18.950</td>
+</tr>
+<tr>
+<td>aella_horny</td>
+<td>women: A little horny</td>
+<td>228.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td>18.420</td>
+</tr>
+<tr>
+<td>aella_horny</td>
+<td>men: Moderately horny</td>
+<td>492.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td>29.670</td>
+</tr>
+<tr>
+<td>aella_horny</td>
+<td>women: Moderately horny</td>
+<td>298.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td>21.140</td>
+</tr>
+<tr>
+<td>aella_horny</td>
+<td>men: Real horny</td>
+<td>397.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td>35.010</td>
+</tr>
+<tr>
+<td>aella_horny</td>
+<td>women: Real horny</td>
+<td>240.000</td>
+<td></td>
+<td></td>
+<td></td>
+<td>21.250</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: non-monogamy and body count</h1>
+<ul>
+<li><strong>Expectations, not agreements.</strong> HCMST asks whether each partner is <em>expected</em> to have sex only with the other.
+  "Open both ways" is the closest thing to consensual non-monogamy (CNM), but it doesn't record consent. One-sided
+  answers (mostly "I won't be exclusive, she will") can be cheating or an unequal arrangement.</li>
+<li><strong>Current, not lifetime.</strong> HCMST measures the current relationship of partnered people only. Other surveys find
+  "ever engaged in CNM" about five times the "currently" rate: one-fifth ever vs. 2.4% currently in Canada
+  (Fairbrother, Hart &amp; Fairbrother 2019), and about 21% of US singles ever (Haupert et al. 2017). Singles with high
+  partner counts aren't in this sample.</li>
+<li><strong>Small cells.</strong> About 660 men in man–woman couples, 29 of whom give a non-exclusive answer. The top-decile bar
+  rests on 66 men (9 non-exclusive). The education panel has 9 non-exclusive BA+ men. Read the bars as directions,
+  with wide intervals.</li>
+<li><strong>Direction of causation.</strong> An open relationship adds partners mechanically, so a higher CNM share among
+  high-count men doesn't show that high-libido men select into CNM.</li>
+<li><strong>Aella's survey (panel C)</strong> is an opt-in internet sample of people interested in a kink survey. Its public file
+  covers ages 14–32 (under-18s dropped here) and merges "middle" with "poly" preferences. "Horny in the last 24
+  hours" is a state measure, used as a proxy because there is no trait-libido item.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>cnm_charts.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Who is in a non-monogamous relationship, and how much of the high-body-count tail they make up.
+
+Method
+------
+Data 1: How Couples Meet and Stay Together (HCMST) 2017-2022, v2.2 (Rosenfeld, Thomas &amp; Hausen; Stanford),
+wave 3 (2020 interview). Ipsos KnowledgePanel probability sample of US adults. Estimates use the wave-3 combined
+weight (w3_combo_weight). Sample: men in a man-woman couple (w3_ppgender == 1, w3_same_sex_couple == 0) who
+answered both exclusivity items:
+  w3_monogamy   &quot;Do YOU expect to have sex only with [partner]?&quot;
+  w3_p_monogamy &quot;Do you expect [partner] to have sexual activity only with you?&quot;
+Classification:
+  mutual (open both ways): no to both, i.e. neither partner is expected to be exclusive. This is the stricter
+      consensual non-monogamy (CNM) measure.
+  one-sided: no to exactly one. Mostly &quot;I won't be exclusive, but she will&quot; (13 of 15 men), which can be cheating
+      or an unequal arrangement; the survey cannot tell consent apart.
+Lifetime sexual partners = w3_past_partners_gender_1 + w3_past_partners_gender_2 (female + male partners; missing
+only if both are missing). The top decile of men on lifetime partners, by weighted quantile, starts at 30.
+Education: BA or higher (w3_ppeducat == 4) vs. less. Age: w3_ppage at the 2020 interview.
+Whiskers in chart 2 panel B are 90% bootstrap intervals for the total (mutual + one-sided) share, from 2,000
+resamples of respondents, with weights carried along.
+
+Data 2: Aella's Big Kink Survey, public stratified subsample (15,511 rows of ~980k; ages 14-32 in this file).
+Respondents under 18 are dropped. &quot;Preferred relationship style&quot; was released with Middle and Poly merged into
+&quot;Not monogamous&quot;. The survey has no direct libido item; &quot;How horny have you been in the last 24 hours?&quot; (four
+levels) is the libido proxy. Biological sex is biomale. Unweighted (an opt-in internet sample).
+
+Purpose: a reader argued that CNM people make up a disproportionate share of high-libido, high-body-count men.
+This checks that against a probability sample (HCMST) and against Aella's survey for the libido link.
+
+Writes ~/Desktop/Recent Projects/Substack Notes/cnm_who_wm.png and cnm_body_count_wm.png, the unwatermarked
+originals under Unwatermarked graphs/, and cnm_results.csv next to this script.
+
+Run: uv run --with matplotlib,pillow,fonttools,pandas,pyarrow python notebooks/cnm/cnm_charts.py
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parent / &quot;us_public_data&quot;
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+W = &quot;w3_combo_weight&quot;
+ONE_SIDED = &quot;#b9b7b0&quot;
+rng = np.random.default_rng(20261213)
+
+# ---------------------------------------------------------------- HCMST
+h = pd.read_stata(DATA / &quot;hcmst&quot; / &quot;hcmst_2017_2022_v2.2.dta&quot;, convert_categoricals=False)
+h = h[(h.w3_ppgender == 1) &amp; (h.w3_same_sex_couple == 0)
+      &amp; h.w3_monogamy.notna() &amp; h.w3_p_monogamy.notna()].copy()
+a, b = h.w3_past_partners_gender_1, h.w3_past_partners_gender_2
+h[&quot;np&quot;] = a.fillna(0) + b.fillna(0)
+h.loc[a.isna() &amp; b.isna(), &quot;np&quot;] = np.nan
+h[&quot;mutual&quot;] = ((h.w3_monogamy == 0) &amp; (h.w3_p_monogamy == 0)).astype(float)
+h[&quot;one&quot;] = ((h.w3_monogamy == 0) ^ (h.w3_p_monogamy == 0)).astype(float)
+h[&quot;any&quot;] = h.mutual + h.one
+
+
+def shares(g):
+    w = g[W]
+    return pd.Series({&quot;n&quot;: len(g), &quot;n_cnm&quot;: int(g[&quot;any&quot;].sum()),
+                      &quot;mutual&quot;: np.average(g.mutual, weights=w) * 100,
+                      &quot;one&quot;: np.average(g.one, weights=w) * 100})
+
+
+def boot_any(g, reps=2000):
+    v, w = g[&quot;any&quot;].to_numpy(), g[W].to_numpy()
+    idx = rng.integers(0, len(g), (reps, len(g)))
+    return np.percentile((v[idx] * w[idx]).sum(1) / w[idx].sum(1) * 100, [5, 95])
+
+
+rows = []
+edu = h.groupby(np.where(h.w3_ppeducat == 4, &quot;BA or higher&quot;, &quot;No BA&quot;)).apply(shares).loc[[&quot;No BA&quot;, &quot;BA or higher&quot;]]
+age = h.groupby(pd.cut(h.w3_ppage, [17, 34, 49, 64, 120], labels=[&quot;18–34&quot;, &quot;35–49&quot;, &quot;50–64&quot;, &quot;65+&quot;]),
+                observed=True).apply(shares)
+hp = h[h.np.notna()]
+s = hp.sort_values(&quot;np&quot;)
+cw = s[W].cumsum() / s[W].sum()
+P90 = s.np[cw &gt;= 0.9].iloc[0]
+bins = pd.cut(hp.np, [-1, 2, 5, 9, 19, 29, 10_000], labels=[&quot;0–2&quot;, &quot;3–5&quot;, &quot;6–9&quot;, &quot;10–19&quot;, &quot;20–29&quot;, &quot;30+&quot;])
+bc = hp.groupby(bins, observed=True).apply(shares)
+top = hp.np &gt;= P90
+td = pd.DataFrame({&quot;Top 10%\n(30+ partners)&quot;: shares(hp[top]), &quot;Other 90%&quot;: shares(hp[~top])}).T
+ci = {&quot;Top 10%\n(30+ partners)&quot;: boot_any(hp[top]), &quot;Other 90%&quot;: boot_any(hp[~top])}
+
+# ---------------------------------------------------------------- Aella BKS
+k = pd.read_parquet(DATA / &quot;Aella kink survey&quot; / &quot;BKSPublic.parquet&quot;)
+R = &quot;Personally, your preferred relationship style is: (4jib23m)&quot;
+HZ = &quot;How horny have you been in the last 24 hours? (2hyrmvh)&quot;
+LEV = [&quot;Not horny at all&quot;, &quot;A little horny&quot;, &quot;Moderately horny&quot;, &quot;Real horny&quot;]
+k = k[k[R].isin([&quot;Monogamous&quot;, &quot;Not monogamous&quot;]) &amp; k[HZ].isin(LEV) &amp; (k.age != &quot;14-17&quot;)].copy()
+k[&quot;nm&quot;] = (k[R] == &quot;Not monogamous&quot;) * 100.0
+ak = k.groupby([&quot;biomale&quot;, HZ]).nm.agg([&quot;mean&quot;, &quot;size&quot;]).unstack(0)
+
+for name, df in [(&quot;education&quot;, edu), (&quot;age&quot;, age), (&quot;partners&quot;, bc), (&quot;top_decile&quot;, td)]:
+    for lab, r in df.iterrows():
+        rows.append(dict(panel=name, group=str(lab).replace(&quot;\n&quot;, &quot; &quot;), **r.to_dict()))
+for lev in LEV:
+    for sx, nm in [(1.0, &quot;men&quot;), (0.0, &quot;women&quot;)]:
+        rows.append(dict(panel=&quot;aella_horny&quot;, group=f&quot;{nm}: {lev}&quot;, n=ak[(&quot;size&quot;, sx)][lev],
+                         pref_nonmono=ak[(&quot;mean&quot;, sx)][lev]))
+pd.DataFrame(rows).round(2).to_csv(HERE / &quot;cnm_results.csv&quot;, index=False)
+
+# ---------------------------------------------------------------- charts
+pb.apply()
+
+
+def stacked(ax, df, xlabels, mutual_col, one_col, top_note=True):
+    x = np.arange(len(df))
+    ax.bar(x, df.mutual, color=mutual_col, width=0.66)
+    ax.bar(x, df.one, bottom=df.mutual, color=one_col, width=0.66)
+    if top_note:
+        for i, (_, r) in enumerate(df.iterrows()):
+            ax.text(i, r.mutual + r.one + 0.35, f&quot;{r.mutual + r.one:.1f}%&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;,
+                    fontsize=10.5, fontweight=700, color=pb.INK)
+            ax.text(i, -0.25, f&quot;n={int(r.n)}&quot;, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=8.5, color=pb.MUTED)
+    ax.set_xticks(x, xlabels)
+    ax.tick_params(axis=&quot;x&quot;, length=0, pad=16)
+    ax.yaxis.set_major_formatter(lambda v, _: f&quot;{v:.0f}%&quot;)
+
+
+def head(fig, title, sub):
+    fig.text(0.04, 0.945, title, fontsize=17, fontweight=700, color=pb.INK)
+    fig.text(0.04, 0.903, sub, fontsize=11, color=pb.INK2, va=&quot;top&quot;, linespacing=1.4)
+
+
+def legend(ax, x, y, c1, c2):
+    for i, (c, t) in enumerate([(c1, &quot;Open both ways&quot;), (c2, &quot;One-sided (mostly “me not, her yes”)&quot;)]):
+        ax.add_patch(plt.Rectangle((x, y - i * 0.075), 0.03, 0.045, color=c, transform=ax.transAxes, clip_on=False))
+        ax.text(x + 0.045, y - i * 0.075 + 0.022, t, transform=ax.transAxes, fontsize=9.5, color=pb.INK2, va=&quot;center&quot;)
+
+
+def save(fig, stem):
+    out = NOTES / &quot;Unwatermarked graphs&quot; / f&quot;{stem}.png&quot;
+    wm = NOTES / f&quot;{stem}_wm.png&quot;
+    fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(out), str(wm)],
+                   check=True)
+    print(&quot;wrote&quot;, wm)
+
+
+# Chart 1: who
+fig, axs = plt.subplots(1, 3, figsize=(15, 6.4), gridspec_kw=dict(width_ratios=[2, 4, 4.6], wspace=0.28))
+fig.subplots_adjust(left=0.05, right=0.98, top=0.76, bottom=0.17)
+head(fig, &quot;Non-monogamy is a minority taste, and least common among degree-holders&quot;,
+     &quot;Men in man–woman couples, HCMST 2020 (A, B): share not expecting sexual exclusivity in their relationship.\n&quot;
+     &quot;Aella's Big Kink Survey, adults 18–32 (C): share preferring a non-monogamous relationship style.&quot;)
+ax = axs[0]
+stacked(ax, edu, [&quot;No BA&quot;, &quot;BA+&quot;], pb.NAVY, ONE_SIDED)
+drop = 1 - edu[&quot;mutual&quot;].add(edu[&quot;one&quot;])[&quot;BA or higher&quot;] / edu[&quot;mutual&quot;].add(edu[&quot;one&quot;])[&quot;No BA&quot;]
+ax.set_title(&quot;A  By education&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=700, pad=12)
+ax.text(0.5, 0.80, f&quot;−{drop:.0%}&quot;, transform=ax.transAxes, ha=&quot;center&quot;, fontsize=15, fontweight=700, color=pb.RED)
+ax.set_ylim(0, 9)
+ax = axs[1]
+stacked(ax, age, list(age.index), pb.NAVY, ONE_SIDED)
+ax.set_title(&quot;B  By age&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=700, pad=12)
+ax.set_ylim(0, 9)
+legend(ax, 0.48, 0.93, pb.NAVY, ONE_SIDED)
+ax = axs[2]
+x = np.arange(len(LEV))
+for off, sx, col, lab in [(-0.2, 1.0, pb.NAVY, &quot;Men&quot;), (0.2, 0.0, pb.GRAYS[0], &quot;Women&quot;)]:
+    v = ak[(&quot;mean&quot;, sx)][LEV]
+    ax.bar(x + off, v, width=0.38, color=col)
+    for xi, vi in zip(x + off, v):
+        ax.text(xi, vi + 0.5, f&quot;{vi:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=9.5, fontweight=700, color=pb.INK)
+    ax.text(x[-1] + off, v.iloc[-1] + 3.4, lab, ha=&quot;center&quot;, fontsize=9.5, color=pb.INK2)
+ax.set_xticks(x, [&quot;Not at all&quot;, &quot;A little&quot;, &quot;Moderately&quot;, &quot;Real horny&quot;])
+ax.tick_params(axis=&quot;x&quot;, length=0)
+ax.set_xlabel(&quot;Horny in the last 24 hours (libido proxy)&quot;, fontsize=10, color=pb.INK2)
+ax.yaxis.set_major_formatter(lambda v, _: f&quot;{v:.0f}%&quot;)
+ax.set_ylim(0, 42)
+ax.set_title(&quot;C  Higher libido, somewhat more non-monogamous&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=700, pad=12)
+fig.text(0.04, 0.035,
+         &quot;Sources: HCMST 2017–2022 v2.2, wave 3 (Rosenfeld, Thomas &amp; Hausen), weighted; Aella Big Kink Survey public &quot;
+         &quot;subsample, unweighted opt-in sample; “not monogamous” merges middle and poly preferences.\n&quot;
+         &quot;A and B: “open both ways” = neither partner expected to be exclusive; one-sided = only one is. Survey items &quot;
+         &quot;ask about expectations, so one-sided answers can include planned cheating.&quot;,
+         fontsize=8.5, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.5)
+save(fig, &quot;cnm_who&quot;)
+
+# Chart 2: body count
+fig, axs = plt.subplots(1, 2, figsize=(13, 6.4), gridspec_kw=dict(width_ratios=[6, 2.6], wspace=0.22))
+fig.subplots_adjust(left=0.06, right=0.97, top=0.76, bottom=0.17)
+t_tot = td.mutual + td.one
+head(fig, f&quot;About 1 in {round(100 / t_tot.iloc[0])} men with 30+ partners is in a non-monogamous relationship&quot;,
+     &quot;Men in man–woman couples, HCMST 2020: share not expecting sexual exclusivity, by lifetime sexual partners.\n&quot;
+     &quot;Only about half of it is open both ways; the rest is one-sided, mostly men who expect only their partner to be exclusive.&quot;)
+ax = axs[0]
+stacked(ax, bc, list(bc.index), pb.NAVY, ONE_SIDED)
+ax.set_xlabel(&quot;Lifetime sexual partners&quot;, fontsize=10.5, color=pb.INK2, labelpad=4)
+ax.set_title(&quot;A  By lifetime partners&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=700, pad=12)
+ax.set_ylim(0, 22)
+legend(ax, 0.03, 0.93, pb.NAVY, ONE_SIDED)
+ax = axs[1]
+xs = np.arange(2)
+ax.bar(xs, td.mutual, color=[pb.RED, pb.GRAYS[1]], width=0.62)
+ax.bar(xs, td.one, bottom=td.mutual, color=[pb.MUTE, ONE_SIDED], width=0.62)
+for i, lab in enumerate(td.index):
+    lo, hi = ci[lab]
+    ax.plot([i, i], [lo, hi], color=pb.INK2, lw=1.1)
+    ax.text(i + 0.06, hi + 0.4, f&quot;{t_tot.iloc[i]:.1f}%&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=11, fontweight=700,
+            color=pb.INK)
+    ax.text(i, td.mutual.iloc[i] / 2, f&quot;{td.mutual.iloc[i]:.1f}%&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=9.5,
+            fontweight=700, color=&quot;white&quot;)
+    ax.text(i, -0.3, f&quot;n={int(td.n.iloc[i])}&quot;, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=8.5, color=pb.MUTED)
+ax.set_xticks(xs, list(td.index))
+ax.tick_params(axis=&quot;x&quot;, length=0, pad=16)
+ax.yaxis.set_major_formatter(lambda v, _: f&quot;{v:.0f}%&quot;)
+ax.set_ylim(0, 32)
+ax.set_title(&quot;B  Top decile vs. the rest&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=700, pad=12)
+fig.text(0.04, 0.035,
+         &quot;Source: How Couples Meet and Stay Together 2017–2022 v2.2, wave 3 (2020), weighted. Partners = lifetime female &quot;
+         &quot;plus male partners. Top decile cut (30+) is the weighted 90th percentile among these men.\n&quot;
+         &quot;Whiskers: 90% bootstrap interval for the total. Inside labels: open both ways. Current arrangements only; &quot;
+         &quot;“ever been non-monogamous” rates run about five times higher in other surveys.&quot;,
+         fontsize=8.5, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.5)
+save(fig, &quot;cnm_body_count&quot;)
+
+print(edu.round(2), age.round(2), bc.round(2), td.round(2), ci, ak.round(1), sep=&quot;\n\n&quot;)
+</code></pre>
+</main></body></html>
