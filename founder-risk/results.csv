@@ -1,0 +1,16 @@
+key,label,assets,ce_g1,ce_g2,ce_g3,ce_rn
+rn,"Expected value (risk-neutral), $1M saved",1000000.0,5.8,5.8,5.8,5.8
+base,"H&W founder: $1M saved, $300k job",1000000.0,0.731,0.091,-0.112,5.8
+a100k,"Same, only $100k saved",100000.0,0.471,-0.233,-0.522,5.8
+a5m,"Same, $5M saved first",5000000.0,1.139,0.38,0.107,5.8
+job600,"Outside offer $600k, $1M saved",1000000.0,0.106,-0.848,-1.38,5.075
+tax26,"2026 exit taxes, no QSBS (37.1%)",1000000.0,0.628,0.061,-0.126,4.794
+qsbs,2026 taxes with QSBS ($15M cap),1000000.0,0.753,0.11,-0.101,5.193
+pool,Pool 20% of equity with 30 founders,1000000.0,1.722,0.993,0.678,5.756
+pool_stress,"Pool 20%, correlated cohort + 2-yr payout lag",1000000.0,1.559,0.826,0.519,5.638
+pool_qsbs,Pool 20% + QSBS,1000000.0,1.895,1.13,0.782,5.472
+slow,Exits take 1.75x as long (2020s pace),1000000.0,0.359,-0.184,-0.355,4.83
+haircut,Payouts 40% of H&W era (more funded cos per exit $),1000000.0,0.266,-0.062,-0.188,2.059
+modern,"2020s combined: slow exits, QSBS, $1M saved",1000000.0,0.376,-0.169,-0.347,4.296
+prevc_q20,Count the pre-VC year: 20% raise a VC round (illustrative),1000000.0,-0.055,-0.169,-0.208,0.92
+prevc_q40,Count the pre-VC year: 40% raise a VC round (illustrative),1000000.0,0.079,-0.153,-0.231,2.025

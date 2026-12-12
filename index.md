@@ -2,6 +2,7 @@
 
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
+- [What a VC-backed startup is worth to its founder: replicating and stress-testing Hall & Woodward (2010)](founder-risk/) (2026-12-12)
 - [Who pays in more than they cost? Lifetime taxes vs public spending, men and women](fiscal-neutrality/) (2026-12-10)
 - [Lineage inequality by sex from ancient DNA, by region, 8000 BP to present (AADR v66 + YFull), with per-person Ginis for mid-century and today (GSS, Natsal-3)](lineage-gini/) (2026-12-10)
 - [Pro-natal income tax cut for top earners: GDP added vs the government's net gain](pronatal-gdp/) (2026-12-10)

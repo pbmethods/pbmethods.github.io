@@ -1,0 +1,10 @@
+input,low,high,out_low,out_high,base
+gamma,1,3,0.731,-0.112,0.091
+assets $M,0.1,5,-0.233,0.38,0.091
+top-bin mean $M (recalibrated k),1500,3000,0.091,0.056,0.091
+exit tax,0.371,0.0,0.061,0.14,0.091
+lifetime stretch,1.0,1.75,0.091,-0.184,0.091
+payout scale,0.4,1.5,-0.062,0.16,0.091
+venture salary $k pretax,100,200,-0.06,0.218,0.091
+pool share alpha (30 founders),0.1,0.3,0.598,1.329,0.091
+pool size (alpha .2),10,100,0.804,1.134,0.091

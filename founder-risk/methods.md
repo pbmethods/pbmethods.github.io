@@ -1,0 +1,897 @@
+# What a VC-backed startup is worth to its founder: replicating and stress-testing Hall & Woodward (2010)
+
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-12.</p>
+
+![chart 1](chart.png)
+
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/founder-risk/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+## Method
+
+### `hw_data.py`
+
+```text
+Hall & Woodward (2010, AER 100:1163-94) inputs, transcribed from the paper.
+
+Table 2: joint distribution of venture lifetime (years) and the individual entrepreneur's exit value
+(millions of 2006 dollars, pre-tax), percent probability by cell. The printed "All" row/column of the
+second panel is a typesetting slip (it repeats the first panel's sums); the 99 cells themselves sum to ~100.
+Figure 4: share of total exit value contributed by each exit-value bin.
+Table 3 / Table 4: their published certainty equivalents (targets for replication).
+```
+
+### `model.py`
+
+```text
+Replication of Hall & Woodward (2010) founder dynamic program, plus counterfactuals.
+
+Model (their eqs. 7-11): CRRA utility u(c) = c^(1-g)/(1-g), time preference = return on savings r = 5%.
+A founder starts with liquid assets A0, is paid an after-tax venture salary w at the end of each year,
+cannot borrow (c_t <= A_t), and faces hazard pi_t of exit at the end of year t. At exit she receives
+after-tax cash X (drawn from the exit-value distribution for that lifetime) and then earns the safe
+after-tax outside salary w* forever, so her value is U(W*(A)), W*(A) = A + w*/r, with
+U(W) = (1+r)/r * u(r W / (1+r)). The certainty equivalent of the opportunity is W_0(A0) - W*(A0):
+what a person on the outside salary with the same assets would pay to become this founder.
+
+Exit distribution: H&W Table 2 (individual founder exit value x venture lifetime). Within each value bin
+we put a log-uniform distribution (5 nodes); the open $1B+ bin is Pareto from $1B with mean TOP_MEAN.
+TOP_MEAN is not published; it is the only free parameter and is calibrated so the risk-neutral
+certainty equivalent equals H&W's $5.8M (Table 3, gamma=0, $300k). All other risk-averse cells of
+Table 3 are then out-of-sample checks of the replication.
+
+Counterfactual hooks (see scenarios.py): exit tax schedule (e.g. QSBS), equity pooling across founders,
+outside salary, starting assets, lifetime stretch, and a pre-VC funnel stage.
+```
+
+### `calibrate.py`
+
+```text
+Calibrate the replication's free scale so risk-neutral CE = $5.8M, then compare to all of H&W Table 3.
+```
+
+### `test_model.py`
+
+```text
+Verification and limiting cases for model.py (run: uv run --with numpy,scipy,pytest pytest -q test_model.py).
+```
+
+### `scenarios.py`
+
+```text
+Counterfactuals on the replicated Hall & Woodward model. Writes results.csv and sensitivity.csv.
+
+Every scenario is a certainty equivalent ($M): what a person on the safe outside job (with the same savings)
+would pay to swap into the founder's position at the first VC round. Central gamma = 2 (H&W base); the
+chart's whiskers span gamma = 1 to 3.
+```
+
+### `triangulate.py`
+
+```text
+Two routes to mean pre-tax, undiscounted exit cash per VC-backed founder.
+```
+
+### `founder_risk_chart.py`
+
+```text
+Chart: what a VC-backed startup is worth to its founder, and what changes that (Hall & Woodward 2010 replication).
+
+Panel A: the founder's payout lottery at the first VC round, from Hall & Woodward (2010) Table 2 (22,004 US
+VC-backed companies first funded 1987-2008; individual-founder exit cash in 2006 dollars), as replicated by
+model.py: share of founders in each payout band vs share of total expected payout that band supplies.
+
+Panel B: certainty-equivalent value of founding (results.csv from scenarios.py): the lump sum a person on a
+safe $300k/yr (pretax) job with the same savings would pay to swap into the founder's position at the first VC
+round, after the below-market venture salary ($150k), 25% exit tax (2006 CA+federal; 2026 rows say otherwise),
+5% discounting and no borrowing against the stake. Dot: CRRA risk aversion 2 (H&W's base case); whisker:
+risk aversion 1 to 3. Scenario definitions and the model are in scenarios.py and model.py; caveats in
+CAVEATS.md. Last step: house watermark (style 7), which also rebuilds the methods page.
+```
+
+## Results
+
+### `replication.csv`
+
+| top_mean | k | gamma | outside_k | assets_m | hw | ours | diff |
+|---|---|---|---|---|---|---|---|
+| 1500.000 | 0.837 | 0 | 300 | 0.100 | 5.800 | 5.800 | 0.000 |
+| 1500.000 | 0.837 | 0 | 300 | 1 | 5.800 | 5.800 | 0.000 |
+| 1500.000 | 0.837 | 0 | 300 | 5 | 5.800 | 5.800 | 0.000 |
+| 1500.000 | 0.837 | 0 | 300 | 20 | 5.800 | 5.800 | 0.000 |
+| 1500.000 | 0.837 | 0 | 600 | 0.100 | 5.100 | 5.070 | -0.030 |
+| 1500.000 | 0.837 | 0 | 600 | 1 | 5.100 | 5.070 | -0.030 |
+| 1500.000 | 0.837 | 0 | 600 | 5 | 5.100 | 5.070 | -0.030 |
+| 1500.000 | 0.837 | 0 | 600 | 20 | 5.100 | 5.070 | -0.030 |
+| 1500.000 | 0.837 | 0 | 2000 | 0.100 | 2.300 | 1.890 | -0.410 |
+| 1500.000 | 0.837 | 0 | 2000 | 1 | 2.300 | 1.890 | -0.410 |
+| 1500.000 | 0.837 | 0 | 2000 | 5 | 2.300 | 1.890 | -0.410 |
+| 1500.000 | 0.837 | 0 | 2000 | 20 | 2.300 | 1.890 | -0.410 |
+| 1500.000 | 0.837 | 0.900 | 300 | 0.100 | 0.600 | 0.620 | 0.020 |
+| 1500.000 | 0.837 | 0.900 | 300 | 1 | 0.900 | 0.870 | -0.030 |
+| 1500.000 | 0.837 | 0.900 | 300 | 5 | 1.200 | 1.290 | 0.090 |
+| 1500.000 | 0.837 | 0.900 | 300 | 20 | 1.800 | 2.090 | 0.290 |
+| 1500.000 | 0.837 | 0.900 | 600 | 0.100 | -0.200 | -0.310 | -0.110 |
+| 1500.000 | 0.837 | 0.900 | 600 | 1 | 0.300 | 0.280 | -0.020 |
+| 1500.000 | 0.837 | 0.900 | 600 | 5 | 0.700 | 0.750 | 0.050 |
+| 1500.000 | 0.837 | 0.900 | 600 | 20 | 1.200 | 1.450 | 0.250 |
+| 1500.000 | 0.837 | 0.900 | 2000 | 0.100 | -5.800 | -6.420 | -0.620 |
+| 1500.000 | 0.837 | 0.900 | 2000 | 1 | -4.000 | -4.490 | -0.490 |
+| 1500.000 | 0.837 | 0.900 | 2000 | 5 | -2.100 | -2.440 | -0.340 |
+| 1500.000 | 0.837 | 0.900 | 2000 | 20 | -1.600 | -1.500 | 0.100 |
+| 1500.000 | 0.837 | 2 | 300 | 0.100 | -0.100 | -0.230 | -0.130 |
+| 1500.000 | 0.837 | 2 | 300 | 1 | 0.200 | 0.090 | -0.110 |
+| 1500.000 | 0.837 | 2 | 300 | 5 | 0.500 | 0.380 | -0.120 |
+| 1500.000 | 0.837 | 2 | 300 | 20 | 1.100 | 1.000 | -0.100 |
+| 1500.000 | 0.837 | 2 | 600 | 0.100 | -1.800 | -2.100 | -0.300 |
+| 1500.000 | 0.837 | 2 | 600 | 1 | -0.600 | -0.850 | -0.250 |
+| 1500.000 | 0.837 | 2 | 600 | 5 | -0.100 | -0.240 | -0.140 |
+| 1500.000 | 0.837 | 2 | 600 | 20 | 0.500 | 0.330 | -0.170 |
+| 1500.000 | 0.837 | 2 | 2000 | 0.100 | -13.900 | -14.620 | -0.720 |
+| 1500.000 | 0.837 | 2 | 2000 | 1 | -8.900 | -10.090 | -1.190 |
+| 1500.000 | 0.837 | 2 | 2000 | 5 | -3.700 | -4.670 | -0.970 |
+| 1500.000 | 0.837 | 2 | 2000 | 20 | -2.200 | -2.750 | -0.550 |
+| 3000.000 | 0.679 | 0 | 300 | 0.100 | 5.800 | 5.800 | 0.000 |
+| 3000.000 | 0.679 | 0 | 300 | 1 | 5.800 | 5.800 | 0.000 |
+| 3000.000 | 0.679 | 0 | 300 | 5 | 5.800 | 5.800 | 0.000 |
+| 3000.000 | 0.679 | 0 | 300 | 20 | 5.800 | 5.800 | 0.000 |
+| 3000.000 | 0.679 | 0 | 600 | 0.100 | 5.100 | 5.070 | -0.030 |
+| 3000.000 | 0.679 | 0 | 600 | 1 | 5.100 | 5.070 | -0.030 |
+| 3000.000 | 0.679 | 0 | 600 | 5 | 5.100 | 5.070 | -0.030 |
+| 3000.000 | 0.679 | 0 | 600 | 20 | 5.100 | 5.070 | -0.030 |
+| 3000.000 | 0.679 | 0 | 2000 | 0.100 | 2.300 | 1.890 | -0.410 |
+| 3000.000 | 0.679 | 0 | 2000 | 1 | 2.300 | 1.890 | -0.410 |
+| 3000.000 | 0.679 | 0 | 2000 | 5 | 2.300 | 1.890 | -0.410 |
+| 3000.000 | 0.679 | 0 | 2000 | 20 | 2.300 | 1.890 | -0.410 |
+| 3000.000 | 0.679 | 0.900 | 300 | 0.100 | 0.600 | 0.500 | -0.100 |
+| 3000.000 | 0.679 | 0.900 | 300 | 1 | 0.900 | 0.730 | -0.170 |
+| 3000.000 | 0.679 | 0.900 | 300 | 5 | 1.200 | 1.100 | -0.100 |
+| 3000.000 | 0.679 | 0.900 | 300 | 20 | 1.800 | 1.780 | -0.020 |
+| 3000.000 | 0.679 | 0.900 | 600 | 0.100 | -0.200 | -0.450 | -0.250 |
+| 3000.000 | 0.679 | 0.900 | 600 | 1 | 0.300 | 0.110 | -0.190 |
+| 3000.000 | 0.679 | 0.900 | 600 | 5 | 0.700 | 0.530 | -0.170 |
+| 3000.000 | 0.679 | 0.900 | 600 | 20 | 1.200 | 1.130 | -0.070 |
+| 3000.000 | 0.679 | 0.900 | 2000 | 0.100 | -5.800 | -6.620 | -0.820 |
+| 3000.000 | 0.679 | 0.900 | 2000 | 1 | -4.000 | -4.720 | -0.720 |
+| 3000.000 | 0.679 | 0.900 | 2000 | 5 | -2.100 | -2.730 | -0.630 |
+| 3000.000 | 0.679 | 0.900 | 2000 | 20 | -1.600 | -1.860 | -0.260 |
+| 3000.000 | 0.679 | 2 | 300 | 0.100 | -0.100 | -0.260 | -0.160 |
+| 3000.000 | 0.679 | 2 | 300 | 1 | 0.200 | 0.060 | -0.140 |
+| 3000.000 | 0.679 | 2 | 300 | 5 | 0.500 | 0.310 | -0.190 |
+| 3000.000 | 0.679 | 2 | 300 | 20 | 1.100 | 0.860 | -0.240 |
+| 3000.000 | 0.679 | 2 | 600 | 0.100 | -1.800 | -2.120 | -0.320 |
+| 3000.000 | 0.679 | 2 | 600 | 1 | -0.600 | -0.890 | -0.290 |
+| 3000.000 | 0.679 | 2 | 600 | 5 | -0.100 | -0.320 | -0.220 |
+| 3000.000 | 0.679 | 2 | 600 | 20 | 0.500 | 0.170 | -0.330 |
+| 3000.000 | 0.679 | 2 | 2000 | 0.100 | -13.900 | -14.640 | -0.740 |
+| 3000.000 | 0.679 | 2 | 2000 | 1 | -8.900 | -10.130 | -1.230 |
+| 3000.000 | 0.679 | 2 | 2000 | 5 | -3.700 | -4.780 | -1.080 |
+| 3000.000 | 0.679 | 2 | 2000 | 20 | -2.200 | -2.950 | -0.750 |
+
+_Every 1th row of 72 shown; full file: [replication.csv](replication.csv)._
+
+### `results.csv`
+
+| key | label | assets | ce_g1 | ce_g2 | ce_g3 | ce_rn |
+|---|---|---|---|---|---|---|
+| rn | Expected value (risk-neutral), $1M saved | 1000000.000 | 5.800 | 5.800 | 5.800 | 5.800 |
+| base | H&W founder: $1M saved, $300k job | 1000000.000 | 0.731 | 0.091 | -0.112 | 5.800 |
+| a100k | Same, only $100k saved | 100000.000 | 0.471 | -0.233 | -0.522 | 5.800 |
+| a5m | Same, $5M saved first | 5000000.000 | 1.139 | 0.380 | 0.107 | 5.800 |
+| job600 | Outside offer $600k, $1M saved | 1000000.000 | 0.106 | -0.848 | -1.380 | 5.075 |
+| tax26 | 2026 exit taxes, no QSBS (37.1%) | 1000000.000 | 0.628 | 0.061 | -0.126 | 4.794 |
+| qsbs | 2026 taxes with QSBS ($15M cap) | 1000000.000 | 0.753 | 0.110 | -0.101 | 5.193 |
+| pool | Pool 20% of equity with 30 founders | 1000000.000 | 1.722 | 0.993 | 0.678 | 5.756 |
+| pool_stress | Pool 20%, correlated cohort + 2-yr payout lag | 1000000.000 | 1.559 | 0.826 | 0.519 | 5.638 |
+| pool_qsbs | Pool 20% + QSBS | 1000000.000 | 1.895 | 1.130 | 0.782 | 5.472 |
+| slow | Exits take 1.75x as long (2020s pace) | 1000000.000 | 0.359 | -0.184 | -0.355 | 4.830 |
+| haircut | Payouts 40% of H&W era (more funded cos per exit $) | 1000000.000 | 0.266 | -0.062 | -0.188 | 2.059 |
+| modern | 2020s combined: slow exits, QSBS, $1M saved | 1000000.000 | 0.376 | -0.169 | -0.347 | 4.296 |
+| prevc_q20 | Count the pre-VC year: 20% raise a VC round (illustrative) | 1000000.000 | -0.055 | -0.169 | -0.208 | 0.920 |
+| prevc_q40 | Count the pre-VC year: 40% raise a VC round (illustrative) | 1000000.000 | 0.079 | -0.153 | -0.231 | 2.025 |
+
+### `sensitivity.csv`
+
+| input | low | high | out_low | out_high | base |
+|---|---|---|---|---|---|
+| gamma | 1 | 3 | 0.731 | -0.112 | 0.091 |
+| assets $M | 0.100 | 5 | -0.233 | 0.380 | 0.091 |
+| top-bin mean $M (recalibrated k) | 1500 | 3000 | 0.091 | 0.056 | 0.091 |
+| exit tax | 0.371 | 0.000 | 0.061 | 0.140 | 0.091 |
+| lifetime stretch | 1.000 | 1.750 | 0.091 | -0.184 | 0.091 |
+| payout scale | 0.400 | 1.500 | -0.062 | 0.160 | 0.091 |
+| venture salary $k pretax | 100 | 200 | -0.060 | 0.218 | 0.091 |
+| pool share alpha (30 founders) | 0.100 | 0.300 | 0.598 | 1.329 | 0.091 |
+| pool size (alpha .2) | 10 | 100 | 0.804 | 1.134 | 0.091 |
+
+## Notes and caveats
+
+# Caveats: what a VC-backed startup is worth to its founder
+
+## What this is
+A replication of Hall & Woodward (2010, *AER* 100(3): 1163–94), "The Burden of the Nondiversifiable Risk of
+Entrepreneurship," rebuilt from the joint distribution of founder exit cash and venture lifetime they publish
+(Table 2), then extended with scenarios they did not run. The certainty equivalent is the lump sum a person on
+the safe outside job, with the same savings, would pay up front to swap into the founder's seat at the first
+VC round.
+
+## Replication quality
+- Table 2 reproduces their Figure 2 marginal exactly (the printed "All" totals of Table 2's second panel are a
+  typesetting slip; the cells sum to 100%).
+- The paper does not publish the within-bin exit values or the mean of the open-ended $1B+ bin. We put a
+  log-uniform distribution inside each bin, a Pareto tail with mean $1.5B above $1B, and scale all positive exits
+  by 0.837 so the risk-neutral value equals their $5.8M. This one calibration parameter is the replication's
+  free choice; doubling the top-bin mean (and recalibrating) moves the base case by $0.04M.
+- With that calibration, every $300k and $600k cell of their Table 3 is reproduced within $0.33M; their base
+  case (risk aversion 2, $1M saved, $300k job) comes out at $0.09M against their $0.2M. Cells with a $2M outside
+  salary are off by up to $1.2M (we time exits at year ends; they appear to time them mid-year), so we do not
+  chart high-salary cases.
+
+## Assumptions inherited from Hall & Woodward
+- **The founder cannot diversify, borrow, or sell any stake before exit.** This drives everything. Secondary
+  sales to later-round investors are more common now than in 1987–2008, which would raise the value.
+- **Risk aversion is constant relative risk aversion of 2 over lifetime wealth.** At 2, a billion-dollar outcome
+  is worth barely more than a hundred-million one. The whiskers show 1 to 3; at 1 (log utility) the base case is
+  worth $0.73M, and at 0 (risk neutral) $5.8M. Which number applies to you is a fact about you.
+- **The outside job is perfectly safe and pays the same before and after**: no layoffs, no raises, no option
+  value from having founded, no career penalty or boost for failed founders. The evidence on founders' later
+  earnings is mixed.
+- **No non-money benefits**: autonomy, status and the enjoyment of building are excluded, as is founder
+  overconfidence about one's own odds. Both would raise the value a real founder perceives.
+- **The value is conditional on having already raised a VC round.** The founders who tried and never raised
+  are not in the data. An illustrative extra year of unpaid pre-VC work, with a 20–40% chance of raising,
+  turns the base case negative at risk aversion 2 and 3 (about −$0.15M to −$0.23M) and to roughly zero at 1 (results.csv rows `prevc_*`; the raise
+  probability is assumed, not measured).
+- Exit cash is after a flat 25% tax (2006 federal + California long-term gains). The venture salary is $150k
+  pretax, and 5% is both the discount rate and the return on savings.
+
+## Our scenarios (not in the paper)
+- **2026 taxes**: 20% federal + 3.8% NIIT + 13.3% California = 37.1% without QSBS. With QSBS, gains up to
+  $15M are federally exempt for stock issued after July 4, 2025 and held 5 years. California does not
+  conform, so the first $15M is taxed at 13.3%. Tax rules on exits move the risk-averse value very little,
+  because taxes bite only in the states where the founder is already rich.
+- **Equity pooling**: the founder swaps 20% of their stake for 20%/30 of each of 30 other founders' stakes.
+  Other founders' outcomes are drawn independently from the same distribution, and pool cash is assumed to
+  arrive at the founder's own exit. The stress version adds a shared cohort shock (all members x0.3 or x1.7,
+  50/50) and a 2-year payout lag; it keeps most of the gain. Not modeled: pooling weakens the founder's
+  incentive (20% less upside), adverse selection into pools, and the legal and tax treatment of swapped shares.
+- **Slower exits**: every lifetime is stretched 1.75x. That moves H&W's median of just over 4 years toward
+  PitchBook's 8.1 years from first VC round to exit in 2024. That figure counts only realized exits, so it is
+  not like-for-like with H&W's, which include failures.
+- **Payout haircut (40%)**: in a top-down cross-check, US VC exit value in the 2010s ($1,049B over 2010–19,
+  PitchBook-NVCA) divided by about 3,000–3,700 companies newly VC-funded per year, times a founding-team share
+  at exit of 10–20% (Carta: 16% after Series C, 11% after Series D), over about 2 founders, gives $1–4M per
+  founder. H&W's calibrated mean is $10M (pre-tax, undiscounted). The gap is a finding, not a fit: far more
+  companies raise a first round per dollar of exits now. Exit-value data also omit undisclosed acquisitions,
+  which biases the top-down figure down. Treat 0.4 as a midpoint, not a measurement.
+
+## What the chart does not say
+- It does not say startups are bad for the economy or for investors; it says founders bear risk that
+  diversified investors don't, and they are not paid much for bearing it.
+- It does not apply to founders who are rich already, or who are nearly risk-neutral: for them the same bet is
+  worth millions.
+
+## Code
+
+Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.
+
+### `hw_data.py`
+
+```python
+"""Hall & Woodward (2010, AER 100:1163-94) inputs, transcribed from the paper.
+
+Table 2: joint distribution of venture lifetime (years) and the individual entrepreneur's exit value
+(millions of 2006 dollars, pre-tax), percent probability by cell. The printed "All" row/column of the
+second panel is a typesetting slip (it repeats the first panel's sums); the 99 cells themselves sum to ~100.
+Figure 4: share of total exit value contributed by each exit-value bin.
+Table 3 / Table 4: their published certainty equivalents (targets for replication).
+"""
+import numpy as np
+
+VALUE_BINS = [(0, 0), (0, 3), (3, 6), (6, 12), (12, 20), (20, 50), (50, 100),
+              (100, 200), (200, 500), (500, 1000), (1000, None)]
+LIFE_BINS = ["0-1", "1-2", "2-3", "3-4", "4-5", "5-6", "6-7", "7-9", "10+"]
+
+TABLE2 = np.array([
+    # 0-1     1-2     2-3     3-4     4-5      5-6      6-7      7-9      10+
+    [6.37,   12.85,  11.69,  10.44,  8.58,    6.38,    4.99,    6.63,    7.01],      # 0
+    [0.189,  0.681,  0.733,  0.829,  0.816,   0.778,   0.621,   0.854,   0.834],     # 0-3
+    [0.131,  0.411,  0.402,  0.472,  0.427,   0.426,   0.331,   0.416,   0.381],     # 3-6
+    [0.180,  0.489,  0.519,  0.573,  0.477,   0.457,   0.352,   0.471,   0.391],     # 6-12
+    [0.132,  0.406,  0.408,  0.431,  0.366,   0.312,   0.232,   0.318,   0.262],     # 12-20
+    [0.238,  0.642,  0.624,  0.607,  0.554,   0.433,   0.371,   0.397,   0.294],     # 20-50
+    [0.131,  0.414,  0.363,  0.310,  0.254,   0.190,   0.167,   0.168,   0.112],     # 50-100
+    [0.061,  0.267,  0.231,  0.226,  0.143,   0.084,   0.059,   0.083,   0.061],     # 100-200
+    [0.036,  0.159,  0.141,  0.159,  0.082,   0.044,   0.016,   0.023,   0.032],     # 200-500
+    [0.0058, 0.0559, 0.0341, 0.0848, 0.01098, 0.00513, 0.00389, 0.00203, 0.00246],   # 500-1000
+    [0.00141, 0.04510, 0.03115, 0.07951, 0.00975, 0.01593, 0.0, 0.0, 0.0],           # 1000+
+]) / 100.0
+
+# Figure 4, fraction of total exit value by value bin (same bin order)
+FIG4_VALUE_SHARE = np.array([0.0, 0.0, 0.0, 0.010, 0.018, 0.042, 0.057, 0.170, 0.195, 0.225, 0.283])
+
+# Figure 2 marginal (printed), for checking our marginal
+FIG2_MARGINAL = np.array([0.7493, 0.0633, 0.0340, 0.0391, 0.0287, 0.0416, 0.0211, 0.0121, 0.0069, 0.0021, 0.0018])
+
+# Map lifetime bins to the year (end of year t) at which exit cash arrives, with weights.
+# "7-9" spread over years 8-9; "10+" spread evenly over years 10-16 (Figure 8 runs to 17).
+LIFE_TO_YEARS = {
+    "0-1": {1: 1.0}, "1-2": {2: 1.0}, "2-3": {3: 1.0}, "3-4": {4: 1.0}, "4-5": {5: 1.0},
+    "5-6": {6: 1.0}, "6-7": {7: 1.0}, "7-9": {8: 0.5, 9: 0.5},
+    "10+": {y: 1 / 7 for y in range(10, 17)},
+}
+
+# Pretax -> after-tax salaries (2006 TAXSIM, CA), from section III.A
+AFTER_TAX = {150: 111_220, 300: 194_126, 600: 367_212, 2000: 1_128_001}
+
+TABLE3 = {  # (gamma, outside pretax $k) -> CE in $M at assets 0.1, 1, 5, 20 ($M)
+    (0, 300): [5.8, 5.8, 5.8, 5.8], (0, 600): [5.1, 5.1, 5.1, 5.1], (0, 2000): [2.3, 2.3, 2.3, 2.3],
+    (0.9, 300): [0.6, 0.9, 1.2, 1.8], (0.9, 600): [-0.2, 0.3, 0.7, 1.2], (0.9, 2000): [-5.8, -4.0, -2.1, -1.6],
+    (2, 300): [-0.1, 0.2, 0.5, 1.1], (2, 600): [-1.8, -0.6, -0.1, 0.5], (2, 2000): [-13.9, -8.9, -3.7, -2.2],
+}
+ASSETS_M = [0.1, 1, 5, 20]
+```
+
+### `model.py`
+
+```python
+"""Replication of Hall & Woodward (2010) founder dynamic program, plus counterfactuals.
+
+Model (their eqs. 7-11): CRRA utility u(c) = c^(1-g)/(1-g), time preference = return on savings r = 5%.
+A founder starts with liquid assets A0, is paid an after-tax venture salary w at the end of each year,
+cannot borrow (c_t <= A_t), and faces hazard pi_t of exit at the end of year t. At exit she receives
+after-tax cash X (drawn from the exit-value distribution for that lifetime) and then earns the safe
+after-tax outside salary w* forever, so her value is U(W*(A)), W*(A) = A + w*/r, with
+U(W) = (1+r)/r * u(r W / (1+r)). The certainty equivalent of the opportunity is W_0(A0) - W*(A0):
+what a person on the outside salary with the same assets would pay to become this founder.
+
+Exit distribution: H&W Table 2 (individual founder exit value x venture lifetime). Within each value bin
+we put a log-uniform distribution (5 nodes); the open $1B+ bin is Pareto from $1B with mean TOP_MEAN.
+TOP_MEAN is not published; it is the only free parameter and is calibrated so the risk-neutral
+certainty equivalent equals H&W's $5.8M (Table 3, gamma=0, $300k). All other risk-averse cells of
+Table 3 are then out-of-sample checks of the replication.
+
+Counterfactual hooks (see scenarios.py): exit tax schedule (e.g. QSBS), equity pooling across founders,
+outside salary, starting assets, lifetime stretch, and a pre-VC funnel stage.
+"""
+import numpy as np
+from hw_data import TABLE2, VALUE_BINS, LIFE_BINS, LIFE_TO_YEARS, AFTER_TAX
+
+R = 0.05
+T_MAX = 16
+
+
+def crra(c, g):
+    c = np.maximum(c, 1e-9)
+    if g == 0:
+        return c
+    if abs(g - 1) < 1e-12:
+        return np.log(c)
+    return c ** (1 - g) / (1 - g)
+
+
+def crra_inv(u, g):
+    if g == 0:
+        return u
+    if abs(g - 1) < 1e-12:
+        return np.exp(u)
+    return (u * (1 - g)) ** (1 / (1 - g))
+
+
+def U_of_W(W, g, r=R):
+    return (1 + r) / r * crra(r * W / (1 + r), g)
+
+
+def W_of_U(Uv, g, r=R):
+    return crra_inv(Uv * r / (1 + r), g) * (1 + r) / r
+
+
+def bin_nodes(lo, hi, top_mean, n=5, n_top=25):
+    """Support points (in $M, pre-tax) and within-bin weights for one value bin."""
+    if hi == 0:
+        return np.array([0.0]), np.array([1.0])
+    if hi is None:  # Pareto tail from lo with given mean
+        alpha = top_mean / (top_mean - lo)
+        q = (np.arange(n_top) + 0.5) / n_top
+        x = lo * (1 - q) ** (-1 / alpha)
+        x = x * top_mean / x.mean()  # exact mean after discretization
+        return x, np.full(n_top, 1 / n_top)
+    lo_ = max(lo, 0.25)  # 0-3 bin: log-uniform from $0.25M
+    q = (np.arange(n) + 0.5) / n
+    x = np.exp(np.log(lo_) + q * (np.log(hi) - np.log(lo_)))
+    return x, np.full(n, 1 / n)
+
+
+def exit_distribution(top_mean=1300.0, life_stretch=1.0, value_scale=1.0):
+    """Per exit year t: (probability of exiting at t, support X in $M pre-tax, conditional weights)."""
+    years = {}
+    for j, lb in enumerate(LIFE_BINS):
+        for yr, wy in LIFE_TO_YEARS[lb].items():
+            t = int(round(yr * life_stretch)) if life_stretch != 1.0 else yr
+            t = max(1, min(t, T_MAX))
+            for i, (lo, hi) in enumerate(VALUE_BINS):
+                p = TABLE2[i, j] * wy
+                if p <= 0:
+                    continue
+                x, w = bin_nodes(lo, hi, top_mean)
+                years.setdefault(t, ([], []))
+                years[t][0].append(x * value_scale)
+                years[t][1].append(w * p)
+    out = {}
+    tot = sum(np.concatenate(v[1]).sum() for v in years.values())
+    for t, (xs, ws) in sorted(years.items()):
+        x = np.concatenate(xs); w = np.concatenate(ws) / tot
+        out[t] = (w.sum(), x, w / w.sum())
+    return out
+
+
+def tax_flat(rate):
+    return lambda x_dollars: x_dollars * (1 - rate)
+
+
+def tax_qsbs(cap=15e6, rate_in=0.133, rate_over=0.371):
+    """QSBS: federal 0% on gains up to the cap (CA still taxes at 13.3%); above the cap fed 23.8% + CA 13.3%."""
+    def f(x):
+        below = np.minimum(x, cap)
+        above = np.maximum(x - cap, 0)
+        return below * (1 - rate_in) + above * (1 - rate_over)
+    return f
+
+
+def solve(g, A0, w_venture=AFTER_TAX[150], w_star=AFTER_TAX[300], dist=None, tax=tax_flat(0.25),
+          pool=None, r=R, n_grid=260, n_c=160, return_path=False):
+    """Certainty-equivalent value ($) of the founder opportunity, H&W eq. (9) by backward induction.
+
+    pool: optional function mapping pre-tax own exit X ($M) array -> (support, weights) of the founder's
+          total pre-tax payoff, used for equity-pooling counterfactuals.
+    """
+    if dist is None:
+        dist = exit_distribution()
+    years = sorted(dist)
+    # hazards conditional on survival
+    surv = 1.0
+    haz = {}
+    for t in range(1, T_MAX + 1):
+        p = dist[t][0] if t in dist else 0.0
+        haz[t] = min(1.0, p / surv) if surv > 1e-12 else 1.0
+        surv -= p
+    haz[T_MAX] = 1.0
+
+    # post-exit value of assets a (array) plus exit cash X (array): E U(W*(a + X))
+    def exit_EU(a, t):
+        _, x, w = dist[t] if t in dist else (0, np.array([0.0]), np.array([1.0]))
+        if pool is not None:
+            x, w = pool(x, w)
+        cash = tax(x * 1e6)
+        Wst = (a[..., None] + cash) + w_star / r
+        if g == 0:
+            return (Wst * w).sum(-1)  # in W units directly (risk neutral)
+        return (U_of_W(Wst, g, r) * w).sum(-1)
+
+    amax = max(A0 * 1.05, 2e5) + w_venture * 2
+    grid = np.concatenate([[0.0], np.geomspace(1e3, amax, n_grid - 1)])
+    fracs = np.linspace(0.0, 1.0, n_c + 1)[1:]  # consumption share of current assets
+    V_next = None  # value in U units on grid for t+1
+    policy = {}
+    for t in range(T_MAX, 0, -1):
+        # choose c_t in (0, A_t]; next assets before exit cash: (A-c)(1+r); salary w added if no exit
+        A = grid[:, None]
+        c = np.maximum(fracs[None, :] * A, 1.0)
+        a_next = np.maximum(A - c, 0) * (1 + r)
+        h = haz[t]
+        cont_exit = exit_EU(a_next, t) if h > 0 else 0.0
+        if t < T_MAX and h < 1:
+            an = a_next + w_venture
+            cont_stay = np.interp(an, grid, V_next[0], right=np.nan)
+            # extrapolate beyond grid in W space (slope ~1)
+            over = an > grid[-1]
+            if over.any():
+                cont_stay = np.where(over, V_next[1](an), cont_stay)
+        else:
+            cont_stay = 0.0
+        if g == 0:
+            val = c + (h * cont_exit + (1 - h) * cont_stay) / (1 + r)
+            # risk-neutral: consumption timing irrelevant; value in $ of PV
+        else:
+            val = crra(c, g) + (h * cont_exit + (1 - h) * cont_stay) / (1 + r)
+        k = np.nanargmax(val, axis=1)
+        Vt = val[np.arange(len(grid)), k]
+        policy[t] = c[np.arange(len(grid)), k]
+        # store as U values on grid; build extrapolator via W space
+        if g == 0:
+            Wt = Vt  # PV of consumption = wealth equivalent * r/(1+r) * (1+r)/r ... see note below
+            V_next = (Vt, (lambda Wt=Wt: (lambda a: Wt[-1] + (a - grid[-1])))())
+        else:
+            Wt = W_of_U(Vt, g, r)
+            V_next = (Vt, (lambda Wt=Wt: (lambda a: U_of_W(Wt[-1] + (a - grid[-1]), g, r)))())
+    # value at t=1 entry with A0
+    if g == 0:
+        # Risk neutral: Vt is PV of consumption stream; outside option PV = A0 + w*/r (same timing conv.)
+        V0 = np.interp(A0, grid, V_next[0])
+        return V0 - (A0 + w_star / r)
+    U0 = np.interp(A0, grid, V_next[0])
+    W0 = W_of_U(U0, g, r)
+    return W0 - (A0 + w_star / r)
+
+
+def risk_neutral_ce(dist=None, w_venture=AFTER_TAX[150], w_star=AFTER_TAX[300], tax=tax_flat(0.25), r=R, pool=None):
+    """Closed form for gamma=0: E[PV after-tax exit] - E[PV of salary gap while in venture]."""
+    if dist is None:
+        dist = exit_distribution()
+    ev = 0.0; gap = 0.0
+    for t, (p, x, w) in dist.items():
+        if pool is not None:
+            x, w = pool(x, w)
+        ev += p * (tax(x * 1e6) * w).sum() / (1 + r) ** t
+        # salary gap paid end of years 1..t-1 in venture (exit year: H&W eq. 9 gives no salary that year),
+        # versus outside w* paid end of years 1..inf: compare streams
+        venture_pv = w_venture * sum(1 / (1 + r) ** s for s in range(1, t))
+        outside_pv_until_t = w_star * sum(1 / (1 + r) ** s for s in range(1, t + 1))
+        gap += p * (outside_pv_until_t - venture_pv)
+    return ev - gap
+```
+
+### `calibrate.py`
+
+```python
+"""Calibrate the replication's free scale so risk-neutral CE = $5.8M, then compare to all of H&W Table 3."""
+import numpy as np, json, sys
+from scipy.optimize import brentq
+from model import exit_distribution, risk_neutral_ce, solve
+from hw_data import TABLE3, ASSETS_M, AFTER_TAX
+
+def calibrate(top_mean):
+    f = lambda k: risk_neutral_ce(exit_distribution(top_mean=top_mean, value_scale=k)) / 1e6 - 5.8
+    return brentq(f, 0.3, 1.5)
+
+rows = []
+for top_mean in [1500.0, 3000.0]:
+    k = calibrate(top_mean)
+    d = exit_distribution(top_mean=top_mean, value_scale=k)
+    for (g, wk), target in TABLE3.items():
+        for A, tgt in zip(ASSETS_M, target):
+            ce = solve(g, A * 1e6, w_star=AFTER_TAX[wk], dist=d) / 1e6
+            rows.append(dict(top_mean=top_mean, k=round(k, 4), gamma=g, outside_k=wk, assets_m=A, hw=tgt, ours=round(ce, 2), diff=round(ce - tgt, 2)))
+import csv
+with open("replication.csv", "w", newline="") as fh:
+    wtr = csv.DictWriter(fh, fieldnames=rows[0].keys()); wtr.writeheader(); wtr.writerows(rows)
+for r in rows: print(r)
+```
+
+### `test_model.py`
+
+```python
+"""Verification and limiting cases for model.py (run: uv run --with numpy,scipy,pytest pytest -q test_model.py)."""
+import numpy as np
+from model import exit_distribution, solve, risk_neutral_ce, tax_flat, AFTER_TAX
+from hw_data import TABLE2, FIG2_MARGINAL
+
+D = exit_distribution(top_mean=1500, value_scale=0.8371)
+
+def test_table2_normalized_and_matches_fig2():
+    assert abs(TABLE2.sum() - 1) < 1e-3
+    assert np.allclose(TABLE2.sum(1) / TABLE2.sum(), FIG2_MARGINAL, atol=1e-4)
+
+def test_distribution_probabilities_sum_to_one():
+    assert abs(sum(p for p, _, _ in D.values()) - 1) < 1e-9
+
+def test_dp_risk_neutral_equals_closed_form():
+    for A in [1e5, 1e6, 5e6]:
+        assert abs(solve(0, A, dist=D) - risk_neutral_ce(D)) < 1e3
+
+def test_zero_exit_zero_gap_closed_form():
+    # all exits worth 0 and venture salary = outside salary: CE = -w* E[(1+r)^-t] (no salary in exit year, H&W eq. 9)
+    d0 = {t: (p, np.array([0.0]), np.array([1.0])) for t, (p, _, _) in D.items()}
+    w = AFTER_TAX[300]
+    expect = -w * sum(p / 1.05 ** t for t, (p, _, _) in d0.items())
+    assert abs(solve(0, 1e6, w_venture=w, dist=d0) - expect) < 1e3
+    # risk aversion cannot help when there is no risk except timing
+    assert solve(2, 1e6, w_venture=w, dist=d0) <= expect + 2e4
+
+def test_huge_assets_approach_risk_neutral():
+    rn = risk_neutral_ce(D)
+    # valid range: float precision of gamma=2 utility degrades past ~$1B of assets (see notebook.md)
+    ces = [solve(2, A, dist=D) for A in [2e7, 1e8, 5e8]]
+    assert ces[0] < ces[1] < ces[2] < rn and ces[2] > 0.5 * rn
+
+def test_monotone_in_assets_and_risk_aversion():
+    ces = [solve(2, A, dist=D) for A in [1e5, 1e6, 5e6]]
+    assert ces[0] < ces[1] < ces[2]
+    assert solve(1, 1e6, dist=D) > solve(2, 1e6, dist=D) > solve(3, 1e6, dist=D)
+
+def test_tax_zero_raises_value():
+    assert solve(2, 1e6, dist=D, tax=tax_flat(0.0)) > solve(2, 1e6, dist=D, tax=tax_flat(0.25))
+```
+
+### `scenarios.py`
+
+```python
+"""Counterfactuals on the replicated Hall & Woodward model. Writes results.csv and sensitivity.csv.
+
+Every scenario is a certainty equivalent ($M): what a person on the safe outside job (with the same savings)
+would pay to swap into the founder's position at the first VC round. Central gamma = 2 (H&W base); the
+chart's whiskers span gamma = 1 to 3.
+"""
+import numpy as np, csv
+from model import exit_distribution, solve, risk_neutral_ce, tax_flat, tax_qsbs, U_of_W, W_of_U, AFTER_TAX, R
+
+TOP, K = 1500.0, 0.8371          # calibration from calibrate.py (risk-neutral CE = $5.8M)
+BASE = exit_distribution(top_mean=TOP, value_scale=K)
+W600 = AFTER_TAX[600]
+TAX26 = tax_flat(0.371)          # 2026 CA founder, no QSBS: 20% fed LTCG + 3.8% NIIT + 13.3% CA
+QSBS = tax_qsbs(cap=15e6, rate_in=0.133, rate_over=0.371)
+rng = np.random.default_rng(20261212)
+
+# unconditional marginal of pre-tax exit values, for pooling draws
+_px = np.concatenate([x for _, x, _ in BASE.values()])
+_pw = np.concatenate([p * w for p, _, w in BASE.values()])
+_pw = _pw / _pw.sum()
+
+def make_pool(alpha, n_members, n_q=40, n_sim=200_000):
+    """Founder swaps share alpha of own equity for alpha/n of each of n other founders' (iid, idiosyncratic)."""
+    draws = rng.choice(_px, size=(n_sim, n_members), p=_pw).mean(1)
+    q = np.quantile(draws, (np.arange(n_q) + 0.5) / n_q)
+    q = q * draws.mean() / q.mean()  # keep the mean exact
+    def pool(x, w):
+        tot = (1 - alpha) * x[:, None] + alpha * q[None, :]
+        return tot.ravel(), (w[:, None] * np.full(n_q, 1 / n_q)[None, :]).ravel()
+    return pool
+
+def pre_vc_stage(g, A0, q_raise, burn=100_000, **kw):
+    """Illustrative funnel: one unpaid pre-VC year living on `burn` from savings; then raise a VC round with
+    prob q (enter the H&W position) or go back to the job. Wealth-equivalent accounting at t=1, discounted
+    to t=0; the first year's consumption is not re-optimized (static approximation)."""
+    A1 = (A0 - burn) * (1 + R)
+    W_vc = solve(g, A1, **kw) + A1 + AFTER_TAX[300] / R
+    W_job = A1 + AFTER_TAX[300] / R
+    if g == 0:
+        W1 = q_raise * W_vc + (1 - q_raise) * W_job
+    else:
+        W1 = W_of_U(q_raise * U_of_W(W_vc, g) + (1 - q_raise) * U_of_W(W_job, g), g)
+    return burn + W1 / (1 + R) - (A0 + AFTER_TAX[300] / R)
+
+def make_pool_stressed(alpha, n_members, cohort_spread=0.7, delay_years=2, n_q=40, n_sim=200_000):
+    """Pool with a common cohort shock (members' values all x(1-spread) or x(1+spread), 50/50: e.g. a
+    2000-01 bust cohort vs a boom cohort) and pool proceeds arriving `delay_years` after own exit."""
+    shock = np.where(rng.random(n_sim) < 0.5, 1 - cohort_spread, 1 + cohort_spread)
+    draws = rng.choice(_px, size=(n_sim, n_members), p=_pw).mean(1) * shock / (1.05 ** delay_years)
+    q = np.quantile(draws, (np.arange(n_q) + 0.5) / n_q)
+    q = q * draws.mean() / q.mean()
+    def pool(x, w):
+        tot = (1 - alpha) * x[:, None] + alpha * q[None, :]
+        return tot.ravel(), (w[:, None] * np.full(n_q, 1 / n_q)[None, :]).ravel()
+    return pool
+
+POOL = make_pool(0.2, 30)
+SCEN = [
+    # key, label, kwargs for solve, assets
+    ("rn", "Expected value (risk-neutral), $1M saved", dict(dist=BASE), 1e6, "rn"),
+    ("base", "H&W founder: $1M saved, $300k job", dict(dist=BASE), 1e6, None),
+    ("a100k", "Same, only $100k saved", dict(dist=BASE), 1e5, None),
+    ("a5m", "Same, $5M saved first", dict(dist=BASE), 5e6, None),
+    ("job600", "Outside offer $600k, $1M saved", dict(dist=BASE, w_star=W600), 1e6, None),
+    ("tax26", "2026 exit taxes, no QSBS (37.1%)", dict(dist=BASE, tax=TAX26), 1e6, None),
+    ("qsbs", "2026 taxes with QSBS ($15M cap)", dict(dist=BASE, tax=QSBS), 1e6, None),
+    ("pool", "Pool 20% of equity with 30 founders", dict(dist=BASE, pool=POOL), 1e6, None),
+    ("pool_stress", "Pool 20%, correlated cohort + 2-yr payout lag", dict(dist=BASE, pool=make_pool_stressed(0.2, 30)), 1e6, None),
+    ("pool_qsbs", "Pool 20% + QSBS", dict(dist=BASE, pool=POOL, tax=QSBS), 1e6, None),
+    ("slow", "Exits take 1.75x as long (2020s pace)", dict(dist=exit_distribution(TOP, life_stretch=1.75, value_scale=K)), 1e6, None),
+    ("haircut", "Payouts 40% of H&W era (more funded cos per exit $)", dict(dist=exit_distribution(TOP, value_scale=K * 0.4)), 1e6, None),
+    ("modern", "2020s combined: slow exits, QSBS, $1M saved", dict(dist=exit_distribution(TOP, life_stretch=1.75, value_scale=K), tax=QSBS), 1e6, None),
+]
+
+rows = []
+for key, label, kw, A, kind in SCEN:
+    rec = dict(key=key, label=label, assets=A)
+    for g in [1, 2, 3]:
+        if kind == "rn":
+            v = risk_neutral_ce(**{k: v for k, v in kw.items() if k in ("dist", "w_star", "tax", "pool")})
+        else:
+            v = solve(g, A, **kw)
+        rec[f"ce_g{g}"] = round(v / 1e6, 3)
+    rec["ce_rn"] = round(risk_neutral_ce(**{k: v for k, v in kw.items() if k in ("dist", "w_star", "tax", "pool")}) / 1e6, 3)
+    rows.append(rec); print(rec)
+
+for q in [0.2, 0.4]:
+    rec = dict(key=f"prevc_q{int(q*100)}", label=f"Count the pre-VC year: {int(q*100)}% raise a VC round (illustrative)", assets=1e6)
+    for g in [1, 2, 3]:
+        rec[f"ce_g{g}"] = round(pre_vc_stage(g, 1e6, q, dist=BASE) / 1e6, 3)
+    rec["ce_rn"] = round(pre_vc_stage(0, 1e6, q, dist=BASE) / 1e6, 3)
+    rows.append(rec); print(rec)
+
+with open("results.csv", "w", newline="") as fh:
+    w = csv.DictWriter(fh, fieldnames=["key", "label", "assets", "ce_g1", "ce_g2", "ce_g3", "ce_rn"]); w.writeheader(); w.writerows(rows)
+
+# one-at-a-time sensitivity around the base (gamma=2, $1M)
+base = solve(2, 1e6, dist=BASE)
+sens = []
+def add(name, lo_lbl, hi_lbl, lo_v, hi_v):
+    sens.append(dict(input=name, low=lo_lbl, high=hi_lbl, out_low=round(lo_v / 1e6, 3), out_high=round(hi_v / 1e6, 3), base=round(base / 1e6, 3)))
+add("gamma", 1, 3, solve(1, 1e6, dist=BASE), solve(3, 1e6, dist=BASE))
+add("assets $M", 0.1, 5, solve(2, 1e5, dist=BASE), solve(2, 5e6, dist=BASE))
+add("top-bin mean $M (recalibrated k)", 1500, 3000, base, solve(2, 1e6, dist=exit_distribution(3000, value_scale=0.6791)))
+add("exit tax", 0.371, 0.0, solve(2, 1e6, dist=BASE, tax=TAX26), solve(2, 1e6, dist=BASE, tax=tax_flat(0.0)))
+add("lifetime stretch", 1.0, 1.75, base, solve(2, 1e6, dist=exit_distribution(TOP, life_stretch=1.75, value_scale=K)))
+add("payout scale", 0.4, 1.5, solve(2, 1e6, dist=exit_distribution(TOP, value_scale=K * 0.4)), solve(2, 1e6, dist=exit_distribution(TOP, value_scale=K * 1.5)))
+add("venture salary $k pretax", 100, 200, solve(2, 1e6, dist=BASE, w_venture=80_000), solve(2, 1e6, dist=BASE, w_venture=142_000))
+add("pool share alpha (30 founders)", 0.1, 0.3, solve(2, 1e6, dist=BASE, pool=make_pool(0.1, 30)), solve(2, 1e6, dist=BASE, pool=make_pool(0.3, 30)))
+add("pool size (alpha .2)", 10, 100, solve(2, 1e6, dist=BASE, pool=make_pool(0.2, 10)), solve(2, 1e6, dist=BASE, pool=make_pool(0.2, 100)))
+with open("sensitivity.csv", "w", newline="") as fh:
+    w = csv.DictWriter(fh, fieldnames=list(sens[0])); w.writeheader(); w.writerows(sens)
+for s in sens: print(s)
+```
+
+### `triangulate.py`
+
+```python
+"""Two routes to mean pre-tax, undiscounted exit cash per VC-backed founder."""
+import numpy as np
+from model import exit_distribution
+d = exit_distribution(top_mean=1500, value_scale=0.8371)
+mean_A = sum(p * (x * w).sum() for p, x, w in d.values())
+pzero = sum(p * w[x == 0].sum() for p, x, w in d.values())
+# share of expected value from founders getting >= $100M
+big = sum(p * (x * w)[x >= 100 * 0.8371].sum() for p, x, w in d.values()) / mean_A
+pbig = sum(p * w[x >= 100 * 0.8371].sum() for p, x, w in d.values())
+print(f"Route A (H&W 1987-2008, calibrated): mean ${mean_A:.1f}M/founder; P(zero)={pzero:.3f}; P(>=$100M bin)={pbig:.4f} carries {big:.2f} of value")
+
+# Route B: 2010s top-down (PitchBook-NVCA). Low/high per factor.
+exit_value_per_yr = (1049 / 10, 1049 / 10)        # $B/yr, 2010-2019 sum $1,049B
+new_cos_per_yr = (3700, 3000)                     # first financings/yr (record pre-2021: 3,704)
+founder_share = (0.10, 0.20)                      # founding team share of exit value (Carta: 16.1% post-C, 10.9% post-D)
+founders_per_co = (2.5, 1.8)
+lo = exit_value_per_yr[0] * 1e3 / new_cos_per_yr[0] * founder_share[0] / founders_per_co[0]
+hi = exit_value_per_yr[1] * 1e3 / new_cos_per_yr[1] * founder_share[1] / founders_per_co[1]
+print(f"Route B (2010s top-down): ${lo:.1f}M - ${hi:.1f}M per founder; ratio to Route A: {lo/mean_A:.2f}-{hi/mean_A:.2f}")
+# 2010-2024 incl. 2021 boom (approx annual sums; 2020-2024 values are approximate, see estimates.md)
+tot = 1049 + 290 + 750 + 70 + 60 + 150
+lo2 = tot / 15 * 1e3 / 4500 * 0.10 / 2.5; hi2 = tot / 15 * 1e3 / 3000 * 0.20 / 1.8
+print(f"Route B' (2010-2024, approx): ${lo2:.1f}M - ${hi2:.1f}M per founder")
+```
+
+### `founder_risk_chart.py`
+
+```python
+"""Chart: what a VC-backed startup is worth to its founder, and what changes that (Hall & Woodward 2010 replication).
+
+Panel A: the founder's payout lottery at the first VC round, from Hall & Woodward (2010) Table 2 (22,004 US
+VC-backed companies first funded 1987-2008; individual-founder exit cash in 2006 dollars), as replicated by
+model.py: share of founders in each payout band vs share of total expected payout that band supplies.
+
+Panel B: certainty-equivalent value of founding (results.csv from scenarios.py): the lump sum a person on a
+safe $300k/yr (pretax) job with the same savings would pay to swap into the founder's position at the first VC
+round, after the below-market venture salary ($150k), 25% exit tax (2006 CA+federal; 2026 rows say otherwise),
+5% discounting and no borrowing against the stake. Dot: CRRA risk aversion 2 (H&W's base case); whisker:
+risk aversion 1 to 3. Scenario definitions and the model are in scenarios.py and model.py; caveats in
+CAVEATS.md. Last step: house watermark (style 7), which also rebuilds the methods page.
+"""
+import csv, subprocess, sys
+from pathlib import Path
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+sys.path.insert(0, str(Path.home() / "_watermark"))
+import pb_style as pb
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from model import exit_distribution
+
+OUT_DIR = Path.home() / "Desktop/Recent Projects/Substack Notes"
+RAW = OUT_DIR / "Unwatermarked graphs/founder_risk.png"
+WM = OUT_DIR / "founder_risk_wm.png"
+
+pb.apply()
+res = {r["key"]: r for r in csv.DictReader(open(HERE / "results.csv"))}
+
+# ---- panel A data: payout bands
+K = 0.8371
+d = exit_distribution(top_mean=1500, value_scale=K)
+px = np.concatenate([x for _, x, _ in d.values()]) / K   # back to H&W's nominal bin units for banding
+pw = np.concatenate([p * w for p, _, w in d.values()])
+val = np.concatenate([x for _, x, _ in d.values()])
+bands = [("Nothing", px == 0), ("Under $20M", (px > 0) & (px < 20)), ("$20M–$100M", (px >= 20) & (px < 100)),
+         ("$100M or more", px >= 100)]
+share_f = [pw[m].sum() for _, m in bands]
+share_v = [(pw * val)[m].sum() / (pw * val).sum() for _, m in bands]
+
+fig = plt.figure(figsize=(13.5, 8.2))
+fig.patch.set_facecolor(pb.SURFACE)
+gs = fig.add_gridspec(1, 2, width_ratios=[0.78, 1.32], left=0.035, right=0.975, top=0.80, bottom=0.10, wspace=0.42)
+
+fig.text(0.035, 0.955, "A VC-backed startup is worth almost nothing extra to a typical founder",
+         fontsize=21, fontweight=700, color=pb.INK, ha="left")
+fig.text(0.035, 0.905, "The average payout is millions, but 3 in 4 founders get nothing, so for anyone who can't diversify the bet "
+         "is worth about as much as a\n$300k job. Insuring the downside by pooling equity with other founders adds more "
+         "value than saving an extra $4M first.", fontsize=12.5, color=pb.INK2, ha="left", va="top", linespacing=1.4)
+
+# ---- Panel A
+ax = fig.add_subplot(gs[0])
+y = np.arange(len(bands))[::-1]
+h = 0.36
+cols_f = [pb.NAVY] * 4
+cols_v = [pb.MUTE, pb.MUTE, pb.MUTE, pb.RED]
+ax.barh(y + h / 2, share_f, height=h, color=pb.NAVY)
+ax.barh(y - h / 2, share_v, height=h, color=cols_v)
+for yi, f, v in zip(y, share_f, share_v):
+    ax.text(f + 0.015, yi + h / 2, f"{f:.0%}" if f >= 0.01 else f"{f:.1%}", va="center", fontsize=11.5, fontweight=700, color=pb.INK)
+    ax.text(v + 0.015, yi - h / 2, f"{v:.0%}", va="center", fontsize=11.5, fontweight=700, color=pb.INK)
+ax.set_yticks(y, [b for b, _ in bands], fontsize=12)
+ax.set_xlim(0, 1.0)
+ax.xaxis.set_visible(False)
+for s in ax.spines.values():
+    s.set_visible(False)
+ax.tick_params(axis="y", length=0)
+ax.set_title("A  The lottery: founders' exit cash at the first VC round", loc="left", fontsize=13.5, fontweight=700, color=pb.INK, pad=26)
+ax.text(0, 1.035, "", transform=ax.transAxes)
+ax.text(0.0, 1.02, "■", color=pb.NAVY, transform=ax.transAxes, fontsize=11, va="bottom")
+ax.text(0.04, 1.02, "share of founders", color=pb.INK2, transform=ax.transAxes, fontsize=11, va="bottom")
+ax.text(0.40, 1.02, "■", color=pb.MUTED, transform=ax.transAxes, fontsize=11, va="bottom")
+ax.text(0.44, 1.02, "share of all payout dollars", color=pb.INK2, transform=ax.transAxes, fontsize=11, va="bottom")
+
+# ---- Panel B
+bx = fig.add_subplot(gs[1])
+rows = [
+    ("Hall & Woodward base case", None, None),
+    ("$1M saved, gave up a $300k job", "base", "navy"),
+    ("Your situation", None, None),
+    ("Only $100k saved", "a100k", "gray"),
+    ("Saved $5M first", "a5m", "gray"),
+    ("Gave up a $600k job instead", "job600", "gray"),
+    ("Today's market (each vs. base)", None, None),
+    ("Exits take 1.75x as long (2020s pace)", "slow", "gray"),
+    ("Payouts 40% of 1987–2008 level", "haircut", "gray"),
+    ("2026 taxes with QSBS exclusion", "qsbs", "gray"),
+    ("Insurance", None, None),
+    ("Pool 20% of equity with 30 founders", "pool", "red"),
+    ("Same, bad-cohort risk + 2-yr payout lag", "pool_stress", "red"),
+]
+n = len(rows)
+ypos = []
+yy = n
+for lbl, key, c in rows:
+    yy -= 1 if key else (0.75 if yy != n else 0)
+    ypos.append(yy)
+colmap = {"navy": pb.NAVY, "gray": pb.GRAYS[1], "red": pb.RED}
+bx.axvline(0, color=pb.INK2, lw=1.1, zorder=1)
+for (lbl, key, c), yv in zip(rows, ypos):
+    if key is None:
+        bx.text(-2.12, yv - 0.05, lbl, fontsize=11.5, fontweight=700, color=pb.INK2, va="center", ha="left")
+        continue
+    r = res[key]
+    g1, g2, g3 = float(r["ce_g1"]), float(r["ce_g2"]), float(r["ce_g3"])
+    col = colmap[c]
+    bx.plot([g3, g1], [yv, yv], color=col, lw=2.4, solid_capstyle="round", alpha=0.45, zorder=2)
+    bx.scatter([g2], [yv], s=95, color=col, zorder=3, edgecolor=pb.SURFACE, linewidth=1.2)
+    bx.text(max(g1, g2) + 0.07, yv, f"{'+' if g2 >= 0 else '−'}${abs(g2):.2f}M", va="center", fontsize=11.5, fontweight=700, color=pb.INK)
+    bx.text(-2.04, yv, lbl, fontsize=11.5, color=pb.INK, va="center", ha="left")
+bx.set_xlim(-2.15, 2.25)
+bx.set_ylim(min(ypos) - 0.8, max(ypos) + 0.6)
+bx.set_yticks([])
+bx.set_xticks([-0.5, 0, 0.5, 1, 1.5, 2], ["−$0.5M", "0", "+$0.5M", "+$1M", "+$1.5M", "+$2M"], fontsize=11)
+bx.grid(axis="x", color=pb.GRID, lw=0.8)
+bx.set_axisbelow(True)
+for s in bx.spines.values():
+    s.set_visible(False)
+bx.tick_params(axis="x", length=0)
+bx.axvspan(-2.15, -0.55, color=pb.SURFACE, zorder=1.5)  # label gutter
+bx.set_title("B  What founding is worth vs. staying in the job", loc="left", fontsize=13.5, fontweight=700, color=pb.INK, pad=26, x=0.0)
+bx.text(0.0, 1.02, "Certainty equivalent: cash you'd pay up front to swap the job for the founder seat.  "
+        "Dot: risk aversion 2;  line: 1 to 3", transform=bx.transAxes, fontsize=10.5, color=pb.INK2, va="bottom")
+bx.annotate("Expected value, if you could\ndiversify: +$5.8M  →", xy=(2.2, ypos[1]), xytext=(2.2, ypos[1] + 0.05),
+            fontsize=10.5, color=pb.INK2, ha="right", va="center")
+bx.text(0.03, min(ypos) - 0.62, "← take the job      found the company →", fontsize=10, color=pb.MUTED, ha="center", va="center",
+        transform=bx.get_xaxis_transform() if False else bx.transData)
+
+fig.text(0.035, 0.025, "Source: Hall & Woodward (2010), \"The Burden of the Nondiversifiable Risk of Entrepreneurship,\" AER 100(3), "
+         "22,004 US VC-backed companies first funded 1987–2008; replication of their dynamic program\n"
+         "(their base case: $150k venture salary, $300k outside job, 5% discounting, no borrowing, 25% exit tax). Scenarios and pooling "
+         "are our extensions. Pooling assumes other founders' outcomes are mostly independent.",
+         fontsize=9.2, color=pb.MUTED, ha="left", va="bottom", linespacing=1.45)
+
+RAW.parent.mkdir(parents=True, exist_ok=True)
+fig.savefig(RAW, dpi=150, facecolor=pb.SURFACE)
+print("wrote", RAW)
+subprocess.run([sys.executable, str(Path.home() / "_watermark/watermark.py"), "7", str(RAW), str(WM)], check=True)
+print("wrote", WM)
+```
