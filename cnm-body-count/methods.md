@@ -129,6 +129,54 @@ Run: uv run --with matplotlib,pillow,fonttools,pandas,pyarrow python notebooks/c
   covers ages 14–32 (under-18s dropped here) and merges "middle" with "poly" preferences. "Horny in the last 24
   hours" is a state measure, used as a proxy because there is no trait-libido item.
 
+## How much of the non-exclusive group is cheating? (triangulation)
+
+None of these settles it on its own. Together they say HCMST's non-exclusive group, both bars, looks more like
+troubled relationships and infidelity than like contented consensual non-monogamy.
+
+1. **GSS behavior.** Among currently married men with 30+ lifetime female partners (the top decile in both GSS and
+   HCMST), 9.0% had 2+ partners in the past year, against 2.0% of other married men. That figure covers cheaters and
+   open marriages together. If HCMST's one-sided group (7.9% of top-decile men) were all cheaters, they would account
+   for nearly all of that, leaving little room for the 9.8% "open both ways". So the one-sided group isn't all
+   cheating, though expectations (HCMST) and past-year behavior (GSS) don't map one to one.
+2. **GSS attitudes (chart 3, C).** Of married men with 2+ partners in the past year (n=89), 51% say extramarital sex
+   is "always wrong" and only 6% "not wrong at all". Men in agreed open marriages should rarely say "always wrong",
+   so most past-year outside sex by married men looks non-consensual.
+3. **GSS ever-cheated.** 43% of ever-married men with 30+ partners report ever having sex outside the marriage (17%
+   of other men). Ever-cheaters have been divorced or separated far more often: 59% vs. 33%. Allen & Atkins (2012,
+   *Journal of Family Issues*, GSS 1991–2008) find more than half of those reporting extramarital sex eventually
+   divorce.
+4. **Women's mirror answers (HCMST).** 2.1% of men say "I won't be exclusive, she will"; 1.7% of women (different
+   couples) say "I'm exclusive, he isn't." Much of men's one-sided non-exclusivity is therefore known to or suspected
+   by the partner, which argues against reading the gray bars as mostly *secret* cheating. Known isn't the same as
+   agreed to. Groups are 13 men and 7 women.
+5. **Relationship quality (chart 3, A).** 52% of monogamous people in man–woman couples rate the relationship
+   "excellent", against 9% of open-both-ways and 14% of one-sided. The two non-exclusive groups also look alike on
+   online flirting with others and sex frequency with the partner.
+6. **Breakups (chart 3, B).** 32% of people who in 2020 expected their partner to have other partners had broken up
+   by 2022 (n=24), against 3% of everyone else. Wave 2 didn't ask about the respondent's own exclusivity, so this
+   mixes consensual arrangements with suspected cheating.
+
+## Literature: CNM vs. monogamy
+
+- **Convenience samples find no satisfaction gap.** Anderson et al. (2025, *Journal of Sex Research*) meta-analyze
+  35 studies (about 24,500 people) and find no difference in relationship or sexual satisfaction between monogamous
+  and non-monogamous people. Swingers and polyamorists are marginally higher on sexual satisfaction, with no
+  differences by agreement type. Conley et al. (2017, *Perspectives on Psychological Science*) find the same in a
+  2,124-person online sample. These studies mostly recruit people who identify as CNM, often through CNM
+  communities: people for whom the arrangement is working.
+- **Probability samples find lower satisfaction.** Levine et al. (2018, *Archives of Sexual Behavior*, NSSHB 2012):
+  4% open, 8% non-consensual non-monogamy, and both groups report lower relationship satisfaction than monogamous
+  people. HCMST agrees. Fairbrother et al. (2019, Canada, n=2,003) find no difference, so the probability-sample
+  evidence is mixed.
+- **Breakups.** No longitudinal study comparing dissolution in CNM vs. monogamous couples turned up. Cross-sectional
+  reviews report similar relationship longevity. Infidelity is the most commonly cited cause of divorce, and
+  extramarital sex predicts later divorce (Allen & Atkins 2012), though it is partly a symptom of an already failing
+  marriage.
+- **The gap between the two kinds of sample is itself informative.** Survey questions about non-exclusivity in
+  general-population samples catch self-identified CNM, tolerated affairs and failing relationships alike. Self-selected
+  CNM samples catch only the first.
+
 ## Code
 
 Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.
@@ -420,7 +468,7 @@ print(edu.round(2), age.round(2), bc.round(2), td.round(2), ci, ak.round(1), sep
 # ---------------------------------------------------------------- Chart 3 plot
 fig, axs = plt.subplots(1, 3, figsize=(15, 6.4), gridspec_kw=dict(width_ratios=[3, 2.4, 4.2], wspace=0.3))
 fig.subplots_adjust(left=0.05, right=0.98, top=0.76, bottom=0.17)
-head(fig, "Non-exclusive couples are unhappier and break up far more, and most outside sex is disapproved of",
+head(fig, "Non-exclusive couples are unhappier and split far more; most married men with outside partners call it wrong",
      "HCMST (A, B): people in man–woman couples, weighted. GSS 2000–2024 (C): currently married men, weighted.\n"
      "The pattern fits troubled relationships and cheating better than contented, negotiated non-monogamy.")
 
