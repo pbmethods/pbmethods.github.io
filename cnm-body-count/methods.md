@@ -8,6 +8,8 @@
 
 ![chart 3](chart3.png)
 
+![chart 4](chart4.png)
+
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/cnm-body-count/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
 ## Method
@@ -109,6 +111,39 @@ E. Per 100 partnered top-decile men: monogamous, cheating-type, consensual, and 
 
 Run: uv run --with numpy,scipy python runs/2026-12-13-cnm-montecarlo/model.py
 Writes results.json, sensitivity.csv, draws_summary.csv. Seed 20261213, 200,000 draws.
+```
+
+### `cnm_montecarlo_chart.py`
+
+```text
+Monte Carlo results: cheating vs consensual non-monogamy among men with 30+ lifetime partners.
+
+Method
+------
+Plots the results of the rigor-kit Working run in runs/2026-12-13-cnm-montecarlo/ (model.py, 200,000 draws, seed
+20261213; reviewed by Gemini gemini-4-neon, verdict pass). That run's model.py docstring and assumptions.md hold the
+full method; in brief:
+
+- Data: HCMST 2017-2022 v2.2 (men in man-woman couples, 2022 wave: who expects sexual exclusivity, lifetime
+  partners, relationship quality, sex frequency); GSS 2000-2024 (married men with 2+ partners in the past year and
+  their view of extramarital sex); NSSHB 2012 via Levine et al. (2018) as a second, held-out route.
+- Cheating vs consensual: the GSS attitudes of married men with past-year outside partners are split into
+  consensual and cheating classes using assumed disapproval rates for each, then converted to HCMST's openly
+  non-exclusive group allowing for cheaters who hide it (assumed 40-80%) and different activity rates.
+- Happy and sex-rich: a real CNM couple's chance that both partners rate the relationship "excellent" (from
+  HCMST's monogamous rate shifted by NSSHB's open-relationship happiness gap) times its chance of 3+ sex acts a week
+  in total (HCMST partner-sex distribution plus assumed outside sex). The monogamous comparison uses the same
+  couple-level basis.
+
+Panel A: per 100 partnered men with 30+ lifetime partners (HCMST's top decile). Squares use Monte Carlo means so
+they add to 100; labels give 90% intervals. Panel B: share of couples both happy and having sex 3+ times a week,
+monogamous vs real CNM, plus a generous scenario (CNM couples assumed much more sexually active, no happiness
+penalty). Panel C: share of HCMST's openly non-exclusive men whose arrangement is basically cheating, by type, with
+the NSSHB route. Whiskers are 90% intervals.
+
+Writes ~/Desktop/Recent Projects/Substack Notes/cnm_montecarlo_wm.png and the unwatermarked original under
+Unwatermarked graphs/.
+Run: uv run --with matplotlib,pillow,fonttools python notebooks/cnm/cnm_montecarlo_chart.py
 ```
 
 ## Results
@@ -1109,4 +1144,158 @@ def main():
 
 if __name__ == "__main__":
     main()
+```
+
+### `cnm_montecarlo_chart.py`
+
+```python
+"""Monte Carlo results: cheating vs consensual non-monogamy among men with 30+ lifetime partners.
+
+Method
+------
+Plots the results of the rigor-kit Working run in runs/2026-12-13-cnm-montecarlo/ (model.py, 200,000 draws, seed
+20261213; reviewed by Gemini gemini-4-neon, verdict pass). That run's model.py docstring and assumptions.md hold the
+full method; in brief:
+
+- Data: HCMST 2017-2022 v2.2 (men in man-woman couples, 2022 wave: who expects sexual exclusivity, lifetime
+  partners, relationship quality, sex frequency); GSS 2000-2024 (married men with 2+ partners in the past year and
+  their view of extramarital sex); NSSHB 2012 via Levine et al. (2018) as a second, held-out route.
+- Cheating vs consensual: the GSS attitudes of married men with past-year outside partners are split into
+  consensual and cheating classes using assumed disapproval rates for each, then converted to HCMST's openly
+  non-exclusive group allowing for cheaters who hide it (assumed 40-80%) and different activity rates.
+- Happy and sex-rich: a real CNM couple's chance that both partners rate the relationship "excellent" (from
+  HCMST's monogamous rate shifted by NSSHB's open-relationship happiness gap) times its chance of 3+ sex acts a week
+  in total (HCMST partner-sex distribution plus assumed outside sex). The monogamous comparison uses the same
+  couple-level basis.
+
+Panel A: per 100 partnered men with 30+ lifetime partners (HCMST's top decile). Squares use Monte Carlo means so
+they add to 100; labels give 90% intervals. Panel B: share of couples both happy and having sex 3+ times a week,
+monogamous vs real CNM, plus a generous scenario (CNM couples assumed much more sexually active, no happiness
+penalty). Panel C: share of HCMST's openly non-exclusive men whose arrangement is basically cheating, by type, with
+the NSSHB route. Whiskers are 90% intervals.
+
+Writes ~/Desktop/Recent Projects/Substack Notes/cnm_montecarlo_wm.png and the unwatermarked original under
+Unwatermarked graphs/.
+Run: uv run --with matplotlib,pillow,fonttools python notebooks/cnm/cnm_montecarlo_chart.py
+"""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+sys.path.insert(0, str(Path.home() / "_watermark"))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+RUN = HERE.parents[1] / "runs" / "2026-12-13-cnm-montecarlo"
+NOTES = Path.home() / "Desktop" / "Recent Projects" / "Substack Notes"
+R = json.loads((RUN / "results.json").read_text())
+LIGHT = "#b9b7b0"
+
+pb.apply()
+fig = plt.figure(figsize=(15, 7.2))
+gs = fig.add_gridspec(1, 3, width_ratios=[4.3, 2.6, 3.4], wspace=0.32, left=0.04, right=0.97, top=0.75, bottom=0.15)
+fig.text(0.04, 0.945, "Among men with 30+ partners, cheating is far more common than happy open relationships",
+         fontsize=17, fontweight=700, color=pb.INK)
+fig.text(0.04, 0.905, "Monte Carlo combining HCMST 2022, GSS 2000–2024 and NSSHB 2012 (200,000 draws). Ranges are "
+         "90% intervals.\nA happy, sex-rich couple is one where both partners rate the relationship excellent and have "
+         "sex 3+ times a week.", fontsize=11, color=pb.INK2, va="top", linespacing=1.4)
+
+# ---------------------------------------------------------------- A: waffle
+ax = fig.add_subplot(gs[0])
+groups = [("Truly monogamous", "per100_monogamous", pb.NAVY),
+          ("Say they're exclusive,\nbut cheating in secret", "per100_hidden_cheating", pb.GRAYS[2]),
+          ("Openly non-exclusive,\nbasically cheating", "per100_cheating", pb.GRAYS[1]),
+          ("Consensual open\nrelationship", "per100_consensual", LIGHT)]
+means = np.array([R[k]["mean"] for _, k, _ in groups])
+counts = np.floor(means).astype(int)
+for i in np.argsort(-(means - counts))[: 100 - counts.sum()]:
+    counts[i] += 1
+cells = [c for (_, _, c), n in zip(groups, counts) for _ in range(n)]
+for idx, col in enumerate(cells):
+    r, c = divmod(idx, 10)
+    ax.add_patch(plt.Rectangle((c, 9 - r), 0.88, 0.88, color=col, lw=0))
+# the happy, sex-rich share: a red sliver of the last consensual square, sized to its mean
+hr = R["per100_happy_rich"]["mean"]
+r, c = divmod(99, 10)
+ax.add_patch(plt.Rectangle((c, 9 - r), 0.88 * hr, 0.88, color=pb.RED, lw=0))
+ax.set_xlim(-0.1, 17.5)
+ax.set_ylim(-0.4, 10)
+ax.set_aspect("equal")
+ax.axis("off")
+ys = [8.6, 3.4, 1.9, 0.75]
+for (lab, k, col), n, y in zip(groups, counts, ys):
+    q = R[k]
+    ax.text(10.5, y, f"{n}", fontsize=15, fontweight=700, color=pb.INK, va="center")
+    ax.text(11.9, y, f"{lab}\n", fontsize=10, color=pb.INK, va="center", linespacing=1.2)
+    ax.text(11.9, y - 0.42 * (lab.count("\n") + 1), f"range {q['p05']:.0f}–{q['p95']:.0f}", fontsize=8.5,
+            color=pb.MUTED, va="center")
+q = R["per100_happy_rich"]
+ax.annotate(f"Happy, sex-rich open relationship:\n{hr:.1f} in 100 (range {q['p05']:.1f}–{q['p95']:.1f})",
+            xy=(9 + 0.88 * hr / 2, 0.44), xytext=(11.9, -0.95), fontsize=10, fontweight=700, color=pb.RED,
+            va="center", arrowprops=dict(arrowstyle="-", color=pb.RED, lw=1, connectionstyle="angle,angleA=0,angleB=90"),
+            annotation_clip=False)
+ax.set_title("A  Out of 100 partnered men with 30+ partners", loc="left", fontsize=12.5, fontweight=700, pad=12)
+
+# ---------------------------------------------------------------- B: happy and 3+/week
+ax = fig.add_subplot(gs[1])
+bars = [("Monogamous\ncouples", R["mono_couple_uncond"], pb.NAVY, False),
+        ("Real CNM\ncouples", R["bet1"], pb.GRAYS[0], False),
+        ("CNM, if they had\nmuch more sex", R["generous_bet1"], pb.GRAYS[0], True)]
+for i, (lab, q, col, ghost) in enumerate(bars):
+    v, lo, hi = (q[x] * 100 for x in ("median", "p05", "p95"))
+    if ghost:
+        ax.bar(i, v, width=0.62, facecolor="none", edgecolor=col, lw=1.4, hatch="///")
+    else:
+        ax.bar(i, v, width=0.62, color=col)
+        ax.plot([i + 0.36] * 2, [lo, hi], color=pb.INK2, lw=1.1)
+    ax.text(i, max(v, hi if not ghost else v) + 0.6, f"{v:.0f}%" if v >= 10 else f"{v:.1f}%", ha="center",
+            va="bottom", fontsize=11.5, fontweight=700, color=pb.INK)
+ax.set_xticks(range(3), [b[0] for b in bars])
+ax.tick_params(axis="x", length=0, labelsize=9.5)
+ax.set_ylim(0, 32)
+ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+ax.set_title("B  Happy and having sex 3+ a week:\n     about 1 in 20 couples either way", loc="left", fontsize=12.5,
+             fontweight=700, pad=12)
+ax.text(2, R["generous_bet1"]["median"] * 100 + 3.2, "assumption,\nnot data", ha="center", fontsize=8.5,
+        color=pb.MUTED, linespacing=1.2)
+
+# ---------------------------------------------------------------- C: cheating share
+ax = fig.add_subplot(gs[2])
+rows = [("One-sided\n(gray bars)", R["cheat_gray"], pb.GRAYS[2]),
+        ("Open both ways\n(navy bars)", R["cheat_navy"], pb.GRAYS[0]),
+        ("All openly\nnon-exclusive", R["cheat_all"], pb.GRAYS[1]),
+        ("Same, second route\n(NSSHB survey)", R["cheat_all_levine"], LIGHT)]
+for j, (lab, q, col) in enumerate(rows):
+    v, lo, hi = (q[x] * 100 for x in ("median", "p05", "p95"))
+    ax.barh(j, v, height=0.58, color=col)
+    ax.plot([lo, hi], [j + 0.36] * 2, color=pb.INK2, lw=1.1)
+    ax.text(3, j, f"{v:.0f}%", va="center", fontsize=11, fontweight=700, color="white" if col != LIGHT else pb.INK)
+ax.axvline(50, color=pb.MUTED, lw=0.8, ls=(0, (3, 3)))
+ax.text(50.8, 3.55, "half", fontsize=8.5, color=pb.MUTED, va="center")
+ax.set_yticks(range(len(rows)), [r[0] for r in rows])
+ax.invert_yaxis()
+ax.set_xlim(0, 100)
+ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+ax.tick_params(axis="y", length=0, labelsize=9.5)
+ax.grid(axis="y", visible=False)
+ax.set_title("C  Share of openly non-exclusive men\n     whose arrangement is basically cheating", loc="left",
+             fontsize=12.5, fontweight=700, pad=12)
+
+fig.text(0.04, 0.03,
+         "Sources: How Couples Meet and Stay Together 2017–2022 (Rosenfeld et al.), weighted; General Social Survey "
+         "2000–2024; Levine et al. 2018 (NSSHB 2012). Real CNM = both partners openly agreed either may have sex with "
+         "others. Basically cheating = not agreed by both:\nsecret or tolerated affairs, or both straying without "
+         "discussing it. Secret cheating rests on an assumption that 40–80% of cheaters tell surveys they're exclusive. "
+         "No dataset measures CNM couples' total sex; B's hatched bar shows a generous assumption.",
+         fontsize=8.5, color=pb.MUTED, va="bottom", linespacing=1.5)
+
+out = NOTES / "Unwatermarked graphs" / "cnm_montecarlo.png"
+wm = NOTES / "cnm_montecarlo_wm.png"
+fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
+subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(out), str(wm)], check=True)
+print("wrote", wm)
 ```
