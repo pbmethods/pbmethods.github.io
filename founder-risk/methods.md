@@ -798,7 +798,7 @@ share_v = [(pw * val)[m].sum() / (pw * val).sum() for _, m in bands]
 
 fig = plt.figure(figsize=(13.5, 8.2))
 fig.patch.set_facecolor(pb.SURFACE)
-gs = fig.add_gridspec(1, 2, width_ratios=[0.72, 1.0], left=0.035, right=0.975, top=0.75, bottom=0.12, wspace=0.62)
+gs = fig.add_gridspec(1, 2, width_ratios=[0.50, 1.0], left=0.035, right=0.975, top=0.75, bottom=0.155, wspace=0.75)
 
 fig.text(0.035, 0.955, "A VC-backed startup is worth almost nothing extra to a typical founder",
          fontsize=21, fontweight=700, color=pb.INK, ha="left")
@@ -830,8 +830,8 @@ ax.text(0, 1.075, "A  The lottery: founders' exit cash at the first VC round", t
 ax.text(0, 1.035, "", transform=ax.transAxes)
 ax.text(0.0, 1.02, "■", color=pb.NAVY, transform=ax.transAxes, fontsize=11, va="bottom")
 ax.text(0.04, 1.02, "share of founders", color=pb.INK2, transform=ax.transAxes, fontsize=11, va="bottom")
-ax.text(0.40, 1.02, "■", color=pb.MUTED, transform=ax.transAxes, fontsize=11, va="bottom")
-ax.text(0.44, 1.02, "share of all payout dollars", color=pb.INK2, transform=ax.transAxes, fontsize=11, va="bottom")
+ax.text(0.46, 1.02, "■", color=pb.MUTED, transform=ax.transAxes, fontsize=11, va="bottom")
+ax.text(0.50, 1.02, "share of payout $", color=pb.INK2, transform=ax.transAxes, fontsize=11, va="bottom")
 
 # ---- Panel B
 bx = fig.add_subplot(gs[1])
@@ -879,9 +879,9 @@ bx.set_axisbelow(True)
 for s_ in bx.spines.values():
     s_.set_visible(False)
 bx.tick_params(axis="x", length=0)
-bx.text(-0.62, 1.075, "B  What founding is worth vs. staying in the job", transform=bx.transAxes, fontsize=13.5, fontweight=700, color=pb.INK, va="bottom")
-bx.text(-0.62, 1.02, "Cash you'd pay up front to swap the job for the founder seat (certainty equivalent).\n"
-        "Dot: risk aversion 2, the paper's base case. Line: risk aversion 1 to 3.", transform=bx.transAxes, fontsize=10.5,
+fig.text(bx.get_position().x0 - 0.215, bx.get_position().y1 + 0.052, "B  What founding is worth vs. staying in the job", fontsize=13.5, fontweight=700, color=pb.INK, va="bottom")
+fig.text(bx.get_position().x0 - 0.215, bx.get_position().y1 + 0.012, "Cash you'd pay up front to swap the job for the founder seat (certainty equivalent).\n"
+        "Dot: risk aversion 2, the paper's base case. Line: risk aversion 1 to 3.", fontsize=10.5,
         color=pb.INK2, va="bottom", linespacing=1.35)
 bx.text(2.3, ypos[0] - 0.05, "Expected value if you could diversify: +$5.8M →", fontsize=10.5, color=pb.INK2, ha="right", va="center")
 bx.set_xlabel("← take the job is better          founding is better →", fontsize=10.5, color=pb.MUTED, labelpad=8)
