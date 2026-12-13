@@ -169,7 +169,7 @@ not, crossed with 3+ sex acts a week in total or not.
   g = -0.05), times the same kappa. Total sex = partner sex (monogamous distribution scaled by f, 0.7-1.2) plus
   outside sex for the active share (p_act 0.3-0.7, median 0.15-0.8 times a week, lognormal). Frequent sex lifts
   happiness by up to the monogamous lift (lift_u 0-1).
-- Squares are Monte Carlo means rounded to 100 by largest remainder; labels give 90% intervals.
+- Squares are Monte Carlo means; the happy-and-frequent count is rounded on its own and the other three share the rest by largest remainder; labels give 90% intervals.
 
 No dataset measures CNM couples' total sex frequency; if CNM couples are assumed much more sexually active with no
 happiness penalty, the happy-and-frequent share rises to about 25% (the run's "generous" scenario).
@@ -1377,7 +1377,7 @@ not, crossed with 3+ sex acts a week in total or not.
   g = -0.05), times the same kappa. Total sex = partner sex (monogamous distribution scaled by f, 0.7-1.2) plus
   outside sex for the active share (p_act 0.3-0.7, median 0.15-0.8 times a week, lognormal). Frequent sex lifts
   happiness by up to the monogamous lift (lift_u 0-1).
-- Squares are Monte Carlo means rounded to 100 by largest remainder; labels give 90% intervals.
+- Squares are Monte Carlo means; the happy-and-frequent count is rounded on its own and the other three share the rest by largest remainder; labels give 90% intervals.
 
 No dataset measures CNM couples' total sex frequency; if CNM couples are assumed much more sexually active with no
 happiness penalty, the happy-and-frequent share rises to about 25% (the run's "generous" scenario).
@@ -1410,19 +1410,24 @@ CATS = [("happy_rich", "Both happy and having\nsex 3+ times a week", pb.RED),
 
 
 def counts(group):
+    # the red count is rounded on its own (both groups average 5.4, so largest-remainder rounding of all four
+    # could show 5 vs 6, a difference the model doesn't find); the rest share what's left by largest remainder
     m = np.array([R[f"couples_{group}_{k}"]["mean"] for k, _, _ in CATS])
     c = np.floor(m).astype(int)
-    for i in np.argsort(-(m - c))[: 100 - c.sum()]:
-        c[i] += 1
+    c[0] = int(round(m[0]))
+    rest = m[1:] * (100 - c[0]) / m[1:].sum()
+    c[1:] = np.floor(rest).astype(int)
+    for i in np.argsort(-(rest - c[1:]))[: 100 - c.sum()]:
+        c[1 + i] += 1
     return c
 
 
 pb.apply()
-fig = plt.figure(figsize=(12, 7.6))
-gs = fig.add_gridspec(1, 2, wspace=0.08, left=0.04, right=0.98, top=0.74, bottom=0.16)
-fig.text(0.04, 0.945, "Open or monogamous, about 5 in 100 couples are happy and having lots of sex", fontsize=17,
+fig = plt.figure(figsize=(12, 6.3))
+gs = fig.add_gridspec(1, 2, wspace=0.08, left=0.04, right=0.98, top=0.70, bottom=0.2)
+fig.text(0.04, 0.935, "Open or monogamous, about 5 in 100 couples are happy and having lots of sex", fontsize=17,
          fontweight=700, color=pb.INK)
-fig.text(0.04, 0.905, "Of 100 man-woman couples of each kind. Happy = both partners rate the relationship excellent. "
+fig.text(0.04, 0.885, "Of 100 man-woman couples of each kind. Happy = both partners rate the relationship excellent. "
          "CNM couples have more sex,\ncounting outside partners, but fewer are happy, so they end up in the same place.",
          fontsize=11, color=pb.INK2, va="top", linespacing=1.4)
 
