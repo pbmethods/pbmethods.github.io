@@ -24,3 +24,11 @@ per100lev_cheating,8.4077,3.6344,14.922
 per100lev_hidden_cheating,12.6286,4.939,28.2413
 per100lev_consensual,8.2879,3.631,14.8204
 per100lev_happy_rich,0.4187,0.1585,0.9392
+couples_mono_happy_rich,5.3843,4.0506,7.0521
+couples_mono_happy_not_rich,29.6349,24.3318,35.3121
+couples_mono_rich_not_happy,6.6322,5.095,8.3134
+couples_mono_neither,58.2358,52.6191,63.6441
+couples_cnm_happy_rich,5.1409,2.9885,8.7304
+couples_cnm_happy_not_rich,22.766,16.4552,30.8143
+couples_cnm_rich_not_happy,10.8856,6.8288,16.9092
+couples_cnm_neither,60.3831,51.7653,68.3985

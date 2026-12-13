@@ -1,6 +1,6 @@
 # Non-monogamy among high-body-count men: HCMST 2020 and Aella's Big Kink Survey
 
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-12.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-13.</p>
 
 ![chart 1](chart.png)
 
@@ -9,6 +9,8 @@
 ![chart 3](chart3.png)
 
 ![chart 4](chart4.png)
+
+![chart 5](chart5.png)
 
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/cnm-body-count/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
@@ -146,6 +148,37 @@ Unwatermarked graphs/.
 Run: uv run --with matplotlib,pillow,fonttools python notebooks/cnm/cnm_montecarlo_chart.py
 ```
 
+### `cnm_couples_waffle.py`
+
+```text
+Of 100 monogamous couples vs 100 consensually non-monogamous (CNM) couples: happy, having frequent sex, both, neither.
+
+Method
+------
+Plots the couple-level outcomes from the rigor-kit Working run in runs/2026-12-13-cnm-montecarlo/ (model.py,
+200,000 draws, seed 20261213; reviewed by Gemini gemini-4-neon, verdict pass). See that run's assumptions.md for the
+full register. Each couple falls into one of four groups: both partners rate the relationship "excellent" (happy) or
+not, crossed with 3+ sex acts a week in total or not.
+
+- Monogamous couples: HCMST 2022 men and women in man-woman couples who expect exclusivity. P(respondent excellent)
+  = 52% and P(excellent | 3+/week) = 67% are observed; the share with partner sex 3+/week (12%) is observed from the
+  five answer categories, spread over contiguous ranges. P(partner also excellent | respondent excellent) = kappa,
+  assumed 0.55-0.80, because HCMST interviews one partner per couple.
+- Real CNM couples (both openly agreed either may have sex with others): happiness is the monogamous rate shifted by
+  d (-0.5 to 0 SD; Levine et al. 2018 NSSHB open relationships about -0.28 SD; Anderson et al. 2025 meta-analysis
+  g = -0.05), times the same kappa. Total sex = partner sex (monogamous distribution scaled by f, 0.7-1.2) plus
+  outside sex for the active share (p_act 0.3-0.7, median 0.15-0.8 times a week, lognormal). Frequent sex lifts
+  happiness by up to the monogamous lift (lift_u 0-1).
+- Squares are Monte Carlo means rounded to 100 by largest remainder; labels give 90% intervals.
+
+No dataset measures CNM couples' total sex frequency; if CNM couples are assumed much more sexually active with no
+happiness penalty, the happy-and-frequent share rises to about 25% (the run's "generous" scenario).
+
+Writes ~/Desktop/Recent Projects/Substack Notes/cnm_couples_waffle_wm.png and the unwatermarked original under
+Unwatermarked graphs/.
+Run: uv run --with matplotlib,pillow,fonttools python notebooks/cnm/cnm_couples_waffle.py
+```
+
 ## Results
 
 ### `cnm_results.csv`
@@ -220,6 +253,14 @@ Run: uv run --with matplotlib,pillow,fonttools python notebooks/cnm/cnm_montecar
 | per100lev_hidden_cheating | 12.629 | 4.939 | 28.241 |
 | per100lev_consensual | 8.288 | 3.631 | 14.820 |
 | per100lev_happy_rich | 0.419 | 0.159 | 0.939 |
+| couples_mono_happy_rich | 5.384 | 4.051 | 7.052 |
+| couples_mono_happy_not_rich | 29.635 | 24.332 | 35.312 |
+| couples_mono_rich_not_happy | 6.632 | 5.095 | 8.313 |
+| couples_mono_neither | 58.236 | 52.619 | 63.644 |
+| couples_cnm_happy_rich | 5.141 | 2.989 | 8.730 |
+| couples_cnm_happy_not_rich | 22.766 | 16.455 | 30.814 |
+| couples_cnm_rich_not_happy | 10.886 | 6.829 | 16.909 |
+| couples_cnm_neither | 60.383 | 51.765 | 68.398 |
 
 ## Notes and caveats
 
@@ -1055,6 +1096,16 @@ def simulate(inp, n=N, seed=SEED, fixed=None):
     mono_couple_cond = np.minimum(1.0, mono_exc3 * pr["kappa"])          # both happy | 3+/week
     mono_couple_uncond = mono_3plus * mono_couple_cond                  # both happy and 3+/week
     cnm_couple_cond = np.minimum(1.0, q_c * pr["kappa"] * lift)          # both happy | 3+/week, real CNM
+    # four-way couple outcomes per 100 couples (both happy x 3+/week); same kappa for both groups
+    mono_happy = np.minimum(1.0, mono_exc * pr["kappa"])
+    cnm_happy = np.minimum(1.0, q_c * pr["kappa"])
+    quad = {}
+    for g, happy, p3, joint in (("mono", mono_happy, mono_3plus, mono_couple_uncond), ("cnm", cnm_happy, psex, b1)):
+        quad[f"couples_{g}_happy_rich"] = 100 * joint
+        quad[f"couples_{g}_rich_not_happy"] = 100 * (p3 - joint)
+        quad[f"couples_{g}_happy_not_rich"] = 100 * np.maximum(happy - joint, 0)
+        quad[f"couples_{g}_neither"] = 100 - quad[f"couples_{g}_happy_rich"] - quad[f"couples_{g}_rich_not_happy"] \
+            - quad[f"couples_{g}_happy_not_rich"]
     p100 = per100(navy, gray, np.nan_to_num(c_navy), np.nan_to_num(c_gray), b1, pr["h"])
     p100_lev = per100(navy, gray, c_all_lev, c_all_lev, b1, pr["h"])     # route B carried to the per-100 counts
     return dict(s_active=s, clipped=clipped, c_all=c_all, c_all_levine=c_all_lev, s_levine=s_lev,
@@ -1062,6 +1113,7 @@ def simulate(inp, n=N, seed=SEED, fixed=None):
                 cheat_navy=1 - c_navy, cheat_gray=1 - c_gray, psex=psex, q_c=q_c, bet1=b1,
                 mono_couple_uncond=mono_couple_uncond, mono_couple_cond=mono_couple_cond,
                 cnm_couple_cond=cnm_couple_cond,
+                **quad,
                 **{f"per100_{k}": v for k, v in p100.items()},
                 **{f"per100lev_{k}": v for k, v in p100_lev.items()},
                 mirror_violation=c_gray > np.asarray(inp["mirror_k_boot"])[rng.integers(0, len(inp["mirror_k_boot"]), n)])
@@ -1078,7 +1130,9 @@ KEYS = ["s_active", "s_levine", "c_all", "c_all_levine", "cheat_all", "cheat_all
         "psex", "q_c", "bet1", "mono_couple_uncond", "cnm_couple_cond", "mono_couple_cond",
         "per100_self_reported_monogamous", "per100_monogamous", "per100_cheating", "per100_hidden_cheating",
         "per100_total_cheating", "per100_consensual", "per100_happy_rich",
-        "per100lev_cheating", "per100lev_hidden_cheating", "per100lev_consensual", "per100lev_happy_rich"]
+        "per100lev_cheating", "per100lev_hidden_cheating", "per100lev_consensual", "per100lev_happy_rich",
+        *[f"couples_{g}_{k}" for g in ("mono", "cnm") for k in ("happy_rich", "happy_not_rich", "rich_not_happy",
+                                                                 "neither")]]
 
 
 def main():
@@ -1297,6 +1351,114 @@ fig.text(0.04, 0.03,
 
 out = NOTES / "Unwatermarked graphs" / "cnm_montecarlo.png"
 wm = NOTES / "cnm_montecarlo_wm.png"
+fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
+subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(out), str(wm)], check=True)
+print("wrote", wm)
+```
+
+### `cnm_couples_waffle.py`
+
+```python
+"""Of 100 monogamous couples vs 100 consensually non-monogamous (CNM) couples: happy, having frequent sex, both, neither.
+
+Method
+------
+Plots the couple-level outcomes from the rigor-kit Working run in runs/2026-12-13-cnm-montecarlo/ (model.py,
+200,000 draws, seed 20261213; reviewed by Gemini gemini-4-neon, verdict pass). See that run's assumptions.md for the
+full register. Each couple falls into one of four groups: both partners rate the relationship "excellent" (happy) or
+not, crossed with 3+ sex acts a week in total or not.
+
+- Monogamous couples: HCMST 2022 men and women in man-woman couples who expect exclusivity. P(respondent excellent)
+  = 52% and P(excellent | 3+/week) = 67% are observed; the share with partner sex 3+/week (12%) is observed from the
+  five answer categories, spread over contiguous ranges. P(partner also excellent | respondent excellent) = kappa,
+  assumed 0.55-0.80, because HCMST interviews one partner per couple.
+- Real CNM couples (both openly agreed either may have sex with others): happiness is the monogamous rate shifted by
+  d (-0.5 to 0 SD; Levine et al. 2018 NSSHB open relationships about -0.28 SD; Anderson et al. 2025 meta-analysis
+  g = -0.05), times the same kappa. Total sex = partner sex (monogamous distribution scaled by f, 0.7-1.2) plus
+  outside sex for the active share (p_act 0.3-0.7, median 0.15-0.8 times a week, lognormal). Frequent sex lifts
+  happiness by up to the monogamous lift (lift_u 0-1).
+- Squares are Monte Carlo means rounded to 100 by largest remainder; labels give 90% intervals.
+
+No dataset measures CNM couples' total sex frequency; if CNM couples are assumed much more sexually active with no
+happiness penalty, the happy-and-frequent share rises to about 25% (the run's "generous" scenario).
+
+Writes ~/Desktop/Recent Projects/Substack Notes/cnm_couples_waffle_wm.png and the unwatermarked original under
+Unwatermarked graphs/.
+Run: uv run --with matplotlib,pillow,fonttools python notebooks/cnm/cnm_couples_waffle.py
+"""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+sys.path.insert(0, str(Path.home() / "_watermark"))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+RUN = HERE.parents[1] / "runs" / "2026-12-13-cnm-montecarlo"
+NOTES = Path.home() / "Desktop" / "Recent Projects" / "Substack Notes"
+R = json.loads((RUN / "results.json").read_text())
+LIGHT = "#dcdad4"
+
+CATS = [("happy_rich", "Both happy and having\nsex 3+ times a week", pb.RED),
+        ("happy_not_rich", "Both happy,\nless sex", pb.NAVY),
+        ("rich_not_happy", "Sex 3+ times a week,\nnot both happy", pb.GRAYS[1]),
+        ("neither", "Neither", LIGHT)]
+
+
+def counts(group):
+    m = np.array([R[f"couples_{group}_{k}"]["mean"] for k, _, _ in CATS])
+    c = np.floor(m).astype(int)
+    for i in np.argsort(-(m - c))[: 100 - c.sum()]:
+        c[i] += 1
+    return c
+
+
+pb.apply()
+fig = plt.figure(figsize=(12, 7.6))
+gs = fig.add_gridspec(1, 2, wspace=0.08, left=0.04, right=0.98, top=0.74, bottom=0.16)
+fig.text(0.04, 0.945, "Open or monogamous, about 5 in 100 couples are happy and having lots of sex", fontsize=17,
+         fontweight=700, color=pb.INK)
+fig.text(0.04, 0.905, "Of 100 man-woman couples of each kind. Happy = both partners rate the relationship excellent. "
+         "CNM couples have more sex,\ncounting outside partners, but fewer are happy, so they end up in the same place.",
+         fontsize=11, color=pb.INK2, va="top", linespacing=1.4)
+
+for col, (group, title) in enumerate([("mono", "A  100 monogamous couples"),
+                                      ("cnm", "B  100 consensually non-monogamous couples")]):
+    ax = fig.add_subplot(gs[col])
+    c = counts(group)
+    cells = [colr for (_, _, colr), n in zip(CATS, c) for _ in range(n)]
+    for idx, colr in enumerate(cells):
+        r, cc = divmod(idx, 10)
+        ax.add_patch(plt.Rectangle((cc, 9 - r), 0.88, 0.88, color=colr, lw=0))
+    # labels beside the grid, one per group
+    for (k, lab, colr), n, y in zip(CATS, c, [8.7, 6.2, 3.7, 1.2]):
+        q = R[f"couples_{group}_{k}"]
+        ax.add_patch(plt.Rectangle((10.35, y - 0.3), 0.6, 0.6, color=colr, lw=0))
+        ax.text(11.25, y, f"{n}", fontsize=15, fontweight=700, color=pb.RED if k == "happy_rich" else pb.INK,
+                va="center")
+        ax.text(12.55, y + 0.08, lab, fontsize=9.5, color=pb.INK, va="bottom", linespacing=1.15)
+        ax.text(12.55, y - 0.08, f"range {q['p05']:.0f}–{q['p95']:.0f}", fontsize=8.5, color=pb.MUTED, va="top")
+    ax.set_xlim(-0.1, 18.6)
+    ax.set_ylim(-0.3, 10)
+    ax.set_aspect("equal")
+    ax.set_anchor("N")
+    ax.axis("off")
+    ax.set_title(title, loc="left", fontsize=12.5, fontweight=700, pad=12)
+
+fig.text(0.04, 0.03,
+         "Monte Carlo, 200,000 draws: How Couples Meet and Stay Together 2022 (monogamous happiness and sex frequency, "
+         "weighted), Levine et al. 2018 (NSSHB 2012) and Anderson et al. 2025\n(CNM happiness gap). CNM = both partners "
+         "openly agreed either may have sex with others; cheating couples are excluded. Ranges are 90% intervals.\n"
+         "No dataset measures CNM couples' total sex: if they're assumed to have much more of it with no happiness "
+         "penalty, B's red count rises to about 25.",
+         fontsize=8.5, color=pb.MUTED, va="bottom", linespacing=1.5)
+
+out = NOTES / "Unwatermarked graphs" / "cnm_couples_waffle.png"
+wm = NOTES / "cnm_couples_waffle_wm.png"
 fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
 subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(out), str(wm)], check=True)
 print("wrote", wm)
