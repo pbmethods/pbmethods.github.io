@@ -1109,7 +1109,7 @@ v = res[(res.group == "All") & (res.outcome == "very_happy")].iloc[0]
 m5 = hm[(hm.married_under == 5) & (hm.outcome == "v")].iloc[0]
 
 fig, axs = plt.subplots(1, 2, figsize=(14, 6.6), gridspec_kw=dict(width_ratios=[4, 5], wspace=0.45))
-fig.subplots_adjust(left=0.06, right=0.97, top=0.75, bottom=0.2)
+fig.subplots_adjust(left=0.06, right=0.97, top=0.75, bottom=0.3)
 fig.text(0.04, 0.95, "A first child dents the marriage a little, and mostly the wife’s view of it",
          fontsize=17, fontweight=700, color=pb.INK)
 fig.text(0.04, 0.905, "A follows the same couples from 1987–88 to 1992–94 (NSFH). B: parents vs childless "
@@ -1123,8 +1123,8 @@ for key, c, lab in (("none", pb.NAVY, f"Stayed childless (n={int(v.n_none)})"),
     ax.plot([0, 1], y, color=c, lw=3, marker="o", ms=9)
     ax.text(-0.06, y[0], f"{y[0]:.0f}%", ha="right", va="center", fontsize=11.5, fontweight=700, color=pb.INK)
     ax.text(1.06, y[1], f"{y[1]:.0f}%", ha="left", va="center", fontsize=11.5, fontweight=700, color=pb.INK)
-    ax.text(1.2, y[1], lab, ha="left", va="center", fontsize=10, color=pb.INK2)
-ax.set_xlim(-0.3, 2.15)
+    ax.text(1.3, y[1], lab, ha="left", va="center", fontsize=10, color=pb.INK2)
+ax.set_xlim(-0.3, 2.3)
 ax.set_ylim(20, 62)
 ax.set_xticks([0, 1], ["1987–88\n(both childless)", "1992–94"], fontsize=10.5)
 ax.tick_params(axis="x", pad=8)
@@ -1132,8 +1132,8 @@ ax.yaxis.set_major_formatter(lambda t, _: f"{t:.0f}%")
 ax.grid(axis="y")
 ax.set_title("A  “Very happy” marriage (7 of 7), same couples", loc="left", fontsize=12.5, fontweight=700, pad=12)
 did = (v.birth_w2 - v.birth_w1 - (v.none_w2 - v.none_w1)) * 100
-ax.text(0, -0.3, f"Extra drop for new parents: {did:.0f} pts. But they were newer marriages (2.9 vs 6.6 years).\n"
-        f"Among couples married under 5 years: {m5.did*100:.0f} pts (90% interval {m5.lo90*100:.0f} to "
+ax.text(0, -0.2, f"Extra drop for new parents: {did:.0f} pts, but they were newer\nmarriages (2.9 vs 6.6 years). Among couples married under 5 years:\n"
+        f" {m5.did*100:.0f} pts (90% interval {m5.lo90*100:.0f} to "
         f"+{m5.hi90*100:.0f}).".replace("-", "−"),
         transform=ax.transAxes, fontsize=9.5, color=pb.INK2, va="top", linespacing=1.45)
 
@@ -1147,18 +1147,18 @@ for yy, (lab, key) in zip(yp, cells):
     c = pb.RED if "Women" in lab else pb.NAVY
     ax.plot([lo, hi], [yy, yy], color=c, lw=2.2, alpha=0.45, solid_capstyle="round")
     ax.plot(m, yy, "o", color=c, ms=10)
-    ax.text(4.2, yy, f"{m:+.0f} pts".replace("-", "−"), va="center", fontsize=11, fontweight=700, color=pb.INK)
+    ax.text(6.0, yy, ("0 pts" if abs(m) < 0.5 else f"{m:+.0f} pts".replace("-", "−")), va="center", fontsize=11, fontweight=700, color=pb.INK)
 ax.axvline(0, color=pb.INK2, lw=1)
 ax.set_yticks(yp, [c[0] for c in cells], fontsize=11)
 ax.invert_yaxis()
-ax.set_xlim(-18, 8)
+ax.set_xlim(-18, 10)
 ax.xaxis.set_major_formatter(lambda t, _: (f"{t:+.0f}".replace("-", "−")) if t else "0")
 ax.grid(axis="y", visible=False)
 ax.grid(axis="x", visible=True)
 ax.set_xlabel("Parents minus childless, points “very happy” (95% interval)", fontsize=10)
 ax.set_title("B  Parenthood gap by sex and degree, ages 25–49", loc="left", fontsize=12.5, fontweight=700, pad=12)
 q = mod[mod.outcome == "vh"].set_index("group")
-ax.text(0, -0.3, "By income quintile, bottom to top: " + ", ".join(
+ax.text(0, -0.2, "By income quintile, bottom to top: " + ", ".join(
         f"{q.loc[f'Income quintile {i}', 'gap']*100:.0f}" for i in range(1, 6)).replace("-", "−") + " pts.",
         transform=ax.transAxes, fontsize=9.5, color=pb.INK2, va="top")
 

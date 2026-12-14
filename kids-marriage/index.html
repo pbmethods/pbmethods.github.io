@@ -2376,7 +2376,7 @@ v = res[(res.group == &quot;All&quot;) &amp; (res.outcome == &quot;very_happy&qu
 m5 = hm[(hm.married_under == 5) &amp; (hm.outcome == &quot;v&quot;)].iloc[0]
 
 fig, axs = plt.subplots(1, 2, figsize=(14, 6.6), gridspec_kw=dict(width_ratios=[4, 5], wspace=0.45))
-fig.subplots_adjust(left=0.06, right=0.97, top=0.75, bottom=0.2)
+fig.subplots_adjust(left=0.06, right=0.97, top=0.75, bottom=0.3)
 fig.text(0.04, 0.95, &quot;A first child dents the marriage a little, and mostly the wife’s view of it&quot;,
          fontsize=17, fontweight=700, color=pb.INK)
 fig.text(0.04, 0.905, &quot;A follows the same couples from 1987–88 to 1992–94 (NSFH). B: parents vs childless &quot;
@@ -2390,8 +2390,8 @@ for key, c, lab in ((&quot;none&quot;, pb.NAVY, f&quot;Stayed childless (n={int(
     ax.plot([0, 1], y, color=c, lw=3, marker=&quot;o&quot;, ms=9)
     ax.text(-0.06, y[0], f&quot;{y[0]:.0f}%&quot;, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=11.5, fontweight=700, color=pb.INK)
     ax.text(1.06, y[1], f&quot;{y[1]:.0f}%&quot;, ha=&quot;left&quot;, va=&quot;center&quot;, fontsize=11.5, fontweight=700, color=pb.INK)
-    ax.text(1.2, y[1], lab, ha=&quot;left&quot;, va=&quot;center&quot;, fontsize=10, color=pb.INK2)
-ax.set_xlim(-0.3, 2.15)
+    ax.text(1.3, y[1], lab, ha=&quot;left&quot;, va=&quot;center&quot;, fontsize=10, color=pb.INK2)
+ax.set_xlim(-0.3, 2.3)
 ax.set_ylim(20, 62)
 ax.set_xticks([0, 1], [&quot;1987–88\n(both childless)&quot;, &quot;1992–94&quot;], fontsize=10.5)
 ax.tick_params(axis=&quot;x&quot;, pad=8)
@@ -2399,8 +2399,8 @@ ax.yaxis.set_major_formatter(lambda t, _: f&quot;{t:.0f}%&quot;)
 ax.grid(axis=&quot;y&quot;)
 ax.set_title(&quot;A  “Very happy” marriage (7 of 7), same couples&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=700, pad=12)
 did = (v.birth_w2 - v.birth_w1 - (v.none_w2 - v.none_w1)) * 100
-ax.text(0, -0.3, f&quot;Extra drop for new parents: {did:.0f} pts. But they were newer marriages (2.9 vs 6.6 years).\n&quot;
-        f&quot;Among couples married under 5 years: {m5.did*100:.0f} pts (90% interval {m5.lo90*100:.0f} to &quot;
+ax.text(0, -0.2, f&quot;Extra drop for new parents: {did:.0f} pts, but they were newer\nmarriages (2.9 vs 6.6 years). Among couples married under 5 years:\n&quot;
+        f&quot; {m5.did*100:.0f} pts (90% interval {m5.lo90*100:.0f} to &quot;
         f&quot;+{m5.hi90*100:.0f}).&quot;.replace(&quot;-&quot;, &quot;−&quot;),
         transform=ax.transAxes, fontsize=9.5, color=pb.INK2, va=&quot;top&quot;, linespacing=1.45)
 
@@ -2414,18 +2414,18 @@ for yy, (lab, key) in zip(yp, cells):
     c = pb.RED if &quot;Women&quot; in lab else pb.NAVY
     ax.plot([lo, hi], [yy, yy], color=c, lw=2.2, alpha=0.45, solid_capstyle=&quot;round&quot;)
     ax.plot(m, yy, &quot;o&quot;, color=c, ms=10)
-    ax.text(4.2, yy, f&quot;{m:+.0f} pts&quot;.replace(&quot;-&quot;, &quot;−&quot;), va=&quot;center&quot;, fontsize=11, fontweight=700, color=pb.INK)
+    ax.text(6.0, yy, (&quot;0 pts&quot; if abs(m) &lt; 0.5 else f&quot;{m:+.0f} pts&quot;.replace(&quot;-&quot;, &quot;−&quot;)), va=&quot;center&quot;, fontsize=11, fontweight=700, color=pb.INK)
 ax.axvline(0, color=pb.INK2, lw=1)
 ax.set_yticks(yp, [c[0] for c in cells], fontsize=11)
 ax.invert_yaxis()
-ax.set_xlim(-18, 8)
+ax.set_xlim(-18, 10)
 ax.xaxis.set_major_formatter(lambda t, _: (f&quot;{t:+.0f}&quot;.replace(&quot;-&quot;, &quot;−&quot;)) if t else &quot;0&quot;)
 ax.grid(axis=&quot;y&quot;, visible=False)
 ax.grid(axis=&quot;x&quot;, visible=True)
 ax.set_xlabel(&quot;Parents minus childless, points “very happy” (95% interval)&quot;, fontsize=10)
 ax.set_title(&quot;B  Parenthood gap by sex and degree, ages 25–49&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=700, pad=12)
 q = mod[mod.outcome == &quot;vh&quot;].set_index(&quot;group&quot;)
-ax.text(0, -0.3, &quot;By income quintile, bottom to top: &quot; + &quot;, &quot;.join(
+ax.text(0, -0.2, &quot;By income quintile, bottom to top: &quot; + &quot;, &quot;.join(
         f&quot;{q.loc[f'Income quintile {i}', 'gap']*100:.0f}&quot; for i in range(1, 6)).replace(&quot;-&quot;, &quot;−&quot;) + &quot; pts.&quot;,
         transform=ax.transAxes, fontsize=9.5, color=pb.INK2, va=&quot;top&quot;)
 
