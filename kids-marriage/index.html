@@ -1,0 +1,1475 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kids and marital happiness by SES (GSS 1973-2024) and what splits troubled marriages (NSFH 1987-88)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Kids and marital happiness by SES (GSS 1973-2024) and what splits troubled marriages (NSFH 1987-88)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-14.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/kids-marriage/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>marriage_kids_data.py</code></h3>
+<pre><code class="language-text">Are marriages with or without children happier? And what splits troubled marriages from the rest?
+
+Data
+----
+1. General Social Survey, cumulative file 1973-2024 (gss7224_r2.dta). Currently married respondents
+   who answered HAPMAR (&quot;Taking things all together, how would you describe your marriage? Would you
+   say that your marriage is very happy, pretty happy, or not too happy?&quot;). Outcome: share &quot;very happy&quot;.
+   Weight: WTSSPS where present, else WTSSALL.
+   - Parent = CHILDS &gt; 0 (ever had a child). Kids at home = any household member under 18
+     (BABIES + PRETEEN + TEENS &gt; 0); GSS does not say whether they are the respondent's own.
+   - Life stages: no kids &amp; under 45; kids under 18 at home; kids but none under 18 at home
+     (&quot;grown / empty nest&quot;); no kids &amp; 45+.
+   - Like-for-like gap: respondents aged 25-49, parents vs non-parents, from a weighted linear
+     probability model with 5-year age-band dummies, survey-year dummies and sex; HC1 robust SEs.
+     Run on everyone and separately within each SES stratum: degree (HS or less / some college or
+     junior college / BA+) and family income tercile (REALINC, terciles within survey year).
+
+2. National Survey of Families and Households, wave 1 (1987-88, ICPSR 6041). Married respondents
+   living with their spouse (MARCOHAB = 1). Outcome: E715, &quot;During the past year, have you ever
+   thought your marriage was in trouble?&quot; (yes = &quot;troubled&quot;). Cross-check: E701 marital happiness on
+   a 1-7 scale (7 = very happy). Weight: AWEIGHT.
+   - Same parent/kids-at-home splits (K1/K3/K4: biological, step or adopted child under 18 in HH;
+     M204 children born/fathered).
+   - &quot;Splitters&quot;: every candidate variable is binned, and its weighted troubled-share is computed
+     in each bin (bins with &lt; 100 respondents dropped). Variables are ranked by the spread between
+     their highest and lowest bin. Two families are kept apart: background/structural variables (who
+     the couple is: kids, SES, age, duration, remarriage, religion, premarital cohabitation, age at
+     marriage, race) and inside-the-marriage variables (time together, sex frequency, arguments,
+     money disagreements, perceived fairness, physical fights). The second family is closer to a
+     description of a troubled marriage than a cause of one.
+   - A depth-3 weighted decision tree on the background variables gives the joint splits.
+
+Outputs (next to this script): gss_stages.csv, gss_gap_by_ses.csv, nsfh_stages.csv,
+nsfh_splitters.csv, nsfh_tree.txt, summary.txt.
+</code></pre>
+<h3><code>marriage_kids_charts.py</code></h3>
+<pre><code class="language-text">Charts: are marriages with or without kids happier, and what splits troubled marriages from the rest.
+
+Method
+------
+Numbers come from marriage_kids_data.py (run it first); see its docstring for the full method. In short:
+
+Chart 1 (kids_marriage_happiness), General Social Survey 1973-2024, currently married respondents,
+HAPMAR &quot;very happy&quot; vs &quot;pretty happy&quot; / &quot;not too happy&quot;, weighted by WTSSPS (WTSSALL where missing).
+  A: share &quot;very happy&quot; by life stage: no kids and under 45; any household member under 18
+     (&quot;kids at home&quot;); has had kids but none under 18 at home; no kids and 45+.
+  B: like-for-like gap, ages 25-49: parents (CHILDS &gt; 0) minus non-parents, from a weighted linear
+     probability model with 5-year age bands, survey-year dummies and sex, run within each group.
+     Whiskers are 95% intervals from HC1 robust standard errors. Education from DEGREE; income terciles
+     of REALINC within each survey year.
+
+Chart 2 (troubled_marriage_splitters), National Survey of Families and Households wave 1 (1987-88),
+married respondents living with their spouse, weighted by AWEIGHT. Outcome: &quot;During the past year, have
+you ever thought your marriage was in trouble?&quot; (20% yes). For each variable, the dots are the lowest-
+and highest-trouble bins (bins under 100 respondents dropped), adjusted for 5-year age band and sex by
+a weighted linear probability model, averaged over the whole sample. Red rows describe life inside the
+marriage (conflict, time together, sex, fairness); gray rows describe who the couple is.
+
+Writes ~/Desktop/Recent Projects/Substack Notes/kids_marriage_happiness_wm.png and
+troubled_marriage_splitters_wm.png, unwatermarked originals under Unwatermarked graphs/.
+
+Run: uv run --with matplotlib,pillow,fonttools,pandas python notebooks/marriage_kids/marriage_kids_charts.py
+</code></pre>
+<h2>Results</h2>
+<h3><code>gss_stages.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>very_happy</th>
+<th>se</th>
+<th>not_too_happy</th>
+<th>n</th>
+<th>mean_age</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kids grown / out</td>
+<td>0.643</td>
+<td>0.005</td>
+<td>0.029</td>
+<td>15119</td>
+<td>58.439</td>
+</tr>
+<tr>
+<td>Kids under 18 at home</td>
+<td>0.594</td>
+<td>0.005</td>
+<td>0.034</td>
+<td>14834</td>
+<td>38.856</td>
+</tr>
+<tr>
+<td>No kids, 45+</td>
+<td>0.634</td>
+<td>0.013</td>
+<td>0.022</td>
+<td>1746</td>
+<td>60.301</td>
+</tr>
+<tr>
+<td>No kids, under 45</td>
+<td>0.723</td>
+<td>0.009</td>
+<td>0.019</td>
+<td>3215</td>
+<td>30.154</td>
+</tr>
+</tbody>
+</table>
+<h3><code>gss_gap_by_ses.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>group</th>
+<th>nonparent_vh</th>
+<th>parent_vh</th>
+<th>raw_gap</th>
+<th>adj_gap</th>
+<th>adj_se</th>
+<th>n</th>
+<th>n_nonparent</th>
+<th>share_nonparent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All married, 25-49</td>
+<td>0.697</td>
+<td>0.603</td>
+<td>-0.094</td>
+<td>-0.087</td>
+<td>0.011</td>
+<td>18594</td>
+<td>2906</td>
+<td>0.155</td>
+</tr>
+<tr>
+<td>Degree: HS or less</td>
+<td>0.658</td>
+<td>0.589</td>
+<td>-0.069</td>
+<td>-0.072</td>
+<td>0.016</td>
+<td>11759</td>
+<td>1389</td>
+<td>0.119</td>
+</tr>
+<tr>
+<td>Degree: Some college / JC</td>
+<td>0.667</td>
+<td>0.583</td>
+<td>-0.083</td>
+<td>-0.067</td>
+<td>0.040</td>
+<td>1300</td>
+<td>233</td>
+<td>0.180</td>
+</tr>
+<tr>
+<td>Degree: BA+</td>
+<td>0.747</td>
+<td>0.647</td>
+<td>-0.101</td>
+<td>-0.061</td>
+<td>0.018</td>
+<td>5511</td>
+<td>1282</td>
+<td>0.234</td>
+</tr>
+<tr>
+<td>Income: Bottom third</td>
+<td>0.646</td>
+<td>0.553</td>
+<td>-0.092</td>
+<td>-0.079</td>
+<td>0.022</td>
+<td>5804</td>
+<td>859</td>
+<td>0.152</td>
+</tr>
+<tr>
+<td>Income: Middle third</td>
+<td>0.723</td>
+<td>0.612</td>
+<td>-0.110</td>
+<td>-0.103</td>
+<td>0.018</td>
+<td>5795</td>
+<td>978</td>
+<td>0.169</td>
+</tr>
+<tr>
+<td>Income: Top third</td>
+<td>0.720</td>
+<td>0.638</td>
+<td>-0.082</td>
+<td>-0.057</td>
+<td>0.020</td>
+<td>5814</td>
+<td>892</td>
+<td>0.148</td>
+</tr>
+<tr>
+<td>Men</td>
+<td>0.674</td>
+<td>0.622</td>
+<td>-0.051</td>
+<td>-0.046</td>
+<td>0.016</td>
+<td>8393</td>
+<td>1428</td>
+<td>0.171</td>
+</tr>
+<tr>
+<td>Women</td>
+<td>0.721</td>
+<td>0.586</td>
+<td>-0.135</td>
+<td>-0.129</td>
+<td>0.015</td>
+<td>10195</td>
+<td>1477</td>
+<td>0.141</td>
+</tr>
+<tr>
+<td>Decade: 1970s</td>
+<td>0.720</td>
+<td>0.630</td>
+<td>-0.090</td>
+<td>-0.088</td>
+<td>0.030</td>
+<td>3268</td>
+<td>367</td>
+<td>0.111</td>
+</tr>
+<tr>
+<td>Decade: 1980s</td>
+<td>0.697</td>
+<td>0.596</td>
+<td>-0.101</td>
+<td>-0.109</td>
+<td>0.023</td>
+<td>4422</td>
+<td>640</td>
+<td>0.148</td>
+</tr>
+<tr>
+<td>Decade: 1990s</td>
+<td>0.723</td>
+<td>0.591</td>
+<td>-0.132</td>
+<td>-0.116</td>
+<td>0.021</td>
+<td>3970</td>
+<td>655</td>
+<td>0.159</td>
+</tr>
+<tr>
+<td>Decade: 2000s</td>
+<td>0.678</td>
+<td>0.588</td>
+<td>-0.091</td>
+<td>-0.087</td>
+<td>0.029</td>
+<td>2623</td>
+<td>437</td>
+<td>0.168</td>
+</tr>
+<tr>
+<td>Decade: 2010s</td>
+<td>0.700</td>
+<td>0.615</td>
+<td>-0.085</td>
+<td>-0.072</td>
+<td>0.029</td>
+<td>2430</td>
+<td>442</td>
+<td>0.177</td>
+</tr>
+<tr>
+<td>Decade: 2020s</td>
+<td>0.648</td>
+<td>0.606</td>
+<td>-0.042</td>
+<td>-0.016</td>
+<td>0.037</td>
+<td>1881</td>
+<td>365</td>
+<td>0.182</td>
+</tr>
+</tbody>
+</table>
+<h3><code>nsfh_stages.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>stage</th>
+<th>troubled</th>
+<th>se</th>
+<th>very_happy</th>
+<th>n</th>
+<th>mean_age</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kids grown / out</td>
+<td>0.113</td>
+<td>0.008</td>
+<td>0.517</td>
+<td>1892</td>
+<td>59.645</td>
+</tr>
+<tr>
+<td>Kids under 18 at home</td>
+<td>0.272</td>
+<td>0.009</td>
+<td>0.386</td>
+<td>3316</td>
+<td>36.121</td>
+</tr>
+<tr>
+<td>No kids, 45+</td>
+<td>0.109</td>
+<td>0.026</td>
+<td>0.582</td>
+<td>164</td>
+<td>63.047</td>
+</tr>
+<tr>
+<td>No kids, under 45</td>
+<td>0.241</td>
+<td>0.018</td>
+<td>0.497</td>
+<td>712</td>
+<td>29.204</td>
+</tr>
+</tbody>
+</table>
+<h3><code>nsfh_splitters.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>family</th>
+<th>variable</th>
+<th>level</th>
+<th>troubled</th>
+<th>se</th>
+<th>n</th>
+<th>spread</th>
+<th>hi_level</th>
+<th>lo_level</th>
+<th>troubled_age_adj</th>
+<th>spread_age_adj</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>background</td>
+<td>Kids under 18 at home</td>
+<td>No</td>
+<td>0.135</td>
+<td>0.007</td>
+<td>2769</td>
+<td>0.138</td>
+<td>Yes</td>
+<td>No</td>
+<td>0.177</td>
+<td>0.053</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Number of kids at home</td>
+<td>0</td>
+<td>0.135</td>
+<td>0.007</td>
+<td>2690</td>
+<td>0.141</td>
+<td>2</td>
+<td>0</td>
+<td>0.178</td>
+<td>0.060</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Number of kids at home</td>
+<td>2</td>
+<td>0.276</td>
+<td>0.014</td>
+<td>1317</td>
+<td>0.141</td>
+<td>2</td>
+<td>0</td>
+<td>0.232</td>
+<td>0.060</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Youngest child under 5</td>
+<td>5-18</td>
+<td>0.266</td>
+<td>0.012</td>
+<td>1686</td>
+<td>0.146</td>
+<td>Under 5</td>
+<td>No kids home</td>
+<td>0.245</td>
+<td>0.066</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Youngest child under 5</td>
+<td>Under 5</td>
+<td>0.280</td>
+<td>0.012</td>
+<td>1630</td>
+<td>0.146</td>
+<td>Under 5</td>
+<td>No kids home</td>
+<td>0.210</td>
+<td>0.066</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Stepchild in household</td>
+<td>Yes</td>
+<td>0.301</td>
+<td>0.029</td>
+<td>292</td>
+<td>0.100</td>
+<td>Yes</td>
+<td>No</td>
+<td>0.258</td>
+<td>0.056</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Ever had children</td>
+<td>Yes</td>
+<td>0.204</td>
+<td>0.006</td>
+<td>5208</td>
+<td>0.002</td>
+<td>No</td>
+<td>Yes</td>
+<td>0.209</td>
+<td>0.044</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Education</td>
+<td>HS</td>
+<td>0.206</td>
+<td>0.009</td>
+<td>2421</td>
+<td>0.100</td>
+<td>Some college</td>
+<td>No HS diploma</td>
+<td>0.204</td>
+<td>0.040</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Education</td>
+<td>Some college</td>
+<td>0.237</td>
+<td>0.014</td>
+<td>1217</td>
+<td>0.100</td>
+<td>Some college</td>
+<td>No HS diploma</td>
+<td>0.214</td>
+<td>0.040</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Couple income / poverty line</td>
+<td>4-6x</td>
+<td>0.216</td>
+<td>0.014</td>
+<td>1108</td>
+<td>0.026</td>
+<td>4-6x</td>
+<td>6x+</td>
+<td>0.212</td>
+<td>0.015</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Couple income / poverty line</td>
+<td>&lt;2x</td>
+<td>0.208</td>
+<td>0.013</td>
+<td>1310</td>
+<td>0.026</td>
+<td>4-6x</td>
+<td>6x+</td>
+<td>0.209</td>
+<td>0.015</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Respondent age</td>
+<td>40s</td>
+<td>0.214</td>
+<td>0.014</td>
+<td>1084</td>
+<td>0.240</td>
+<td>&lt;30</td>
+<td>65+</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>background</td>
+<td>Respondent age</td>
+<td>65+</td>
+<td>0.064</td>
+<td>0.010</td>
+<td>709</td>
+<td>0.240</td>
+<td>&lt;30</td>
+<td>65+</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>background</td>
+<td>Years married</td>
+<td>10-19</td>
+<td>0.252</td>
+<td>0.013</td>
+<td>1344</td>
+<td>0.231</td>
+<td>3-9</td>
+<td>35+</td>
+<td>0.231</td>
+<td>0.114</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Years married</td>
+<td>3-9</td>
+<td>0.302</td>
+<td>0.013</td>
+<td>1688</td>
+<td>0.231</td>
+<td>3-9</td>
+<td>35+</td>
+<td>0.265</td>
+<td>0.114</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Years married</td>
+<td>&lt;3</td>
+<td>0.255</td>
+<td>0.015</td>
+<td>1022</td>
+<td>0.231</td>
+<td>3-9</td>
+<td>35+</td>
+<td>0.195</td>
+<td>0.114</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Age at this marriage</td>
+<td>23-26</td>
+<td>0.212</td>
+<td>0.013</td>
+<td>1366</td>
+<td>0.014</td>
+<td>23-26</td>
+<td>20-22</td>
+<td>0.216</td>
+<td>0.066</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Age at this marriage</td>
+<td>Under 20</td>
+<td>0.201</td>
+<td>0.012</td>
+<td>1376</td>
+<td>0.014</td>
+<td>23-26</td>
+<td>20-22</td>
+<td>0.173</td>
+<td>0.066</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Married before</td>
+<td>Yes</td>
+<td>0.249</td>
+<td>0.014</td>
+<td>1371</td>
+<td>0.056</td>
+<td>Yes</td>
+<td>No</td>
+<td>0.263</td>
+<td>0.074</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Lived together before marrying</td>
+<td>Yes</td>
+<td>0.348</td>
+<td>0.017</td>
+<td>1014</td>
+<td>0.166</td>
+<td>Yes</td>
+<td>No</td>
+<td>0.285</td>
+<td>0.093</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Religious attendance</td>
+<td>Never</td>
+<td>0.243</td>
+<td>0.014</td>
+<td>1232</td>
+<td>0.090</td>
+<td>&lt;monthly</td>
+<td>weekly+</td>
+<td>0.245</td>
+<td>0.079</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Religious attendance</td>
+<td>weekly+</td>
+<td>0.156</td>
+<td>0.008</td>
+<td>2416</td>
+<td>0.090</td>
+<td>&lt;monthly</td>
+<td>weekly+</td>
+<td>0.166</td>
+<td>0.079</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Race</td>
+<td>Hispanic</td>
+<td>0.152</td>
+<td>0.022</td>
+<td>319</td>
+<td>0.057</td>
+<td>Black</td>
+<td>Hispanic</td>
+<td>0.120</td>
+<td>0.089</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Respondent sex</td>
+<td>Husband</td>
+<td>0.182</td>
+<td>0.008</td>
+<td>2782</td>
+<td>0.044</td>
+<td>Wife</td>
+<td>Husband</td>
+<td>0.190</td>
+<td>0.027</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Education gap with spouse</td>
+<td>1-2 yrs</td>
+<td>0.247</td>
+<td>0.022</td>
+<td>513</td>
+<td>0.037</td>
+<td>3+ yrs</td>
+<td>Same</td>
+<td>0.240</td>
+<td>0.056</td>
+</tr>
+<tr>
+<td>background</td>
+<td>Education gap with spouse</td>
+<td>Same</td>
+<td>0.236</td>
+<td>0.024</td>
+<td>405</td>
+<td>0.037</td>
+<td>3+ yrs</td>
+<td>Same</td>
+<td>0.231</td>
+<td>0.056</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Time alone together</td>
+<td>2-3x/week</td>
+<td>0.224</td>
+<td>0.014</td>
+<td>1120</td>
+<td>0.310</td>
+<td>Never/monthly</td>
+<td>Almost daily</td>
+<td>0.207</td>
+<td>0.277</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Time alone together</td>
+<td>Never/monthly</td>
+<td>0.421</td>
+<td>0.025</td>
+<td>541</td>
+<td>0.310</td>
+<td>Never/monthly</td>
+<td>Almost daily</td>
+<td>0.404</td>
+<td>0.277</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Sex in past month</td>
+<td>1-3</td>
+<td>0.267</td>
+<td>0.016</td>
+<td>950</td>
+<td>0.068</td>
+<td>1-3</td>
+<td>4-8</td>
+<td>0.295</td>
+<td>0.212</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Sex in past month</td>
+<td>9+</td>
+<td>0.216</td>
+<td>0.012</td>
+<td>1505</td>
+<td>0.068</td>
+<td>1-3</td>
+<td>4-8</td>
+<td>0.145</td>
+<td>0.212</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Disagree about money</td>
+<td>Monthly or less</td>
+<td>0.217</td>
+<td>0.010</td>
+<td>2297</td>
+<td>0.452</td>
+<td>Weekly+</td>
+<td>Never</td>
+<td>0.204</td>
+<td>0.408</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Disagree about money</td>
+<td>Several/month</td>
+<td>0.391</td>
+<td>0.021</td>
+<td>716</td>
+<td>0.452</td>
+<td>Weekly+</td>
+<td>Never</td>
+<td>0.369</td>
+<td>0.408</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Disagree about sex</td>
+<td>Monthly or less</td>
+<td>0.299</td>
+<td>0.014</td>
+<td>1428</td>
+<td>0.324</td>
+<td>Weekly+</td>
+<td>Never</td>
+<td>0.282</td>
+<td>0.285</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Disagree about sex</td>
+<td>Several/month</td>
+<td>0.439</td>
+<td>0.028</td>
+<td>413</td>
+<td>0.324</td>
+<td>Weekly+</td>
+<td>Never</td>
+<td>0.419</td>
+<td>0.285</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Disagree about chores</td>
+<td>Monthly or less</td>
+<td>0.231</td>
+<td>0.010</td>
+<td>2388</td>
+<td>0.391</td>
+<td>Weekly+</td>
+<td>Never</td>
+<td>0.217</td>
+<td>0.344</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Disagree about chores</td>
+<td>Several/month</td>
+<td>0.371</td>
+<td>0.022</td>
+<td>626</td>
+<td>0.391</td>
+<td>Weekly+</td>
+<td>Never</td>
+<td>0.347</td>
+<td>0.344</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Disagree about the children</td>
+<td>Monthly or less</td>
+<td>0.228</td>
+<td>0.012</td>
+<td>1562</td>
+<td>0.331</td>
+<td>Weekly+</td>
+<td>Never</td>
+<td>0.214</td>
+<td>0.288</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Disagree about the children</td>
+<td>Several/month</td>
+<td>0.359</td>
+<td>0.023</td>
+<td>575</td>
+<td>0.331</td>
+<td>Weekly+</td>
+<td>Never</td>
+<td>0.342</td>
+<td>0.288</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Argue heatedly / shout</td>
+<td>Never</td>
+<td>0.071</td>
+<td>0.006</td>
+<td>2027</td>
+<td>0.484</td>
+<td>Often/always</td>
+<td>Never</td>
+<td>0.091</td>
+<td>0.440</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Argue heatedly / shout</td>
+<td>Seldom</td>
+<td>0.193</td>
+<td>0.010</td>
+<td>2180</td>
+<td>0.484</td>
+<td>Often/always</td>
+<td>Never</td>
+<td>0.185</td>
+<td>0.440</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Chores fair?</td>
+<td>Fair</td>
+<td>0.154</td>
+<td>0.006</td>
+<td>4206</td>
+<td>0.299</td>
+<td>Very unfair to me</td>
+<td>Fair</td>
+<td>0.164</td>
+<td>0.274</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Chores fair?</td>
+<td>Unfair to spouse</td>
+<td>0.261</td>
+<td>0.018</td>
+<td>767</td>
+<td>0.299</td>
+<td>Very unfair to me</td>
+<td>Fair</td>
+<td>0.240</td>
+<td>0.274</td>
+</tr>
+<tr>
+<td>inside</td>
+<td>Physical fight past year</td>
+<td>No</td>
+<td>0.167</td>
+<td>0.006</td>
+<td>5441</td>
+<td>0.466</td>
+<td>Yes</td>
+<td>No</td>
+<td>0.169</td>
+<td>0.437</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 2th row of 86 shown; full file: <a href="nsfh_splitters.csv">nsfh_splitters.csv</a>.</em></p>
+<h2>Notes and caveats</h2>
+<h1>Caveats: kids, SES and marital happiness</h1>
+<ul>
+<li><strong>Cross-sectional, survivor-filtered.</strong> Unhappy marriages end in divorce, so older and longer marriages
+  (empty nesters, 45+ childless, 35+ years married) are pre-selected toward happy ones. The life-stage
+  bars are snapshots, not the path one couple follows.</li>
+<li><strong>Selection into parenthood.</strong> Childless married 25-49-year-olds differ from parents (more educated, more
+  often recently married). The parenthood gap adjusts for age, year and sex only, not marriage duration.
+  Panel-data studies (e.g. Doss et al. 2009; Twenge, Campbell &amp; Foster 2003 meta-analysis, d around -0.2)
+  find a similar-sized drop after the first birth, so the gap is not just selection, but the cross-section
+  cannot prove that.</li>
+<li><strong>GSS "kids at home"</strong> counts any household member under 18, not only the respondent's own children.</li>
+<li><strong>SES moderation is weak.</strong> Adjusted gaps run -6 to -10 points across education and income groups with
+  overlapping intervals; this does not reproduce the Twenge et al. finding of a larger penalty at high SES.</li>
+<li><strong>Recent years.</strong> The GSS gap is -2 pts (95% interval roughly -9 to +5) in 2021-24, down from about -9 to
+  -12 in earlier decades. Mode changes (web/push-to-web in 2021-24) and small childless samples make this
+  provisional.</li>
+<li><strong>NSFH is 1987-88.</strong> It is the best US survey with a "marriage in trouble" item plus detailed conflict
+  items, but it is old. 20% said yes; "trouble now" was 21%; 12.5% rated their marriage 4 or less on 1-7.</li>
+<li><strong>Inside-the-marriage variables are partly symptoms.</strong> Shouting, fights, money disagreements and little
+  time together describe a troubled marriage as much as they predict one. They are shown to answer "what
+  separates troubled from untroubled marriages", not as causes.</li>
+<li><strong>Premarital cohabitation</strong> in 1987-88 was a minority, selected behaviour; its association with trouble
+  has since weakened (Rosenfeld &amp; Roesler 2019 find it reverses within the first year of marriage).</li>
+<li>Splitter spreads are adjusted for 5-year age band and sex only; bins under 100 respondents are dropped.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>marriage_kids_data.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Are marriages with or without children happier? And what splits troubled marriages from the rest?
+
+Data
+----
+1. General Social Survey, cumulative file 1973-2024 (gss7224_r2.dta). Currently married respondents
+   who answered HAPMAR (&quot;Taking things all together, how would you describe your marriage? Would you
+   say that your marriage is very happy, pretty happy, or not too happy?&quot;). Outcome: share &quot;very happy&quot;.
+   Weight: WTSSPS where present, else WTSSALL.
+   - Parent = CHILDS &gt; 0 (ever had a child). Kids at home = any household member under 18
+     (BABIES + PRETEEN + TEENS &gt; 0); GSS does not say whether they are the respondent's own.
+   - Life stages: no kids &amp; under 45; kids under 18 at home; kids but none under 18 at home
+     (&quot;grown / empty nest&quot;); no kids &amp; 45+.
+   - Like-for-like gap: respondents aged 25-49, parents vs non-parents, from a weighted linear
+     probability model with 5-year age-band dummies, survey-year dummies and sex; HC1 robust SEs.
+     Run on everyone and separately within each SES stratum: degree (HS or less / some college or
+     junior college / BA+) and family income tercile (REALINC, terciles within survey year).
+
+2. National Survey of Families and Households, wave 1 (1987-88, ICPSR 6041). Married respondents
+   living with their spouse (MARCOHAB = 1). Outcome: E715, &quot;During the past year, have you ever
+   thought your marriage was in trouble?&quot; (yes = &quot;troubled&quot;). Cross-check: E701 marital happiness on
+   a 1-7 scale (7 = very happy). Weight: AWEIGHT.
+   - Same parent/kids-at-home splits (K1/K3/K4: biological, step or adopted child under 18 in HH;
+     M204 children born/fathered).
+   - &quot;Splitters&quot;: every candidate variable is binned, and its weighted troubled-share is computed
+     in each bin (bins with &lt; 100 respondents dropped). Variables are ranked by the spread between
+     their highest and lowest bin. Two families are kept apart: background/structural variables (who
+     the couple is: kids, SES, age, duration, remarriage, religion, premarital cohabitation, age at
+     marriage, race) and inside-the-marriage variables (time together, sex frequency, arguments,
+     money disagreements, perceived fairness, physical fights). The second family is closer to a
+     description of a troubled marriage than a cause of one.
+   - A depth-3 weighted decision tree on the background variables gives the joint splits.
+
+Outputs (next to this script): gss_stages.csv, gss_gap_by_ses.csv, nsfh_stages.csv,
+nsfh_splitters.csv, nsfh_tree.txt, summary.txt.
+&quot;&quot;&quot;
+import numpy as np
+import pandas as pd
+from pathlib import Path
+
+OUT = Path(__file__).parent
+GSS = Path.home() / &quot;src/revimg/notebooks/us_public_data/gss7224_r2.dta&quot;
+NSFH = Path.home() / &quot;src/revimg/notebooks/us_public_data/nsfh/wave1/ICPSR_06041/DS0001/06041-0001-Data.dta&quot;
+log = []
+
+
+def say(*a):
+    s = &quot; &quot;.join(str(x) for x in a)
+    print(s)
+    log.append(s)
+
+
+def wmean(y, w):
+    y, w = np.asarray(y, float), np.asarray(w, float)
+    p = np.sum(w * y) / np.sum(w)
+    neff = w.sum() ** 2 / np.sum(w ** 2)
+    return p, np.sqrt(p * (1 - p) / neff), len(y)
+
+
+def wls(y, X, w):
+    &quot;&quot;&quot;Weighted LS with HC1 robust SEs. X: DataFrame incl. constant.&quot;&quot;&quot;
+    Xv, yv, wv = X.to_numpy(float), np.asarray(y, float), np.asarray(w, float)
+    wv = wv / wv.mean()
+    sw = np.sqrt(wv)
+    Xw, yw = Xv * sw[:, None], yv * sw
+    beta, *_ = np.linalg.lstsq(Xw, yw, rcond=None)
+    e = yw - Xw @ beta
+    XtXi = np.linalg.pinv(Xw.T @ Xw)
+    n, k = Xw.shape
+    V = XtXi @ (Xw.T * e ** 2) @ Xw @ XtXi * n / (n - k)
+    return pd.Series(beta, X.columns), pd.Series(np.sqrt(np.diag(V)), X.columns)
+
+
+# ---------------------------------------------------------------- GSS
+cols = [&quot;year&quot;, &quot;marital&quot;, &quot;hapmar&quot;, &quot;childs&quot;, &quot;babies&quot;, &quot;preteen&quot;, &quot;teens&quot;, &quot;age&quot;, &quot;sex&quot;,
+        &quot;degree&quot;, &quot;realinc&quot;, &quot;wtssall&quot;, &quot;wtssps&quot;]
+g = pd.read_stata(GSS, columns=cols, convert_categoricals=False)
+g = g[(g.marital == 1) &amp; g.hapmar.between(1, 3) &amp; g.age.between(18, 89) &amp; g.childs.between(0, 8)].copy()
+g[&quot;w&quot;] = g.wtssps.fillna(g.wtssall)
+g = g[g.w &gt; 0]
+g[&quot;vh&quot;] = (g.hapmar == 1).astype(float)
+g[&quot;kids_home&quot;] = g[[&quot;babies&quot;, &quot;preteen&quot;, &quot;teens&quot;]].fillna(0).sum(1) &gt; 0
+g[&quot;parent&quot;] = g.childs &gt; 0
+g[&quot;stage&quot;] = np.select(
+    [~g.parent &amp; (g.age &lt; 45), g.kids_home &amp; g.parent, g.parent &amp; ~g.kids_home, ~g.parent &amp; (g.age &gt;= 45)],
+    [&quot;No kids, under 45&quot;, &quot;Kids under 18 at home&quot;, &quot;Kids grown / out&quot;, &quot;No kids, 45+&quot;], &quot;other&quot;)
+say(f&quot;GSS married with HAPMAR: n={len(g):,}, years {g.year.min()}-{g.year.max()}&quot;)
+say(f&quot;GSS overall very happy: {wmean(g.vh, g.w)[0]:.3f}; not too happy: {wmean(g.hapmar == 3, g.w)[0]:.3f}&quot;)
+
+rows = []
+for st, d in g[g.stage != &quot;other&quot;].groupby(&quot;stage&quot;):
+    p, se, n = wmean(d.vh, d.w)
+    nt = wmean(d.hapmar == 3, d.w)[0]
+    rows.append(dict(stage=st, very_happy=p, se=se, not_too_happy=nt, n=n, mean_age=np.average(d.age, weights=d.w)))
+gs = pd.DataFrame(rows)
+say(gs.round(3).to_string())
+gs.to_csv(OUT / &quot;gss_stages.csv&quot;, index=False)
+
+# like-for-like parents vs non-parents, ages 25-49
+a = g[g.age.between(25, 49)].copy()
+a[&quot;edu&quot;] = pd.cut(a.degree, [-1, 1, 2, 4], labels=[&quot;HS or less&quot;, &quot;Some college / JC&quot;, &quot;BA+&quot;])
+a[&quot;inc&quot;] = a.groupby(&quot;year&quot;).realinc.transform(lambda s: pd.qcut(s.rank(method=&quot;first&quot;), 3, labels=False))
+a[&quot;inc&quot;] = a.inc.map({0: &quot;Bottom third&quot;, 1: &quot;Middle third&quot;, 2: &quot;Top third&quot;})
+a[&quot;decade&quot;] = (a.year // 10 * 10).clip(1970, 2020)
+
+
+def gap(d, label, extra=()):
+    X = pd.get_dummies(pd.DataFrame({&quot;ageb&quot;: (d.age // 5).astype(int).astype(str),
+                                     &quot;yr&quot;: d.year.astype(str)}), drop_first=True).astype(float)
+    X.insert(0, &quot;female&quot;, (d.sex == 2).astype(float).values)
+    X.insert(0, &quot;parent&quot;, d.parent.astype(float).values)
+    X.insert(0, &quot;const&quot;, 1.0)
+    X.index = d.index
+    b, se = wls(d.vh, X, d.w)
+    raw_np = wmean(d.vh[~d.parent], d.w[~d.parent])[0]
+    raw_p = wmean(d.vh[d.parent], d.w[d.parent])[0]
+    return dict(group=label, nonparent_vh=raw_np, parent_vh=raw_p, raw_gap=raw_p - raw_np,
+                adj_gap=b.parent, adj_se=se.parent, n=len(d), n_nonparent=int((~d.parent).sum()),
+                share_nonparent=wmean(~d.parent, d.w)[0])
+
+
+res = [gap(a, &quot;All married, 25-49&quot;)]
+for lev in [&quot;HS or less&quot;, &quot;Some college / JC&quot;, &quot;BA+&quot;]:
+    res.append(gap(a[a.edu == lev], f&quot;Degree: {lev}&quot;))
+for lev in [&quot;Bottom third&quot;, &quot;Middle third&quot;, &quot;Top third&quot;]:
+    res.append(gap(a[a.inc == lev].dropna(subset=[&quot;inc&quot;]), f&quot;Income: {lev}&quot;))
+for s, lab in [(1, &quot;Men&quot;), (2, &quot;Women&quot;)]:
+    d = a[a.sex == s]
+    r = gap(d, lab)
+    res.append(r)
+for dec in sorted(a.decade.unique()):
+    res.append(gap(a[a.decade == dec], f&quot;Decade: {dec}s&quot;))
+gap_df = pd.DataFrame(res)
+say(gap_df.round(3).to_string())
+gap_df.to_csv(OUT / &quot;gss_gap_by_ses.csv&quot;, index=False)
+
+# kids at home vs not, among parents &amp; non-parents 25-49 (stage effect)
+b2 = a.copy()
+for lab, m in [(&quot;Kids &lt;18 at home&quot;, b2.kids_home &amp; b2.parent), (&quot;Parent, none at home&quot;, b2.parent &amp; ~b2.kids_home),
+               (&quot;No kids&quot;, ~b2.parent)]:
+    say(f&quot;GSS 25-49 {lab}: vh={wmean(b2.vh[m], b2.w[m])[0]:.3f} n={m.sum()}&quot;)
+
+# ---------------------------------------------------------------- NSFH
+nc = [&quot;MARCOHAB&quot;, &quot;E701&quot;, &quot;E715&quot;, &quot;E716&quot;, &quot;E718&quot;, &quot;AWEIGHT&quot;, &quot;EDUCAT&quot;, &quot;ICTOT2&quot;, &quot;IPOVLINE&quot;, &quot;K1&quot;, &quot;K3&quot;, &quot;K4&quot;,
+      &quot;AYOC&quot;, &quot;RELKID&quot;, &quot;CURMARCO&quot;, &quot;CMINT&quot;, &quot;M492A&quot;, &quot;M492B&quot;, &quot;M484&quot;, &quot;M2BP01&quot;, &quot;M2DP01&quot;, &quot;M204&quot;, &quot;M202&quot;,
+      &quot;M95&quot;, &quot;M113&quot;, &quot;E704&quot;, &quot;E705&quot;, &quot;E706A&quot;, &quot;E706B&quot;, &quot;E706D&quot;, &quot;E706G&quot;, &quot;E707C&quot;, &quot;E703A&quot;, &quot;E708&quot;, &quot;M170&quot;]
+n = pd.read_stata(NSFH, columns=nc, convert_categoricals=False)
+n = n[(n.MARCOHAB == 1) &amp; n.E715.isin([1, 2])].copy()
+n[&quot;w&quot;] = n.AWEIGHT
+n[&quot;trouble&quot;] = (n.E715 == 1).astype(float)
+n[&quot;age&quot;] = n.M2BP01
+n[&quot;kids_home&quot;] = (n.K1 == 1) | (n.K3 == 1) | (n.K4 == 1)
+n[&quot;parent&quot;] = (n.M204.between(1, 20)) | (n.M202.between(1, 20)) | n.kids_home
+n.loc[n.M204 == 99, &quot;parent&quot;] = np.nan
+say(f&quot;\nNSFH married, spouse present, answered E715: n={len(n):,}&quot;)
+say(f&quot;NSFH troubled last yr (weighted): {wmean(n.trouble, n.w)[0]:.3f}&quot;)
+hv = n[n.E701.between(1, 7)]
+say(f&quot;NSFH E701 =7 very happy: {wmean(hv.E701 == 7, hv.w)[0]:.3f}; &lt;=4 (mid or unhappy): {wmean(hv.E701 &lt;= 4, hv.w)[0]:.3f}&quot;)
+tn = n[n.E716.isin([0, 1, 2])]
+say(f&quot;NSFH trouble now (E716 any): {wmean(tn.E716 &gt; 0, tn.w)[0]:.3f}&quot;)
+
+n[&quot;stage&quot;] = np.select(
+    [(n.parent == False) &amp; (n.age &lt; 45), n.kids_home, (n.parent == True) &amp; ~n.kids_home,
+     (n.parent == False) &amp; (n.age &gt;= 45)],
+    [&quot;No kids, under 45&quot;, &quot;Kids under 18 at home&quot;, &quot;Kids grown / out&quot;, &quot;No kids, 45+&quot;], &quot;other&quot;)
+rows = []
+for st, d in n[n.stage != &quot;other&quot;].groupby(&quot;stage&quot;):
+    p, se, k = wmean(d.trouble, d.w)
+    dv = d[d.E701.between(1, 7)]
+    rows.append(dict(stage=st, troubled=p, se=se, very_happy=wmean(dv.E701 == 7, dv.w)[0], n=k,
+                     mean_age=np.average(d.age, weights=d.w)))
+ns = pd.DataFrame(rows)
+say(ns.round(3).to_string())
+ns.to_csv(OUT / &quot;nsfh_stages.csv&quot;, index=False)
+
+# ---- candidate splitters (binned)
+dur = np.where(n.CURMARCO &lt; 9000, (n.CMINT - n.CURMARCO) / 12, np.nan)
+n[&quot;dur&quot;] = dur
+n[&quot;agemar&quot;] = n.age - n.dur
+pov = np.where((n.ICTOT2 &lt; 9e7) &amp; (n.IPOVLINE &gt; 0), n.ICTOT2 / n.IPOVLINE, np.nan)
+n[&quot;povratio&quot;] = pov
+att = n.M492A.where(n.M492A &lt; 90)
+per_yr = att * n.M492B.map({1: 365, 2: 52, 3: 12, 4: 1})
+per_yr[n.M492A == 0] = 0
+n[&quot;attend_yr&quot;] = per_yr
+
+
+def cut(s, bins, labels):
+    return pd.cut(s, bins, labels=labels, right=False).astype(object)
+
+
+def lik(v, mapping):
+    return n[v].map(mapping)
+
+
+B = {}  # background
+B[&quot;Kids under 18 at home&quot;] = n.kids_home.map({True: &quot;Yes&quot;, False: &quot;No&quot;})
+B[&quot;Number of kids at home&quot;] = cut(n.RELKID.where(n.RELKID &lt; 20), [0, 1, 2, 3, 99], [&quot;0&quot;, &quot;1&quot;, &quot;2&quot;, &quot;3+&quot;])
+B[&quot;Youngest child under 5&quot;] = np.where(n.kids_home, np.where(n.AYOC &lt; 5, &quot;Under 5&quot;, &quot;5-18&quot;), &quot;No kids home&quot;)
+B[&quot;Stepchild in household&quot;] = n.K3.map({1: &quot;Yes&quot;, 0: &quot;No&quot;})
+B[&quot;Ever had children&quot;] = n.parent.map({True: &quot;Yes&quot;, False: &quot;No&quot;})
+B[&quot;Education&quot;] = cut(n.EDUCAT.where(n.EDUCAT &lt; 30), [0, 12, 13, 16, 99],
+                     [&quot;No HS diploma&quot;, &quot;HS&quot;, &quot;Some college&quot;, &quot;BA+&quot;])
+B[&quot;Couple income / poverty line&quot;] = cut(n.povratio, [0, 2, 4, 6, 1e9], [&quot;&lt;2x&quot;, &quot;2-4x&quot;, &quot;4-6x&quot;, &quot;6x+&quot;])
+B[&quot;Respondent age&quot;] = cut(n.age, [18, 30, 40, 50, 65, 120], [&quot;&lt;30&quot;, &quot;30s&quot;, &quot;40s&quot;, &quot;50-64&quot;, &quot;65+&quot;])
+B[&quot;Years married&quot;] = cut(n.dur, [0, 3, 10, 20, 35, 99], [&quot;&lt;3&quot;, &quot;3-9&quot;, &quot;10-19&quot;, &quot;20-34&quot;, &quot;35+&quot;])
+B[&quot;Age at this marriage&quot;] = cut(n.agemar, [0, 20, 23, 27, 99], [&quot;Under 20&quot;, &quot;20-22&quot;, &quot;23-26&quot;, &quot;27+&quot;])
+B[&quot;Married before&quot;] = n.M95.map(lambda x: &quot;Yes&quot; if 2 &lt;= x &lt;= 9 else (&quot;No&quot; if x == 1 else np.nan))
+B[&quot;Lived together before marrying&quot;] = n.M113.map({1: &quot;Yes&quot;, 2: &quot;No&quot;})
+B[&quot;Religious attendance&quot;] = cut(n.attend_yr, [0, 1, 12, 45, 1e9], [&quot;Never&quot;, &quot;&lt;monthly&quot;, &quot;monthly-ish&quot;, &quot;weekly+&quot;])
+B[&quot;Race&quot;] = n.M484.map({1: &quot;Black&quot;, 2: &quot;White&quot;, 3: &quot;Hispanic&quot;})
+B[&quot;Respondent sex&quot;] = n.M2DP01.map({1: &quot;Husband&quot;, 2: &quot;Wife&quot;})
+sp_ed = n.M170.where(n.M170 &lt;= 20)
+ed_yrs = n.EDUCAT.where(n.EDUCAT &lt;= 20)
+B[&quot;Education gap with spouse&quot;] = cut((ed_yrs - sp_ed).abs(), [0, 1, 3, 99], [&quot;Same&quot;, &quot;1-2 yrs&quot;, &quot;3+ yrs&quot;])
+
+I = {}  # inside the marriage
+I[&quot;Time alone together&quot;] = n.E704.map({1: &quot;Never/monthly&quot;, 2: &quot;Never/monthly&quot;, 3: &quot;2-3x/month&quot;,
+                                      4: &quot;Weekly&quot;, 5: &quot;2-3x/week&quot;, 6: &quot;Almost daily&quot;})
+I[&quot;Sex in past month&quot;] = cut(n.E705.where(n.E705 &lt; 90), [0, 1, 4, 9, 99], [&quot;None&quot;, &quot;1-3&quot;, &quot;4-8&quot;, &quot;9+&quot;])
+dis = {1: &quot;Never&quot;, 2: &quot;Monthly or less&quot;, 3: &quot;Several/month&quot;, 4: &quot;Weekly+&quot;, 5: &quot;Weekly+&quot;, 6: &quot;Weekly+&quot;}
+I[&quot;Disagree about money&quot;] = n.E706B.map(dis)
+I[&quot;Disagree about sex&quot;] = n.E706D.map(dis)
+I[&quot;Disagree about chores&quot;] = n.E706A.map(dis)
+I[&quot;Disagree about the children&quot;] = n.E706G.map(dis)
+I[&quot;Argue heatedly / shout&quot;] = n.E707C.map({1: &quot;Never&quot;, 2: &quot;Seldom&quot;, 3: &quot;Sometimes&quot;, 4: &quot;Often/always&quot;, 5: &quot;Often/always&quot;})
+I[&quot;Chores fair?&quot;] = n.E703A.map({1: &quot;Very unfair to me&quot;, 2: &quot;Somewhat unfair to me&quot;, 3: &quot;Fair&quot;,
+                                 4: &quot;Unfair to spouse&quot;, 5: &quot;Unfair to spouse&quot;})
+I[&quot;Physical fight past year&quot;] = n.E708.map({1: &quot;Yes&quot;, 2: &quot;No&quot;})
+
+rows = []
+for fam, D in [(&quot;background&quot;, B), (&quot;inside&quot;, I)]:
+    for name, s in D.items():
+        s = pd.Series(s, index=n.index)
+        tab = []
+        for lev, d in n.groupby(s):
+            if len(d) &lt; 100:
+                continue
+            p, se, k = wmean(d.trouble, d.w)
+            tab.append((lev, p, se, k))
+        if len(tab) &lt; 2:
+            continue
+        hi = max(tab, key=lambda t: t[1]); lo = min(tab, key=lambda t: t[1])
+        for lev, p, se, k in tab:
+            rows.append(dict(family=fam, variable=name, level=lev, troubled=p, se=se, n=k,
+                             spread=hi[1] - lo[1], hi_level=hi[0], lo_level=lo[0]))
+sp = pd.DataFrame(rows)
+
+# age- and sex-adjusted rate per level: weighted LPM with level dummies + 5-yr age bands + wife,
+# then average predictions over the whole sample with every row set to that level.
+ageb = pd.get_dummies((n.age.clip(18, 79) // 5).astype(int).astype(str), prefix=&quot;a&quot;, drop_first=True).astype(float)
+adj = {}
+for fam, D in [(&quot;background&quot;, B), (&quot;inside&quot;, I)]:
+    for name, s in D.items():
+        if name in (&quot;Respondent age&quot;,):
+            continue
+        s = pd.Series(s, index=n.index)
+        keep_lv = sp.loc[sp.variable == name, &quot;level&quot;].unique()
+        ok_ = s.isin(keep_lv)
+        L = pd.get_dummies(s[ok_].astype(str), prefix=&quot;L&quot;).astype(float)
+        parts = [L, ageb[ok_]]
+        if name != &quot;Respondent sex&quot;:  # sex is the variable itself; a sex control would be collinear
+            parts.append((n.M2DP01[ok_] == 2).astype(float).rename(&quot;wife&quot;))
+        X = pd.concat(parts, axis=1)
+        b, _ = wls(n.trouble[ok_], X, n.w[ok_])
+        ctrl = X[[c for c in X.columns if not c.startswith(&quot;L_&quot;)]]
+        base = np.average(ctrl.to_numpy() @ b[ctrl.columns].to_numpy(), weights=n.w[ok_])
+        for lv in keep_lv:
+            adj[(name, lv)] = base + b[f&quot;L_{lv}&quot;]
+sp[&quot;troubled_age_adj&quot;] = [adj.get((v, l), np.nan) for v, l in zip(sp.variable, sp.level)]
+spread_adj = sp.groupby(&quot;variable&quot;).troubled_age_adj.agg(lambda x: x.max() - x.min())
+sp[&quot;spread_age_adj&quot;] = sp.variable.map(spread_adj)
+sp.to_csv(OUT / &quot;nsfh_splitters.csv&quot;, index=False)
+say(&quot;\nAge/sex-adjusted spreads (pp):&quot;)
+for v, s in spread_adj.sort_values(ascending=False).items():
+    t = sp[sp.variable == v].sort_values(&quot;troubled_age_adj&quot;)
+    say(f&quot;  {v}: {100*s:.1f}  [{t.level.iloc[0]} {100*t.troubled_age_adj.iloc[0]:.0f}% -&gt; &quot;
+        f&quot;{t.level.iloc[-1]} {100*t.troubled_age_adj.iloc[-1]:.0f}%]&quot;)
+rank = sp.drop_duplicates(&quot;variable&quot;).sort_values([&quot;family&quot;, &quot;spread&quot;], ascending=[True, False])
+say(&quot;\nNSFH splitters ranked by spread in troubled share (pp):&quot;)
+for _, r in rank.iterrows():
+    lo = sp[(sp.variable == r.variable) &amp; (sp.level == r.lo_level)].iloc[0]
+    hi = sp[(sp.variable == r.variable) &amp; (sp.level == r.hi_level)].iloc[0]
+    say(f&quot;  [{r.family}] {r.variable}: {100*r.spread:.1f}pp  low={r.lo_level} {100*lo.troubled:.0f}%  &quot;
+        f&quot;high={r.hi_level} {100*hi.troubled:.0f}%&quot;)
+
+# ---- tree on background
+from sklearn.tree import DecisionTreeClassifier, export_text
+Xb = pd.DataFrame({
+    &quot;kids_home&quot;: n.kids_home.astype(float), &quot;n_kids_home&quot;: n.RELKID.where(n.RELKID &lt; 20),
+    &quot;youngest_under5&quot;: (n.kids_home &amp; (n.AYOC &lt; 5)).astype(float), &quot;stepkid&quot;: (n.K3 == 1).astype(float),
+    &quot;educ_grade&quot;: ed_yrs, &quot;pov_ratio&quot;: n.povratio.clip(upper=15), &quot;age&quot;: n.age, &quot;years_married&quot;: n.dur,
+    &quot;age_at_marriage&quot;: n.agemar, &quot;married_before&quot;: (n.M95.between(2, 9)).astype(float),
+    &quot;cohab_first&quot;: (n.M113 == 1).astype(float), &quot;attend_per_yr&quot;: n.attend_yr.clip(upper=104),
+    &quot;black&quot;: (n.M484 == 1).astype(float), &quot;wife&quot;: (n.M2DP01 == 2).astype(float)})
+ok = Xb.notna().all(1)
+tree = DecisionTreeClassifier(max_depth=3, min_samples_leaf=200, random_state=0)
+tree.fit(Xb[ok], n.trouble[ok], sample_weight=n.w[ok])
+txt = export_text(tree, feature_names=list(Xb.columns), show_weights=False, decimals=1)
+imp = pd.Series(tree.feature_importances_, Xb.columns).sort_values(ascending=False)
+(OUT / &quot;nsfh_tree.txt&quot;).write_text(txt + &quot;\nImportances:\n&quot; + imp.round(3).to_string())
+say(f&quot;\nTree (n={ok.sum()}):\n&quot; + txt)
+say(imp.round(3).head(8).to_string())
+
+# kids gap within SES in NSFH (age 25-49), adjusted like GSS
+m = n[n.age.between(25, 49) &amp; n.parent.notna()].copy()
+m[&quot;edu&quot;] = B[&quot;Education&quot;].reindex(m.index)
+m[&quot;incg&quot;] = B[&quot;Couple income / poverty line&quot;].reindex(m.index)
+say(&quot;\nNSFH 25-49: troubled share, non-parents vs kids at home, by SES&quot;)
+for col in [&quot;edu&quot;, &quot;incg&quot;]:
+    for lev, d in m.groupby(col):
+        np_ = d[d.parent == False]; kh = d[d.kids_home]
+        if len(np_) &lt; 30:
+            say(f&quot;  {col}={lev}: too few non-parents ({len(np_)})&quot;); continue
+        say(f&quot;  {col}={lev}: no kids {100*wmean(np_.trouble, np_.w)[0]:.0f}% (n={len(np_)}) | &quot;
+            f&quot;kids home {100*wmean(kh.trouble, kh.w)[0]:.0f}% (n={len(kh)})&quot;)
+
+(OUT / &quot;summary.txt&quot;).write_text(&quot;\n&quot;.join(log))
+</code></pre>
+<h3><code>marriage_kids_charts.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Charts: are marriages with or without kids happier, and what splits troubled marriages from the rest.
+
+Method
+------
+Numbers come from marriage_kids_data.py (run it first); see its docstring for the full method. In short:
+
+Chart 1 (kids_marriage_happiness), General Social Survey 1973-2024, currently married respondents,
+HAPMAR &quot;very happy&quot; vs &quot;pretty happy&quot; / &quot;not too happy&quot;, weighted by WTSSPS (WTSSALL where missing).
+  A: share &quot;very happy&quot; by life stage: no kids and under 45; any household member under 18
+     (&quot;kids at home&quot;); has had kids but none under 18 at home; no kids and 45+.
+  B: like-for-like gap, ages 25-49: parents (CHILDS &gt; 0) minus non-parents, from a weighted linear
+     probability model with 5-year age bands, survey-year dummies and sex, run within each group.
+     Whiskers are 95% intervals from HC1 robust standard errors. Education from DEGREE; income terciles
+     of REALINC within each survey year.
+
+Chart 2 (troubled_marriage_splitters), National Survey of Families and Households wave 1 (1987-88),
+married respondents living with their spouse, weighted by AWEIGHT. Outcome: &quot;During the past year, have
+you ever thought your marriage was in trouble?&quot; (20% yes). For each variable, the dots are the lowest-
+and highest-trouble bins (bins under 100 respondents dropped), adjusted for 5-year age band and sex by
+a weighted linear probability model, averaged over the whole sample. Red rows describe life inside the
+marriage (conflict, time together, sex, fairness); gray rows describe who the couple is.
+
+Writes ~/Desktop/Recent Projects/Substack Notes/kids_marriage_happiness_wm.png and
+troubled_marriage_splitters_wm.png, unwatermarked originals under Unwatermarked graphs/.
+
+Run: uv run --with matplotlib,pillow,fonttools,pandas python notebooks/marriage_kids/marriage_kids_charts.py
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+pb.apply()
+
+
+def head(fig, title, sub, y=0.95):
+    fig.text(0.04, y, title, fontsize=17, fontweight=700, color=pb.INK)
+    fig.text(0.04, y - 0.045, sub, fontsize=11, color=pb.INK2, va=&quot;top&quot;, linespacing=1.4)
+
+
+def save(fig, stem):
+    out = NOTES / &quot;Unwatermarked graphs&quot; / f&quot;{stem}.png&quot;
+    wm = NOTES / f&quot;{stem}_wm.png&quot;
+    fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(out), str(wm)],
+                   check=True)
+    print(&quot;wrote&quot;, wm)
+
+
+# ---------------------------------------------------------------- Chart 1
+st = pd.read_csv(HERE / &quot;gss_stages.csv&quot;).set_index(&quot;stage&quot;)
+gap = pd.read_csv(HERE / &quot;gss_gap_by_ses.csv&quot;).set_index(&quot;group&quot;)
+ORDER = [&quot;No kids, under 45&quot;, &quot;Kids under 18 at home&quot;, &quot;Kids grown / out&quot;, &quot;No kids, 45+&quot;]
+LBL = [&quot;No kids,\nunder 45&quot;, &quot;Kids under 18\nat home&quot;, &quot;Kids grown\nor moved out&quot;, &quot;No kids,\n45 and over&quot;]
+
+fig, axs = plt.subplots(1, 2, figsize=(14, 6.6), gridspec_kw=dict(width_ratios=[4.3, 5], wspace=0.42))
+fig.subplots_adjust(left=0.05, right=0.97, top=0.76, bottom=0.14)
+head(fig, &quot;Marriages are least happy while the kids are at home, at every income and education level&quot;,
+     &quot;General Social Survey 1973–2024, currently married people: share calling their marriage “very happy”.\n&quot;
+     &quot;B compares parents with childless people of the same age (25–49), survey year and sex.&quot;)
+
+ax = axs[0]
+x = np.arange(4)
+vals = st.loc[ORDER, &quot;very_happy&quot;] * 100
+ax.bar(x, vals, width=0.66, color=[pb.MUTE, pb.RED, pb.MUTE, pb.MUTE])
+for i, s in enumerate(ORDER):
+    ax.text(i, vals.iloc[i] + 1.2, f&quot;{vals.iloc[i]:.0f}%&quot;, ha=&quot;center&quot;, fontsize=12, fontweight=700, color=pb.INK)
+    ax.text(i, -3.5, f&quot;n={int(st.loc[s, 'n']):,}&quot;, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=8.5, color=pb.MUTED)
+ax.set_xticks(x, LBL, fontsize=10)
+ax.tick_params(axis=&quot;x&quot;, pad=22)
+ax.set_ylim(0, 85)
+ax.yaxis.set_major_formatter(lambda v, _: f&quot;{v:.0f}%&quot;)
+ax.set_title(&quot;A  “Very happy” marriage, by life stage&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=700, pad=12)
+
+ax = axs[1]
+rows = [(&quot;All married, 25–49&quot;, &quot;All married, 25-49&quot;), (&quot;Men&quot;, &quot;Men&quot;), (&quot;Women&quot;, &quot;Women&quot;),
+        (&quot;HS or less&quot;, &quot;Degree: HS or less&quot;), (&quot;Some college&quot;, &quot;Degree: Some college / JC&quot;),
+        (&quot;BA or more&quot;, &quot;Degree: BA+&quot;), (&quot;Bottom income third&quot;, &quot;Income: Bottom third&quot;),
+        (&quot;Middle income third&quot;, &quot;Income: Middle third&quot;), (&quot;Top income third&quot;, &quot;Income: Top third&quot;)]
+ypos = np.array([0, 1.4, 2.4, 3.8, 4.8, 5.8, 7.2, 8.2, 9.2])
+for yv, (lab, key) in zip(ypos, rows):
+    r = gap.loc[key]
+    m, lo, hi = r.adj_gap * 100, (r.adj_gap - 1.96 * r.adj_se) * 100, (r.adj_gap + 1.96 * r.adj_se) * 100
+    c = pb.RED if key.startswith(&quot;All&quot;) else pb.NAVY
+    ax.plot([lo, hi], [yv, yv], color=c, lw=2, alpha=0.45, solid_capstyle=&quot;round&quot;)
+    ax.plot(m, yv, &quot;o&quot;, color=c, ms=9)
+    ax.text(1.0, yv, f&quot;{m:+.0f} pts&quot;, va=&quot;center&quot;, fontsize=10.5,
+            fontweight=700, color=pb.INK)
+ax.axvline(0, color=pb.INK2, lw=1)
+ax.set_yticks(ypos, [r[0] for r in rows], fontsize=10.5)
+ax.invert_yaxis()
+ax.set_xlim(-21, 5.5)
+ax.xaxis.set_major_formatter(lambda v, _: f&quot;{v:+.0f}&quot; if v else &quot;0&quot;)
+ax.grid(axis=&quot;y&quot;, visible=False)
+ax.grid(axis=&quot;x&quot;, visible=True)
+ax.set_xlabel(&quot;Parents minus non-parents, percentage points “very happy” (95% interval)&quot;, fontsize=10)
+ax.set_title(&quot;B  Parenthood gap, same age, year and sex&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=700, pad=12)
+
+fig.text(0.04, 0.035, &quot;Kids at home = anyone under 18 in the household. Weighted (WTSSPS/WTSSALL). Cross-sectional: &quot;
+         &quot;people in unhappy marriages divorce, so older and longer\nmarriages are pre-filtered toward happy ones. &quot;
+         &quot;The gap shrank to −2 pts (±7) in 2021–24 samples. Source: GSS cumulative file 1972–2024 (NORC).&quot;,
+         fontsize=8.5, color=pb.MUTED, linespacing=1.4)
+save(fig, &quot;kids_marriage_happiness&quot;)
+
+# ---------------------------------------------------------------- Chart 2
+sp = pd.read_csv(HERE / &quot;nsfh_splitters.csv&quot;)
+SHOW = {  # variable -&gt; display name
+    &quot;Argue heatedly / shout&quot;: &quot;Argue heatedly or shout&quot;,
+    &quot;Physical fight past year&quot;: &quot;Physical fight in past year&quot;,
+    &quot;Disagree about money&quot;: &quot;Disagree about money&quot;,
+    &quot;Disagree about chores&quot;: &quot;Disagree about chores&quot;,
+    &quot;Time alone together&quot;: &quot;Time alone together&quot;,
+    &quot;Chores fair?&quot;: &quot;Chores split fairly?&quot;,
+    &quot;Sex in past month&quot;: &quot;Sex in past month&quot;,
+    &quot;Years married&quot;: &quot;Years married&quot;,
+    &quot;Lived together before marrying&quot;: &quot;Lived together before marrying&quot;,
+    &quot;Religious attendance&quot;: &quot;Religious attendance&quot;,
+    &quot;Married before&quot;: &quot;Married before&quot;,
+    &quot;Kids under 18 at home&quot;: &quot;Kids under 18 at home&quot;,
+    &quot;Stepchild in household&quot;: &quot;Stepchild in the home&quot;,
+    &quot;Education&quot;: &quot;Education&quot;,
+    &quot;Couple income / poverty line&quot;: &quot;Couple income&quot;,
+}
+LEV = {&quot;Never/monthly&quot;: &quot;monthly or less&quot;, &quot;Almost daily&quot;: &quot;almost daily&quot;, &quot;Often/always&quot;: &quot;often&quot;, &quot;Never&quot;: &quot;never&quot;,
+       &quot;Weekly+&quot;: &quot;weekly+&quot;, &quot;Very unfair to me&quot;: &quot;very unfair to me&quot;, &quot;Fair&quot;: &quot;fair&quot;, &quot;None&quot;: &quot;none&quot;, &quot;9+&quot;: &quot;9+ times&quot;,
+       &quot;35+&quot;: &quot;35+&quot;, &quot;3-9&quot;: &quot;3–9&quot;, &quot;weekly+&quot;: &quot;weekly+&quot;, &quot;No HS diploma&quot;: &quot;no HS diploma&quot;, &quot;BA+&quot;: &quot;BA+&quot;,
+       &quot;2-4x&quot;: &quot;2–4× poverty&quot;, &quot;4-6x&quot;: &quot;4–6× poverty&quot;, &quot;Yes&quot;: &quot;yes&quot;, &quot;No&quot;: &quot;no&quot;}
+rows = []
+for v, name in SHOW.items():
+    t = sp[sp.variable == v].sort_values(&quot;troubled_age_adj&quot;)
+    lo, hi = t.iloc[0], t.iloc[-1]
+    rows.append(dict(name=name, fam=lo.family, lo=lo.troubled_age_adj * 100, hi=hi.troubled_age_adj * 100,
+                     lo_l=LEV.get(lo.level, lo.level), hi_l=LEV.get(hi.level, hi.level)))
+d = pd.DataFrame(rows).assign(spread=lambda z: z.hi - z.lo).sort_values(&quot;spread&quot;, ascending=False).reset_index(drop=True)
+
+fig, ax = plt.subplots(figsize=(12.5, 8.6))
+fig.subplots_adjust(left=0.27, right=0.96, top=0.82, bottom=0.1)
+head(fig, &quot;How a couple fights splits troubled marriages; kids and income barely do&quot;,
+     &quot;Married Americans, 1987–88: share who thought their marriage was in trouble in the past year (20% overall),\n&quot;
+     &quot;in the lowest- and highest-trouble group of each trait, adjusted for age and sex.&quot;, y=0.95)
+for i, r in d.iterrows():
+    c = pb.RED if r.fam == &quot;inside&quot; else pb.GRAYS[0]
+    ax.plot([r.lo, r.hi], [i, i], color=c, lw=3, alpha=0.35, solid_capstyle=&quot;round&quot;)
+    ax.plot(r.lo, i, &quot;o&quot;, color=c, ms=8, mfc=pb.SURFACE, mew=2)
+    ax.plot(r.hi, i, &quot;o&quot;, color=c, ms=8)
+    ax.text(r.lo - 1.2, i, r.lo_l, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=9, color=pb.INK2)
+    ax.text(r.hi + 1.2, i, f&quot;{r.hi_l}  {r.hi:.0f}%&quot;, ha=&quot;left&quot;, va=&quot;center&quot;, fontsize=9, color=pb.INK2)
+ax.set_yticks(range(len(d)), d.name, fontsize=10.5)
+ax.invert_yaxis()
+ax.axvline(20.4, color=pb.INK2, lw=1, ls=(0, (3, 3)))
+ax.text(20.4, -1.05, &quot;all married: 20%&quot;, ha=&quot;center&quot;, fontsize=9, color=pb.INK2)
+ax.set_xlim(-6, 75)
+ax.set_ylim(len(d) - 0.4, -1.5)
+ax.xaxis.set_major_formatter(lambda v, _: f&quot;{v:.0f}%&quot; if v &gt;= 0 else &quot;&quot;)
+ax.grid(axis=&quot;y&quot;, visible=False)
+ax.grid(axis=&quot;x&quot;, visible=True)
+fig.text(0.27, 0.87, &quot;●&quot;, color=pb.RED, fontsize=11)
+fig.text(0.285, 0.871, &quot;Life inside the marriage&quot;, fontsize=10, color=pb.INK2)
+fig.text(0.47, 0.87, &quot;●&quot;, color=pb.GRAYS[0], fontsize=11)
+fig.text(0.485, 0.871, &quot;Who the couple is&quot;, fontsize=10, color=pb.INK2)
+fig.text(0.04, 0.03, &quot;Open dot = lowest-trouble group, filled = highest. Red rows describe a troubled marriage as much &quot;
+         &quot;as they predict one (cause and symptom are tangled).\nSource: National Survey of Families and Households, &quot;
+         &quot;wave 1 (ICPSR 6041), n = 6,085 married respondents living with their spouse, weighted.&quot;,
+         fontsize=8.5, color=pb.MUTED, linespacing=1.4)
+save(fig, &quot;troubled_marriage_splitters&quot;)
+</code></pre>
+</main></body></html>

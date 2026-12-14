@@ -2,6 +2,7 @@
 
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
+- [Kids and marital happiness by SES (GSS 1973-2024) and what splits troubled marriages (NSFH 1987-88)](kids-marriage/) (2026-12-14)
 - [Non-monogamy among high-body-count men: HCMST 2020 and Aella's Big Kink Survey](cnm-body-count/) (2026-12-13)
 - [What a VC-backed startup is worth to its founder: replicating and stress-testing Hall & Woodward (2010)](founder-risk/) (2026-12-12)
 - [Men who pay for sex: GSS 1991-2024 and Natsal 1990-2010](paid-sex/) (2026-12-12)
