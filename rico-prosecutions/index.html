@@ -644,8 +644,8 @@ VICAR_C = pb.GRAYS[0]
 df = pl.read_csv(HERE / &quot;rico_vicar_by_fy.csv&quot;)
 fy = df[&quot;fy&quot;].to_list()
 
-fig, axs = plt.subplots(1, 2, figsize=(14, 6.6), gridspec_kw=dict(width_ratios=[3, 2], wspace=0.28))
-fig.subplots_adjust(left=0.06, right=0.95, top=0.76, bottom=0.17)
+fig, axs = plt.subplots(1, 2, figsize=(14, 6.6), gridspec_kw=dict(width_ratios=[3, 2], wspace=0.32))
+fig.subplots_adjust(left=0.06, right=0.91, top=0.76, bottom=0.17)
 fig.text(0.04, 0.95, &quot;Federal RICO prosecutions doubled in the 2010s, then fell back&quot;,
          fontsize=21, fontweight=&quot;bold&quot;, ha=&quot;left&quot;)
 fig.text(0.04, 0.905, &quot;Defendants and cases filed in federal district courts each fiscal year with a RICO or VICAR &quot;
@@ -662,6 +662,8 @@ for title, unit, ax in panels:
     ax.set_ylim(0, None)
     ax.set_xticks([1996, 2001, 2006, 2011, 2016, 2021, 2026])
     ax.tick_params(labelsize=11)
+    ax.tick_params(axis=&quot;x&quot;, pad=8)
+    ax.tick_params(axis=&quot;y&quot;, pad=6)
     for vals, name in [(r, &quot;RICO&quot;), (v, &quot;VICAR&quot;)]:
         ax.annotate(f&quot;{name}  {vals[-1]}&quot;, (fy[-1], vals[-1]), xytext=(6, 0), textcoords=&quot;offset points&quot;,
                     va=&quot;center&quot;, fontsize=11.5, fontweight=&quot;bold&quot;, color=pb.INK, annotation_clip=False)
