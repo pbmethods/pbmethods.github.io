@@ -331,6 +331,30 @@ _Every 2th row of 86 shown; full file: [nsfh_splitters.csv](nsfh_splitters.csv).
   has since weakened (Rosenfeld & Roesler 2019 find it reverses within the first year of marriage).
 - Splitter spreads are adjusted for 5-year age band and sex only; bins under 100 respondents are dropped.
 
+## Same couples before and after a first child (NSFH waves 1-2)
+
+- 769 couples were married, childless and 19-44 in 1987-88; 72% were re-interviewed in 1992-94. Of those, 6% had
+  split up (9% of those who said their marriage was in trouble at wave 1, 5% of the rest) and drop out of the
+  before/after comparison, so the panel slightly favours surviving marriages in both groups.
+- New parents' "very happy" share fell 53% -> 30%; still-childless couples' fell 55% -> 45%: 13 points extra
+  (90% interval -22 to -4). But the new parents had been married 2.9 years vs 6.6, and early-marriage decline is
+  steepest. Among couples married under 5 years at wave 1 the extra drop is -9 points (90% interval -21 to +2);
+  under 3 years it is about -4 (wide interval); with age, duration, sex and degree controls, -5 (SE 6.5).
+  "Marriage in trouble" shows no reliable extra rise. Read it as a real but modest effect, about the size the
+  cross-section suggests, with part of the raw panel drop being the honeymoon ending anyway.
+- Women and men in the panel are different respondents (one per couple), not husband and wife of the same couple.
+
+## SES moderation, checked harder (GSS, gss_ses_moderation.py)
+
+- By income quintile within year: -8, -9, -10, -7, -5 points (SE about 2.5 each); only the top fifth looks softer.
+  Pooled parent x income-quintile interaction: +1.0 per step (SE 0.8), not significant.
+- The split that matters is sex: men without a degree -4, men with a BA 0 (interval about -5 to +5), women -10.5
+  without a degree and -11.4 with one. The parenthood gap in marital happiness is mostly a wives' gap at every
+  education level.
+- "Not too happy" (the rare bad-marriage tail, 2-4%) rises with parenthood only about 1 point and only below BA.
+- In the panel the SES splits are too small to read (n about 100 per cell) and point in opposite directions for
+  education and income.
+
 ## Code
 
 Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.
@@ -1133,7 +1157,7 @@ ax.grid(axis="y")
 ax.set_title("A  “Very happy” marriage (7 of 7), same couples", loc="left", fontsize=12.5, fontweight=700, pad=12)
 did = (v.birth_w2 - v.birth_w1 - (v.none_w2 - v.none_w1)) * 100
 ax.text(0, -0.2, f"Extra drop for new parents: {did:.0f} pts, but they were newer\nmarriages (2.9 vs 6.6 years). Among couples married under 5 years:\n"
-        f" {m5.did*100:.0f} pts (90% interval {m5.lo90*100:.0f} to "
+        f"{m5.did*100:.0f} pts (90% interval {m5.lo90*100:.0f} to "
         f"+{m5.hi90*100:.0f}).".replace("-", "−"),
         transform=ax.transAxes, fontsize=9.5, color=pb.INK2, va="top", linespacing=1.45)
 
