@@ -1,10 +1,12 @@
-# Kids and marital happiness by SES (GSS 1973-2024) and what splits troubled marriages (NSFH 1987-88)
+# Kids and marital happiness: GSS 1973-2024 cross-section, NSFH 1987-94 before/after a first child, and what splits troubled marriages
 
 <p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-14.</p>
 
 ![chart 1](chart.png)
 
 ![chart 2](chart2.png)
+
+![chart 3](chart3.png)
 
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/kids-marriage/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
@@ -78,6 +80,74 @@ Writes ~/Desktop/Recent Projects/Substack Notes/kids_marriage_happiness_wm.png a
 troubled_marriage_splitters_wm.png, unwatermarked originals under Unwatermarked graphs/.
 
 Run: uv run --with matplotlib,pillow,fonttools,pandas python notebooks/marriage_kids/marriage_kids_charts.py
+```
+
+### `nsfh_panel_first_birth.py`
+
+```text
+Same couples, before and after a first child: NSFH wave 1 (1987-88) -> wave 2 (1992-94).
+
+Data
+----
+National Survey of Families and Households, wave 1 (ICPSR 6041, main respondent file) linked to wave 2
+(ICPSR 6906: DS0001 main interview, DS0004 self-enumerated questionnaire) on MCASEID.
+
+Sample: wave-1 respondents married and living with their spouse (MARCOHAB = 1), with no children born,
+fathered or adopted (M204 = 0, M202 = 0) and no biological, step or adopted child under 18 in the
+household, aged 19-44, who were re-interviewed at wave 2 and say they are still married to the same
+spouse (MI30 = 1).
+
+Groups: had a child since wave 1 (MJ1 = 1 for men, MJ3 = 1 for women) vs did not.
+
+Outcomes, asked identically at both waves of the married respondent:
+  trouble   "During the past year, have you ever thought your marriage was in trouble?"
+            (wave 1 E715, wave 2 MT624), yes = 1.
+  happiness "Taking all things together, how would you describe your marriage?" 1 very unhappy ... 7 very happy
+            (wave 1 E701, wave 2 MT601); also "very happy" = 7.
+
+Estimate: change from wave 1 to wave 2 in each group, and the difference-in-differences (new parents'
+change minus still-childless change). Because everyone ages about five years and moves further from the
+wedding between waves, the still-childless couples are the control for that drift. A regression version
+adds wave-1 age, years married, sex and BA+ as controls (weighted LPM on the change, HC1 SEs).
+SES splits: education (BA+ vs less) and wave-1 couple income relative to the poverty line (above vs
+below the sample median). Weights: wave-1 AWEIGHT. 90% bootstrap intervals (2,000 resamples).
+
+Also reported: the share of wave-1 childless couples who split up by wave 2 (MI30 = 2), and how that
+differs by wave-1 trouble, because couples who split leave the before/after comparison.
+
+Writes nsfh_panel_results.csv and nsfh_panel_summary.txt next to this script.
+```
+
+### `gss_ses_moderation.py`
+
+```text
+Does the parenthood gap in marital happiness depend on SES? GSS 1973-2024, married, ages 25-49.
+
+Same sample and model as marriage_kids_data.py (weighted LPM of "very happy" on parent + 5-yr age bands +
+survey year + sex, HC1 SEs), here with: income quintiles within survey year; degree x sex cells; a pooled
+interaction test (parent x BA+, parent x income-quintile slope); an outcome that is not ceiling-bound
+("not too happy"); and parents with kids under 18 at home only (vs all parents).
+Writes gss_ses_moderation.csv.
+```
+
+### `kids_marriage_panel_chart.py`
+
+```text
+Chart: the same couples before and after a first child, and who the parenthood gap falls on.
+
+Method
+------
+A: NSFH panel (nsfh_panel_first_birth.py; see its docstring). Couples married, childless and aged 19-44 in
+   1987-88 and still married to the same spouse in 1992-94. Share rating their marriage 7 of 7 ("very happy")
+   at each wave, for those who had a child between the waves (n=240) and those who did not (n=194). The new
+   parents had been married 2.9 years at wave 1 vs 6.6 for the still-childless, so part of their drop is the
+   usual early-marriage decline; the note under the panel gives the difference-in-differences among couples
+   married under 5 years at wave 1 (90% bootstrap interval).
+B: GSS 1973-2024, married, ages 25-49 (gss_ses_moderation.py): parents minus non-parents in share "very happy",
+   adjusted for 5-year age band, survey year and sex, by degree x sex. 95% intervals from HC1 SEs.
+
+Run the data scripts first, then:
+uv run --with matplotlib,pillow,fonttools,pandas python notebooks/marriage_kids/kids_marriage_panel_chart.py
 ```
 
 ## Results
@@ -169,6 +239,70 @@ Run: uv run --with matplotlib,pillow,fonttools,pandas python notebooks/marriage_
 | inside | Physical fight past year | No | 0.167 | 0.006 | 5441 | 0.466 | Yes | No | 0.169 | 0.437 |
 
 _Every 2th row of 86 shown; full file: [nsfh_splitters.csv](nsfh_splitters.csv)._
+
+### `nsfh_panel_results.csv`
+
+| group | outcome | did | lo90 | hi90 | n_birth | n_none | birth_w1 | birth_w2 | none_w1 | none_w2 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| All | troubled | 0.051 | -0.033 | 0.138 | 240 | 194 | 0.174 | 0.283 | 0.194 | 0.251 |
+| All | happiness_1to7 | -0.303 | -0.545 | -0.081 | 240 | 194 | 6.391 | 5.896 | 6.239 | 6.047 |
+| All | very_happy | -0.130 | -0.223 | -0.038 | 240 | 194 | 0.529 | 0.299 | 0.552 | 0.451 |
+| BA+ | troubled | 0.008 | -0.130 | 0.153 | 104 | 71 | 0.152 | 0.284 | 0.148 | 0.272 |
+| BA+ | happiness_1to7 | -0.077 | -0.466 | 0.309 | 104 | 71 | 6.390 | 5.816 | 6.289 | 5.793 |
+| BA+ | very_happy | -0.078 | -0.247 | 0.089 | 104 | 71 | 0.511 | 0.221 | 0.554 | 0.342 |
+| No BA | troubled | 0.069 | -0.039 | 0.172 | 136 | 123 | 0.192 | 0.282 | 0.218 | 0.240 |
+| No BA | happiness_1to7 | -0.406 | -0.695 | -0.146 | 136 | 123 | 6.392 | 5.961 | 6.212 | 6.187 |
+| No BA | very_happy | -0.142 | -0.256 | -0.024 | 136 | 123 | 0.544 | 0.362 | 0.550 | 0.511 |
+| Income above median | troubled | -0.001 | -0.119 | 0.126 | 103 | 91 | 0.145 | 0.216 | 0.140 | 0.211 |
+| Income above median | happiness_1to7 | -0.421 | -0.779 | -0.121 | 103 | 91 | 6.395 | 5.942 | 6.151 | 6.119 |
+| Income above median | very_happy | -0.255 | -0.413 | -0.111 | 103 | 91 | 0.518 | 0.255 | 0.532 | 0.524 |
+| Income below median | troubled | 0.095 | -0.054 | 0.244 | 107 | 88 | 0.179 | 0.304 | 0.241 | 0.271 |
+| Income below median | happiness_1to7 | -0.188 | -0.474 | 0.120 | 107 | 88 | 6.416 | 5.957 | 6.310 | 6.038 |
+| Income below median | very_happy | -0.013 | -0.133 | 0.102 | 107 | 88 | 0.550 | 0.349 | 0.571 | 0.384 |
+| Men | troubled | 0.174 | 0.059 | 0.300 | 116 | 91 | 0.166 | 0.289 | 0.255 | 0.204 |
+| Men | happiness_1to7 | -0.274 | -0.570 | -0.005 | 116 | 91 | 6.383 | 5.912 | 6.205 | 6.007 |
+| Men | very_happy | -0.112 | -0.256 | 0.035 | 116 | 91 | 0.506 | 0.317 | 0.460 | 0.384 |
+| Women | troubled | -0.075 | -0.199 | 0.045 | 124 | 103 | 0.182 | 0.276 | 0.131 | 0.300 |
+| Women | happiness_1to7 | -0.335 | -0.715 | -0.014 | 124 | 103 | 6.399 | 5.878 | 6.274 | 6.088 |
+| Women | very_happy | -0.151 | -0.275 | -0.019 | 124 | 103 | 0.554 | 0.278 | 0.645 | 0.520 |
+
+### `nsfh_panel_duration_matched.csv`
+
+| married_under | outcome | did | lo90 | hi90 | n_birth | n_none |
+|---|---|---|---|---|---|---|
+| 3 | t | -0.070 | -0.200 | 0.064 | 165 | 68 |
+| 3 | v | -0.036 | -0.199 | 0.121 | 165 | 68 |
+| 3 | h | 0.003 | -0.302 | 0.355 | 165 | 68 |
+| 5 | t | 0.013 | -0.095 | 0.121 | 212 | 115 |
+| 5 | v | -0.091 | -0.208 | 0.024 | 212 | 115 |
+| 5 | h | -0.281 | -0.576 | -0.015 | 212 | 115 |
+
+### `gss_ses_moderation.csv`
+
+| group | outcome | gap | se | n | n_np | base_np |
+|---|---|---|---|---|---|---|
+| Income quintile 1 | vh | -0.079 | 0.028 | 3498 | 502.000 | 0.637 |
+| Income quintile 2 | vh | -0.087 | 0.027 | 3476 | 549.000 | 0.672 |
+| Income quintile 3 | vh | -0.097 | 0.024 | 3475 | 593.000 | 0.723 |
+| Income quintile 4 | vh | -0.070 | 0.025 | 3476 | 545.000 | 0.721 |
+| Income quintile 5 | vh | -0.049 | 0.026 | 3488 | 540.000 | 0.726 |
+| No BA men | vh | -0.043 | 0.021 | 5771 | 840.000 | 0.642 |
+| No BA women | vh | -0.105 | 0.020 | 7308 | 783.000 | 0.680 |
+| BA+ men | vh | -0.004 | 0.026 | 2622 | 588.000 | 0.723 |
+| BA+ women | vh | -0.114 | 0.024 | 2887 | 694.000 | 0.770 |
+| Income quintile 1 | ntoo | 0.016 | 0.011 | 3498 | 502.000 | 0.028 |
+| Income quintile 2 | ntoo | 0.004 | 0.008 | 3476 | 549.000 | 0.021 |
+| Income quintile 3 | ntoo | 0.015 | 0.006 | 3475 | 593.000 | 0.011 |
+| Income quintile 4 | ntoo | 0.005 | 0.008 | 3476 | 545.000 | 0.017 |
+| Income quintile 5 | ntoo | 0.001 | 0.008 | 3488 | 540.000 | 0.019 |
+| No BA | ntoo | 0.011 | 0.005 | 13083 | 1624.000 | 0.021 |
+| BA+ | ntoo | 0.001 | 0.005 | 5511 | 1282.000 | 0.017 |
+| Kids-at-home parents only: No BA | vh | -0.083 | 0.015 | 10682 | 1624.000 | 0.660 |
+| Kids-at-home parents only: BA+ | vh | -0.066 | 0.019 | 4559 | 1282.000 | 0.747 |
+| Kids-at-home parents only: income Q1 | vh | -0.090 | 0.028 | 2852 | 502.000 | 0.637 |
+| Kids-at-home parents only: income Q5 | vh | -0.057 | 0.026 | 2782 | 540.000 | 0.726 |
+| interaction parent x BA+ | vh | -0.042 | 0.023 | 17413 |  |  |
+| interaction parent x income quintile | vh | 0.010 | 0.008 | 17413 |  |  |
 
 ## Notes and caveats
 
@@ -699,4 +833,343 @@ fig.text(0.04, 0.03, "Open dot = lowest-trouble group, filled = highest. Red row
          "wave 1 (ICPSR 6041), n = 6,085 married respondents living with their spouse, weighted.",
          fontsize=8.5, color=pb.MUTED, linespacing=1.4)
 save(fig, "troubled_marriage_splitters")
+```
+
+### `nsfh_panel_first_birth.py`
+
+```python
+"""Same couples, before and after a first child: NSFH wave 1 (1987-88) -> wave 2 (1992-94).
+
+Data
+----
+National Survey of Families and Households, wave 1 (ICPSR 6041, main respondent file) linked to wave 2
+(ICPSR 6906: DS0001 main interview, DS0004 self-enumerated questionnaire) on MCASEID.
+
+Sample: wave-1 respondents married and living with their spouse (MARCOHAB = 1), with no children born,
+fathered or adopted (M204 = 0, M202 = 0) and no biological, step or adopted child under 18 in the
+household, aged 19-44, who were re-interviewed at wave 2 and say they are still married to the same
+spouse (MI30 = 1).
+
+Groups: had a child since wave 1 (MJ1 = 1 for men, MJ3 = 1 for women) vs did not.
+
+Outcomes, asked identically at both waves of the married respondent:
+  trouble   "During the past year, have you ever thought your marriage was in trouble?"
+            (wave 1 E715, wave 2 MT624), yes = 1.
+  happiness "Taking all things together, how would you describe your marriage?" 1 very unhappy ... 7 very happy
+            (wave 1 E701, wave 2 MT601); also "very happy" = 7.
+
+Estimate: change from wave 1 to wave 2 in each group, and the difference-in-differences (new parents'
+change minus still-childless change). Because everyone ages about five years and moves further from the
+wedding between waves, the still-childless couples are the control for that drift. A regression version
+adds wave-1 age, years married, sex and BA+ as controls (weighted LPM on the change, HC1 SEs).
+SES splits: education (BA+ vs less) and wave-1 couple income relative to the poverty line (above vs
+below the sample median). Weights: wave-1 AWEIGHT. 90% bootstrap intervals (2,000 resamples).
+
+Also reported: the share of wave-1 childless couples who split up by wave 2 (MI30 = 2), and how that
+differs by wave-1 trouble, because couples who split leave the before/after comparison.
+
+Writes nsfh_panel_results.csv and nsfh_panel_summary.txt next to this script.
+"""
+import numpy as np
+import pandas as pd
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+D = Path.home() / "src/revimg/notebooks/us_public_data/nsfh"
+W1 = D / "wave1/ICPSR_06041/DS0001/06041-0001-Data.dta"
+W2M = D / "wave2/ICPSR_06906/DS0001/06906-0001-Data.dta"
+W2S = D / "wave2/ICPSR_06906/DS0004/06906-0004-Data.dta"
+rng = np.random.default_rng(20261214)
+log = []
+
+
+def say(*a):
+    s = " ".join(str(x) for x in a)
+    print(s)
+    log.append(s)
+
+
+w1 = pd.read_stata(W1, convert_categoricals=False, columns=[
+    "MCASEID", "MARCOHAB", "M204", "M202", "K1", "K3", "K4", "M2BP01", "M2DP01", "E715", "E701", "AWEIGHT",
+    "EDUCAT", "ICTOT2", "IPOVLINE", "CURMARCO", "CMINT"])
+w2m = pd.read_stata(W2M, convert_categoricals=False, columns=["MCASEID", "MI30", "MJ1", "MJ3", "MJ4"])
+w2s = pd.read_stata(W2S, convert_categoricals=False, columns=["MCASEID", "MT624", "MT601"])
+
+b = w1[(w1.MARCOHAB == 1) & (w1.M204 == 0) & (w1.M202.isin([0, 96])) & (w1.K1 == 0) & (w1.K3 == 0)
+       & (w1.K4 == 0) & w1.M2BP01.between(19, 44)].copy()
+say(f"Wave 1 married, childless, 19-44: n={len(b)}")
+b = b.merge(w2m, on="MCASEID", how="left").merge(w2s, on="MCASEID", how="left")
+b["reint"] = b.MI30.notna() & b.MI30.isin([1, 2])
+say(f"  re-interviewed with MI30 answered: {b.reint.sum()} ({b.reint.mean():.0%})")
+b["split"] = b.MI30 == 2
+b["birth"] = np.where(b.M2DP01 == 1, b.MJ1 == 1, b.MJ3 == 1)
+r = b[b.reint]
+for lab, m in [("all", r.E715.isin([1, 2])), ("troubled at W1", r.E715 == 1), ("not troubled", r.E715 == 2)]:
+    say(f"  split by wave 2 [{lab}]: {np.average(r.split[m], weights=r.AWEIGHT[m]):.1%} (n={m.sum()})")
+
+s = b[(b.MI30 == 1) & b.E715.isin([1, 2]) & b.MT624.isin([1, 2]) & b.E701.between(1, 7)
+      & b.MT601.between(1, 7)].copy()
+s["t1"], s["t2"] = (s.E715 == 1).astype(float), (s.MT624 == 1).astype(float)
+s["h1"], s["h2"] = s.E701.astype(float), s.MT601.astype(float)
+s["v1"], s["v2"] = (s.E701 == 7).astype(float), (s.MT601 == 7).astype(float)
+s["w"] = s.AWEIGHT
+s["ba"] = s.EDUCAT.between(16, 20)
+s["dur"] = np.where(s.CURMARCO < 9000, (s.CMINT - s.CURMARCO) / 12, np.nan)
+pov = np.where((s.ICTOT2 < 9e7) & (s.IPOVLINE > 0), s.ICTOT2 / s.IPOVLINE, np.nan)
+s["pov"] = pov
+s["hiinc"] = s.pov > np.nanmedian(s.pov)
+say(f"Panel: still married to same spouse, outcomes at both waves: n={len(s)}; "
+    f"had a child: {int(s.birth.sum())}, still childless: {int((~s.birth).sum())}")
+
+
+def boot(d, f, reps=2000):
+    w = d.w.to_numpy()
+    idx = rng.integers(0, len(d), (reps, len(d)))
+    vals = np.array([f(d.iloc[i]) for i in idx[:reps]])
+    return np.percentile(vals, [5, 95])
+
+
+def summarize(d, label):
+    out = []
+    for y in ["t", "h", "v"]:
+        def did(x):
+            g1, g0 = x[x.birth], x[~x.birth]
+            c1 = np.average(g1[y + "2"] - g1[y + "1"], weights=g1.w)
+            c0 = np.average(g0[y + "2"] - g0[y + "1"], weights=g0.w)
+            return c1 - c0
+        est = did(d)
+        lo, hi = boot(d, did, 1000)
+        row = dict(group=label, outcome={"t": "troubled", "h": "happiness_1to7", "v": "very_happy"}[y],
+                   did=est, lo90=lo, hi90=hi, n_birth=int(d.birth.sum()), n_none=int((~d.birth).sum()))
+        for nm, g in [("birth", d[d.birth]), ("none", d[~d.birth])]:
+            row[f"{nm}_w1"] = np.average(g[y + "1"], weights=g.w)
+            row[f"{nm}_w2"] = np.average(g[y + "2"], weights=g.w)
+        out.append(row)
+    return out
+
+
+rows = summarize(s, "All")
+for lab, m in [("BA+", s.ba), ("No BA", ~s.ba), ("Income above median", s.hiinc),
+               ("Income below median", ~s.hiinc & s.pov.notna()), ("Men", s.M2DP01 == 1),
+               ("Women", s.M2DP01 == 2)]:
+    rows += summarize(s[m], lab)
+res = pd.DataFrame(rows)
+res.to_csv(HERE / "nsfh_panel_results.csv", index=False)
+pd.set_option("display.width", 200)
+say(res.round(3).to_string())
+
+# regression-adjusted DiD (change score on birth + controls)
+def wls(y, X, w):
+    Xv, yv, wv = X.to_numpy(float), np.asarray(y, float), np.asarray(w, float) / np.mean(w)
+    sw = np.sqrt(wv); Xw, yw = Xv * sw[:, None], yv * sw
+    beta, *_ = np.linalg.lstsq(Xw, yw, rcond=None)
+    e = yw - Xw @ beta; XtXi = np.linalg.pinv(Xw.T @ Xw); n, k = Xw.shape
+    V = XtXi @ (Xw.T * e ** 2) @ Xw @ XtXi * n / (n - k)
+    return pd.Series(beta, X.columns), pd.Series(np.sqrt(np.diag(V)), X.columns)
+
+
+a = s.dropna(subset=["dur"])
+X = pd.DataFrame({"const": 1.0, "birth": a.birth.astype(float), "age": a.M2BP01, "dur": a.dur,
+                  "wife": (a.M2DP01 == 2).astype(float), "ba": a.ba.astype(float)}, index=a.index)
+for y in ["t", "h", "v"]:
+    bb, se = wls(a[y + "2"] - a[y + "1"], X, a.w)
+    say(f"Adjusted DiD [{y}]: birth effect on change = {bb.birth:+.3f} (SE {se.birth:.3f}), n={len(a)}")
+    Xi = X.assign(birth_x_ba=X.birth * X.ba)
+    bi, sei = wls(a[y + "2"] - a[y + "1"], Xi, a.w)
+    say(f"   interaction birth x BA+ = {bi.birth_x_ba:+.3f} (SE {sei.birth_x_ba:.3f})")
+
+# honeymoon check: who had kids, and the DiD within recently-married couples only
+hm = []
+for nm, g in [("had child", a[a.birth]), ("still childless", a[~a.birth])]:
+    say(f"{nm}: wave-1 age {np.average(g.M2BP01, weights=g.w):.1f}, years married {np.average(g.dur, weights=g.w):.1f}")
+for cut in (3, 5):
+    r_ = a[a.dur < cut]
+    for y in ["t", "v", "h"]:
+        g1, g0 = r_[r_.birth], r_[~r_.birth]
+        d_ = np.average(g1[y + "2"] - g1[y + "1"], weights=g1.w) - np.average(g0[y + "2"] - g0[y + "1"], weights=g0.w)
+        lo, hi = boot(r_, lambda x: np.average(x[x.birth][y + "2"] - x[x.birth][y + "1"], weights=x[x.birth].w)
+                      - np.average(x[~x.birth][y + "2"] - x[~x.birth][y + "1"], weights=x[~x.birth].w), 1000)
+        hm.append(dict(married_under=cut, outcome=y, did=d_, lo90=lo, hi90=hi, n_birth=len(g1), n_none=len(g0)))
+        say(f"married <{cut} yrs at W1 [{y}]: DiD {d_:+.3f} (90% {lo:+.3f} to {hi:+.3f}); n={len(g1)} vs {len(g0)}")
+pd.DataFrame(hm).to_csv(HERE / "nsfh_panel_duration_matched.csv", index=False)
+(HERE / "nsfh_panel_summary.txt").write_text("\n".join(log))
+```
+
+### `gss_ses_moderation.py`
+
+```python
+"""Does the parenthood gap in marital happiness depend on SES? GSS 1973-2024, married, ages 25-49.
+
+Same sample and model as marriage_kids_data.py (weighted LPM of "very happy" on parent + 5-yr age bands +
+survey year + sex, HC1 SEs), here with: income quintiles within survey year; degree x sex cells; a pooled
+interaction test (parent x BA+, parent x income-quintile slope); an outcome that is not ceiling-bound
+("not too happy"); and parents with kids under 18 at home only (vs all parents).
+Writes gss_ses_moderation.csv.
+"""
+import numpy as np, pandas as pd
+from pathlib import Path
+import importlib.util
+HERE = Path(__file__).resolve().parent
+g = pd.read_stata(Path.home() / "src/revimg/notebooks/us_public_data/gss7224_r2.dta", convert_categoricals=False,
+                  columns=["year", "marital", "hapmar", "childs", "babies", "preteen", "teens", "age", "sex",
+                           "degree", "realinc", "wtssall", "wtssps"])
+g = g[(g.marital == 1) & g.hapmar.between(1, 3) & g.age.between(25, 49) & g.childs.between(0, 8)].copy()
+g["w"] = g.wtssps.fillna(g.wtssall); g = g[g.w > 0]
+g["vh"] = (g.hapmar == 1).astype(float); g["ntoo"] = (g.hapmar == 3).astype(float)
+g["parent"] = g.childs > 0
+g["kh"] = g[["babies", "preteen", "teens"]].fillna(0).sum(1) > 0
+g["ba"] = g.degree >= 3
+g["q"] = g.groupby("year").realinc.transform(lambda s: pd.qcut(s.rank(method="first"), 5, labels=False))
+
+
+def wls(y, X, w):
+    Xv, yv, wv = X.to_numpy(float), np.asarray(y, float), np.asarray(w, float) / np.mean(w)
+    sw = np.sqrt(wv); Xw, yw = Xv * sw[:, None], yv * sw
+    beta, *_ = np.linalg.lstsq(Xw, yw, rcond=None)
+    e = yw - Xw @ beta; XtXi = np.linalg.pinv(Xw.T @ Xw); n, k = Xw.shape
+    V = XtXi @ (Xw.T * e ** 2) @ Xw @ XtXi * n / (n - k)
+    return pd.Series(beta, X.columns), pd.Series(np.sqrt(np.diag(V)), X.columns)
+
+
+def design(d, extra=None):
+    X = pd.get_dummies(pd.DataFrame({"ageb": (d.age // 5).astype(int).astype(str), "yr": d.year.astype(str)},
+                                    index=d.index), drop_first=True).astype(float)
+    X.insert(0, "female", (d.sex == 2).astype(float)); X.insert(0, "parent", d.parent.astype(float))
+    X.insert(0, "const", 1.0)
+    if extra is not None:
+        for k, v in extra.items(): X[k] = v
+    return X
+
+
+rows = []
+def gap(d, label, y="vh"):
+    b, se = wls(d[y], design(d), d.w)
+    rows.append(dict(group=label, outcome=y, gap=b.parent, se=se.parent, n=len(d), n_np=int((~d.parent).sum()),
+                     base_np=np.average(d[y][~d.parent], weights=d.w[~d.parent])))
+    print(f"{label:38s} {y}: {100*b.parent:+5.1f} pts (SE {100*se.parent:.1f}) n={len(d)} childless={int((~d.parent).sum())}")
+
+for q in range(5): gap(g[g.q == q], f"Income quintile {q+1}")
+for ba in (False, True):
+    for s, sl in ((1, "men"), (2, "women")):
+        gap(g[(g.ba == ba) & (g.sex == s)], f"{'BA+' if ba else 'No BA'} {sl}")
+for q in range(5): gap(g[g.q == q], f"Income quintile {q+1}", "ntoo")
+for lv, m in (("No BA", ~g.ba), ("BA+", g.ba)): gap(g[m], f"{lv}", "ntoo")
+kh = g[g.kh | ~g.parent]
+for lv, m in (("No BA", ~kh.ba), ("BA+", kh.ba)): gap(kh[m], f"Kids-at-home parents only: {lv}")
+for q in (0, 4): gap(kh[kh.q == q], f"Kids-at-home parents only: income Q{q+1}")
+d = g.dropna(subset=["q"])
+X = design(d, {"ba": d.ba.astype(float), "p_ba": (d.parent & d.ba).astype(float), "q": d.q,
+               "p_q": d.parent * d.q})
+b, se = wls(d.vh, X, d.w)
+print(f"Pooled interactions: parent x BA+ {100*b.p_ba:+.1f} (SE {100*se.p_ba:.1f}); "
+      f"parent x income quintile (per step) {100*b.p_q:+.1f} (SE {100*se.p_q:.1f})")
+rows.append(dict(group="interaction parent x BA+", outcome="vh", gap=b.p_ba, se=se.p_ba, n=len(d)))
+rows.append(dict(group="interaction parent x income quintile", outcome="vh", gap=b.p_q, se=se.p_q, n=len(d)))
+pd.DataFrame(rows).to_csv(HERE / "gss_ses_moderation.csv", index=False)
+```
+
+### `kids_marriage_panel_chart.py`
+
+```python
+"""Chart: the same couples before and after a first child, and who the parenthood gap falls on.
+
+Method
+------
+A: NSFH panel (nsfh_panel_first_birth.py; see its docstring). Couples married, childless and aged 19-44 in
+   1987-88 and still married to the same spouse in 1992-94. Share rating their marriage 7 of 7 ("very happy")
+   at each wave, for those who had a child between the waves (n=240) and those who did not (n=194). The new
+   parents had been married 2.9 years at wave 1 vs 6.6 for the still-childless, so part of their drop is the
+   usual early-marriage decline; the note under the panel gives the difference-in-differences among couples
+   married under 5 years at wave 1 (90% bootstrap interval).
+B: GSS 1973-2024, married, ages 25-49 (gss_ses_moderation.py): parents minus non-parents in share "very happy",
+   adjusted for 5-year age band, survey year and sex, by degree x sex. 95% intervals from HC1 SEs.
+
+Run the data scripts first, then:
+uv run --with matplotlib,pillow,fonttools,pandas python notebooks/marriage_kids/kids_marriage_panel_chart.py
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / "_watermark"))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / "Desktop" / "Recent Projects" / "Substack Notes"
+pb.apply()
+
+res = pd.read_csv(HERE / "nsfh_panel_results.csv")
+hm = pd.read_csv(HERE / "nsfh_panel_duration_matched.csv")
+mod = pd.read_csv(HERE / "gss_ses_moderation.csv")
+v = res[(res.group == "All") & (res.outcome == "very_happy")].iloc[0]
+m5 = hm[(hm.married_under == 5) & (hm.outcome == "v")].iloc[0]
+
+fig, axs = plt.subplots(1, 2, figsize=(14, 6.6), gridspec_kw=dict(width_ratios=[4, 5], wspace=0.45))
+fig.subplots_adjust(left=0.06, right=0.97, top=0.75, bottom=0.2)
+fig.text(0.04, 0.95, "A first child dents the marriage a little, and mostly the wife’s view of it",
+         fontsize=17, fontweight=700, color=pb.INK)
+fig.text(0.04, 0.905, "A follows the same couples from 1987–88 to 1992–94 (NSFH). B: parents vs childless "
+         "married people of the same age, survey year\nand sex, General Social Survey 1973–2024.",
+         fontsize=11, color=pb.INK2, va="top", linespacing=1.4)
+
+ax = axs[0]
+for key, c, lab in (("none", pb.NAVY, f"Stayed childless (n={int(v.n_none)})"),
+                    ("birth", pb.RED, f"Had a first child (n={int(v.n_birth)})")):
+    y = [v[f"{key}_w1"] * 100, v[f"{key}_w2"] * 100]
+    ax.plot([0, 1], y, color=c, lw=3, marker="o", ms=9)
+    ax.text(-0.06, y[0], f"{y[0]:.0f}%", ha="right", va="center", fontsize=11.5, fontweight=700, color=pb.INK)
+    ax.text(1.06, y[1], f"{y[1]:.0f}%", ha="left", va="center", fontsize=11.5, fontweight=700, color=pb.INK)
+    ax.text(1.2, y[1], lab, ha="left", va="center", fontsize=10, color=pb.INK2)
+ax.set_xlim(-0.3, 2.15)
+ax.set_ylim(20, 62)
+ax.set_xticks([0, 1], ["1987–88\n(both childless)", "1992–94"], fontsize=10.5)
+ax.tick_params(axis="x", pad=8)
+ax.yaxis.set_major_formatter(lambda t, _: f"{t:.0f}%")
+ax.grid(axis="y")
+ax.set_title("A  “Very happy” marriage (7 of 7), same couples", loc="left", fontsize=12.5, fontweight=700, pad=12)
+did = (v.birth_w2 - v.birth_w1 - (v.none_w2 - v.none_w1)) * 100
+ax.text(0, -0.3, f"Extra drop for new parents: {did:.0f} pts. But they were newer marriages (2.9 vs 6.6 years).\n"
+        f"Among couples married under 5 years: {m5.did*100:.0f} pts (90% interval {m5.lo90*100:.0f} to "
+        f"+{m5.hi90*100:.0f}).".replace("-", "−"),
+        transform=ax.transAxes, fontsize=9.5, color=pb.INK2, va="top", linespacing=1.45)
+
+ax = axs[1]
+cells = [("Men, no degree", "No BA men"), ("Men, BA+", "BA+ men"),
+         ("Women, no degree", "No BA women"), ("Women, BA+", "BA+ women")]
+yp = [0, 1, 2.4, 3.4]
+for yy, (lab, key) in zip(yp, cells):
+    r = mod[(mod.group == key) & (mod.outcome == "vh")].iloc[0]
+    m, lo, hi = r.gap * 100, (r.gap - 1.96 * r.se) * 100, (r.gap + 1.96 * r.se) * 100
+    c = pb.RED if "Women" in lab else pb.NAVY
+    ax.plot([lo, hi], [yy, yy], color=c, lw=2.2, alpha=0.45, solid_capstyle="round")
+    ax.plot(m, yy, "o", color=c, ms=10)
+    ax.text(4.2, yy, f"{m:+.0f} pts".replace("-", "−"), va="center", fontsize=11, fontweight=700, color=pb.INK)
+ax.axvline(0, color=pb.INK2, lw=1)
+ax.set_yticks(yp, [c[0] for c in cells], fontsize=11)
+ax.invert_yaxis()
+ax.set_xlim(-18, 8)
+ax.xaxis.set_major_formatter(lambda t, _: (f"{t:+.0f}".replace("-", "−")) if t else "0")
+ax.grid(axis="y", visible=False)
+ax.grid(axis="x", visible=True)
+ax.set_xlabel("Parents minus childless, points “very happy” (95% interval)", fontsize=10)
+ax.set_title("B  Parenthood gap by sex and degree, ages 25–49", loc="left", fontsize=12.5, fontweight=700, pad=12)
+q = mod[mod.outcome == "vh"].set_index("group")
+ax.text(0, -0.3, "By income quintile, bottom to top: " + ", ".join(
+        f"{q.loc[f'Income quintile {i}', 'gap']*100:.0f}" for i in range(1, 6)).replace("-", "−") + " pts.",
+        transform=ax.transAxes, fontsize=9.5, color=pb.INK2, va="top")
+
+fig.text(0.04, 0.03, "A: NSFH waves 1–2 (ICPSR 6041, 6906), married respondents re-interviewed and still with the same "
+         "spouse; 6% of childless couples split up between waves\nand drop out. B: GSS cumulative file 1972–2024 (NORC), "
+         "weighted, linear probability model with age band, year and sex controls.",
+         fontsize=8.5, color=pb.MUTED, linespacing=1.4)
+
+out = NOTES / "Unwatermarked graphs" / "kids_marriage_panel.png"
+wm = NOTES / "kids_marriage_panel_wm.png"
+fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
+subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(out), str(wm)], check=True)
+print("wrote", wm)
 ```
