@@ -185,7 +185,7 @@ _Every 2th row of 86 shown; full file: [nsfh_splitters.csv](nsfh_splitters.csv).
 - **GSS "kids at home"** counts any household member under 18, not only the respondent's own children.
 - **SES moderation is weak.** Adjusted gaps run -6 to -10 points across education and income groups with
   overlapping intervals; this does not reproduce the Twenge et al. finding of a larger penalty at high SES.
-- **Recent years.** The GSS gap is -2 pts (95% interval roughly -9 to +5) in 2021-24, down from about -9 to
+- **Recent years.** The GSS gap is -2 pts (95% interval roughly -9 to +6) in 2021-24, down from -7 to
   -12 in earlier decades. Mode changes (web/push-to-web in 2021-24) and small childless samples make this
   provisional.
 - **NSFH is 1987-88.** It is the best US survey with a "marriage in trouble" item plus detailed conflict
@@ -590,7 +590,7 @@ ORDER = ["No kids, under 45", "Kids under 18 at home", "Kids grown / out", "No k
 LBL = ["No kids,\nunder 45", "Kids under 18\nat home", "Kids grown\nor moved out", "No kids,\n45 and over"]
 
 fig, axs = plt.subplots(1, 2, figsize=(14, 6.6), gridspec_kw=dict(width_ratios=[4.3, 5], wspace=0.42))
-fig.subplots_adjust(left=0.05, right=0.97, top=0.76, bottom=0.14)
+fig.subplots_adjust(left=0.05, right=0.97, top=0.76, bottom=0.2)
 head(fig, "Marriages are least happy while the kids are at home, at every income and education level",
      "General Social Survey 1973–2024, currently married people: share calling their marriage “very happy”.\n"
      "B compares parents with childless people of the same age (25–49), survey year and sex.")
@@ -620,13 +620,13 @@ for yv, (lab, key) in zip(ypos, rows):
     c = pb.RED if key.startswith("All") else pb.NAVY
     ax.plot([lo, hi], [yv, yv], color=c, lw=2, alpha=0.45, solid_capstyle="round")
     ax.plot(m, yv, "o", color=c, ms=9)
-    ax.text(1.0, yv, f"{m:+.0f} pts", va="center", fontsize=10.5,
+    ax.text(2.6, yv, f"{m:+.0f} pts".replace("-", "−"), va="center", fontsize=10.5,
             fontweight=700, color=pb.INK)
 ax.axvline(0, color=pb.INK2, lw=1)
 ax.set_yticks(ypos, [r[0] for r in rows], fontsize=10.5)
 ax.invert_yaxis()
-ax.set_xlim(-21, 5.5)
-ax.xaxis.set_major_formatter(lambda v, _: f"{v:+.0f}" if v else "0")
+ax.set_xlim(-21, 8)
+ax.xaxis.set_major_formatter(lambda v, _: (f"{v:+.0f}".replace("-", "−")) if v else "0")
 ax.grid(axis="y", visible=False)
 ax.grid(axis="x", visible=True)
 ax.set_xlabel("Parents minus non-parents, percentage points “very happy” (95% interval)", fontsize=10)
@@ -639,7 +639,7 @@ fig.text(0.04, 0.035, "Kids at home = anyone under 18 in the household. Weighted
 save(fig, "kids_marriage_happiness")
 
 # ---------------------------------------------------------------- Chart 2
-sp = pd.read_csv(HERE / "nsfh_splitters.csv")
+sp = pd.read_csv(HERE / "nsfh_splitters.csv", keep_default_na=False, na_values=[""])
 SHOW = {  # variable -> display name
     "Argue heatedly / shout": "Argue heatedly or shout",
     "Physical fight past year": "Physical fight in past year",
@@ -670,7 +670,7 @@ for v, name in SHOW.items():
 d = pd.DataFrame(rows).assign(spread=lambda z: z.hi - z.lo).sort_values("spread", ascending=False).reset_index(drop=True)
 
 fig, ax = plt.subplots(figsize=(12.5, 8.6))
-fig.subplots_adjust(left=0.27, right=0.96, top=0.82, bottom=0.1)
+fig.subplots_adjust(left=0.27, right=0.96, top=0.79, bottom=0.1)
 head(fig, "How a couple fights splits troubled marriages; kids and income barely do",
      "Married Americans, 1987–88: share who thought their marriage was in trouble in the past year (20% overall),\n"
      "in the lowest- and highest-trouble group of each trait, adjusted for age and sex.", y=0.95)
@@ -690,10 +690,10 @@ ax.set_ylim(len(d) - 0.4, -1.5)
 ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0f}%" if v >= 0 else "")
 ax.grid(axis="y", visible=False)
 ax.grid(axis="x", visible=True)
-fig.text(0.27, 0.87, "●", color=pb.RED, fontsize=11)
-fig.text(0.285, 0.871, "Life inside the marriage", fontsize=10, color=pb.INK2)
-fig.text(0.47, 0.87, "●", color=pb.GRAYS[0], fontsize=11)
-fig.text(0.485, 0.871, "Who the couple is", fontsize=10, color=pb.INK2)
+fig.text(0.27, 0.825, "●", color=pb.RED, fontsize=11)
+fig.text(0.285, 0.826, "Life inside the marriage", fontsize=10, color=pb.INK2)
+fig.text(0.47, 0.825, "●", color=pb.GRAYS[0], fontsize=11)
+fig.text(0.485, 0.826, "Who the couple is", fontsize=10, color=pb.INK2)
 fig.text(0.04, 0.03, "Open dot = lowest-trouble group, filled = highest. Red rows describe a troubled marriage as much "
          "as they predict one (cause and symptom are tangled).\nSource: National Survey of Families and Households, "
          "wave 1 (ICPSR 6041), n = 6,085 married respondents living with their spouse, weighted.",
