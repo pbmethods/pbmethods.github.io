@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Federal RICO and VICAR prosecutions by fiscal year, FY1996-2026 (FJC Integrated Database)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Federal RICO and VICAR prosecutions by fiscal year, FY1996-2026 (FJC Integrated Database)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-14.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/rico-prosecutions/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>fjc_idb_to_parquet.py</code></h3>
+<pre><code class="language-text">Convert the FJC Integrated Database (IDB) criminal-defendant text files to parquet.
+
+Source: Federal Judicial Center, https://www.fjc.gov/research/idb
+  - cr70to95.txt  (SY1970-FY1995, terminated defendants; AO 4-digit offense codes only)
+  - cr96on.txt    (FY1996-present fiscal-year snapshots: one record per defendant filed,
+                   terminated, or pending in each FY; title/section of the 5 most severe charges)
+Both are tab-delimited. Every column is kept as a string; cast downstream as needed.
+
+Output: notebooks/us_public_data/fjc_idb/
+  - cr70to95.parquet
+  - cr96on/FISCALYR=YYYY/*.parquet  (hive-partitioned)
+</code></pre>
+<h3><code>rico_filings_fjc.py</code></h3>
+<pre><code class="language-text">Federal RICO and VICAR prosecutions by fiscal year, FY1996-present, from the FJC Integrated Database.
+
+Data: Federal Judicial Center Integrated Database (IDB), criminal defendants FY1996-present
+(https://www.fjc.gov/research/idb; local parquet at notebooks/us_public_data/fjc_idb/cr96on, built by
+notebooks/fjc_idb_to_parquet.py). The IDB is the Administrative Office of the U.S. Courts' defendant-level
+case data. Each fiscal-year snapshot holds one record per defendant filed, terminated or pending that year.
+
+Unit: defendants newly filed in a fiscal year (Oct 1-Sep 30), CTFIL == 1: new filings excluding
+inter-district transfers, the definition behind the AO's published D tables. Each defendant counts
+once per year. Case counts are distinct district-office-docket combinations with at least one such
+defendant.
+
+Charge: the AO records the five most severe filing charges per defendant (FTITLE1-FTITLE5, ranked by
+the AO's severity code, which follows the statutory maximum). A defendant counts as charged under a
+statute if it appears in ANY of those five (the headline series); &quot;lead&quot; columns use FTITLE1 only.
+Lead charge undercounts RICO badly: drug and murder counts carry higher maximums than RICO's 20 years,
+so RICO is the lead charge for only ~35% of RICO-charged defendants, and that share fell over time.
+Title and section are parsed from the charge string, which comes in a legacy format (&quot;18.1962D-N&quot;) and
+a CM/ECF format (&quot;18:1962-7480.F&quot;):
+  - RICO:  18 U.S.C. 1962 (prohibited activities, incl. 1962(d) conspiracy) or 1963 (penalties,
+           sometimes cited as the charge)
+  - VICAR: 18 U.S.C. 1959 (violent crimes in aid of racketeering)
+A defendant charged under both counts in both series. No 18 U.S.C. 1961 or 1964-1968 charges appear.
+All defendants filed (any offense) are kept as the denominator for per-10,000 rates.
+
+Pre-1996 data (cr70to95) carry only AO offense codes, not statutes. In FY1996-2004, where both
+exist, AO code 7480 captures about half of RICO lead charges and is about 75% RICO, and in 1970-74
+it already holds 80-150 terminations a year, so the pre-1996 file can't identify RICO and isn't used.
+
+Output: rico_vicar_by_fy.csv (one row per fiscal year).
+</code></pre>
+<h3><code>rico_chart.py</code></h3>
+<pre><code class="language-text">Chart: federal RICO and VICAR defendants and cases filed per fiscal year, FY1996-2026.
+
+Reads rico_vicar_by_fy.csv from rico_filings_fjc.py (FJC Integrated Database, criminal defendants;
+see that script's docstring for the full method). Panel A: defendants newly filed with a RICO
+(18 U.S.C. 1962/1963) or VICAR (18 U.S.C. 1959) count among their five most severe filing charges.
+Panel B: distinct cases (district-office-docket) with at least one such defendant. A defendant or
+case charged under both statutes appears in both lines. Fiscal years run Oct 1-Sep 30.
+</code></pre>
+<h2>Results</h2>
+<h3><code>rico_vicar_by_fy.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>fy</th>
+<th>all_defendants</th>
+<th>rico_defendants</th>
+<th>rico_cases</th>
+<th>rico_lead_defendants</th>
+<th>vicar_defendants</th>
+<th>vicar_cases</th>
+<th>vicar_lead_defendants</th>
+<th>rico_per_10k</th>
+<th>vicar_per_10k</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1996</td>
+<td>66896</td>
+<td>348</td>
+<td>97</td>
+<td>150</td>
+<td>164</td>
+<td>53</td>
+<td>78</td>
+<td>52.000</td>
+<td>24.500</td>
+</tr>
+<tr>
+<td>1997</td>
+<td>69437</td>
+<td>321</td>
+<td>96</td>
+<td>134</td>
+<td>152</td>
+<td>53</td>
+<td>69</td>
+<td>46.200</td>
+<td>21.900</td>
+</tr>
+<tr>
+<td>1998</td>
+<td>78287</td>
+<td>376</td>
+<td>96</td>
+<td>192</td>
+<td>171</td>
+<td>61</td>
+<td>89</td>
+<td>48.000</td>
+<td>21.800</td>
+</tr>
+<tr>
+<td>1999</td>
+<td>80116</td>
+<td>309</td>
+<td>82</td>
+<td>153</td>
+<td>109</td>
+<td>45</td>
+<td>22</td>
+<td>38.600</td>
+<td>13.600</td>
+</tr>
+<tr>
+<td>2000</td>
+<td>83303</td>
+<td>343</td>
+<td>103</td>
+<td>139</td>
+<td>90</td>
+<td>48</td>
+<td>40</td>
+<td>41.200</td>
+<td>10.800</td>
+</tr>
+<tr>
+<td>2001</td>
+<td>82665</td>
+<td>263</td>
+<td>61</td>
+<td>93</td>
+<td>80</td>
+<td>29</td>
+<td>48</td>
+<td>31.800</td>
+<td>9.700</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>87784</td>
+<td>415</td>
+<td>87</td>
+<td>212</td>
+<td>195</td>
+<td>38</td>
+<td>35</td>
+<td>47.300</td>
+<td>22.200</td>
+</tr>
+<tr>
+<td>2003</td>
+<td>92134</td>
+<td>383</td>
+<td>71</td>
+<td>199</td>
+<td>112</td>
+<td>45</td>
+<td>54</td>
+<td>41.600</td>
+<td>12.200</td>
+</tr>
+<tr>
+<td>2004</td>
+<td>92697</td>
+<td>303</td>
+<td>73</td>
+<td>139</td>
+<td>143</td>
+<td>41</td>
+<td>58</td>
+<td>32.700</td>
+<td>15.400</td>
+</tr>
+<tr>
+<td>2005</td>
+<td>91632</td>
+<td>450</td>
+<td>76</td>
+<td>159</td>
+<td>224</td>
+<td>57</td>
+<td>99</td>
+<td>49.100</td>
+<td>24.400</td>
+</tr>
+<tr>
+<td>2006</td>
+<td>87699</td>
+<td>314</td>
+<td>71</td>
+<td>173</td>
+<td>70</td>
+<td>36</td>
+<td>45</td>
+<td>35.800</td>
+<td>8.000</td>
+</tr>
+<tr>
+<td>2007</td>
+<td>88780</td>
+<td>278</td>
+<td>62</td>
+<td>97</td>
+<td>130</td>
+<td>42</td>
+<td>87</td>
+<td>31.300</td>
+<td>14.600</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>91866</td>
+<td>329</td>
+<td>46</td>
+<td>150</td>
+<td>99</td>
+<td>35</td>
+<td>48</td>
+<td>35.800</td>
+<td>10.800</td>
+</tr>
+<tr>
+<td>2009</td>
+<td>97529</td>
+<td>588</td>
+<td>63</td>
+<td>130</td>
+<td>315</td>
+<td>38</td>
+<td>126</td>
+<td>60.300</td>
+<td>32.300</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>99939</td>
+<td>519</td>
+<td>71</td>
+<td>141</td>
+<td>280</td>
+<td>59</td>
+<td>127</td>
+<td>51.900</td>
+<td>28.000</td>
+</tr>
+<tr>
+<td>2011</td>
+<td>102617</td>
+<td>619</td>
+<td>88</td>
+<td>228</td>
+<td>236</td>
+<td>56</td>
+<td>101</td>
+<td>60.300</td>
+<td>23.000</td>
+</tr>
+<tr>
+<td>2012</td>
+<td>93818</td>
+<td>657</td>
+<td>94</td>
+<td>162</td>
+<td>274</td>
+<td>69</td>
+<td>103</td>
+<td>70.000</td>
+<td>29.200</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>90992</td>
+<td>484</td>
+<td>69</td>
+<td>139</td>
+<td>181</td>
+<td>47</td>
+<td>64</td>
+<td>53.200</td>
+<td>19.900</td>
+</tr>
+<tr>
+<td>2014</td>
+<td>81002</td>
+<td>525</td>
+<td>69</td>
+<td>118</td>
+<td>195</td>
+<td>48</td>
+<td>88</td>
+<td>64.800</td>
+<td>24.100</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>79834</td>
+<td>547</td>
+<td>64</td>
+<td>141</td>
+<td>172</td>
+<td>52</td>
+<td>69</td>
+<td>68.500</td>
+<td>21.500</td>
+</tr>
+<tr>
+<td>2016</td>
+<td>77152</td>
+<td>859</td>
+<td>96</td>
+<td>235</td>
+<td>256</td>
+<td>67</td>
+<td>112</td>
+<td>111.300</td>
+<td>33.200</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>76822</td>
+<td>629</td>
+<td>102</td>
+<td>214</td>
+<td>222</td>
+<td>94</td>
+<td>86</td>
+<td>81.900</td>
+<td>28.900</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>86950</td>
+<td>517</td>
+<td>105</td>
+<td>120</td>
+<td>340</td>
+<td>89</td>
+<td>164</td>
+<td>59.500</td>
+<td>39.100</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>92485</td>
+<td>342</td>
+<td>89</td>
+<td>113</td>
+<td>203</td>
+<td>71</td>
+<td>100</td>
+<td>37.000</td>
+<td>21.900</td>
+</tr>
+<tr>
+<td>2020</td>
+<td>73740</td>
+<td>313</td>
+<td>85</td>
+<td>87</td>
+<td>185</td>
+<td>68</td>
+<td>84</td>
+<td>42.400</td>
+<td>25.100</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>74328</td>
+<td>411</td>
+<td>95</td>
+<td>157</td>
+<td>188</td>
+<td>64</td>
+<td>87</td>
+<td>55.300</td>
+<td>25.300</td>
+</tr>
+<tr>
+<td>2022</td>
+<td>68315</td>
+<td>299</td>
+<td>67</td>
+<td>78</td>
+<td>167</td>
+<td>51</td>
+<td>71</td>
+<td>43.800</td>
+<td>24.400</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>66027</td>
+<td>257</td>
+<td>65</td>
+<td>71</td>
+<td>163</td>
+<td>63</td>
+<td>63</td>
+<td>38.900</td>
+<td>24.700</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>69673</td>
+<td>220</td>
+<td>58</td>
+<td>100</td>
+<td>101</td>
+<td>30</td>
+<td>49</td>
+<td>31.600</td>
+<td>14.500</td>
+</tr>
+<tr>
+<td>2025</td>
+<td>79029</td>
+<td>291</td>
+<td>89</td>
+<td>113</td>
+<td>160</td>
+<td>54</td>
+<td>87</td>
+<td>36.800</td>
+<td>20.200</td>
+</tr>
+<tr>
+<td>2026</td>
+<td>84342</td>
+<td>364</td>
+<td>81</td>
+<td>144</td>
+<td>183</td>
+<td>48</td>
+<td>95</td>
+<td>43.200</td>
+<td>21.700</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: federal RICO and VICAR prosecutions, FY1996–2026</h1>
+<ul>
+<li><strong>Federal only.</strong> State RICO statutes (e.g. Georgia's) have no national data and aren't included.
+  Civil RICO suits aren't included either.</li>
+<li><strong>Five charges per defendant.</strong> The courts report only a defendant's five most severe filing
+  charges. A RICO or VICAR count ranked sixth or lower is missed, so these are slight undercounts.</li>
+<li><strong>Lead charge vs any charge.</strong> RICO carries a 20-year maximum, below most drug-trafficking and
+  murder counts, so it's the most severe charge for only about a third of RICO-charged defendants.
+  That share fell from about 46% in the late 1990s to about 28% in the 2010s. Counting by lead charge
+  alone would show a flat trend and hide the 2010s rise. The CSV has both versions
+  (<code>*_lead_defendants</code>).</li>
+<li><strong>Defendants are lumpy.</strong> A single gang or mob indictment can name dozens of defendants, so
+  year-to-year swings in panel A can come from a handful of cases. The case count in panel B is the
+  steadier measure of how often prosecutors bring these charges.</li>
+<li><strong>Filing year, not outcome.</strong> These count charges filed, not convictions. Many RICO counts are
+  dismissed or pleaded down.</li>
+<li><strong>Overlap.</strong> A defendant charged under both RICO and VICAR appears in both lines.</li>
+<li><strong>No pre-1996 series.</strong> The 1970–1995 IDB file records only the AO's grouped offense codes, not
+  statutes, and those codes don't separate RICO cleanly: code 7480 catches about half of RICO lead
+  charges in 1996–2004 and was already in heavy use in 1970–74, before RICO prosecutions began in
+  earnest.</li>
+<li><strong>Snapshot data.</strong> Each fiscal year's record is the one the AO used for that year's published
+  tables. The FJC notes that roughly 100 defendants a year can be missing from these snapshots
+  because their records reached the AO late.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>fjc_idb_to_parquet.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Convert the FJC Integrated Database (IDB) criminal-defendant text files to parquet.
+
+Source: Federal Judicial Center, https://www.fjc.gov/research/idb
+  - cr70to95.txt  (SY1970-FY1995, terminated defendants; AO 4-digit offense codes only)
+  - cr96on.txt    (FY1996-present fiscal-year snapshots: one record per defendant filed,
+                   terminated, or pending in each FY; title/section of the 5 most severe charges)
+Both are tab-delimited. Every column is kept as a string; cast downstream as needed.
+
+Output: notebooks/us_public_data/fjc_idb/
+  - cr70to95.parquet
+  - cr96on/FISCALYR=YYYY/*.parquet  (hive-partitioned)
+&quot;&quot;&quot;
+import sys
+from pathlib import Path
+
+import polars as pl
+
+ROOT = Path(__file__).resolve().parent / &quot;us_public_data&quot; / &quot;fjc_idb&quot;
+RAW = ROOT / &quot;raw&quot;
+
+
+def read(path):
+    return pl.scan_csv(path, separator=&quot;\t&quot;, infer_schema=False, quote_char=None,
+                       encoding=&quot;utf8-lossy&quot;, truncate_ragged_lines=True)
+
+
+def main():
+    old = read(RAW / &quot;cr70to95.txt&quot;).with_columns(pl.all().str.strip_chars())
+    old.sink_parquet(ROOT / &quot;cr70to95.parquet&quot;)
+    print(&quot;cr70to95:&quot;, pl.scan_parquet(ROOT / &quot;cr70to95.parquet&quot;).select(pl.len()).collect().item())
+
+    new = read(RAW / &quot;cr96on.txt&quot;).with_columns(pl.all().str.strip_chars()).collect(engine=&quot;streaming&quot;)
+    out = ROOT / &quot;cr96on&quot;
+    new.write_parquet(out, partition_by=&quot;FISCALYR&quot;)
+    print(&quot;cr96on:&quot;, new.height, &quot;rows,&quot;, new[&quot;FISCALYR&quot;].n_unique(), &quot;fiscal years&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    sys.exit(main())
+</code></pre>
+<h3><code>rico_filings_fjc.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Federal RICO and VICAR prosecutions by fiscal year, FY1996-present, from the FJC Integrated Database.
+
+Data: Federal Judicial Center Integrated Database (IDB), criminal defendants FY1996-present
+(https://www.fjc.gov/research/idb; local parquet at notebooks/us_public_data/fjc_idb/cr96on, built by
+notebooks/fjc_idb_to_parquet.py). The IDB is the Administrative Office of the U.S. Courts' defendant-level
+case data. Each fiscal-year snapshot holds one record per defendant filed, terminated or pending that year.
+
+Unit: defendants newly filed in a fiscal year (Oct 1-Sep 30), CTFIL == 1: new filings excluding
+inter-district transfers, the definition behind the AO's published D tables. Each defendant counts
+once per year. Case counts are distinct district-office-docket combinations with at least one such
+defendant.
+
+Charge: the AO records the five most severe filing charges per defendant (FTITLE1-FTITLE5, ranked by
+the AO's severity code, which follows the statutory maximum). A defendant counts as charged under a
+statute if it appears in ANY of those five (the headline series); &quot;lead&quot; columns use FTITLE1 only.
+Lead charge undercounts RICO badly: drug and murder counts carry higher maximums than RICO's 20 years,
+so RICO is the lead charge for only ~35% of RICO-charged defendants, and that share fell over time.
+Title and section are parsed from the charge string, which comes in a legacy format (&quot;18.1962D-N&quot;) and
+a CM/ECF format (&quot;18:1962-7480.F&quot;):
+  - RICO:  18 U.S.C. 1962 (prohibited activities, incl. 1962(d) conspiracy) or 1963 (penalties,
+           sometimes cited as the charge)
+  - VICAR: 18 U.S.C. 1959 (violent crimes in aid of racketeering)
+A defendant charged under both counts in both series. No 18 U.S.C. 1961 or 1964-1968 charges appear.
+All defendants filed (any offense) are kept as the denominator for per-10,000 rates.
+
+Pre-1996 data (cr70to95) carry only AO offense codes, not statutes. In FY1996-2004, where both
+exist, AO code 7480 captures about half of RICO lead charges and is about 75% RICO, and in 1970-74
+it already holds 80-150 terminations a year, so the pre-1996 file can't identify RICO and isn't used.
+
+Output: rico_vicar_by_fy.csv (one row per fiscal year).
+&quot;&quot;&quot;
+from pathlib import Path
+
+import polars as pl
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parent / &quot;us_public_data&quot; / &quot;fjc_idb&quot; / &quot;cr96on&quot;
+SECTIONS = {&quot;rico&quot;: [&quot;1962&quot;, &quot;1963&quot;], &quot;vicar&quot;: [&quot;1959&quot;]}
+
+
+def charge_is(col, sections):
+    ts = pl.col(col).str.extract_groups(r&quot;^(\d+)[.:]\s*(\d+)&quot;)
+    return ((ts.struct.field(&quot;1&quot;) == &quot;18&quot;) &amp; ts.struct.field(&quot;2&quot;).is_in(sections)).fill_null(False)
+
+
+def defendants():
+    d = pl.scan_parquet(str(DATA / &quot;**&quot; / &quot;*.parquet&quot;), hive_partitioning=True)
+    d = d.filter(pl.col(&quot;CTFIL&quot;) == &quot;1&quot;).with_columns(fy=pl.col(&quot;FISCALYR&quot;).cast(pl.Int32),
+                                                      case=pl.concat_str([&quot;DISTRICT&quot;, &quot;OFFICE&quot;, &quot;DOCKET&quot;], separator=&quot;-&quot;))
+    for k, secs in SECTIONS.items():
+        d = d.with_columns(pl.any_horizontal([charge_is(f&quot;FTITLE{i}&quot;, secs) for i in range(1, 6)]).alias(k),
+                           charge_is(&quot;FTITLE1&quot;, secs).alias(f&quot;{k}_lead&quot;))
+    return d
+
+
+def main():
+    d = defendants()
+    aggs = [pl.len().alias(&quot;all_defendants&quot;)]
+    for k in SECTIONS:
+        aggs += [pl.col(k).sum().alias(f&quot;{k}_defendants&quot;),
+                 pl.col(&quot;case&quot;).filter(pl.col(k)).n_unique().alias(f&quot;{k}_cases&quot;),
+                 pl.col(f&quot;{k}_lead&quot;).sum().alias(f&quot;{k}_lead_defendants&quot;)]
+    by = d.group_by(&quot;fy&quot;).agg(aggs).sort(&quot;fy&quot;).collect()
+    by = by.with_columns([(pl.col(f&quot;{k}_defendants&quot;) / pl.col(&quot;all_defendants&quot;) * 1e4).round(1).alias(f&quot;{k}_per_10k&quot;)
+                          for k in SECTIONS])
+    by.write_csv(HERE / &quot;rico_vicar_by_fy.csv&quot;)
+    with pl.Config(tbl_rows=50, tbl_cols=20, tbl_width_chars=200):
+        print(by)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<h3><code>rico_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart: federal RICO and VICAR defendants and cases filed per fiscal year, FY1996-2026.
+
+Reads rico_vicar_by_fy.csv from rico_filings_fjc.py (FJC Integrated Database, criminal defendants;
+see that script's docstring for the full method). Panel A: defendants newly filed with a RICO
+(18 U.S.C. 1962/1963) or VICAR (18 U.S.C. 1959) count among their five most severe filing charges.
+Panel B: distinct cases (district-office-docket) with at least one such defendant. A defendant or
+case charged under both statutes appears in both lines. Fiscal years run Oct 1-Sep 30.
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import polars as pl
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+pb.apply()
+VICAR_C = pb.GRAYS[0]
+
+df = pl.read_csv(HERE / &quot;rico_vicar_by_fy.csv&quot;)
+fy = df[&quot;fy&quot;].to_list()
+
+fig, axs = plt.subplots(1, 2, figsize=(14, 6.6), gridspec_kw=dict(width_ratios=[3, 2], wspace=0.28))
+fig.subplots_adjust(left=0.06, right=0.95, top=0.76, bottom=0.17)
+fig.text(0.04, 0.95, &quot;Federal RICO prosecutions doubled in the 2010s, then fell back&quot;,
+         fontsize=21, fontweight=&quot;bold&quot;, ha=&quot;left&quot;)
+fig.text(0.04, 0.905, &quot;Defendants and cases filed in federal district courts each fiscal year with a RICO or VICAR &quot;
+         &quot;(violent crimes in aid of racketeering) charge.\nThe 2010s rise came from bigger indictments, not more of them.&quot;,
+         fontsize=12.5, color=pb.INK2, ha=&quot;left&quot;, va=&quot;top&quot;, linespacing=1.4)
+
+panels = [(&quot;A  Defendants charged&quot;, &quot;defendants&quot;, axs[0]), (&quot;B  Cases&quot;, &quot;cases&quot;, axs[1])]
+for title, unit, ax in panels:
+    r, v = df[f&quot;rico_{unit}&quot;].to_list(), df[f&quot;vicar_{unit}&quot;].to_list()
+    ax.plot(fy, r, color=pb.NAVY, lw=2.4)
+    ax.plot(fy, v, color=VICAR_C, lw=2.4)
+    ax.set_title(title, loc=&quot;left&quot;, fontsize=13.5, fontweight=&quot;bold&quot;, pad=12)
+    ax.set_xlim(1995.5, 2026.5)
+    ax.set_ylim(0, None)
+    ax.set_xticks([1996, 2001, 2006, 2011, 2016, 2021, 2026])
+    ax.tick_params(labelsize=11)
+    for vals, name in [(r, &quot;RICO&quot;), (v, &quot;VICAR&quot;)]:
+        ax.annotate(f&quot;{name}  {vals[-1]}&quot;, (fy[-1], vals[-1]), xytext=(6, 0), textcoords=&quot;offset points&quot;,
+                    va=&quot;center&quot;, fontsize=11.5, fontweight=&quot;bold&quot;, color=pb.INK, annotation_clip=False)
+axs[0].set_ylim(0, 950)
+axs[1].set_ylim(0, 115)
+i16 = fy.index(2016)
+axs[0].annotate(f&quot;{df['rico_defendants'][i16]} in FY2016&quot;, (2016, df[&quot;rico_defendants&quot;][i16]), xytext=(-10, 4),
+                textcoords=&quot;offset points&quot;, ha=&quot;right&quot;, fontsize=11, color=pb.INK2)
+
+fig.text(0.04, 0.035,
+         &quot;Source: Federal Judicial Center Integrated Database, criminal defendants FY1996–2026 (FY = Oct–Sep). New filings, &quot;
+         &quot;excluding inter-district transfers. A defendant counts if RICO (18 U.S.C. §1962/1963) or VICAR (§1959)\n&quot;
+         &quot;is among their five most severe filing charges, which is all the courts report; one charged under both counts &quot;
+         &quot;in both lines. Cases = distinct dockets with at least one such defendant. Data before FY1996 lack statute codes.&quot;,
+         fontsize=9, color=pb.MUTED, ha=&quot;left&quot;, va=&quot;bottom&quot;, linespacing=1.45)
+
+out = NOTES / &quot;Unwatermarked graphs&quot; / &quot;rico_prosecutions.png&quot;
+wm = NOTES / &quot;rico_prosecutions_wm.png&quot;
+fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(out), str(wm)], check=True)
+print(wm)
+</code></pre>
+</main></body></html>
