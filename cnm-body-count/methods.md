@@ -283,6 +283,44 @@ notebooks/cnm/cnm_timing_results.csv.
 Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy python notebooks/cnm/cnm_timing_chart.py
 ```
 
+### `cnm_healthy_cnm.py`
+
+```text
+How many CNM couples are "healthy", and how do healthy CNM couples do on happiness and sex?
+
+Question: consensually non-monogamous (CNM) couples are a mix of (a) troubled couples (unhappy, little partner sex,
+high breakup) and (b) healthy couples with no real problems who chose CNM. What share are healthy, and how often are
+healthy CNM couples both happy and having sex 3+ times a week?
+
+"Healthy" = looks like the average monogamous couple. Two independent routes, each a Monte Carlo (200,000 draws,
+seed 20261216):
+
+A. HCMST 2022 profile matching. Among people in man-woman couples, 7.9% of the openly non-exclusive (4 of 46) both
+   rate their relationship "excellent" and have partner sex more than once a month, vs 36.7% of monogamous people
+   (392 of 1,110), weighted. If healthy non-exclusive couples show this profile at the monogamous rate and troubled ones
+   at 0-3% (uniform), the healthy share of the non-exclusive group is (p_NE - t) / (p_mono - t). Converted to a share
+   of CNM couples by dividing by the consensual share of the non-exclusive group (Beta(13.1, 13.7): median 49%, 90%
+   35-66%, the NSSHB route of runs/2026-12-13-cnm-montecarlo) and multiplying by the share of healthy-looking
+   non-exclusive people who are consensual rather than cheating (uniform 0.7-1.0). Clipped to [0, 1].
+B. Levine et al. 2018 (NSSHB 2012, probability sample). Adjusted relationship-happiness gaps vs monogamous: open
+   relationships -0.47 (95% CI -0.87 to -0.07), nonconsensual non-monogamy (cheating) -0.69 (-0.98 to -0.40), drawn as
+   normals. If healthy CNM couples are as happy as monogamous ones and troubled CNM couples as unhappy as cheating
+   couples, the healthy share is 1 - gap_open / gap_cheating. Clipped to [0, 1].
+A third route, breakups, was tried and dropped: exclusive couples rating their relationship fair or poor in 2020
+split up only 9% of the time by 2022 (9 of 86), far below the non-exclusive group's 32%, so no data-based "troubled"
+breakup rate can separate a healthy group (the only bound is healthy share <= 70%).
+
+Healthy CNM couples' outcomes: the run's model.py with d = 0 (monogamous-level happiness) and f = 1 (monogamous-level
+partner sex), other assumptions as in the run, including outside sex for the active share. 100,000 draws.
+Consistency: with 38% healthy at d = 0, the troubled 62% must sit about 0.45 SD below monogamous couples to produce
+the overall open-relationship gap (about -0.28 SD), close to Levine's cheating couples (about -0.44 SD).
+
+Writes two single charts to ~/Desktop/Recent Projects/Substack Notes/CNM single graphs/ (cnm_healthy_share_wm.png,
+cnm_couples_healthy_cnm_wm.png; unwatermarked under Unwatermarked graphs/CNM single graphs/) and
+notebooks/cnm/cnm_healthy_results.csv.
+Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy,scipy python notebooks/cnm/cnm_healthy_cnm.py
+```
+
 ## Results
 
 ### `cnm_results.csv`
@@ -401,6 +439,19 @@ Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy python notebooks/cnm
 | trajectory | 2020 | exclusive 2022 | 233 | 551 | 0.377 | 0.339 | 0.414 |
 | trajectory | 2022 | non-exclusive 2022 | 14 | 19 | 0.729 | 0.506 | 0.938 |
 | trajectory | 2022 | exclusive 2022 | 260 | 602 | 0.385 | 0.349 | 0.423 |
+
+### `cnm_healthy_results.csv`
+
+|  | median | p05 | p95 | mean |
+|---|---|---|---|---|
+| healthy_routeA_hcmst | 0.433 | 0.130 | 0.985 | 0.469 |
+| healthy_routeB_levine | 0.319 | 0.000 | 0.810 | 0.334 |
+| healthy_pooled | 0.385 | 0.000 | 0.898 | 0.401 |
+| healthy_share_of_nonexclusive_hcmst | 0.248 | 0.078 | 0.504 | 0.264 |
+| healthy_cnm_happy_rich | 6.558 | 4.651 | 9.750 | 6.791 |
+| healthy_cnm_happy_not_rich | 28.258 | 22.886 | 34.166 | 28.352 |
+| healthy_cnm_rich_not_happy | 9.835 | 7.284 | 14.083 | 10.148 |
+| healthy_cnm_neither | 54.698 | 48.561 | 60.757 | 54.710 |
 
 ## Notes and caveats
 
@@ -532,6 +583,19 @@ none. Men non-exclusive in 2022 already reported more low sex in 2017 (43% vs 32
 about exclusivity in 2017, so "earlier" isn't guaranteed to mean "before". The GSS panels can't test this (only the
 2006-08 panel repeated the sex items: 487 married people, 2 new cases of outside partners). Literature: Previti &
 Amato (2004, 17-year panel, N=1,475) find infidelity is both a cause and a consequence of declining marital quality.
+
+## How many CNM couples are healthy? (2026-12-16)
+
+Script: `cnm_healthy_cnm.py`. "Healthy" = looks like an average monogamous couple on happiness and sex. Two routes:
+HCMST profile matching (7.9% of the openly non-exclusive vs 36.7% of monogamous people rate the relationship
+excellent and have partner sex more than monthly; converted to a share of CNM couples) gives 43% (90% range
+13-98%); Levine et al. 2018's happiness gaps (open relationships sit about two-thirds of the way from monogamous to
+cheating couples) give 32% (0-81%). Pooled: about 38% (0-90%). A breakup route failed: exclusive couples rating their
+relationship fair or poor in 2020 split only 9% of the time by 2022, far below the non-exclusive group's 32%, so the
+data has no "troubled" rate that separates a healthy group. Healthy CNM couples modeled with monogamous-level
+happiness and partner sex plus outside sex reach about 7 in 100 (5-10) happy and 3+ a week, vs about 5 for
+monogamous couples: frequent sex is rare for everyone, so happiness alone moves the count little. Consistency: with
+38% healthy, the troubled 62% must sit about 0.45 SD below monogamous couples, close to Levine's cheating couples.
 
 ## Code
 
@@ -2228,5 +2292,169 @@ singles.export(fig, ax, "cnm_timing_trajectory",
                "Shading is 90% intervals.",
                SRC + " HCMST didn't ask about exclusivity in 2017, so some of these men may already have been "
                "non-exclusive then.", size=(8, 6.6), left=0.1, right=0.97, xlab_room=0.45)
+plt.close(fig)
+```
+
+### `cnm_healthy_cnm.py`
+
+```python
+"""How many CNM couples are "healthy", and how do healthy CNM couples do on happiness and sex?
+
+Question: consensually non-monogamous (CNM) couples are a mix of (a) troubled couples (unhappy, little partner sex,
+high breakup) and (b) healthy couples with no real problems who chose CNM. What share are healthy, and how often are
+healthy CNM couples both happy and having sex 3+ times a week?
+
+"Healthy" = looks like the average monogamous couple. Two independent routes, each a Monte Carlo (200,000 draws,
+seed 20261216):
+
+A. HCMST 2022 profile matching. Among people in man-woman couples, 7.9% of the openly non-exclusive (4 of 46) both
+   rate their relationship "excellent" and have partner sex more than once a month, vs 36.7% of monogamous people
+   (392 of 1,110), weighted. If healthy non-exclusive couples show this profile at the monogamous rate and troubled ones
+   at 0-3% (uniform), the healthy share of the non-exclusive group is (p_NE - t) / (p_mono - t). Converted to a share
+   of CNM couples by dividing by the consensual share of the non-exclusive group (Beta(13.1, 13.7): median 49%, 90%
+   35-66%, the NSSHB route of runs/2026-12-13-cnm-montecarlo) and multiplying by the share of healthy-looking
+   non-exclusive people who are consensual rather than cheating (uniform 0.7-1.0). Clipped to [0, 1].
+B. Levine et al. 2018 (NSSHB 2012, probability sample). Adjusted relationship-happiness gaps vs monogamous: open
+   relationships -0.47 (95% CI -0.87 to -0.07), nonconsensual non-monogamy (cheating) -0.69 (-0.98 to -0.40), drawn as
+   normals. If healthy CNM couples are as happy as monogamous ones and troubled CNM couples as unhappy as cheating
+   couples, the healthy share is 1 - gap_open / gap_cheating. Clipped to [0, 1].
+A third route, breakups, was tried and dropped: exclusive couples rating their relationship fair or poor in 2020
+split up only 9% of the time by 2022 (9 of 86), far below the non-exclusive group's 32%, so no data-based "troubled"
+breakup rate can separate a healthy group (the only bound is healthy share <= 70%).
+
+Healthy CNM couples' outcomes: the run's model.py with d = 0 (monogamous-level happiness) and f = 1 (monogamous-level
+partner sex), other assumptions as in the run, including outside sex for the active share. 100,000 draws.
+Consistency: with 38% healthy at d = 0, the troubled 62% must sit about 0.45 SD below monogamous couples to produce
+the overall open-relationship gap (about -0.28 SD), close to Levine's cheating couples (about -0.44 SD).
+
+Writes two single charts to ~/Desktop/Recent Projects/Substack Notes/CNM single graphs/ (cnm_healthy_share_wm.png,
+cnm_couples_healthy_cnm_wm.png; unwatermarked under Unwatermarked graphs/CNM single graphs/) and
+notebooks/cnm/cnm_healthy_results.csv.
+Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy,scipy python notebooks/cnm/cnm_healthy_cnm.py
+"""
+import json
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+RUN = HERE.parents[1] / "runs" / "2026-12-13-cnm-montecarlo"
+sys.path.insert(0, str(Path.home() / "_watermark"))
+sys.path.insert(0, str(RUN))
+import pb_style as pb  # noqa: E402
+import singles  # noqa: E402
+import model as M  # noqa: E402
+
+rng = np.random.default_rng(20261216)
+N = 200_000
+c = rng.beta(13.1, 13.7, N)
+p_ne = rng.beta(4 + 1, 46 - 4 + 1, N)
+p_mono = rng.beta(392 + 1, 1110 - 392 + 1, N)
+t = rng.uniform(0, 0.03, N)
+q = rng.uniform(0.7, 1.0, N)
+pi_ne = np.clip((p_ne - t) / (p_mono - t), 0, 1)
+h_a = np.clip(pi_ne * q / c, 0, 1)
+d_open = rng.normal(-0.47, 0.204, N)
+d_x = rng.normal(-0.69, 0.148, N)
+h_b = np.clip(1 - d_open / d_x, 0, 1)
+h_all = np.concatenate([h_a, h_b])
+
+
+def summ(v):
+    return dict(median=float(np.median(v)), p05=float(np.quantile(v, .05)), p95=float(np.quantile(v, .95)),
+                mean=float(np.mean(v)))
+
+
+R = {"healthy_routeA_hcmst": summ(h_a), "healthy_routeB_levine": summ(h_b), "healthy_pooled": summ(h_all),
+     "healthy_share_of_nonexclusive_hcmst": summ(pi_ne)}
+inp = M.load_inputs()
+sim = M.simulate(inp, n=100_000, seed=M.SEED + 7, fixed={"d": 0.0, "f": 1.0})
+CATS = ["happy_rich", "happy_not_rich", "rich_not_happy", "neither"]
+for k in CATS:
+    R[f"healthy_cnm_{k}"] = summ(sim[f"couples_cnm_{k}"])
+base = json.loads((RUN / "results.json").read_text())
+pd.DataFrame(R).T.to_csv(HERE / "cnm_healthy_results.csv")
+print(pd.DataFrame(R).T.round(3).to_string())
+
+pb.apply()
+SRC_A = ("Route 1: How Couples Meet and Stay Together 2022, weighted: 7.9% of openly non-exclusive people in man–woman "
+         "couples (4 of 46) rate their relationship excellent and have partner sex more than monthly, vs 36.7% of "
+         "monogamous people. Route 2: Levine et al. 2018 (NSSHB 2012): open relationships' happiness gap vs monogamy "
+         "is about two-thirds of cheating couples' gap.")
+
+# ---- chart 1: healthy share
+fig, ax = plt.subplots(figsize=(8, 6))
+rows = [("HCMST profile matching", R["healthy_routeA_hcmst"], pb.GRAYS[0]),
+        ("NSSHB happiness gaps\n(Levine et al. 2018)", R["healthy_routeB_levine"], pb.GRAYS[1]),
+        ("Both routes pooled", R["healthy_pooled"], pb.RED)]
+for j, (lab, r, col) in enumerate(rows):
+    ax.barh(j, r["median"] * 100, height=0.56, color=col)
+    ax.plot([r["p05"] * 100, r["p95"] * 100], [j + 0.36] * 2, color=pb.INK2, lw=1.1, marker="|", ms=6)
+    ax.text(2, j, f"{r['median']:.0%}", va="center", fontsize=12, fontweight=700, color="white")
+ax.set_yticks(range(3), [r[0] for r in rows])
+ax.set_ylim(2.75, -0.5)
+ax.set_xlim(0, 100)
+ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+ax.tick_params(axis="y", length=0, labelsize=10)
+ax.grid(axis="y", visible=False)
+ax.set_title("Share of CNM couples that look healthy", loc="left", fontsize=12.5, fontweight=700, pad=12)
+hp = R["healthy_pooled"]
+singles.export(fig, ax, "cnm_healthy_share",
+               f"Best guess: about {round(hp['median'] * 10)} in 10 consensually non-monogamous couples look healthy, but the "
+               "range is wide",
+               f"Estimated share of CNM couples that look like an average monogamous couple on happiness and sex: "
+               f"about {hp['median']:.0%}, with a 90% range of {hp['p05']:.0%}–{hp['p95']:.0%}. Two independent "
+               "routes; whiskers are 90% intervals.",
+               SRC_A + " Monte Carlo, 200,000 draws per route; assumptions on the methods page.",
+               size=(8, 6.2), left=0.27, right=0.95, xlab_room=0.45)
+plt.close(fig)
+
+# ---- chart 2: 100 healthy CNM couples
+LIGHT = "#dcdad4"
+CAT = [("happy_rich", "Both happy and having\nsex 3+ times a week", pb.RED),
+       ("happy_not_rich", "Both happy,\nless sex", pb.NAVY),
+       ("rich_not_happy", "Sex 3+ times a week,\nnot both happy", pb.GRAYS[1]),
+       ("neither", "Neither", LIGHT)]
+m = np.array([R[f"healthy_cnm_{k}"]["mean"] for k, _, _ in CAT])
+cnt = np.floor(m).astype(int)
+cnt[0] = int(round(m[0]))
+rest = m[1:] * (100 - cnt[0]) / m[1:].sum()
+cnt[1:] = np.floor(rest).astype(int)
+for i in np.argsort(-(rest - cnt[1:]))[: 100 - cnt.sum()]:
+    cnt[1 + i] += 1
+fig, ax = plt.subplots(figsize=(8, 6))
+cells = [col for (_, _, col), n in zip(CAT, cnt) for _ in range(n)]
+for idx, col in enumerate(cells):
+    r_, c_ = divmod(idx, 10)
+    ax.add_patch(plt.Rectangle((c_, 9 - r_), 0.88, 0.88, color=col, lw=0))
+for (k, lab, col), n, y in zip(CAT, cnt, [8.7, 6.2, 3.7, 1.2]):
+    s = R[f"healthy_cnm_{k}"]
+    ax.add_patch(plt.Rectangle((10.35, y - 0.3), 0.6, 0.6, color=col, lw=0))
+    ax.text(11.25, y, f"{n}", fontsize=15, fontweight=700, color=pb.RED if k == "happy_rich" else pb.INK,
+            va="center")
+    ax.text(12.55, y + 0.08, lab, fontsize=9.5, color=pb.INK, va="bottom", linespacing=1.15)
+    ax.text(12.55, y - 0.08, f"range {s['p05']:.0f}–{s['p95']:.0f}", fontsize=8.5, color=pb.MUTED, va="top")
+ax.set_xlim(-0.1, 18.6)
+ax.set_ylim(-0.3, 10)
+ax.set_aspect("equal")
+ax.set_anchor("N")
+ax.axis("off")
+ax.set_title("100 healthy CNM couples", loc="left", fontsize=12.5, fontweight=700, pad=12)
+mono = base["couples_mono_happy_rich"]["mean"]
+singles.export(fig, ax, "cnm_couples_healthy_cnm",
+               f"Even healthy CNM couples rarely clear the bar: about {cnt[0]} in 100 are happy and having sex 3+ "
+               "times a week",
+               f"Healthy = as happy as monogamous couples, with as much partner sex, plus outside partners. Monogamous "
+               f"couples: about {mono:.0f} in 100. Frequent sex is rare for everyone, so happiness alone doesn't move "
+               "the red count much.",
+               "Monte Carlo, 100,000 draws: How Couples Meet and Stay Together 2022 (monogamous happiness and sex "
+               "frequency, weighted) plus assumed outside sex for the 30–70% of CNM people with active outside "
+               "partners. Happy = both partners rate the relationship excellent. CNM = both partners openly agreed "
+               "either may have sex with others. Ranges are 90% intervals. If CNM couples are also assumed to have "
+               "much more sex overall, the red count rises to about 25.",
+               size=(8, 6.2), left=0.05, right=0.98, xlab_room=0.2)
 plt.close(fig)
 ```
