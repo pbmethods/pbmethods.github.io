@@ -337,6 +337,11 @@ Evidence per step (all man-woman couples unless noted):
   monogamous respondents have children under 18 at home (weighted; age- and sex-adjusted odds ratio 0.72, 95% CI
   0.34-1.5). Polyamory community surveys find many parents (Canadian 2016 survey: 23% living full-time with a child;
   3Fun app 2024: 56% parents; both self-selected).
+- Only the sex?: cnm_healthy_cnm.py: with about 38% of CNM couples healthy, the troubled rest must sit about 0.45 SD
+  below monogamous couples on happiness, close to Levine et al.'s cheating couples. HCMST: exclusive couples rating the
+  relationship fair or poor in 2020 split by 2022 only 9% of the time (9 of 86) vs 32% of non-exclusive couples.
+- Jealousy: Moors et al. 2021, among single adults who had engaged in polyamory: 32.8% found the emotional side effects
+  too difficult, 21.1% found themselves too possessive, 29.3% would not do it again (Table 2).
 - Partner: HCMST 2022, 1.4% of partnered women (6 of 544, weighted) are in open-both-ways relationships. Moors et al.
   2021 (Singles in America, N=3,438 single US adults): 16.8% express some desire for polyamory (would consider, want to
   try, fantasize, or only consider), men about 3x as likely as women (OR 2.97), which implies roughly 10% of single
@@ -638,6 +643,11 @@ Women: 1.4% of partnered women in HCMST 2022 are in open-both-ways relationships
 report 16.8% of single US adults express some desire for polyamory (would consider, want to try, fantasize, or only
 consider), with men about 3x as likely as women (OR 2.97); solving for the 57.9% women share gives roughly 10% of
 single women and 26% of single men (approximate: the OR is adjusted).
+Flowchart steps added later: "Is the only problem the sex?" rests on the healthy-CNM consistency check (troubled CNM
+couples about as unhappy as cheating couples) and the HCMST breakup contrast; it is an inference, not a test of CNM
+rescuing bad relationships. The jealousy step uses Moors et al. 2021's reasons among single adults who had tried
+polyamory; the items are not exclusive, and "emotional side effects" is broader than jealousy. The kids step was
+dropped because HCMST shows no difference in children at home.
 
 ## Code
 
@@ -2517,6 +2527,11 @@ Evidence per step (all man-woman couples unless noted):
   monogamous respondents have children under 18 at home (weighted; age- and sex-adjusted odds ratio 0.72, 95% CI
   0.34-1.5). Polyamory community surveys find many parents (Canadian 2016 survey: 23% living full-time with a child;
   3Fun app 2024: 56% parents; both self-selected).
+- Only the sex?: cnm_healthy_cnm.py: with about 38% of CNM couples healthy, the troubled rest must sit about 0.45 SD
+  below monogamous couples on happiness, close to Levine et al.'s cheating couples. HCMST: exclusive couples rating the
+  relationship fair or poor in 2020 split by 2022 only 9% of the time (9 of 86) vs 32% of non-exclusive couples.
+- Jealousy: Moors et al. 2021, among single adults who had engaged in polyamory: 32.8% found the emotional side effects
+  too difficult, 21.1% found themselves too possessive, 29.3% would not do it again (Table 2).
 - Partner: HCMST 2022, 1.4% of partnered women (6 of 544, weighted) are in open-both-ways relationships. Moors et al.
   2021 (Singles in America, N=3,438 single US adults): 16.8% express some desire for polyamory (would consider, want to
   try, fantasize, or only consider), men about 3x as likely as women (OR 2.97), which implies roughly 10% of single
@@ -2542,7 +2557,7 @@ import singles  # noqa: E402
 pb.apply()
 fig, ax = plt.subplots(figsize=(9, 11))
 ax.set_xlim(0, 100)
-ax.set_ylim(0, 80)
+ax.set_ylim(0, 120)
 ax.axis("off")
 
 QX, OX = 27, 76           # question column, outcome column
@@ -2570,16 +2585,21 @@ def note(x, y, text, ha="center"):
     ax.text(x, y, text, ha=ha, va="top", fontsize=8.6, color=pb.INK2, linespacing=1.35)
 
 
-ys = [72, 52, 32]
+ys = [112, 92, 72, 52, 32]
 qs = ["How high is your libido?", "Is your relationship happy,\nwith sex 3+ times a week?",
+      "Is the only problem the sex?", "Could you handle your partner\nsleeping with other people?",
       "Does your partner genuinely\nwant it too?"]
-answers = [("High", "Low"), ("No", "Yes"), ("Yes", "No")]
-outs = ["Monogamy is the\neasy default", "Stay put: you're one of\nthe ~5 in 100 couples",        "Don't. One-sided is\nbasically cheating"]
+answers = [("High", "Low"), ("No", "Yes"), ("Yes", "No"), ("Yes", "No"), ("Yes", "No")]
+outs = ["Monogamy is the\neasy default", "Stay put: you're one of\nthe ~5 in 100 couples",
+        "Fix the relationship,\nor leave it", "Stay monogamous",        "Don't. One-sided is\nbasically cheating"]
 qnotes = ["Hornier men are likelier to prefer non-monogamy:\n35% of the hornier vs 20% of the least horny (Aella).",
           "Only about 5 in 100 monogamous couples\nare both happy and having sex 3+ a week.",
+          "Troubled CNM couples look about as unhappy\nas cheating couples: opening up doesn't\nseem to rescue a bad relationship.",
+          "The top reported problem: a third of those\nwho tried polyamory found the emotional side\neffects too hard (Moors et al. 2021).",
           "1.4% of partnered women are in open-both-ways\nrelationships; ~10% of single women say they'd\n"
           "consider or want to try polyamory."]
-onotes = ["", "", "Cheating couples: about 28% split\nup within two years."]
+onotes = ["", "", "Unhappy exclusive couples split up only\n9% in two years; non-exclusive, 32%.",
+          "21% found themselves too possessive;\n29% wouldn't do it again.", "Cheating couples: about 28% split\nup within two years."]
 for i, (y, q) in enumerate(zip(ys, qs)):
     box(QX, y, QW, QH, q, "q")
     note(QX + 3.5, y - QH / 2 - 1.6, qnotes[i])
@@ -2587,7 +2607,7 @@ for i, (y, q) in enumerate(zip(ys, qs)):
     if onotes[i]:
         note(OX, y - OH / 2 - 1.6, onotes[i])
     arrow(QX + QW / 2 + 0.4, y, OX - OW / 2 - 0.4, y, answers[i][1])
-    nxt = ys[i + 1] if i < 2 else 10
+    nxt = ys[i + 1] if i < len(ys) - 1 else 10
     ax_x = QX - QW / 2 + 3.5
     arrow(ax_x, y - QH / 2 - 0.6, ax_x, nxt + QH / 2 + 0.6, answers[i][0], lx=-3.6)
 box(QX, 10, QW, QH, "Try CNM", "go")
@@ -2596,10 +2616,10 @@ note(OX - OW / 2 - 1, 13.5, "About 4 in 10 CNM couples look healthy. True CNM\nc
      ha="left")
 
 singles.export(fig, ax, "cnm_flowchart", "Should you try consensual non-monogamy? A flowchart",
-               "The path to a good open relationship is narrow: high libido, a relationship that isn't working, and a "
-               "partner who genuinely wants it. Notes under each step give the evidence.",
+               "The path to a good open relationship is narrow: high libido, a relationship whose only problem is "
+               "the sex, no serious jealousy, and a partner who genuinely wants it. Notes under each step give the evidence.",
                "Sources: How Couples Meet and Stay Together 2022 (weighted); Aella Big Kink Survey (opt-in, ages 18–32); "
                "Moors, Gesselman & Garcia 2021 (Singles in America); GSS panels 2006–2020; Levine et al. 2018 (NSSHB). "
                "Couple figures are Monte Carlo estimates with wide ranges.",
-               size=(9, 9.6), left=0.03, right=0.99, title_room=0.18, xlab_room=0.1, panel_title="")
+               size=(9, 13.2), left=0.03, right=0.99, title_room=0.13, xlab_room=0.075, panel_title="")
 ```
