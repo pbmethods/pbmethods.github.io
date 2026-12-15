@@ -1,6 +1,6 @@
 # Non-monogamy among high-body-count men: HCMST 2020 and Aella's Big Kink Survey
 
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-13.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-15.</p>
 
 ![chart 1](chart.png)
 
@@ -11,6 +11,10 @@
 ![chart 4](chart4.png)
 
 ![chart 5](chart5.png)
+
+![chart 6](chart6.png)
+
+![chart 7](chart7.png)
 
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/cnm-body-count/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
@@ -179,6 +183,79 @@ Unwatermarked graphs/.
 Run: uv run --with matplotlib,pillow,fonttools python notebooks/cnm/cnm_couples_waffle.py
 ```
 
+### `cnm_sexfreq_chart.py`
+
+```text
+How often people in exclusive vs non-exclusive man-woman couples have sex with their partner (HCMST 2022).
+
+Data: How Couples Meet and Stay Together 2017-2022 v2.2, wave 3 (2022), respondents in man-woman couples
+(w3_same_sex_couple == 0) who answered both exclusivity items and the partner-sex question. Weighted by
+w3_combo_weight. Extract: runs/2026-12-13-cnm-montecarlo/extracts/hcmst_w3_man_woman_couples.csv (built by that run's
+inputs.py).
+
+- Groups: w3_monogamy "Do YOU expect to have sex only with [partner]?" and w3_p_monogamy "Do you expect [partner] to
+  have sexual activity only with you?". Open both ways = no to both; one-sided = no to exactly one; monogamous = yes
+  to both.
+- Sex frequency: w3_sex_frequency "During the last 12 months, about how often did you have sex with [partner]?"
+  1 once a day or more, 2 three to six times a week, 3 once or twice a week, 4 two to three times a month, 5 once a
+  month or less (HCMST's weekly coding: 8, 4.5, 1.5, 0.625, 0.25).
+- Bars are weighted shares of each answer. Groups are tiny outside monogamy (13-15 men, 5-13 women), so the
+  non-exclusive bars are illustrative; whiskers are not drawn on stacked shares, but the 90% bootstrap interval for
+  "once a month or less" is printed and listed in the footnote.
+
+Writes ~/Desktop/Recent Projects/Substack Notes/cnm_sexfreq_wm.png and the unwatermarked original under
+Unwatermarked graphs/, plus notebooks/cnm/cnm_sexfreq_results.csv.
+Run: uv run --with matplotlib,pillow,fonttools,pandas python notebooks/cnm/cnm_sexfreq_chart.py
+```
+
+### `gss_panel_breakups.py`
+
+```text
+GSS panels 2006-2014 and 2016/18-2020: do married people with outside partners who accept extramarital sex split
+up less often than those who condemn it?
+
+Data: GSS panel files (2006, 2008, 2010 three-wave panels, waves two years apart; 2020 panel, 2016 or 2018 -> 2020).
+Unit: a person-transition from wave t to the next wave. At wave t the respondent is married (MARITAL = 1) and
+answered PARTNERS (sex partners in the past 12 months) and XMARSEX (extramarital sex is 1 always wrong, 2 almost
+always wrong, 3 wrong only sometimes, 4 not wrong at all). Outcome: divorced or separated at the next wave (MARITAL 3
+or 4); widowed and missing excluded. Outside-sex proxy: 2+ partners in the past year while married. Unweighted
+(panel weights differ across files); people can contribute two transitions.
+Writes notebooks/cnm/gss_panel_breakups.csv (transition-level extract) and prints the cut.
+```
+
+### `cnm_breakup_chart.py`
+
+```text
+Two-year breakup rates: married people with outside partners, split into true CNM vs basically cheating.
+
+Data: GSS panels (2006, 2008, 2010 three-wave panels; 2020 panel), built by gss_panel_breakups.py. Unit: a
+person-transition between waves two years apart. At the first wave the respondent is married and answered PARTNERS
+(past-year sex partners) and XMARSEX; outcome is divorced or separated at the next wave. Men and women pooled,
+unweighted. Outside partners = 2+ sex partners in the past year while married.
+
+Panel A (observed): breakup rate for married people with 0-1 past-year partners, and for those with outside partners
+split by attitude: accepting (extramarital sex "wrong only sometimes" or "not wrong at all") vs condemning ("always" or
+"almost always wrong"). 90% intervals from Beta(k+1, n-k+1).
+
+Panel B (separated, Monte Carlo, 200,000 draws, seed 20261215): each attitude group is a mix of true CNM and cheating.
+Using the same assumptions as the CNM Monte Carlo run (runs/2026-12-13-cnm-montecarlo, assumptions.md):
+- a_C ~ U(0.05, 0.40): share of true-CNM people who still condemn extramarital sex;
+- a_X ~ U(0.66, 0.90): share of cheaters who condemn it;
+- p ~ Beta: observed condemning share among those with outside partners (36 of 56).
+The consensual share is s = (a_X - p) / (a_X - a_C), clipped to [0, 1]. The CNM share of the condemning group is
+s a_C / p and of the accepting group s (1 - a_C) / (1 - p). With the two observed group breakup rates (Beta draws),
+two equations give the breakup rate of true CNM and of cheating couples, each clipped to [0, 1]. Draws where the two
+groups' compositions differ by less than 5 points (s near 0) are dropped, since they carry no information.
+
+Caveats: 56 transitions with outside partners (12 breakups); the CNM rate is barely identified. Attitudes are a proxy
+for which kind of arrangement someone is in, not a measure of it. Two-year horizon matches HCMST's 2020-2022
+breakups (32% of people expecting a non-exclusive partner vs 3%).
+
+Writes ~/Desktop/Recent Projects/Substack Notes/cnm_breakups_wm.png, the unwatermarked original under Unwatermarked
+graphs/, and notebooks/cnm/cnm_breakup_results.csv.
+Run: uv run --with matplotlib,pillow,fonttools,pandas python notebooks/cnm/cnm_breakup_chart.py
+```
+
 ## Results
 
 ### `cnm_results.csv`
@@ -261,6 +338,27 @@ Run: uv run --with matplotlib,pillow,fonttools python notebooks/cnm/cnm_couples_
 | couples_cnm_happy_not_rich | 22.766 | 16.455 | 30.814 |
 | couples_cnm_rich_not_happy | 10.886 | 6.829 | 16.909 |
 | couples_cnm_neither | 60.383 | 51.765 | 68.398 |
+
+### `cnm_sexfreq_results.csv`
+
+| sex | group | n | Once a month or less | 2–3 times a month | 1–2 times a week | 3–6 times a week | Daily or more | monthly_or_less_p05 | monthly_or_less_p95 |
+|---|---|---|---|---|---|---|---|---|---|
+| Men | Monogamous | 610 | 0.381 | 0.228 | 0.288 | 0.088 | 0.016 | 0.345 | 0.417 |
+| Men | Open both ways | 13 | 0.841 | 0.005 | 0.155 | 0.000 | 0.000 | 0.601 | 0.996 |
+| Men | One-sided | 15 | 0.396 | 0.333 | 0.112 | 0.060 | 0.099 | 0.172 | 0.717 |
+| Women | Monogamous | 500 | 0.391 | 0.224 | 0.248 | 0.123 | 0.014 | 0.350 | 0.430 |
+| Women | Open both ways | 5 | 0.244 | 0.073 | 0.280 | 0.403 | 0.000 | 0.000 | 0.709 |
+| Women | One-sided | 13 | 0.208 | 0.215 | 0.403 | 0.174 | 0.000 | 0.033 | 0.457 |
+
+### `cnm_breakup_results.csv`
+
+|  | k | n | median | p05 | p95 | observed_rate |
+|---|---|---|---|---|---|---|
+| No outside partners | 72.000 | 1874.000 | 0.039 | 0.032 | 0.047 | 0.038 |
+| Outside partners, accepting | 3.000 | 20.000 | 0.172 | 0.068 | 0.330 | 0.150 |
+| Outside partners, condemning | 9.000 | 36.000 | 0.259 | 0.155 | 0.386 | 0.250 |
+| True CNM (separated) |  |  | 0.096 | 0.000 | 0.440 |  |
+| Basically cheating (separated) |  |  | 0.277 | 0.143 | 0.453 |  |
 
 ## Notes and caveats
 
@@ -1464,6 +1562,319 @@ fig.text(0.04, 0.03,
 
 out = NOTES / "Unwatermarked graphs" / "cnm_couples_waffle.png"
 wm = NOTES / "cnm_couples_waffle_wm.png"
+fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
+subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(out), str(wm)], check=True)
+print("wrote", wm)
+```
+
+### `cnm_sexfreq_chart.py`
+
+```python
+"""How often people in exclusive vs non-exclusive man-woman couples have sex with their partner (HCMST 2022).
+
+Data: How Couples Meet and Stay Together 2017-2022 v2.2, wave 3 (2022), respondents in man-woman couples
+(w3_same_sex_couple == 0) who answered both exclusivity items and the partner-sex question. Weighted by
+w3_combo_weight. Extract: runs/2026-12-13-cnm-montecarlo/extracts/hcmst_w3_man_woman_couples.csv (built by that run's
+inputs.py).
+
+- Groups: w3_monogamy "Do YOU expect to have sex only with [partner]?" and w3_p_monogamy "Do you expect [partner] to
+  have sexual activity only with you?". Open both ways = no to both; one-sided = no to exactly one; monogamous = yes
+  to both.
+- Sex frequency: w3_sex_frequency "During the last 12 months, about how often did you have sex with [partner]?"
+  1 once a day or more, 2 three to six times a week, 3 once or twice a week, 4 two to three times a month, 5 once a
+  month or less (HCMST's weekly coding: 8, 4.5, 1.5, 0.625, 0.25).
+- Bars are weighted shares of each answer. Groups are tiny outside monogamy (13-15 men, 5-13 women), so the
+  non-exclusive bars are illustrative; whiskers are not drawn on stacked shares, but the 90% bootstrap interval for
+  "once a month or less" is printed and listed in the footnote.
+
+Writes ~/Desktop/Recent Projects/Substack Notes/cnm_sexfreq_wm.png and the unwatermarked original under
+Unwatermarked graphs/, plus notebooks/cnm/cnm_sexfreq_results.csv.
+Run: uv run --with matplotlib,pillow,fonttools,pandas python notebooks/cnm/cnm_sexfreq_chart.py
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / "_watermark"))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+EXTRACT = HERE.parents[1] / "runs" / "2026-12-13-cnm-montecarlo" / "extracts" / "hcmst_w3_man_woman_couples.csv"
+NOTES = Path.home() / "Desktop" / "Recent Projects" / "Substack Notes"
+
+FREQ = [(0.25, "Once a month or less", pb.RED), (0.625, "2–3 times a month", "#c9c7c1"),
+        (1.5, "1–2 times a week", "#8fa9cf"), (4.5, "3–6 times a week", "#4a6ea3"), (8.0, "Daily or more", "#1a3263")]
+GROUPS = [("mono", "Monogamous"), ("both", "Open both ways"), ("one", "One-sided")]
+
+d = pd.read_csv(EXTRACT)
+d = d[d.w3_weekly_sex_frequency.notna() & d.w3_monogamy.notna() & d.w3_p_monogamy.notna()].copy()
+d["g"] = np.select([(d.w3_monogamy == 0) & (d.w3_p_monogamy == 0), (d.w3_monogamy == 0) | (d.w3_p_monogamy == 0)],
+                   ["both", "one"], "mono")
+rng = np.random.default_rng(20261215)
+rows = []
+for sex, sexlab in [(1, "Men"), (2, "Women")]:
+    for g, glab in GROUPS:
+        x = d[(d.w3_ppgender == sex) & (d.g == g)]
+        w = x.w3_combo_weight.to_numpy()
+        v = x.w3_weekly_sex_frequency.to_numpy()
+        shares = {f: w[v == f].sum() / w.sum() for f, _, _ in FREQ}
+        boot = []
+        for _ in range(4000):
+            i = rng.integers(0, len(x), len(x))
+            boot.append(w[i][v[i] == 0.25].sum() / w[i].sum())
+        lo, hi = np.quantile(boot, [.05, .95])
+        rows.append(dict(sex=sexlab, group=glab, n=len(x), **{lab: shares[f] for f, lab, _ in FREQ},
+                         monthly_or_less_p05=lo, monthly_or_less_p95=hi))
+res = pd.DataFrame(rows)
+res.to_csv(HERE / "cnm_sexfreq_results.csv", index=False)
+print(res.round(3).to_string())
+
+pb.apply()
+fig, axes = plt.subplots(1, 2, figsize=(13, 5.6), sharey=True)
+fig.subplots_adjust(left=0.13, right=0.98, top=0.68, bottom=0.27, wspace=0.08)
+men_both = res[(res.sex == "Men") & (res.group == "Open both ways")].iloc[0]
+men_mono = res[(res.sex == "Men") & (res.group == "Monogamous")].iloc[0]
+fig.text(0.02, 0.94, f"{men_both['Once a month or less']:.0%} of men in open-both-ways relationships have sex with "
+         f"their partner once a month or less", fontsize=16.5, fontweight=700, color=pb.INK)
+fig.text(0.02, 0.895, f"vs {men_mono['Once a month or less']:.0%} of monogamous men. One-sided men look like "
+         "monogamous men, and women don't show the pattern. Tiny samples: treat the\nnon-exclusive bars as "
+         "illustrative. HCMST 2022, people in man-woman couples, weighted.", fontsize=11, color=pb.INK2, va="top",
+         linespacing=1.4)
+for ax, (sexlab, letter) in zip(axes, [("Men", "A"), ("Women", "B")]):
+    sub = res[res.sex == sexlab].reset_index(drop=True)
+    for j, r in sub.iterrows():
+        left = 0
+        for f, lab, col in FREQ:
+            wdt = r[lab] * 100
+            ax.barh(j, wdt, left=left, height=0.62, color=col, lw=0)
+            if wdt >= 7:
+                ax.text(left + wdt / 2, j, f"{wdt:.0f}%", ha="center", va="center", fontsize=9.5, fontweight=700,
+                        color="white" if col in (pb.RED, "#4a6ea3", "#1a3263") else pb.INK)
+            left += wdt
+    ax.set_yticks(range(len(sub)), [f"{g}\n(n={n})" for g, n in zip(sub.group, sub.n)])
+    ax.invert_yaxis()
+    ax.set_xlim(0, 100)
+    ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+    ax.tick_params(axis="y", length=0, labelsize=10)
+    ax.grid(axis="y", visible=False)
+    ax.set_title(f"{letter}  {sexlab}: sex with their partner, past year", loc="left", fontsize=12.5,
+                 fontweight=700, pad=10)
+handles = [plt.Rectangle((0, 0), 1, 1, color=c) for _, _, c in FREQ]
+fig.legend(handles, [lab for _, lab, _ in FREQ], loc="lower left", bbox_to_anchor=(0.13, 0.125), ncol=5,
+           frameon=False, fontsize=10, handlelength=1.2, columnspacing=1.6)
+ci = "; ".join(f"{r.sex.lower()} {r.group.lower()} {r.monthly_or_less_p05:.0%}–{r.monthly_or_less_p95:.0%}"
+               for r in res.itertuples() if r.group != "Monogamous")
+fig.text(0.02, 0.025,
+         "Source: How Couples Meet and Stay Together 2017–2022 (Rosenfeld et al.), wave 3 (2022), weighted. Open both "
+         "ways = neither partner expected to be exclusive; one-sided = only one is.\nQuestion: “During the last 12 "
+         "months, about how often did you have sex with [partner]?” Sex with other people isn't counted. 90% "
+         f"bootstrap ranges for once a month or less:\n{ci}.",
+         fontsize=8.5, color=pb.MUTED, va="bottom", linespacing=1.5)
+
+out = NOTES / "Unwatermarked graphs" / "cnm_sexfreq.png"
+wm = NOTES / "cnm_sexfreq_wm.png"
+fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
+subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(out), str(wm)], check=True)
+print("wrote", wm)
+```
+
+### `gss_panel_breakups.py`
+
+```python
+"""GSS panels 2006-2014 and 2016/18-2020: do married people with outside partners who accept extramarital sex split
+up less often than those who condemn it?
+
+Data: GSS panel files (2006, 2008, 2010 three-wave panels, waves two years apart; 2020 panel, 2016 or 2018 -> 2020).
+Unit: a person-transition from wave t to the next wave. At wave t the respondent is married (MARITAL = 1) and
+answered PARTNERS (sex partners in the past 12 months) and XMARSEX (extramarital sex is 1 always wrong, 2 almost
+always wrong, 3 wrong only sometimes, 4 not wrong at all). Outcome: divorced or separated at the next wave (MARITAL 3
+or 4); widowed and missing excluded. Outside-sex proxy: 2+ partners in the past year while married. Unweighted
+(panel weights differ across files); people can contribute two transitions.
+Writes notebooks/cnm/gss_panel_breakups.csv (transition-level extract) and prints the cut.
+"""
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1] / "us_public_data" / "gss_panel"
+FILES = {"2006": ("GSS_2006_Panel_Stata/GSS_panel06w123_R6a - Stata.dta", [("1", "2"), ("2", "3")]),
+         "2008": ("GSS_2008_Panel_stata/GSS_panel08w123_R6 - stata.dta", [("1", "2"), ("2", "3")]),
+         "2010": ("GSS_2010_Panel_stata/GSS_panel2010w123_R6 - stata.dta", [("1", "2"), ("2", "3")]),
+         "2020": ("GSS_2020_panel_stata_1a/gss2020panel_r1a.dta", [("1a", "2"), ("1b", "2")])}
+rows = []
+for panel, (f, pairs) in FILES.items():
+    cols = [f"{v}_{w}" for v in ("marital", "partners", "xmarsex", "sex", "evstray") for p in pairs for w in p]
+    d = pd.read_stata(ROOT / f, columns=sorted(set(cols)), convert_categoricals=False)
+    for a, b in pairs:
+        t = pd.DataFrame({"panel": panel, "from_wave": a, "sex": d[f"sex_{a}"], "partners": d[f"partners_{a}"],
+                          "xmarsex": d[f"xmarsex_{a}"], "evstray": d[f"evstray_{a}"], "marital_t": d[f"marital_{a}"],
+                          "marital_next": d[f"marital_{b}"]})
+        rows.append(t)
+x = pd.concat(rows, ignore_index=True)
+x = x[(x.marital_t == 1) & x.marital_next.isin([1, 3, 4]) & x.partners.between(0, 8) & x.xmarsex.between(1, 4)].copy()
+x["split"] = x.marital_next.isin([3, 4]).astype(int)
+x["outside"] = (x.partners >= 2).astype(int)
+x["condemn"] = x.xmarsex.isin([1, 2]).astype(int)
+x.to_csv(Path(__file__).with_name("gss_panel_breakups.csv"), index=False)
+if __name__ == "__main__":
+    g = x.groupby(["outside", "condemn"]).split.agg(["sum", "count", "mean"])
+    print(g)
+    print(x[x.outside == 1].groupby(["sex", "condemn"]).split.agg(["sum", "count", "mean"]))
+    print(x.groupby("outside").split.agg(["sum", "count", "mean"]))
+```
+
+### `cnm_breakup_chart.py`
+
+```python
+"""Two-year breakup rates: married people with outside partners, split into true CNM vs basically cheating.
+
+Data: GSS panels (2006, 2008, 2010 three-wave panels; 2020 panel), built by gss_panel_breakups.py. Unit: a
+person-transition between waves two years apart. At the first wave the respondent is married and answered PARTNERS
+(past-year sex partners) and XMARSEX; outcome is divorced or separated at the next wave. Men and women pooled,
+unweighted. Outside partners = 2+ sex partners in the past year while married.
+
+Panel A (observed): breakup rate for married people with 0-1 past-year partners, and for those with outside partners
+split by attitude: accepting (extramarital sex "wrong only sometimes" or "not wrong at all") vs condemning ("always" or
+"almost always wrong"). 90% intervals from Beta(k+1, n-k+1).
+
+Panel B (separated, Monte Carlo, 200,000 draws, seed 20261215): each attitude group is a mix of true CNM and cheating.
+Using the same assumptions as the CNM Monte Carlo run (runs/2026-12-13-cnm-montecarlo, assumptions.md):
+- a_C ~ U(0.05, 0.40): share of true-CNM people who still condemn extramarital sex;
+- a_X ~ U(0.66, 0.90): share of cheaters who condemn it;
+- p ~ Beta: observed condemning share among those with outside partners (36 of 56).
+The consensual share is s = (a_X - p) / (a_X - a_C), clipped to [0, 1]. The CNM share of the condemning group is
+s a_C / p and of the accepting group s (1 - a_C) / (1 - p). With the two observed group breakup rates (Beta draws),
+two equations give the breakup rate of true CNM and of cheating couples, each clipped to [0, 1]. Draws where the two
+groups' compositions differ by less than 5 points (s near 0) are dropped, since they carry no information.
+
+Caveats: 56 transitions with outside partners (12 breakups); the CNM rate is barely identified. Attitudes are a proxy
+for which kind of arrangement someone is in, not a measure of it. Two-year horizon matches HCMST's 2020-2022
+breakups (32% of people expecting a non-exclusive partner vs 3%).
+
+Writes ~/Desktop/Recent Projects/Substack Notes/cnm_breakups_wm.png, the unwatermarked original under Unwatermarked
+graphs/, and notebooks/cnm/cnm_breakup_results.csv.
+Run: uv run --with matplotlib,pillow,fonttools,pandas python notebooks/cnm/cnm_breakup_chart.py
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(Path.home() / "_watermark"))
+import pb_style as pb  # noqa: E402
+from gss_panel_breakups import x  # noqa: E402
+
+NOTES = Path.home() / "Desktop" / "Recent Projects" / "Substack Notes"
+N, SEED = 200_000, 20261215
+
+
+def counts(mask):
+    s = x[mask]
+    return int(s.split.sum()), len(s)
+
+
+k0, n0 = counts(x.outside == 0)
+ka, na = counts((x.outside == 1) & (x.condemn == 0))
+kc, nc = counts((x.outside == 1) & (x.condemn == 1))
+
+rng = np.random.default_rng(SEED)
+p = rng.beta(nc + 1, na + 1, N)
+b_con = rng.beta(kc + 1, nc - kc + 1, N)
+b_acc = rng.beta(ka + 1, na - ka + 1, N)
+b_none = rng.beta(k0 + 1, n0 - k0 + 1, N)
+a_C = rng.uniform(0.05, 0.40, N)
+a_X = rng.uniform(0.66, 0.90, N)
+s = np.clip((a_X - p) / (a_X - a_C), 0, 1)
+w_con = s * a_C / p
+w_acc = np.minimum(s * (1 - a_C) / (1 - p), 1)
+ok = (w_acc - w_con) > 0.05
+diff = (b_acc - b_con) / np.where(ok, w_acc - w_con, 1)
+b_X = b_con - w_con * diff
+b_C = b_X + diff
+clipped = ((b_C < 0) | (b_C > 1) | (b_X < 0) | (b_X > 1)) & ok
+b_C, b_X = np.clip(b_C, 0, 1)[ok], np.clip(b_X, 0, 1)[ok]
+
+
+def q(v):
+    return dict(median=float(np.median(v)), p05=float(np.quantile(v, .05)), p95=float(np.quantile(v, .95)))
+
+
+res = {"No outside partners": dict(k=k0, n=n0, **q(b_none)),
+       "Outside partners, accepting": dict(k=ka, n=na, **q(b_acc)),
+       "Outside partners, condemning": dict(k=kc, n=nc, **q(b_con)),
+       "True CNM (separated)": dict(k=None, n=None, **q(b_C)),
+       "Basically cheating (separated)": dict(k=None, n=None, **q(b_X))}
+out_csv = pd.DataFrame(res).T
+out_csv["observed_rate"] = [k0 / n0, ka / na, kc / nc, np.nan, np.nan]
+out_csv.to_csv(HERE / "cnm_breakup_results.csv")
+extra = dict(dropped=float(1 - ok.mean()), clipped=float(clipped[ok].mean()),
+             P_cheat_gt_cnm=float((b_X > b_C).mean()))
+print(out_csv.round(3).to_string())
+print(extra)
+
+pb.apply()
+fig, axes = plt.subplots(1, 2, figsize=(12.5, 6.2), gridspec_kw=dict(width_ratios=[3, 2.3]))
+fig.subplots_adjust(left=0.05, right=0.98, top=0.71, bottom=0.2, wspace=0.22)
+fig.text(0.02, 0.945, "Married people with outside partners split up 5x as often, and cheating looks worse than open "
+         "arrangements", fontsize=16, fontweight=700, color=pb.INK)
+fig.text(0.02, 0.9, "Divorced or separated two years later. GSS panels 2006–2014 and 2016/18–2020, married men and "
+         "women. Outside partners = 2+ sex partners in the past year.\nWhiskers are 90% intervals.", fontsize=11,
+         color=pb.INK2, va="top", linespacing=1.4)
+
+
+def bars(ax, items, ymax):
+    for i, (lab, key, col) in enumerate(items):
+        r = res[key]
+        v, lo, hi = r["median"] * 100, r["p05"] * 100, r["p95"] * 100
+        if r["k"] is not None:
+            v = r["k"] / r["n"] * 100
+        ax.bar(i, v, width=0.6, color=col)
+        ax.plot([i + 0.36] * 2, [lo, hi], color=pb.INK2, lw=1.1, marker="_", ms=6)
+        ax.text(i, v + 1.0, f"{v:.0f}%", ha="center", va="bottom", fontsize=12, fontweight=700, color=pb.INK)
+        sub = f"\n{r['k']} of {r['n']:,}" if r["k"] is not None else ""
+        ax.text(i, -2.2, lab + sub, ha="center", va="top", fontsize=9.5, color=pb.INK, linespacing=1.25)
+    ax.set_xticks([])
+    ax.set_ylim(0, ymax)
+    ax.set_xlim(-0.6, len(items) - 0.4)
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+
+
+ax = axes[0]
+bars(ax, [("No outside\npartners", "No outside partners", pb.NAVY),
+          ("Outside partners,\naccepts affairs", "Outside partners, accepting", pb.GRAYS[0]),
+          ("Outside partners,\ncondemns affairs", "Outside partners, condemning", pb.GRAYS[2])], 50)
+ax.set_title("A  Observed: by attitude to extramarital sex", loc="left", fontsize=12.5, fontweight=700, pad=12)
+
+ax = axes[1]
+bars(ax, [("True CNM", "True CNM (separated)", pb.GRAYS[0]),
+          ("Basically\ncheating", "Basically cheating (separated)", pb.RED)], 50)
+ax.axhline(res["No outside partners"]["k"] / res["No outside partners"]["n"] * 100, color=pb.NAVY, lw=1,
+           ls=(0, (3, 3)))
+ax.text(1.62, res["No outside partners"]["k"] / res["No outside partners"]["n"] * 100 + 0.8, "no outside\npartners",
+        fontsize=8.5, color=pb.NAVY, ha="right", va="bottom", linespacing=1.15)
+ax.set_title("B  Separated: true CNM vs basically cheating", loc="left", fontsize=12.5, fontweight=700, pad=12)
+
+fig.text(0.02, 0.025,
+         f"Source: General Social Survey panels (NORC), unweighted person-transitions. B separates A's two attitude "
+         f"groups into true CNM and cheating using the CNM Monte Carlo's assumptions: 5–40% of\npeople in agreed open "
+         f"relationships and 66–90% of cheaters condemn extramarital sex. Cheating is higher than CNM in "
+         f"{extra['P_cheat_gt_cnm']:.0%} of draws. Only {na + nc} transitions have outside partners, so the CNM range "
+         f"is wide.\nHCMST shows the same gap: 32% of people expecting a non-exclusive partner in 2020 had split by "
+         f"2022, vs 3% of the rest.",
+         fontsize=8.5, color=pb.MUTED, va="bottom", linespacing=1.5)
+
+out = NOTES / "Unwatermarked graphs" / "cnm_breakups.png"
+wm = NOTES / "cnm_breakups_wm.png"
 fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
 subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(out), str(wm)], check=True)
 print("wrote", wm)
