@@ -1538,6 +1538,8 @@ singles.export(fig, a2, "cnm_mc_happy_sex", "Open or monogamous, about 1 in 20 c
                "times a week (CNM couples counting outside partners). Monte Carlo estimate.",
                MC + " No dataset measures CNM couples' total sex; the hatched bar shows a generous assumption. Whiskers "
                "are 90% intervals.", size=(6.8, 6.6), left=0.13, xlab_room=0.75)
+a3.set_yticks(range(4), ["One-sided\n(only one partner)", "Open both ways", "All openly\nnon-exclusive",
+                         "Same, second route\n(NSSHB survey)"])
 singles.export(fig, a3, "cnm_mc_cheating_share", "About half of openly non-exclusive men with 30+ partners are "
                "basically cheating", "Share of men in HCMST 2022 who don't expect sexual exclusivity whose arrangement "
                "isn't agreed by both partners. Monte Carlo estimate; whiskers are 90% intervals.",
@@ -1798,7 +1800,7 @@ SF = ("Source: How Couples Meet and Stay Together 2017–2022 (Rosenfeld et al.)
 men_one = res[(res.sex == "Men") & (res.group == "One-sided")].iloc[0]
 wom_both = res[(res.sex == "Women") & (res.group == "Open both ways")].iloc[0]
 lg = fig.legends[0]
-lg.set_bbox_to_anchor((0.0, 0.13), transform=fig.transFigure)
+lg.set_bbox_to_anchor((0.04, 0.13), transform=fig.transFigure)
 singles.export(fig, axes[0], "cnm_sexfreq_men", f"{men_both['Once a month or less']:.0%} of men in open-both-ways "
                "relationships have sex with their partner once a month or less",
                f"vs {men_mono['Once a month or less']:.0%} of monogamous men and {men_one['Once a month or less']:.0%} "
