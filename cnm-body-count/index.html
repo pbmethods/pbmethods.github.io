@@ -2203,8 +2203,8 @@ res.to_csv(HERE / &quot;cnm_sexfreq_results.csv&quot;, index=False)
 print(res.round(3).to_string())
 
 pb.apply()
-fig, axes = plt.subplots(1, 2, figsize=(13, 5.6), sharey=True)
-fig.subplots_adjust(left=0.13, right=0.98, top=0.68, bottom=0.27, wspace=0.08)
+fig, axes = plt.subplots(1, 2, figsize=(13, 5.6))
+fig.subplots_adjust(left=0.12, right=0.98, top=0.68, bottom=0.27, wspace=0.3)
 men_both = res[(res.sex == &quot;Men&quot;) &amp; (res.group == &quot;Open both ways&quot;)].iloc[0]
 men_mono = res[(res.sex == &quot;Men&quot;) &amp; (res.group == &quot;Monogamous&quot;)].iloc[0]
 fig.text(0.02, 0.94, f&quot;{men_both['Once a month or less']:.0%} of men in open-both-ways relationships have sex with &quot;
@@ -2386,8 +2386,8 @@ print(out_csv.round(3).to_string())
 print(extra)
 
 pb.apply()
-fig, axes = plt.subplots(1, 2, figsize=(12.5, 6.2), gridspec_kw=dict(width_ratios=[3, 2.3]))
-fig.subplots_adjust(left=0.05, right=0.98, top=0.71, bottom=0.2, wspace=0.22)
+fig, axes = plt.subplots(1, 2, figsize=(12.5, 6.6), gridspec_kw=dict(width_ratios=[3, 2.3]))
+fig.subplots_adjust(left=0.05, right=0.98, top=0.72, bottom=0.25, wspace=0.22)
 fig.text(0.02, 0.945, &quot;Married people with outside partners split up 5x as often, and cheating looks worse than open &quot;
          &quot;arrangements&quot;, fontsize=16, fontweight=700, color=pb.INK)
 fig.text(0.02, 0.9, &quot;Divorced or separated two years later. GSS panels 2006–2014 and 2016/18–2020, married men and &quot;
