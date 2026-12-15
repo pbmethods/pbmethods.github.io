@@ -256,6 +256,33 @@ graphs/, and notebooks/cnm/cnm_breakup_results.csv.
 Run: uv run --with matplotlib,pillow,fonttools,pandas python notebooks/cnm/cnm_breakup_chart.py
 ```
 
+### `cnm_timing_chart.py`
+
+```text
+Which comes first, low partner sex or non-exclusivity? Two single charts from the HCMST panel.
+
+Data: How Couples Meet and Stay Together 2017-2022 v2.2 (Rosenfeld et al.), men in man-woman couples. Partner-sex
+frequency was asked in all three waves (2017, 2020, 2022): "During the last 12 months, about how often did you have
+sex with [partner]?", 1 once a day or more ... 5 once a month or less. "Low sex" = once a month or less. Exclusivity:
+wave 2 (2020) asked only w2_p_monogamy ("Do you expect [partner] to have sexual activity only with you?"); wave 3
+(2022) asked that and w3_monogamy ("Do YOU expect to have sex only with [partner]?"). Non-exclusive in 2022 = no to
+either. Same couple = no breakup or partner death reported in wave 3 (w3_relationship_end_combo == 0).
+
+1. Forward test (cnm_timing_forward): men who in 2020 expected their partner to be exclusive and were with the same
+   partner in 2022. Share non-exclusive in 2022, by whether they reported low sex in 2017 or in 2020. Weighted by
+   w3_combo_weight; 90% intervals from 4,000 bootstrap resamples of men. Caveat: the 2020 item asks only about the
+   partner's expected exclusivity, so a man already planning to stray himself in 2020 counts as "exclusive".
+2. Trajectory (cnm_timing_trajectory): men in man-woman couples in 2022, same partner, split by 2022 exclusivity.
+   Weighted share reporting low sex at each wave they answered (weight w3_combo_weight). HCMST didn't ask about
+   exclusivity in 2017, so some of the 2022 non-exclusive men may already have been non-exclusive then; the 2017 gap
+   is "at least five years earlier", not proof that low sex came first.
+
+Writes ~/Desktop/Recent Projects/Substack Notes/CNM single graphs/cnm_timing_forward_wm.png and
+cnm_timing_trajectory_wm.png (unwatermarked under Unwatermarked graphs/CNM single graphs/), and
+notebooks/cnm/cnm_timing_results.csv.
+Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy python notebooks/cnm/cnm_timing_chart.py
+```
+
 ## Results
 
 ### `cnm_results.csv`
@@ -359,6 +386,21 @@ Run: uv run --with matplotlib,pillow,fonttools,pandas python notebooks/cnm/cnm_b
 | Outside partners, condemning | 9.000 | 36.000 | 0.259 | 0.155 | 0.386 | 0.250 |
 | True CNM (separated) |  |  | 0.096 | 0.000 | 0.440 |  |
 | Basically cheating (separated) |  |  | 0.277 | 0.143 | 0.453 |  |
+
+### `cnm_timing_results.csv`
+
+| chart | year | group | k | n | rate | p05 | p95 |
+|---|---|---|---|---|---|---|---|
+| forward | 2017 | low sex | 6 | 210 | 0.032 | 0.007 | 0.063 |
+| forward | 2017 | more sex | 3 | 340 | 0.011 | 0.000 | 0.027 |
+| forward | 2020 | low sex | 5 | 236 | 0.021 | 0.005 | 0.038 |
+| forward | 2020 | more sex | 4 | 321 | 0.016 | 0.000 | 0.038 |
+| trajectory | 2017 | non-exclusive 2022 | 12 | 20 | 0.433 | 0.216 | 0.672 |
+| trajectory | 2017 | exclusive 2022 | 213 | 578 | 0.315 | 0.281 | 0.351 |
+| trajectory | 2020 | non-exclusive 2022 | 11 | 16 | 0.563 | 0.312 | 0.881 |
+| trajectory | 2020 | exclusive 2022 | 233 | 551 | 0.377 | 0.339 | 0.414 |
+| trajectory | 2022 | non-exclusive 2022 | 14 | 19 | 0.729 | 0.506 | 0.938 |
+| trajectory | 2022 | exclusive 2022 | 260 | 602 | 0.385 | 0.349 | 0.423 |
 
 ## Notes and caveats
 
@@ -479,6 +521,17 @@ barely identified. HCMST can't do this cut: wave 2 asked only whether the partne
 range 60-100%). One-sided men (40%) look like monogamous men, and the 5 open-both-ways women report more partner sex,
 not less. An earlier quick table gave medians of 0.25 / 0.25 / 0.62 per week for one-sided / open both ways /
 monogamous men; with the sex-frequency answer required the one-sided median is 0.625, the same as monogamous men.
+
+## Which comes first, low partner sex or non-exclusivity? (HCMST panel, 2026-12-15)
+
+Script: `cnm_timing_chart.py`. Among men who expected their partner to be exclusive in 2020 and stayed with the same
+partner, 3.2% of those with low partner sex (once a month or less) in 2017 were non-exclusive by 2022, vs 1.1% of the
+rest (6 of 210 vs 3 of 340); using 2020 sex, 2.1% vs 1.6%. Only 9 men switched, so this can't tell a 3x effect from
+none. Men non-exclusive in 2022 already reported more low sex in 2017 (43% vs 32%), and the gap grew to 34 points by
+2022 (73% vs 39%): consistent with low sex both preceding non-exclusivity and deepening after it. HCMST didn't ask
+about exclusivity in 2017, so "earlier" isn't guaranteed to mean "before". The GSS panels can't test this (only the
+2006-08 panel repeated the sex items: 487 married people, 2 new cases of outside partners). Literature: Previti &
+Amato (2004, 17-year panel, N=1,475) find infidelity is both a cause and a consequence of declining marital quality.
 
 ## Code
 
@@ -2029,4 +2082,151 @@ singles.export(fig, axes[1], "cnm_breakup_cnm_vs_cheating",
                f"and 66–90% of cheaters condemn extramarital sex. Cheating is higher in {extra['P_cheat_gt_cnm']:.0%} "
                f"of draws. Only {na + nc} transitions have outside partners, so the CNM range is wide.",
                size=(6.8, 6.4), left=0.13, xlab_room=0.6)
+```
+
+### `cnm_timing_chart.py`
+
+```python
+"""Which comes first, low partner sex or non-exclusivity? Two single charts from the HCMST panel.
+
+Data: How Couples Meet and Stay Together 2017-2022 v2.2 (Rosenfeld et al.), men in man-woman couples. Partner-sex
+frequency was asked in all three waves (2017, 2020, 2022): "During the last 12 months, about how often did you have
+sex with [partner]?", 1 once a day or more ... 5 once a month or less. "Low sex" = once a month or less. Exclusivity:
+wave 2 (2020) asked only w2_p_monogamy ("Do you expect [partner] to have sexual activity only with you?"); wave 3
+(2022) asked that and w3_monogamy ("Do YOU expect to have sex only with [partner]?"). Non-exclusive in 2022 = no to
+either. Same couple = no breakup or partner death reported in wave 3 (w3_relationship_end_combo == 0).
+
+1. Forward test (cnm_timing_forward): men who in 2020 expected their partner to be exclusive and were with the same
+   partner in 2022. Share non-exclusive in 2022, by whether they reported low sex in 2017 or in 2020. Weighted by
+   w3_combo_weight; 90% intervals from 4,000 bootstrap resamples of men. Caveat: the 2020 item asks only about the
+   partner's expected exclusivity, so a man already planning to stray himself in 2020 counts as "exclusive".
+2. Trajectory (cnm_timing_trajectory): men in man-woman couples in 2022, same partner, split by 2022 exclusivity.
+   Weighted share reporting low sex at each wave they answered (weight w3_combo_weight). HCMST didn't ask about
+   exclusivity in 2017, so some of the 2022 non-exclusive men may already have been non-exclusive then; the 2017 gap
+   is "at least five years earlier", not proof that low sex came first.
+
+Writes ~/Desktop/Recent Projects/Substack Notes/CNM single graphs/cnm_timing_forward_wm.png and
+cnm_timing_trajectory_wm.png (unwatermarked under Unwatermarked graphs/CNM single graphs/), and
+notebooks/cnm/cnm_timing_results.csv.
+Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy python notebooks/cnm/cnm_timing_chart.py
+"""
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(Path.home() / "_watermark"))
+import pb_style as pb  # noqa: E402
+import singles  # noqa: E402
+
+DTA = HERE.parent / "us_public_data" / "hcmst" / "hcmst_2017_2022_v2.2.dta"
+COLS = ["w3_ppgender", "w2_same_sex_couple", "w3_same_sex_couple", "w2_p_monogamy", "w3_monogamy", "w3_p_monogamy",
+        "w3_relationship_end_combo", "w1_sex_frequency", "w2_sex_frequency", "w3_sex_frequency", "w3_combo_weight"]
+h = pd.read_stata(DTA, columns=COLS, convert_categoricals=False)
+rng = np.random.default_rng(20261215)
+
+
+def wrate(y, w, reps=4000):
+    y, w = np.asarray(y, float), np.asarray(w, float)
+    i = rng.integers(0, len(y), (reps, len(y)))
+    b = (y[i] * w[i]).sum(1) / w[i].sum(1)
+    return np.average(y, weights=w), *np.quantile(b, [.05, .95])
+
+
+rows = []
+# 1. forward test
+f = h[(h.w3_ppgender == 1) & (h.w2_same_sex_couple == 0) & (h.w2_p_monogamy == 1)
+      & (h.w3_relationship_end_combo == 0) & h.w3_monogamy.notna() & h.w3_p_monogamy.notna()].copy()
+f["ne3"] = ((f.w3_monogamy == 0) | (f.w3_p_monogamy == 0)).astype(int)
+for lead, yr in [("w1", 2017), ("w2", 2020)]:
+    g = f[f[f"{lead}_sex_frequency"].between(1, 5)]
+    for low in (1, 0):
+        x = g[(g[f"{lead}_sex_frequency"] == 5) == bool(low)]
+        r, lo, hi = wrate(x.ne3, x.w3_combo_weight)
+        rows.append(dict(chart="forward", year=yr, group="low sex" if low else "more sex", k=int(x.ne3.sum()),
+                         n=len(x), rate=r, p05=lo, p95=hi))
+# 2. trajectory
+t = h[(h.w3_ppgender == 1) & (h.w3_same_sex_couple == 0) & h.w3_monogamy.notna() & h.w3_p_monogamy.notna()
+      & (h.w3_relationship_end_combo.fillna(0) == 0)].copy()
+t["ne3"] = ((t.w3_monogamy == 0) | (t.w3_p_monogamy == 0)).astype(int)
+for w, yr in [("w1", 2017), ("w2", 2020), ("w3", 2022)]:
+    for ne in (1, 0):
+        x = t[(t.ne3 == ne) & t[f"{w}_sex_frequency"].between(1, 5)]
+        r, lo, hi = wrate(x[f"{w}_sex_frequency"] == 5, x.w3_combo_weight)
+        rows.append(dict(chart="trajectory", year=yr, group="non-exclusive 2022" if ne else "exclusive 2022",
+                         k=int((x[f"{w}_sex_frequency"] == 5).sum()), n=len(x), rate=r, p05=lo, p95=hi))
+res = pd.DataFrame(rows)
+res.to_csv(HERE / "cnm_timing_results.csv", index=False)
+print(res.round(3).to_string())
+
+pb.apply()
+SRC = ("Source: How Couples Meet and Stay Together 2017–2022 v2.2 (Rosenfeld et al.), weighted; men in man–woman "
+       "couples still with the same partner in 2022. Low sex = sex with their partner once a month or less in the "
+       "past year. Non-exclusive = not expecting themselves or their partner to be exclusive.")
+
+# ---- chart 1: forward
+fw = res[res.chart == "forward"]
+fig, ax = plt.subplots(figsize=(8, 6.4))
+for j, yr in enumerate([2017, 2020]):
+    for k, (grp, col) in enumerate([("low sex", pb.RED), ("more sex", pb.NAVY)]):
+        r = fw[(fw.year == yr) & (fw.group == grp)].iloc[0]
+        xpos = j * 2.6 + k * 1.0
+        ax.bar(xpos, r.rate * 100, width=0.8, color=col)
+        ax.plot([xpos + 0.48] * 2, [r.p05 * 100, r.p95 * 100], color=pb.INK2, lw=1.1, marker="_", ms=6)
+        ax.text(xpos, r.rate * 100 + 0.25, f"{r.rate:.1%}", ha="center", va="bottom", fontsize=12, fontweight=700,
+                color=pb.INK)
+        ax.text(xpos, -0.3, f"{'Low sex' if grp == 'low sex' else 'More sex'}\n{r.k} of {r.n}", ha="center",
+                va="top", fontsize=9.5, color=pb.INK, linespacing=1.3)
+    ax.text(j * 2.6 + 0.5, -1.55, f"Sex frequency in {yr}", ha="center", va="top", fontsize=10.5, fontweight=700,
+            color=pb.INK2)
+ax.set_xticks([])
+ax.set_xlim(-0.7, 4.3)
+ax.set_ylim(0, 8)
+ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+ax.set_title("Became non-exclusive by 2022", loc="left", fontsize=12.5, fontweight=700, pad=12)
+low17 = fw[(fw.year == 2017) & (fw.group == "low sex")].iloc[0]
+hi17 = fw[(fw.year == 2017) & (fw.group == "more sex")].iloc[0]
+singles.export(fig, ax, "cnm_timing_forward",
+               "Exclusive men having little sex were somewhat more likely to stop being exclusive, but only 9 switched",
+               f"Men who expected their partner to be exclusive in 2020: share non-exclusive by 2022, by earlier sex "
+               f"with their partner. With 2017 sex: {low17.rate:.1%} vs {hi17.rate:.1%}. Whiskers are 90% intervals.",
+               SRC + " The 2020 item asks only about the partner's exclusivity, so men already planning to stray in "
+               "2020 count as exclusive.", size=(8, 6.6), left=0.1, xlab_room=0.85)
+plt.close(fig)
+
+# ---- chart 2: trajectory
+tr = res[res.chart == "trajectory"]
+fig, ax = plt.subplots(figsize=(8, 6.4))
+for grp, col, lab in [("exclusive 2022", pb.NAVY, "Exclusive in 2022"), ("non-exclusive 2022", pb.RED,
+                                                                        "Non-exclusive in 2022")]:
+    d = tr[tr.group == grp].sort_values("year")
+    ax.fill_between(d.year, d.p05 * 100, d.p95 * 100, color=col, alpha=0.12, lw=0)
+    ax.plot(d.year, d.rate * 100, color=col, lw=2.4, marker="o", ms=7)
+    for r in d.itertuples():
+        ax.text(r.year, r.rate * 100 + (3 if grp.startswith("non") else -3.2), f"{r.rate:.0%}", ha="center",
+                va="bottom" if grp.startswith("non") else "top", fontsize=11.5, fontweight=700, color=pb.INK)
+    last = d.iloc[-1]
+    ax.text(2022.25, last.rate * 100, f"{lab}\n(n={int(d.n.min())}–{int(d.n.max())})", va="center", fontsize=10,
+            color=pb.INK, fontweight=700, linespacing=1.25)
+ax.set_xticks([2017, 2020, 2022])
+ax.set_xlim(2016.5, 2024.2)
+ax.set_ylim(0, 100)
+ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+ax.tick_params(axis="x", length=0)
+ax.set_title("Sex with their partner once a month or less", loc="left", fontsize=12.5, fontweight=700, pad=12)
+n17, x17 = tr[(tr.year == 2017) & (tr.group == "non-exclusive 2022")].iloc[0], \
+    tr[(tr.year == 2017) & (tr.group == "exclusive 2022")].iloc[0]
+n22, x22 = tr[(tr.year == 2022) & (tr.group == "non-exclusive 2022")].iloc[0], \
+    tr[(tr.year == 2022) & (tr.group == "exclusive 2022")].iloc[0]
+singles.export(fig, ax, "cnm_timing_trajectory",
+               "Non-exclusive men's low-sex gap was there five years earlier, then tripled",
+               f"Men in man–woman couples, grouped by whether they were exclusive in 2022. The gap in low sex was "
+               f"{(n17.rate - x17.rate) * 100:.0f} points in 2017 and {(n22.rate - x22.rate) * 100:.0f} points in 2022. "
+               "Shading is 90% intervals.",
+               SRC + " HCMST didn't ask about exclusivity in 2017, so some of these men may already have been "
+               "non-exclusive then.", size=(8, 6.6), left=0.1, right=0.97, xlab_room=0.45)
+plt.close(fig)
 ```
