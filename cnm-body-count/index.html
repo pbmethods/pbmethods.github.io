@@ -305,6 +305,32 @@ cnm_couples_healthy_cnm_wm.png; unwatermarked under Unwatermarked graphs/CNM sin
 notebooks/cnm/cnm_healthy_results.csv.
 Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy,scipy python notebooks/cnm/cnm_healthy_cnm.py
 </code></pre>
+<h3><code>cnm_flowchart.py</code></h3>
+<pre><code class="language-text">Flowchart: should you try consensual non-monogamy (CNM)? Each step is annotated with the evidence behind it.
+
+Not a model output; a decision guide built on the CNM analysis in this folder and runs/2026-12-13-cnm-montecarlo.
+Evidence per step (all man-woman couples unless noted):
+- Libido: Aella's Big Kink Survey (adults 18-32, opt-in): 35% of the hornier men vs 20% of the least horny prefer a
+  non-monogamous relationship style (cnm_charts.py, chart 1 C).
+- Happy and frequent sex: Monte Carlo, about 5 in 100 monogamous couples have both partners rating the relationship
+  excellent and sex 3+ times a week (cnm_couples_waffle.py).
+- Kids: judgment call, not a data finding. No study found measures desire for children by relationship style (Moors,
+  Gesselman &amp; Garcia 2021 note they didn't measure it). HCMST 2022, ages 25-49: 53% of non-exclusive vs 51% of
+  monogamous respondents have children under 18 at home (weighted; age- and sex-adjusted odds ratio 0.72, 95% CI
+  0.34-1.5). Polyamory community surveys find many parents (Canadian 2016 survey: 23% living full-time with a child;
+  3Fun app 2024: 56% parents; both self-selected).
+- Partner: HCMST 2022, 1.4% of partnered women (6 of 544, weighted) are in open-both-ways relationships. Moors et al.
+  2021 (Singles in America, N=3,438 single US adults): 16.8% express some desire for polyamory (would consider, want to
+  try, fantasize, or only consider), men about 3x as likely as women (OR 2.97), which implies roughly 10% of single
+  women. One-sided non-exclusivity is basically cheating: estimated two-year breakup about 28% (GSS panels,
+  cnm_breakup_chart.py).
+- Try CNM: about 4 in 10 CNM couples look healthy (cnm_healthy_cnm.py, 90% range 0-90%); true CNM couples' estimated
+  two-year breakup about 10% (0-44%); healthy CNM couples about 7 in 100 happy and 3+ a week (cnm_healthy_cnm.py).
+
+Writes ~/Desktop/Recent Projects/Substack Notes/CNM single graphs/cnm_flowchart_wm.png (unwatermarked under
+Unwatermarked graphs/CNM single graphs/).
+Run: uv run --with matplotlib,pillow,fonttools python notebooks/cnm/cnm_flowchart.py
+</code></pre>
 <h2>Results</h2>
 <h3><code>cnm_results.csv</code></h3>
 <table>
@@ -1330,6 +1356,17 @@ data has no "troubled" rate that separates a healthy group. Healthy CNM couples 
 happiness and partner sex plus outside sex reach about 7 in 100 (5-10) happy and 3+ a week, vs about 5 for
 monogamous couples: frequent sex is rare for everyone, so happiness alone moves the count little. Consistency: with
 38% healthy, the troubled 62% must sit about 0.45 SD below monogamous couples, close to Levine's cheating couples.</p>
+<h2>Kids and women's willingness (flowchart evidence, 2026-12-16)</h2>
+<p>Script: <code>cnm_flowchart.py</code>. No study found measures desire for children by relationship style; Moors, Gesselman &amp;
+Garcia (2021) say they didn't measure parenthood. In HCMST 2022 (ages 25-49), 53% of non-exclusive vs 51% of
+monogamous respondents have children under 18 at home (weighted; age- and sex-adjusted odds ratio 0.72, 95% CI
+0.34-1.5); this measures having kids, not wanting them, and the non-exclusive group is mostly cheating or troubled
+couples. Polyamory community surveys find many parents (a Canadian 2016 survey: 23% living full-time with a child; a
+3Fun app survey 2024: 56% parents; both self-selected). The kids step in the flowchart is a judgment call.
+Women: 1.4% of partnered women in HCMST 2022 are in open-both-ways relationships (6 of 544, weighted). Moors et al.
+report 16.8% of single US adults express some desire for polyamory (would consider, want to try, fantasize, or only
+consider), with men about 3x as likely as women (OR 2.97); solving for the 57.9% women share gives roughly 10% of
+single women and 26% of single men (approximate: the OR is adjusted).</p>
 <h2>Code</h2>
 <p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
 <h3><code>cnm_charts.py</code></h3>
@@ -3159,5 +3196,109 @@ singles.export(fig, ax, &quot;cnm_couples_healthy_cnm&quot;,
                &quot;much more sex overall, the red count rises to about 25.&quot;,
                size=(8, 6.2), left=0.05, right=0.98, xlab_room=0.2)
 plt.close(fig)
+</code></pre>
+<h3><code>cnm_flowchart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Flowchart: should you try consensual non-monogamy (CNM)? Each step is annotated with the evidence behind it.
+
+Not a model output; a decision guide built on the CNM analysis in this folder and runs/2026-12-13-cnm-montecarlo.
+Evidence per step (all man-woman couples unless noted):
+- Libido: Aella's Big Kink Survey (adults 18-32, opt-in): 35% of the hornier men vs 20% of the least horny prefer a
+  non-monogamous relationship style (cnm_charts.py, chart 1 C).
+- Happy and frequent sex: Monte Carlo, about 5 in 100 monogamous couples have both partners rating the relationship
+  excellent and sex 3+ times a week (cnm_couples_waffle.py).
+- Kids: judgment call, not a data finding. No study found measures desire for children by relationship style (Moors,
+  Gesselman &amp; Garcia 2021 note they didn't measure it). HCMST 2022, ages 25-49: 53% of non-exclusive vs 51% of
+  monogamous respondents have children under 18 at home (weighted; age- and sex-adjusted odds ratio 0.72, 95% CI
+  0.34-1.5). Polyamory community surveys find many parents (Canadian 2016 survey: 23% living full-time with a child;
+  3Fun app 2024: 56% parents; both self-selected).
+- Partner: HCMST 2022, 1.4% of partnered women (6 of 544, weighted) are in open-both-ways relationships. Moors et al.
+  2021 (Singles in America, N=3,438 single US adults): 16.8% express some desire for polyamory (would consider, want to
+  try, fantasize, or only consider), men about 3x as likely as women (OR 2.97), which implies roughly 10% of single
+  women. One-sided non-exclusivity is basically cheating: estimated two-year breakup about 28% (GSS panels,
+  cnm_breakup_chart.py).
+- Try CNM: about 4 in 10 CNM couples look healthy (cnm_healthy_cnm.py, 90% range 0-90%); true CNM couples' estimated
+  two-year breakup about 10% (0-44%); healthy CNM couples about 7 in 100 happy and 3+ a week (cnm_healthy_cnm.py).
+
+Writes ~/Desktop/Recent Projects/Substack Notes/CNM single graphs/cnm_flowchart_wm.png (unwatermarked under
+Unwatermarked graphs/CNM single graphs/).
+Run: uv run --with matplotlib,pillow,fonttools python notebooks/cnm/cnm_flowchart.py
+&quot;&quot;&quot;
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+import singles  # noqa: E402
+
+pb.apply()
+fig, ax = plt.subplots(figsize=(9, 11))
+ax.set_xlim(0, 100)
+ax.set_ylim(0, 100)
+ax.axis(&quot;off&quot;)
+
+QX, OX = 27, 76           # question column, outcome column
+QW, QH, OW, OH = 40, 8.6, 38, 8.6
+
+
+def box(x, y, w, h, text, kind):
+    face, edge, ink, weight = {&quot;q&quot;: (&quot;white&quot;, pb.NAVY, pb.INK, 700),
+                               &quot;out&quot;: (&quot;#eeedea&quot;, &quot;#eeedea&quot;, pb.INK, 700),
+                               &quot;go&quot;: (pb.RED, pb.RED, &quot;white&quot;, 700)}[kind]
+    ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle=&quot;round,pad=0.4,rounding_size=1.8&quot;,
+                                fc=face, ec=edge, lw=1.6))
+    ax.text(x, y, text, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=11.5, fontweight=weight, color=ink, linespacing=1.25)
+
+
+def arrow(x1, y1, x2, y2, label=None, lx=0, ly=0):
+    ax.annotate(&quot;&quot;, xy=(x2, y2), xytext=(x1, y1),
+                arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=pb.INK2, lw=1.3, mutation_scale=14, shrinkA=0, shrinkB=0))
+    if label:
+        ax.text((x1 + x2) / 2 + lx, (y1 + y2) / 2 + ly, label, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=10,
+                fontweight=700, color=pb.INK2, bbox=dict(fc=pb.SURFACE, ec=&quot;none&quot;, pad=1.5))
+
+
+def note(x, y, text, ha=&quot;center&quot;):
+    ax.text(x, y, text, ha=ha, va=&quot;top&quot;, fontsize=8.6, color=pb.INK2, linespacing=1.35)
+
+
+ys = [92, 72, 52, 32]
+qs = [&quot;How high is your libido?&quot;, &quot;Is your relationship happy,\nwith sex 3+ times a week?&quot;, &quot;Do you want kids?&quot;,
+      &quot;Does your partner genuinely\nwant it too?&quot;]
+answers = [(&quot;High&quot;, &quot;Low&quot;), (&quot;No&quot;, &quot;Yes&quot;), (&quot;No&quot;, &quot;Yes&quot;), (&quot;Yes&quot;, &quot;No&quot;)]
+outs = [&quot;Monogamy is the\neasy default&quot;, &quot;Stay put: you're one of\nthe ~5 in 100 couples&quot;, &quot;Work on the\nrelationship you have&quot;,
+        &quot;Don't. One-sided is\nbasically cheating&quot;]
+qnotes = [&quot;Hornier men are likelier to prefer non-monogamy:\n35% of the hornier vs 20% of the least horny (Aella).&quot;,
+          &quot;Only about 5 in 100 monogamous couples\nare both happy and having sex 3+ a week.&quot;,
+          &quot;A judgment call, not a data finding: no study\nshows CNM people want kids less, and they're as\n&quot;
+          &quot;likely to have kids at home (53% vs 51%, HCMST).&quot;,
+          &quot;1.4% of partnered women are in open-both-ways\nrelationships; ~10% of single women say they'd\n&quot;
+          &quot;consider or want to try polyamory.&quot;]
+onotes = [&quot;&quot;, &quot;&quot;, &quot;&quot;, &quot;Cheating couples: about 28% split\nup within two years.&quot;]
+for i, (y, q) in enumerate(zip(ys, qs)):
+    box(QX, y, QW, QH, q, &quot;q&quot;)
+    note(QX + 3.5, y - QH / 2 - 1.6, qnotes[i])
+    box(OX, y, OW, OH, outs[i], &quot;out&quot;)
+    if onotes[i]:
+        note(OX, y - OH / 2 - 1.6, onotes[i])
+    arrow(QX + QW / 2 + 0.4, y, OX - OW / 2 - 0.4, y, answers[i][1])
+    nxt = ys[i + 1] if i &lt; 3 else 10
+    ax_x = QX - QW / 2 + 3.5
+    arrow(ax_x, y - QH / 2 - 0.6, ax_x, nxt + QH / 2 + 0.6, answers[i][0], lx=-3.6)
+box(QX, 10, QW, QH, &quot;Try CNM&quot;, &quot;go&quot;)
+note(OX - OW / 2 - 1, 13.5, &quot;About 4 in 10 CNM couples look healthy. True CNM\ncouples split up about 10% of the time &quot;
+     &quot;in two years.\nEven healthy ones: about 7 in 100 are happy and\nhaving sex 3+ a week (vs 5 monogamous).&quot;,
+     ha=&quot;left&quot;)
+
+singles.export(fig, ax, &quot;cnm_flowchart&quot;, &quot;Should you try consensual non-monogamy? A flowchart&quot;,
+               &quot;The path to a good open relationship is narrow: high libido, a relationship that isn't working, no &quot;
+               &quot;plans for kids, and a partner who genuinely wants it. Notes under each step give the evidence.&quot;,
+               &quot;Sources: How Couples Meet and Stay Together 2022 (weighted); Aella Big Kink Survey (opt-in, ages 18–32); &quot;
+               &quot;Moors, Gesselman &amp; Garcia 2021 (Singles in America); GSS panels 2006–2020; Levine et al. 2018 (NSSHB). &quot;
+               &quot;Couple figures are Monte Carlo estimates with wide ranges. The kids step is a judgment call: no study &quot;
+               &quot;found measures CNM people's desire for children.&quot;,
+               size=(9, 11.6), left=0.03, right=0.99, title_room=0.15, xlab_room=0.1, panel_title=&quot;&quot;)
 </code></pre>
 </main></body></html>
