@@ -1519,6 +1519,30 @@ wm = NOTES / "cnm_montecarlo_wm.png"
 fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
 subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(out), str(wm)], check=True)
 print("wrote", wm)
+
+# single-panel versions
+import singles  # noqa: E402
+
+MC = ("Monte Carlo, 200,000 draws, combining How Couples Meet and Stay Together 2022, the General Social Survey "
+      "2000–2024 and Levine et al. 2018 (NSSHB 2012). Real CNM = both partners openly agreed either may have sex with "
+      "others. Basically cheating = not agreed by both: secret or tolerated affairs, or both straying without "
+      "discussing it.")
+a1, a2, a3 = fig.axes[:3]
+singles.export(fig, a1, "cnm_mc_per100", "Out of 100 partnered men with 30+ partners, fewer than 1 is in a happy, "
+               "sex-rich open relationship", "Monte Carlo estimate. Happy, sex-rich = both partners rate the "
+               "relationship excellent and have sex 3+ times a week. Ranges are 90% intervals.",
+               MC + " Secret cheating rests on an assumption that 40–80% of cheaters tell surveys they're exclusive.",
+               size=(8.5, 6.6), left=0.05, right=0.98, xlab_room=0.35)
+singles.export(fig, a2, "cnm_mc_happy_sex", "Open or monogamous, about 1 in 20 couples is happy and having sex 3+ "
+               "times a week", "Share of couples where both partners rate the relationship excellent and have sex 3+ "
+               "times a week (CNM couples counting outside partners). Monte Carlo estimate.",
+               MC + " No dataset measures CNM couples' total sex; the hatched bar shows a generous assumption. Whiskers "
+               "are 90% intervals.", size=(6.8, 6.6), left=0.13, xlab_room=0.75)
+singles.export(fig, a3, "cnm_mc_cheating_share", "About half of openly non-exclusive men with 30+ partners are "
+               "basically cheating", "Share of men in HCMST 2022 who don't expect sexual exclusivity whose arrangement "
+               "isn't agreed by both partners. Monte Carlo estimate; whiskers are 90% intervals.",
+               MC + " One-sided = only one partner expected to be exclusive; open both ways = neither.",
+               size=(8, 6.2), left=0.25, right=0.95, xlab_room=0.45)
 ```
 
 ### `cnm_couples_waffle.py`
@@ -1632,6 +1656,22 @@ wm = NOTES / "cnm_couples_waffle_wm.png"
 fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
 subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(out), str(wm)], check=True)
 print("wrote", wm)
+
+# single-panel versions
+import singles  # noqa: E402
+
+CW = ("Monte Carlo, 200,000 draws: How Couples Meet and Stay Together 2022 (monogamous happiness and sex frequency, "
+      "weighted), Levine et al. 2018 (NSSHB 2012) and Anderson et al. 2025 (CNM happiness gap). Happy = both partners "
+      "rate the relationship excellent. Ranges are 90% intervals.")
+singles.export(fig, fig.axes[0], "cnm_couples_mono", "Of 100 monogamous couples, about 5 are happy and having sex 3+ "
+               "times a week", "Most happy monogamous couples have sex less often; most couples are neither.",
+               CW, size=(8, 6.2), left=0.05, right=0.98, xlab_room=0.2)
+singles.export(fig, fig.axes[1], "cnm_couples_cnm", "Of 100 consensually non-monogamous couples, about 5 are happy and "
+               "having sex 3+ times a week", "Counting outside partners, CNM couples have more sex than monogamous "
+               "ones, but fewer are happy, so they end up at about the same place.",
+               CW + " CNM = both partners openly agreed either may have sex with others. No dataset measures CNM "
+               "couples' total sex: if they're assumed to have much more of it with no happiness penalty, the red count "
+               "rises to about 25.", size=(8, 6.2), left=0.05, right=0.98, xlab_room=0.2)
 ```
 
 ### `cnm_sexfreq_chart.py`
@@ -1747,6 +1787,28 @@ wm = NOTES / "cnm_sexfreq_wm.png"
 fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
 subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(out), str(wm)], check=True)
 print("wrote", wm)
+
+# single-panel versions
+import singles  # noqa: E402
+
+SF = ("Source: How Couples Meet and Stay Together 2017–2022 (Rosenfeld et al.), wave 3 (2022), weighted; people in "
+      "man–woman couples. Open both ways = neither partner expected to be exclusive; one-sided = only one is. Question: "
+      "“During the last 12 months, about how often did you have sex with [partner]?” Sex with other people isn't "
+      "counted. Tiny non-exclusive groups: read as illustrative.")
+men_one = res[(res.sex == "Men") & (res.group == "One-sided")].iloc[0]
+wom_both = res[(res.sex == "Women") & (res.group == "Open both ways")].iloc[0]
+lg = fig.legends[0]
+lg.set_bbox_to_anchor((0.0, 0.13), transform=fig.transFigure)
+singles.export(fig, axes[0], "cnm_sexfreq_men", f"{men_both['Once a month or less']:.0%} of men in open-both-ways "
+               "relationships have sex with their partner once a month or less",
+               f"vs {men_mono['Once a month or less']:.0%} of monogamous men and {men_one['Once a month or less']:.0%} "
+               f"of one-sided men. 90% range for open-both-ways men: {men_both.monthly_or_less_p05:.0%}–"
+               f"{men_both.monthly_or_less_p95:.0%} (13 men).", SF, size=(9, 6.2), left=0.17, right=0.96,
+               xlab_room=0.95, legend=lg)
+singles.export(fig, axes[1], "cnm_sexfreq_women", "Women in open relationships don't report less sex with their "
+               "partner", f"{wom_both['Once a month or less']:.0%} of open-both-ways women have sex with their partner "
+               f"once a month or less, vs 39% of monogamous women. Only 5 open-both-ways women.", SF, size=(9, 6.2),
+               left=0.17, right=0.96, xlab_room=0.95, legend=lg)
 ```
 
 ### `gss_panel_breakups.py`
@@ -1945,4 +2007,24 @@ wm = NOTES / "cnm_breakups_wm.png"
 fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
 subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(out), str(wm)], check=True)
 print("wrote", wm)
+
+# single-panel versions
+import singles  # noqa: E402
+
+BF = ("Source: General Social Survey panels 2006–2014 and 2016/18–2020 (NORC), unweighted person-transitions; married "
+      "men and women. Divorced or separated at the next wave, two years later. Outside partners = 2+ sex partners in "
+      "the past year. Whiskers are 90% intervals.")
+singles.export(fig, axes[0], "cnm_breakup_attitude", "Married people with outside partners split up about 5x as often",
+               "Divorced or separated two years later, by outside partners and attitude to extramarital sex.",
+               BF + " Accepts = extramarital sex wrong only sometimes or not at all.", size=(8, 6.4), left=0.1,
+               xlab_room=0.85)
+singles.export(fig, axes[1], "cnm_breakup_cnm_vs_cheating",
+               f"Cheating couples split up about {res['Basically cheating (separated)']['median']:.0%} of the time in "
+               f"two years; true CNM couples about {res['True CNM (separated)']['median']:.0%}",
+               "Estimated two-year breakup rates, separated from the attitude groups. The dashed line is married "
+               "people without outside partners.",
+               BF + f" Separation uses the CNM Monte Carlo's assumptions: 5–40% of people in agreed open relationships "
+               f"and 66–90% of cheaters condemn extramarital sex. Cheating is higher in {extra['P_cheat_gt_cnm']:.0%} "
+               f"of draws. Only {na + nc} transitions have outside partners, so the CNM range is wide.",
+               size=(6.8, 6.4), left=0.13, xlab_room=0.6)
 ```
