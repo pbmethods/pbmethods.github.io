@@ -728,6 +728,22 @@ fig.text(0.04, 0.035,
          fontsize=8.5, color=pb.MUTED, va="bottom", linespacing=1.5)
 save(fig, "cnm_who")
 
+import singles  # noqa: E402
+
+legend(axs[0], 0.03, 0.97, pb.NAVY, ONE_SIDED)
+singles.export(fig, axs[0], "cnm_education", f"Non-monogamy is {drop:.0%} lower among men with a degree",
+               "Share of men in man–woman couples not expecting sexual exclusivity, by education. HCMST 2022.",
+               "Source: How Couples Meet and Stay Together 2017–2022 v2.2, wave 3 (2022), weighted; men in man–woman couples. Open both ways = neither partner expected to be exclusive; one-sided = only one is. Survey items ask about expectations, so one-sided answers can include planned cheating.", size=(6.5, 6.4), left=0.13, right=0.95)
+singles.export(fig, axs[1], "cnm_age", "Non-monogamy peaks in mid-life and is near zero after 65",
+               "Share of men in man–woman couples not expecting sexual exclusivity, by age. HCMST 2022.",
+               "Source: How Couples Meet and Stay Together 2017–2022 v2.2, wave 3 (2022), weighted; men in man–woman couples. Open both ways = neither partner expected to be exclusive; one-sided = only one is. Survey items ask about expectations, so one-sided answers can include planned cheating." + " The 18–34 group has only 54 men.", size=(8, 6.4))
+singles.export(fig, axs[2], "cnm_libido", "Hornier men lean non-monogamous; women don't",
+               "Share preferring a non-monogamous relationship style, by how horny they've been in the last 24 hours "
+               "(a libido proxy). Aella's Big Kink Survey, adults 18–32.",
+               "Source: Aella Big Kink Survey public subsample, unweighted opt-in sample; “not monogamous” merges middle "
+               "and poly preferences. The public file has no libido item, so recent horniness stands in.",
+               size=(8.5, 6.4), panel_title="Prefer non-monogamy")
+
 # Chart 2: body count
 fig, axs = plt.subplots(1, 2, figsize=(13, 6.4), gridspec_kw=dict(width_ratios=[6, 2.6], wspace=0.22))
 fig.subplots_adjust(left=0.06, right=0.97, top=0.76, bottom=0.2)
@@ -765,6 +781,16 @@ fig.text(0.04, 0.035,
          "“ever been non-monogamous” rates run about five times higher in other surveys.",
          fontsize=8.5, color=pb.MUTED, va="bottom", linespacing=1.5)
 save(fig, "cnm_body_count")
+
+singles.export(fig, axs[0], "cnm_partners", "The more lifetime partners, the more often men aren't exclusive",
+               "Share of men in man–woman couples not expecting sexual exclusivity, by lifetime sexual partners. "
+               "HCMST 2022.", "Source: How Couples Meet and Stay Together 2017–2022 v2.2, wave 3 (2022), weighted; men in man–woman couples. Open both ways = neither partner expected to be exclusive; one-sided = only one is. Survey items ask about expectations, so one-sided answers can include planned cheating." + " Partners = lifetime female plus male partners.", size=(8.5, 6.4))
+singles.export(fig, axs[1], "cnm_top_decile",
+               f"Men with 30+ partners are about {td.mutual.iloc[0] / td.mutual.iloc[1]:.0f}x as likely to be in an "
+               "open relationship", "Share not expecting sexual exclusivity: the top 10% of men by lifetime partners vs "
+               "the other 90%. Red: open both ways; light: one-sided. HCMST 2022.",
+               "Source: How Couples Meet and Stay Together 2017–2022 v2.2, wave 3 (2022), weighted; men in man–woman couples. Open both ways = neither partner expected to be exclusive; one-sided = only one is. Survey items ask about expectations, so one-sided answers can include planned cheating." + " Whiskers: 90% bootstrap interval for the total. 66 men in the top decile.", size=(6.5, 6.6),
+               left=0.15, right=0.93, xlab_room=0.95)
 
 print(edu.round(2), age.round(2), bc.round(2), td.round(2), ci, ak.round(1), sep="\n\n")
 
@@ -822,6 +848,30 @@ fig.text(0.04, 0.035,
          "bootstrap intervals. Small groups: read as direction, not precise rates.",
          fontsize=8.5, color=pb.MUTED, va="bottom", linespacing=1.5)
 save(fig, "cnm_quality")
+
+k_mono, k_ne = list(qb)
+singles.export(fig, axs[0], "cnm_excellent", "Non-exclusive couples rarely rate their relationship excellent",
+               f"Share rating their relationship “excellent”: {qa['Monogamous'][0]:.0f}% of monogamous people vs "
+               f"{qa['Open both ways'][0]:.0f}% open both ways. HCMST 2022, people in man–woman couples.",
+               "Source: How Couples Meet and Stay Together, wave 3 (2022), weighted. One-sided = only one partner expected "
+               "to be exclusive, either direction. Whiskers: 90% bootstrap intervals. Small groups: read as direction, "
+               "not precise rates.", size=(7, 6.4), left=0.12, xlab_room=0.95)
+singles.export(fig, axs[1], "cnm_breakup_hcmst",
+               f"People expecting a non-exclusive partner split up {qb[k_ne][0] / qb[k_mono][0]:.0f}x as often",
+               "Broke up or divorced between 2020 and 2022, by whether they expected their partner to be exclusive in "
+               "2020. HCMST, people in man–woman couples.",
+               "Source: How Couples Meet and Stay Together, waves 2 (2020) and 3 (2022), weighted. Wave 2 asked only "
+               "whether the partner was expected to be exclusive. A partner's death isn't counted. Whiskers: 90% "
+               "bootstrap intervals; only 24 people expected a non-exclusive partner.", size=(6.5, 6.4), left=0.14,
+               xlab_room=0.95)
+k2 = list(qc)[0]
+singles.export(fig, axs[2], "cnm_gss_attitudes",
+               f"{qc[k2][0] + qc[k2][1]:.0f}% of married men with outside partners call extramarital sex wrong",
+               "Currently married men's view of extramarital sex, by number of sex partners in the past year. "
+               "GSS 2000–2024.",
+               "Source: General Social Survey 2000–2024, weighted; men with no male partners. 2+ partners in the past "
+               "year is a proxy for outside sex. Newlyweds' premarital partners also count.", size=(8.5, 5.6),
+               left=0.2, right=0.93, title_room=0.95, xlab_room=0.5)
 print(qa, qb, qc, sep="\n")
 ```
 

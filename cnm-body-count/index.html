@@ -1308,6 +1308,22 @@ fig.text(0.04, 0.035,
          fontsize=8.5, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.5)
 save(fig, &quot;cnm_who&quot;)
 
+import singles  # noqa: E402
+
+legend(axs[0], 0.03, 0.97, pb.NAVY, ONE_SIDED)
+singles.export(fig, axs[0], &quot;cnm_education&quot;, f&quot;Non-monogamy is {drop:.0%} lower among men with a degree&quot;,
+               &quot;Share of men in man–woman couples not expecting sexual exclusivity, by education. HCMST 2022.&quot;,
+               &quot;Source: How Couples Meet and Stay Together 2017–2022 v2.2, wave 3 (2022), weighted; men in man–woman couples. Open both ways = neither partner expected to be exclusive; one-sided = only one is. Survey items ask about expectations, so one-sided answers can include planned cheating.&quot;, size=(6.5, 6.4), left=0.13, right=0.95)
+singles.export(fig, axs[1], &quot;cnm_age&quot;, &quot;Non-monogamy peaks in mid-life and is near zero after 65&quot;,
+               &quot;Share of men in man–woman couples not expecting sexual exclusivity, by age. HCMST 2022.&quot;,
+               &quot;Source: How Couples Meet and Stay Together 2017–2022 v2.2, wave 3 (2022), weighted; men in man–woman couples. Open both ways = neither partner expected to be exclusive; one-sided = only one is. Survey items ask about expectations, so one-sided answers can include planned cheating.&quot; + &quot; The 18–34 group has only 54 men.&quot;, size=(8, 6.4))
+singles.export(fig, axs[2], &quot;cnm_libido&quot;, &quot;Hornier men lean non-monogamous; women don't&quot;,
+               &quot;Share preferring a non-monogamous relationship style, by how horny they've been in the last 24 hours &quot;
+               &quot;(a libido proxy). Aella's Big Kink Survey, adults 18–32.&quot;,
+               &quot;Source: Aella Big Kink Survey public subsample, unweighted opt-in sample; “not monogamous” merges middle &quot;
+               &quot;and poly preferences. The public file has no libido item, so recent horniness stands in.&quot;,
+               size=(8.5, 6.4), panel_title=&quot;Prefer non-monogamy&quot;)
+
 # Chart 2: body count
 fig, axs = plt.subplots(1, 2, figsize=(13, 6.4), gridspec_kw=dict(width_ratios=[6, 2.6], wspace=0.22))
 fig.subplots_adjust(left=0.06, right=0.97, top=0.76, bottom=0.2)
@@ -1345,6 +1361,16 @@ fig.text(0.04, 0.035,
          &quot;“ever been non-monogamous” rates run about five times higher in other surveys.&quot;,
          fontsize=8.5, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.5)
 save(fig, &quot;cnm_body_count&quot;)
+
+singles.export(fig, axs[0], &quot;cnm_partners&quot;, &quot;The more lifetime partners, the more often men aren't exclusive&quot;,
+               &quot;Share of men in man–woman couples not expecting sexual exclusivity, by lifetime sexual partners. &quot;
+               &quot;HCMST 2022.&quot;, &quot;Source: How Couples Meet and Stay Together 2017–2022 v2.2, wave 3 (2022), weighted; men in man–woman couples. Open both ways = neither partner expected to be exclusive; one-sided = only one is. Survey items ask about expectations, so one-sided answers can include planned cheating.&quot; + &quot; Partners = lifetime female plus male partners.&quot;, size=(8.5, 6.4))
+singles.export(fig, axs[1], &quot;cnm_top_decile&quot;,
+               f&quot;Men with 30+ partners are about {td.mutual.iloc[0] / td.mutual.iloc[1]:.0f}x as likely to be in an &quot;
+               &quot;open relationship&quot;, &quot;Share not expecting sexual exclusivity: the top 10% of men by lifetime partners vs &quot;
+               &quot;the other 90%. Red: open both ways; light: one-sided. HCMST 2022.&quot;,
+               &quot;Source: How Couples Meet and Stay Together 2017–2022 v2.2, wave 3 (2022), weighted; men in man–woman couples. Open both ways = neither partner expected to be exclusive; one-sided = only one is. Survey items ask about expectations, so one-sided answers can include planned cheating.&quot; + &quot; Whiskers: 90% bootstrap interval for the total. 66 men in the top decile.&quot;, size=(6.5, 6.6),
+               left=0.15, right=0.93, xlab_room=0.95)
 
 print(edu.round(2), age.round(2), bc.round(2), td.round(2), ci, ak.round(1), sep=&quot;\n\n&quot;)
 
@@ -1402,6 +1428,30 @@ fig.text(0.04, 0.035,
          &quot;bootstrap intervals. Small groups: read as direction, not precise rates.&quot;,
          fontsize=8.5, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.5)
 save(fig, &quot;cnm_quality&quot;)
+
+k_mono, k_ne = list(qb)
+singles.export(fig, axs[0], &quot;cnm_excellent&quot;, &quot;Non-exclusive couples rarely rate their relationship excellent&quot;,
+               f&quot;Share rating their relationship “excellent”: {qa['Monogamous'][0]:.0f}% of monogamous people vs &quot;
+               f&quot;{qa['Open both ways'][0]:.0f}% open both ways. HCMST 2022, people in man–woman couples.&quot;,
+               &quot;Source: How Couples Meet and Stay Together, wave 3 (2022), weighted. One-sided = only one partner expected &quot;
+               &quot;to be exclusive, either direction. Whiskers: 90% bootstrap intervals. Small groups: read as direction, &quot;
+               &quot;not precise rates.&quot;, size=(7, 6.4), left=0.12, xlab_room=0.95)
+singles.export(fig, axs[1], &quot;cnm_breakup_hcmst&quot;,
+               f&quot;People expecting a non-exclusive partner split up {qb[k_ne][0] / qb[k_mono][0]:.0f}x as often&quot;,
+               &quot;Broke up or divorced between 2020 and 2022, by whether they expected their partner to be exclusive in &quot;
+               &quot;2020. HCMST, people in man–woman couples.&quot;,
+               &quot;Source: How Couples Meet and Stay Together, waves 2 (2020) and 3 (2022), weighted. Wave 2 asked only &quot;
+               &quot;whether the partner was expected to be exclusive. A partner's death isn't counted. Whiskers: 90% &quot;
+               &quot;bootstrap intervals; only 24 people expected a non-exclusive partner.&quot;, size=(6.5, 6.4), left=0.14,
+               xlab_room=0.95)
+k2 = list(qc)[0]
+singles.export(fig, axs[2], &quot;cnm_gss_attitudes&quot;,
+               f&quot;{qc[k2][0] + qc[k2][1]:.0f}% of married men with outside partners call extramarital sex wrong&quot;,
+               &quot;Currently married men's view of extramarital sex, by number of sex partners in the past year. &quot;
+               &quot;GSS 2000–2024.&quot;,
+               &quot;Source: General Social Survey 2000–2024, weighted; men with no male partners. 2+ partners in the past &quot;
+               &quot;year is a proxy for outside sex. Newlyweds' premarital partners also count.&quot;, size=(8.5, 5.6),
+               left=0.2, right=0.93, title_room=0.95, xlab_room=0.5)
 print(qa, qb, qc, sep=&quot;\n&quot;)
 </code></pre>
 <h3><code>inputs.py</code></h3>
