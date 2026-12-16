@@ -46,6 +46,14 @@
 
 ![chart 22](chart22.png)
 
+![chart 23](chart23.png)
+
+![chart 24](chart24.png)
+
+![chart 25](chart25.png)
+
+![chart 26](chart26.png)
+
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/sex-dynamics/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
 ## Method
@@ -269,6 +277,83 @@ the methods page pbmethods.github.io/sex-dynamics, unless PB_NO_PUSH=1).
    grouped (Aella's relationships survey, digitised).
 
 Every number and method is in `master_post_data.py`'s docstring; caveats are in CAVEATS.md.
+```
+
+### `gss_partners_gay_straight.py`
+
+```text
+GSS: lifetime sex partners for gay vs straight men, by income quintile, education and age.
+
+Run:  .venv/bin/python notebooks/gss_partners_gay_straight.py
+
+Data: notebooks/us_public_data/GSS_stata/gss7224_r3a.dta (GSS 1972-2024 cumulative, R3a).
+  sexornt   asked 2008-2024; 1 gay, 2 bisexual, 3 heterosexual (bisexual men dropped)
+  numwomen, nummen  female / male sex partners since 18; 989 = "989 or more"; 990+ are
+            non-answers ("many", "1 or more, number unknown", refused) and are dropped
+  partners = numwomen + nummen
+  coninc    family income; bucketed into weighted quintiles within each survey year among the
+            men in the sample (gay and straight together, so both share the same cut points)
+  wtssps    person post-stratification weight, rescaled to mean 1 within each year
+Medians and means, each with 80% bootstrap intervals. Means are taken after capping answers at
+the pooled 99th percentile (200), so a handful of "989"s don't decide the result; the raw means
+and upper percentiles (p80/p90) are printed too. The top-10% income bucket holds only ~19 gay men,
+so the top quintile is the finest income cut the sample supports.
+```
+
+### `sexfreq_married_single_chart.py`
+
+```text
+Married vs. still-single sex frequency at 35-45, by lifetime-partner quintile, adjusted for education and income.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas,pyarrow python notebooks/sexfreq/sexfreq_married_single_chart.py
+Data: gss_sexfreq.parquet and natsal_sexfreq.parquet, built by sexfreq_data.py.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/Sex/ and the original to Unwatermarked graphs/Sex/:
+  sexfreq_married_single.png   (+ sexfreq_married_single.csv next to the _wm copy: every cell and contrast)
+
+Claim tested: among 35-45-year-olds, people still single have more sex than the married once education, income and
+lifetime-partner quintile are held fixed; main cut = men in the top partner quintile.
+Model (per sex, one WLS fit): times/yr ~ (marital group x partner quintile) + degree + log own income (+ no-income flag)
++ age + survey-year dummies; cells are standardized to the sex's whole 35-45 sample (sexfreq_model.adjusted_means).
+Quintiles are weighted, within sex, over the pooled 35-45 sample; tied counts share a quintile, so sizes are uneven.
+```
+
+### `sexless_marriage_chart.py`
+
+```text
+Is a sexless marriage a separate failure mode from divorce? Split risk, marital quality and persistence by age.
+
+Data:
+  NSFH Wave 1 (1987-88) married respondents with a 1-7 marriage rating and a past-month sex count (E705), followed to
+  Wave 2 (1992-94) via NSFH1 union status MUT1UTRA (DS0007); widowhood dropped. Weight AWEIGHT. Controls: age
+  (roster M2BP01), current-marriage length (interview month minus latest marriage date M96M / M103T0xM), children under
+  18 in the household (roster ages), self-rated health (E207), and the 1-7 rating (E701). Persistence: Wave 2 past-month
+  sex count (MT608) among couples still together.
+  GSS 2006, 2008 and 2010 panels (notebooks/us_public_data/gss_panel): married at wave 1, sex in the past 12 months
+  (SEXFREQ = 0 is none), split = divorced or separated at wave 2 or 3 (2-4 years on); widowhood dropped. Weight
+  WTPANNR12 (the 2010 panel has no three-wave weight). Controls: age and age squared, then marital happiness (HAPMAR).
+Odds ratios are weighted logits (statsmodels GLM, weights scaled to mean 1) with 95% intervals.
+Run:  uv run --with pandas,statsmodels,matplotlib,pillow,fonttools python notebooks/marital_happiness/sexless_marriage_chart.py
+```
+
+### `nsfh_marriage_ledger_chart.py`
+
+```text
+Marriage quality the honest way: NSFH problem ledger, both spouses' ratings, whether ratings predict splits,
+and how people who split feel afterwards.
+
+Data: notebooks/us_public_data/nsfh/wave2/ICPSR_06906 (NSFH Wave 2, 1992-94; self-enumerated questionnaires of the
+main respondent DS0004 and spouse DS0005; weight MUFINW93 and NSFH1 union status MUT1UTRA from DS0007),
+nsfh/wave1/ICPSR_06041 (Wave 1, 1987-88; weight AWEIGHT) and nsfh/wave3 (2001-03 marriage history and status file).
+Waves link on MCASEID (= Wave 3 case id).
+A, B, C: currently married main respondents (answered the married-couple section, MT601).
+D: Wave 2 respondents who had separated from their Wave 1 partner (MT313F).
+C: share split by the next wave, by the respondent's own rating, for two windows: the Wave 1 marriage to Wave 2
+   (about 5 years, MUT1UTRA) and the Wave 2 marriage to Wave 3 (about 9 years, from the marriage history); widowhood
+   dropped. "Serious trouble" = rates the marriage 4 or lower, puts the chance of separating at even or higher, or
+   expects to be happier separated. Only about half of Wave 2 was re-interviewed at Wave 3 and dropouts skew toward
+   the unstable, so that window's rates run low. The stacked bar is the Wave 2 cross-section of ratings.
+The spouse file (DS0005) links to the main respondent on MCASEID; its CASEID is its own row index.
+Run:  uv run --with pandas,pyreadstat,matplotlib,pillow,fonttools python notebooks/marital_happiness/nsfh_marriage_ledger_chart.py
 ```
 
 ## Results
@@ -2548,7 +2633,8 @@ single(fig, axs[1], "porn_climbs", "As sex fades over a relationship, his porn u
        "2023); values read off her chart. Her sample is mostly her own followers, so treat levels as indicative.",
        size=(8.5, 6.4), xlab_room=0.95, panel_title="Times a month, by years together")
 single(fig, axs[2], "wants_more_by_years",
-       f"Most married men want more sex: {_wm.loc[5.5]:.0%} by years 5-6, and it stays there while women's wish fades",
+       f"Most married men want more sex at every stage of marriage ({_wm.loc[5.5]:.0%} by years 5-6); fewer and fewer "
+       "women do",
        "Share who'd like sex more often, by years married, age-adjusted. Britain, Natsal-3; single men for comparison.",
        NATSAL_YM + " Would like sex 'much' or 'a bit' more often, asked of those who had sex in the past year.",
        size=(8.5, 6.4), panel_title="Would like sex more often, by years married")
@@ -3423,4 +3509,976 @@ footnote(fig, "Sources: Waldinger et al. (2005), J Sex Med 2:492-497, stopwatch-
               "are the\nmedian band of their Figure 4 (online sample of 822 people in relationships). Whole-encounter "
               "times include kissing, foreplay and oral sex; self-reported and rounded.", y=0.0)
 save(fig, "sex_duration_studies")
+```
+
+### `gss_partners_gay_straight.py`
+
+```python
+"""GSS: lifetime sex partners for gay vs straight men, by income quintile, education and age.
+
+Run:  .venv/bin/python notebooks/gss_partners_gay_straight.py
+
+Data: notebooks/us_public_data/GSS_stata/gss7224_r3a.dta (GSS 1972-2024 cumulative, R3a).
+  sexornt   asked 2008-2024; 1 gay, 2 bisexual, 3 heterosexual (bisexual men dropped)
+  numwomen, nummen  female / male sex partners since 18; 989 = "989 or more"; 990+ are
+            non-answers ("many", "1 or more, number unknown", refused) and are dropped
+  partners = numwomen + nummen
+  coninc    family income; bucketed into weighted quintiles within each survey year among the
+            men in the sample (gay and straight together, so both share the same cut points)
+  wtssps    person post-stratification weight, rescaled to mean 1 within each year
+Medians and means, each with 80% bootstrap intervals. Means are taken after capping answers at
+the pooled 99th percentile (200), so a handful of "989"s don't decide the result; the raw means
+and upper percentiles (p80/p90) are printed too. The top-10% income bucket holds only ~19 gay men,
+so the top quintile is the finest income cut the sample supports.
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / "_watermark"))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+GSS = HERE / "us_public_data" / "GSS_stata" / "gss7224_r3a.dta"
+OUT = Path.home() / "Desktop" / "Recent Projects" / "Substack Notes"   # _wm copies
+RAW = OUT / "Unwatermarked graphs"                                      # unmarked originals
+STEM = "gss_partners_gay_straight"
+
+GROUPS = {3: ("Straight men", pb.NAVY), 1: ("Gay men", pb.RED)}
+Q_LABELS = ["Bottom\n20%", "2nd", "Middle", "4th", "Top\n20%"]
+AGES = dict(bins=[18, 30, 40, 50, 60, 90], labels=["18–29", "30–39", "40–49", "50–59", "60+"])
+B = 2000
+CAP = 200  # pooled 99th percentile of partners among these men
+rng = np.random.default_rng(0)
+
+pb.apply()
+INK, INK2, MUTED, GRID, SURFACE = pb.INK, pb.INK2, pb.MUTED, pb.GRID, pb.SURFACE
+RED_TINT = "#ea918d"  # pb.RED mixed 50/50 with SURFACE: the lighter (median) step for gay men
+
+
+def load():
+    cols = ["year", "sex", "sexornt", "numwomen", "nummen", "coninc", "degree", "age", "wtssps"]
+    d = pd.read_stata(GSS, columns=cols, convert_categoricals=False)
+    d = d[(d.sex == 1) & d.sexornt.isin(GROUPS) & d.age.between(18, 89) & d.wtssps.notna()
+          & (d.numwomen <= 989) & (d.nummen <= 989) & d.coninc.notna()].copy()
+    d["partners"] = d.numwomen + d.nummen
+    d["w"] = d.wtssps / d.groupby("year").wtssps.transform("mean")
+    d["q"] = d.groupby("year", group_keys=False).apply(lambda g: weighted_bucket(g, 5))
+    d["ba"] = d.degree >= 3
+    # BA+ men split at the within-year weighted income median of BA+ men
+    ba = d[d.ba]
+    d.loc[d.ba, "ba_half"] = ba.groupby("year", group_keys=False).apply(lambda g: weighted_bucket(g, 2))
+    d["age_grp"] = pd.cut(d.age, AGES["bins"], right=False, labels=AGES["labels"])
+    return d
+
+
+def weighted_bucket(g, k):
+    """Weighted within-year income bucket 1..k; tied incomes (bracket midpoints) share a bucket."""
+    order = g.sort_values("coninc")
+    cum = order.w.cumsum() / order.w.sum()
+    mid = cum - order.w / order.w.sum() / 2
+    tie_mid = mid.groupby(order.coninc).transform("mean")
+    return np.clip((tie_mid * k).astype(int) + 1, 1, k).reindex(g.index)
+
+
+def wpct(x, w, q):
+    o = np.argsort(x)
+    return x[o][np.searchsorted(np.cumsum(w[o]) / w.sum(), q)]
+
+
+def wmedian(x, w):
+    return wpct(x, w, 0.5)
+
+
+def summarize(g):
+    x, w = g.partners.to_numpy(), g.w.to_numpy()
+    xc = np.minimum(x, CAP)
+    idx = rng.integers(0, len(x), (B, len(x)))
+    med_lo, med_hi = np.percentile([wmedian(x[i], w[i]) for i in idx], [10, 90])
+    mean_lo, mean_hi = np.percentile([np.average(xc[i], weights=w[i]) for i in idx], [10, 90])
+    return pd.Series(dict(n=len(g), median=wmedian(x, w), median_lo=med_lo, median_hi=med_hi,
+                          mean=np.average(xc, weights=w), mean_lo=mean_lo, mean_hi=mean_hi,
+                          mean_raw=np.average(x, weights=w), p80=wpct(x, w, 0.8),
+                          p90=wpct(x, w, 0.9), share20=np.average(x >= 20, weights=w)))
+
+
+def table(d, by, levels):
+    rows = []
+    for o in GROUPS:
+        for lev in levels:
+            g = d[(d.sexornt == o) & (d[by] == lev)]
+            rows.append(dict(panel=by, level=lev, group=GROUPS[o][0], **summarize(g)))
+    return pd.DataFrame(rows)
+
+
+# Bar order within each cluster: straight median, straight mean, gay median, gay mean.
+# Hue = orientation; the lighter step is the median, the full step the mean.
+BARS = [("Straight men", "median", "Straight men · median", pb.NAVY_RAMP[0]),
+        ("Straight men", "mean", "Straight men · mean", pb.NAVY),
+        ("Gay men", "median", "Gay men · median", RED_TINT),
+        ("Gay men", "mean", "Gay men · mean", pb.RED)]
+FOOT = ("GSS 2008–2024, men 18–89 (n = {g:.0f} gay, {h:,.0f} straight; bisexual men excluded). "
+        "Partners = female + male partners since 18, survey-weighted.\nMeans cap answers at "
+        f"{CAP} (the 99th percentile) so a few \"989\"s don't decide them; uncapped means are "
+        "{gr:.0f} gay vs {hr:.0f} straight.\nn under each label is gay men; "
+        "cells this small are noisy, so read the pattern, not single bars.")
+
+
+def bars(t, labels, title, subtitle, foot):
+    fig, ax = plt.subplots(figsize=(12, 6.75))
+    x = np.arange(len(labels))
+    width = 0.19
+    for j, (group, stat, name, color) in enumerate(BARS):
+        s = t[t.group == group]
+        # pair the two stats of a group, with a wider gap between groups
+        xs = x + (j - 1.5) * width + (0.03 if j >= 2 else -0.03)
+        ax.bar(xs, s[stat], width - 0.02, color=color, label=name, zorder=2)
+        for xi, v in zip(xs, s[stat]):
+            ax.text(xi, v + 0.8, f"{v:.0f}", ha="center", va="bottom", fontsize=9.5,
+                    color=INK)
+    gay = t[t.group == "Gay men"]
+    ax.set_xticks(x, [f"{l}\nn={int(n)}" for l, n in zip(labels, gay.n)], fontsize=10.5,
+                  color=INK2)
+    ax.set_ylabel("Sex partners since age 18", color=INK2, fontsize=11)
+    ax.tick_params(axis="y", labelsize=10)
+    ax.set_ylim(0, t[["median", "mean"]].to_numpy().max() * 1.12)
+    ax.legend(loc="upper left", ncol=4, frameon=False, fontsize=10.5, bbox_to_anchor=(0, 1.1),
+              handlelength=1.2, columnspacing=1.6)
+    fig.text(0.07, 0.965, title, fontsize=17, fontweight="bold", color=INK, va="top")
+    fig.text(0.07, 0.905, subtitle, fontsize=12, color=INK2, va="top")
+    fig.text(0.07, 0.015, foot, fontsize=8.5, color=MUTED, va="bottom")
+    fig.subplots_adjust(left=0.07, right=0.99, top=0.8, bottom=0.19)
+    return fig
+
+
+def save(fig, stem):
+    RAW.mkdir(parents=True, exist_ok=True)
+    png = RAW / f"{stem}.png"
+    fig.savefig(png, dpi=200, facecolor=SURFACE)
+    wm = OUT / f"{stem}_wm.png"
+    subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7",
+                    str(png), str(wm)], check=True)
+    print(f"wrote {png}\n      {wm}")
+
+
+def main():
+    d = load()
+    tq = table(d, "q", [1, 2, 3, 4, 5])
+    edu = d.assign(edu=np.where(~d.ba, 0, d.ba_half))
+    te = table(edu, "edu", [0, 1, 2])
+    ta = table(d, "age_grp", AGES["labels"])
+    overall = table(d.assign(all=1), "all", [1])
+    t = pd.concat([overall, tq, te, ta])
+    with pd.option_context("display.width", 140, "display.max_rows", 100):
+        print(t.round(2).to_string(index=False))
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    t.to_csv(OUT / "Sex" / f"{STEM}.csv", index=False)
+    g, h = overall.set_index("group").loc["Gay men"], overall.set_index("group").loc["Straight men"]
+    foot = FOOT.format(g=g.n, h=h.n, gr=g.mean_raw, hr=h.mean_raw)
+    het_q = tq[tq.group == "Straight men"]
+    save(bars(tq, Q_LABELS,
+              "Gay men report 2–4× the partners of straight men at every income level",
+              f"Straight men barely move with family income: median {het_q['median'].min():.0f}–"
+              f"{het_q['median'].max():.0f}, mean {het_q['mean'].min():.0f}–{het_q['mean'].max():.0f} "
+              "in every quintile. Quintiles are within survey year.",
+              foot), f"{STEM}_by_income")
+    het_a, gay_a = ta[ta.group == "Straight men"], ta[ta.group == "Gay men"]
+    save(bars(ta, AGES["labels"],
+              "Under 30, gay and straight medians are nearly equal; past 40, gay men pull far ahead",
+              f"Median partners for 18–29s: {gay_a['median'].iloc[0]:.0f} gay vs "
+              f"{het_a['median'].iloc[0]:.0f} straight. From 40 on: "
+              f"{gay_a['median'].iloc[2:].min():.0f}–{gay_a['median'].iloc[2:].max():.0f} vs "
+              f"{het_a['median'].iloc[2:].min():.0f}–{het_a['median'].iloc[2:].max():.0f}. "
+              "One cross-section can't separate aging from cohort.",
+              foot), f"{STEM}_by_age")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### `sexfreq_married_single_chart.py`
+
+```python
+"""Married vs. still-single sex frequency at 35-45, by lifetime-partner quintile, adjusted for education and income.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas,pyarrow python notebooks/sexfreq/sexfreq_married_single_chart.py
+Data: gss_sexfreq.parquet and natsal_sexfreq.parquet, built by sexfreq_data.py.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/Sex/ and the original to Unwatermarked graphs/Sex/:
+  sexfreq_married_single.png   (+ sexfreq_married_single.csv next to the _wm copy: every cell and contrast)
+
+Claim tested: among 35-45-year-olds, people still single have more sex than the married once education, income and
+lifetime-partner quintile are held fixed; main cut = men in the top partner quintile.
+Model (per sex, one WLS fit): times/yr ~ (marital group x partner quintile) + degree + log own income (+ no-income flag)
++ age + survey-year dummies; cells are standardized to the sex's whole 35-45 sample (sexfreq_model.adjusted_means).
+Quintiles are weighted, within sex, over the pooled 35-45 sample; tied counts share a quintile, so sizes are uneven.
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+from sexfreq_model import adjusted_means, contrast, dummies, weighted_quintile
+
+HERE = Path(__file__).resolve().parent
+SN = Path.home() / "Desktop" / "Recent Projects" / "Substack Notes"
+OUT, RAW = SN / "Sex", SN / "Unwatermarked graphs" / "Sex"
+NAME = "sexfreq_married_single"
+sys.path.insert(0, str(Path.home() / "_watermark"))
+import pb_style as pb  # noqa: E402
+
+pb.apply()
+INK, INK2, MUTED, GRID = pb.INK, pb.INK2, pb.MUTED, pb.GRID
+AGES = (35, 45)
+GROUP_COL = {"married": pb.NAVY, "never": pb.GRAYS[0]}
+WEEKS = 52.18
+
+FOOTNOTE = (
+    "Sources: General Social Survey 1989–2022 (US; partner counts not asked in 2024), weighted (wtssps). Natsal-3 2010–12 "
+    "(Britain), weighted. Ages {a0}–{a1}. Points are regression-adjusted means with 95% CIs: one weighted least-squares\nmodel "
+    "per sex with marital group × partner quintile, degree, log own income (plus a no-income flag), age and survey year, "
+    "each cell standardized to the same education/income/age mix. GSS \"times a year\" are midpoints of 7 past-year bands\n"
+    "(0, 2, 12, 30, 52, 130, 208); the top band is open-ended. Natsal = occasions of heterosexual sex in the last 4 weeks, "
+    "× 13. Partner quintiles are weighted within sex; GSS counts partners since 18, Natsal opposite-sex partners over life.\n"
+    "\"Never married\" includes people living with a partner; Natsal lets that be split out, the GSS does not. "
+    "Married 5+ years: GSS only asked age at marriage in 1989–94, so that row uses those years for both groups."
+)
+
+
+def gss_frame():
+    g = pd.read_parquet(HERE / "gss_sexfreq.parquet")
+    d = g[g.age.between(*AGES) & g.partners.notna() & g.degree.notna() & (g.year <= 2022)].copy()
+    d["grp"] = np.select([d.marital == 1, d.marital == 5], ["married", "never"], "prev")
+    d["inc0"] = np.log1p(d.inc_own.fillna(0))
+    d["noinc"] = d.inc_own.isna().astype(float)
+    d["q"] = 0
+    for f in (0, 1):
+        m = d.female == f
+        d.loc[m, "q"] = weighted_quintile(d.loc[m, "partners"], d.loc[m, "w"])
+    return d
+
+
+def gss_controls(s, fam=False):
+    cs = [dummies(s.degree, "deg"), s[["inc0", "noinc"]], pd.DataFrame({"age": s.age - 40}), dummies(s.year, "y")]
+    if fam:
+        cs.append(pd.DataFrame({"lfam": np.log1p(s.inc_fam)}))
+    return pd.concat(cs, axis=1)
+
+
+def natsal_frame():
+    n = pd.read_parquet(HERE / "natsal_sexfreq.parquet")
+    d = n[n.age.between(*AGES) & n.hetlife.notna() & n.marstat.isin([1, 2, 4, 5, 6])].copy()
+    d["grp"] = np.select([d.marstat == 2, d.marstat == 1], ["married", "never"], "prev")
+    d["times"] = d.sex4wks * 365 / 28
+    d["q"] = 0
+    for f in (0, 1):
+        m = d.female == f
+        d.loc[m, "q"] = weighted_quintile(d.loc[m, "hetlife"], d.loc[m, "w"])
+    return d
+
+
+def natsal_controls(s):
+    return pd.concat([dummies(s.educ3.fillna(9), "e"), dummies(s.income.fillna(9), "i"),
+                      pd.DataFrame({"age": s.age - 40})], axis=1)
+
+
+def fit(s, ctrl, y="times"):
+    s = s.copy()
+    s["cell"] = s.grp + "_" + s.q.astype(int).astype(str)
+    return adjusted_means(s, y, "cell", ctrl.loc[s.index])
+
+
+def top_diff(res, single="never"):
+    m, se = contrast(res, "married_5", f"{single}_5")
+    return dict(diff=m, lo=m - 1.96 * se, hi=m + 1.96 * se, n_married=int(res.loc["married_5", "n"]),
+                n_single=int(res.loc[f"{single}_5", "n"]),
+                married=res.loc["married_5", "adj"], single=res.loc[f"{single}_5", "adj"])
+
+
+def robustness(g, n):
+    """Top-quintile men, married minus single, under each specification. Negative = singles have more sex."""
+    rows = []
+    gm = g[g.female == 0]
+    rows.append(("GSS main: married vs never married", top_diff(fit(gm, gss_controls(gm)))))
+    s = gm.copy()
+    s["grp"] = np.where(s.grp == "married", "married", "never")
+    rows.append(("GSS: vs all not married (incl. divorced)", top_diff(fit(s, gss_controls(s)))))
+    s = gm[gm.inc_fam.notna()]
+    rows.append(("GSS: also control family income", top_diff(fit(s, gss_controls(s, fam=True)))))
+    s = gm[gm.sexornt.isna() | (gm.sexornt == 3)]
+    rows.append(("GSS: excluding gay/bisexual (2008+ asked)", top_diff(fit(s, gss_controls(s)))))
+    s = gm[gm.year >= 2000]
+    rows.append(("GSS: 2000–2022 only", top_diff(fit(s, gss_controls(s)))))
+    s = gm[(gm.year <= 1994) & ((gm.grp != "married") | (gm.dur >= 5))]
+    rows.append(("GSS 1989–94: married 5+ years only", top_diff(fit(s, gss_controls(s)))))
+    nm = n[n.female == 0]
+    rows.append(("Natsal (UK): married vs never married", top_diff(fit(nm, natsal_controls(nm)))))
+    s = nm[(nm.grp != "married") | (nm.dur >= 5)]
+    rows.append(("Natsal: married 5+ years only", top_diff(fit(s, natsal_controls(s)))))
+    s = nm.copy()
+    s["grp"] = np.where((s.grp == "never") & (s.partnerhh == 1), "cohab", s.grp)
+    s["grp"] = np.where(s.grp == "never", "single", s.grp)
+    r = fit(s, natsal_controls(s))
+    rows.append(("Natsal: vs never married, not living with a partner", top_diff(r, "single")))
+    rows.append(("Natsal: vs never married, cohabiting", top_diff(r, "cohab")))
+    return pd.DataFrame([dict(spec=k, **v) for k, v in rows])
+
+
+def draw_quintiles(ax, res, title, ymax, highlight=True):
+    qs = np.arange(1, 6)
+    for k, (grp, lab) in enumerate([("married", "Married"), ("never", "Never married")]):
+        x = qs + (-0.13 if grp == "married" else 0.13)
+        r = res.loc[[f"{grp}_{q}" for q in qs]]
+        for xi, (cell, row) in zip(x, r.iterrows()):
+            top = highlight and cell == "never_5"
+            col = pb.RED if top else GROUP_COL[grp]
+            ax.plot([xi, xi], [row.lo, row.hi], color=col, lw=1.6, solid_capstyle="round", zorder=2)
+            ax.plot([xi], [row.adj], "o", ms=7.5, color=col, mec=pb.SURFACE, mew=1.2, zorder=3)
+            ax.text(xi, max(row.lo, 0) - 3, f"{row.n:.0f}", fontsize=7.5, color=MUTED, ha="center", va="top")
+    ax.set_xticks(qs)
+    ax.set_xlim(0.5, 5.6)
+    ax.set_ylim(-11, ymax)
+    yt = np.arange(0, ymax + 1, 25)
+    ax.set_yticks(yt)
+    ax.set_yticklabels([f"{v:.0f}" for v in yt])
+    ax.spines["left"].set_visible(False)
+    ax.set_title(title, loc="left", fontsize=12.5, fontweight="bold", pad=10)
+
+
+def main():
+    g, n = gss_frame(), natsal_frame()
+    res = {f: fit(g[g.female == f], gss_controls(g[g.female == f])) for f in (0, 1)}
+    cuts = {f: g[g.female == f].groupby("q").partners.agg(["min", "max"]).astype(int) for f in (0, 1)}
+    rob = robustness(g, n)
+    print(res[0].round(1).to_string(), "\n", res[1].round(1).to_string())
+    print(rob.round(1).to_string())
+
+    fig = plt.figure(figsize=(14, 11.2))
+    gs = fig.add_gridspec(1, 2, left=0.06, right=0.975, top=0.835, bottom=0.53, wspace=0.14)
+    a, b = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
+    c = fig.add_axes([0.335, 0.16, 0.42, 0.25])
+
+    main_row = rob.iloc[0]
+    uk = rob[rob.spec.str.startswith("Natsal (UK)")].iloc[0]
+    fig.text(0.06, 0.955, "High-body-count men: no reliable sign that staying single means more sex",
+             fontsize=19, fontweight="bold", ha="left")
+    fig.text(0.06, 0.92, f"Sex in the past year at ages {AGES[0]}–{AGES[1]}, adjusted for education, own income, age and "
+             f"survey year. Top partner quintile, US: married men {main_row.married:.0f} times a year, never-married "
+             f"{main_row.single:.0f}.", fontsize=11.5, color=INK2, ha="left")
+    fig.text(0.06, 0.896, f"Britain leans the claim's way (single {uk.single:.0f} vs married {uk.married:.0f}), but on "
+             f"{uk.n_single} single men, with a CI crossing zero. In every other cell the married have more. "
+             "Gray numbers = sample sizes.", fontsize=11.5, color=INK2, ha="left")
+
+    for ax, f, lab in [(a, 0, "A  Men, US (GSS)"), (b, 1, "B  Women, US (GSS)")]:
+        draw_quintiles(ax, res[f], lab, 112, highlight=f == 0)
+        ct = cuts[f]
+        span = lambda q: (f"{ct.loc[q, 'min']}+" if q == 5 else str(ct.loc[q, "min"]) if ct.loc[q, "min"] == ct.loc[q, "max"]
+                          else f"{ct.loc[q, 'min']}–{ct.loc[q, 'max']}")
+        ax.set_xticklabels([f"{['Fewest', '2nd', '3rd', '4th', 'Most'][q - 1]}\n{span(q)}" for q in range(1, 6)],
+                           fontsize=9.5)
+        ax.set_xlabel("Lifetime partner quintile (partners since 18)", color=INK2, fontsize=10)
+    a.set_ylabel("Times a year (adjusted)", color=INK2)
+    rm = res[0]
+    a.text(1.13, rm.loc["married_1", "adj"] + 5, "Married", color=pb.NAVY, fontsize=10.5, fontweight="bold")
+    a.text(1.24, rm.loc["never_1", "adj"], "Never\nmarried", color=INK2, fontsize=10.5, fontweight="bold",
+           va="center", ha="left")
+    r5 = rm.loc["never_5"]
+    a.annotate(f"Never-married,\nmost partners: {r5.adj:.0f}/yr", xy=(5.13, r5.adj), xytext=(4.25, 100),
+               fontsize=10, color=INK, fontweight="bold", ha="right", va="center",
+               arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.8))
+
+    # C: forest of the top-quintile-men contrast under each specification
+    rob = rob.iloc[::-1].reset_index(drop=True)
+    y = np.arange(len(rob))
+    c.axvline(0, color=INK2, lw=1.1)
+    for i, r in rob.iterrows():
+        main_ = r.spec.startswith("GSS main")
+        col = pb.RED if main_ else (pb.NAVY if r.spec.startswith("GSS") else pb.GRAYS[1])
+        c.plot([max(r.lo, -80), min(r.hi, 80)], [i, i], color=col, lw=2.0 if main_ else 1.6, solid_capstyle="round")
+        c.plot([r["diff"]], [i], "o", ms=8 if main_ else 6.5, color=col, mec=pb.SURFACE, mew=1.2, zorder=3)
+        c.text(1.03, i, f"{r['diff']:+.0f}   ({r.married:.0f} vs {r.single:.0f};  n = {r.n_married} / {r.n_single})",
+               fontsize=9.5, color=INK, va="center", fontweight="bold" if main_ else "normal", transform=c.get_yaxis_transform())
+    c.set_yticks(y)
+    c.set_yticklabels(rob.spec, fontsize=10)
+    c.set_xlim(-80, 80)
+    c.set_xticks(range(-75, 76, 25))
+    c.set_ylim(-0.7, len(rob) - 0.3)
+    c.grid(axis="y", visible=False)
+    c.spines["left"].set_visible(False)
+    c.tick_params(axis="y", length=0)
+    c.text(-3, len(rob) - 0.45, "◀ singles have more sex", fontsize=9.5, color=INK2, ha="right", va="bottom")
+    c.text(3, len(rob) - 0.45, "married have more sex ▶", fontsize=9.5, color=INK2, ha="left", va="bottom")
+    c.text(1.03, len(rob) - 0.45, "difference  (married vs single;  n)", fontsize=9.5, color=INK2,
+           va="bottom", transform=c.get_yaxis_transform())
+    c.set_xlabel("Adjusted difference in sex per year, married minus single, men in the top partner quintile "
+                 "(95% CI)", color=INK2, fontsize=10)
+    fig.text(0.06, 0.448, "C  The top-quintile men comparison, re-run ten ways", fontsize=12.5, fontweight="bold",
+             ha="left")
+
+    fig.text(0.06, 0.018, FOOTNOTE.format(a0=AGES[0], a1=AGES[1]), fontsize=8.2, color=MUTED, ha="left",
+             va="bottom", linespacing=1.45)
+
+    # Panel C alone, for "SaRGCJ single graphs" (the Sex and relationships post), methods: sex-dynamics
+    import pb_singles
+    c.set_title("Married minus single, ten specifications", loc="left", fontsize=12, fontweight="bold", pad=26)
+    pb_singles.SARGCJ.export(
+        fig, c, "sargcj_married_vs_single_ten_ways",
+        "Men with the most partners: re-run ten ways, no reliable sign that staying single means more sex",
+        f"Adjusted difference in sex per year, married minus single, US and British men {AGES[0]}–{AGES[1]} in the "
+        f"top lifetime-partner quintile. Main GSS cut: married {main_row.married:.0f} vs never-married "
+        f"{main_row.single:.0f} times a year.",
+        f"Sources: GSS and Natsal-3 (Britain 2010-12), ages {AGES[0]}–{AGES[1]}, weighted. One weighted least-squares "
+        "fit per specification: times a year on marital group x partner quintile, degree, log own income, age and "
+        "survey year, standardized to the whole 35-45 sample; 95% intervals. Quintiles are of lifetime partners since "
+        "18, within sex.", size=(11, 6.8), left=0.3, right=0.58, title_room=0.75)
+    c.set_title("", loc="left")
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    RAW.mkdir(parents=True, exist_ok=True)
+    plain = {f: pd.DataFrame(res[f].to_dict()) for f in (0, 1)}  # drop the model attrs, which concat can't compare
+    cells = pd.concat({("GSS", "men"): plain[0], ("GSS", "women"): plain[1]}).reset_index()
+    cells.columns = ["survey", "sex", "cell"] + list(res[0].columns)
+    pd.concat([cells, rob.assign(survey="contrast", sex="men")], ignore_index=True).to_csv(OUT / f"{NAME}.csv",
+                                                                                          index=False)
+    orig, wm = RAW / f"{NAME}.png", OUT / f"{NAME}_wm.png"
+    fig.savefig(orig, dpi=200)
+    subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(orig), str(wm)],
+                   check=True)
+    print("wrote", orig, "and", wm)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### `sexless_marriage_chart.py`
+
+```python
+"""Is a sexless marriage a separate failure mode from divorce? Split risk, marital quality and persistence by age.
+
+Data:
+  NSFH Wave 1 (1987-88) married respondents with a 1-7 marriage rating and a past-month sex count (E705), followed to
+  Wave 2 (1992-94) via NSFH1 union status MUT1UTRA (DS0007); widowhood dropped. Weight AWEIGHT. Controls: age
+  (roster M2BP01), current-marriage length (interview month minus latest marriage date M96M / M103T0xM), children under
+  18 in the household (roster ages), self-rated health (E207), and the 1-7 rating (E701). Persistence: Wave 2 past-month
+  sex count (MT608) among couples still together.
+  GSS 2006, 2008 and 2010 panels (notebooks/us_public_data/gss_panel): married at wave 1, sex in the past 12 months
+  (SEXFREQ = 0 is none), split = divorced or separated at wave 2 or 3 (2-4 years on); widowhood dropped. Weight
+  WTPANNR12 (the 2010 panel has no three-wave weight). Controls: age and age squared, then marital happiness (HAPMAR).
+Odds ratios are weighted logits (statsmodels GLM, weights scaled to mean 1) with 95% intervals.
+Run:  uv run --with pandas,statsmodels,matplotlib,pillow,fonttools python notebooks/marital_happiness/sexless_marriage_chart.py
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import statsmodels.api as sm
+import statsmodels.formula.api as smf
+from matplotlib.patches import Patch
+
+sys.path.insert(0, str(Path.home() / "_watermark"))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parent / "us_public_data"
+NSFH1 = DATA / "nsfh" / "wave1" / "ICPSR_06041" / "DS0001" / "06041-0001-Data.dta"
+NSFH2 = DATA / "nsfh" / "wave2" / "ICPSR_06906"
+GSS_PANELS = ["GSS_2006_Panel_Stata/GSS_panel06w123_R6a - Stata.dta",
+              "GSS_2008_Panel_stata/GSS_panel08w123_R6 - stata.dta",
+              "GSS_2010_Panel_stata/GSS_panel2010w123_R6 - stata.dta"]
+NOTES = Path.home() / "Desktop" / "Recent Projects" / "Substack Notes" / "Marriage"
+OUT = NOTES.parent / "Unwatermarked graphs" / "Marriage" / "sexless_marriage.png"
+
+AGE_EDGES, AGES = [0, 35, 45, 55, 65, 120], ["Under 35", "35–44", "45–54", "55–64", "65+"]
+
+
+def wpct(x, w):
+    return np.average(x, weights=w) * 100
+
+
+def odds_ratio(formula, df):
+    fit = smf.glm(formula, df, family=sm.families.Binomial(), var_weights=df.w).fit()
+    lo, hi = np.exp(fit.conf_int().loc["nosex"])
+    return np.exp(fit.params["nosex"]), lo, hi
+
+
+# NSFH Wave 1 -> Wave 2
+roster = [f"M2BP{i:02d}" for i in range(2, 16)]
+n1 = pd.read_stata(NSFH1, convert_categoricals=False,
+                   columns=["MCASEID", "MMONTH", "MYEAR", "M96M", "M103T02M", "M103T03M", "M2BP01", "E701", "E705",
+                            "E207", "AWEIGHT"] + roster)
+n1 = n1[n1.E701.between(1, 7) & n1.E705.between(0, 95)].copy()
+married_on = n1[["M96M", "M103T02M", "M103T03M"]].where(lambda x: x < 9000).max(axis=1)
+n1["dur"] = (n1.MYEAR * 12 + n1.MMONTH - married_on) / 12
+n1["age"] = n1.M2BP01
+n1["agesq"] = n1.age ** 2
+n1["kids"] = (n1[roster] < 18).sum(axis=1)
+n1["health"] = n1.E207.where(n1.E207.between(1, 5))
+n1["nosex"] = (n1.E705 == 0).astype(int)
+w2 = pd.read_stata(NSFH2 / "DS0004" / "06906-0004-Data.dta", convert_categoricals=False,
+                   columns=["CASEID", "MCASEID", "MT608"])
+w2 = w2.merge(pd.read_stata(NSFH2 / "DS0007" / "06906-0007-Data.dta", convert_categoricals=False,
+                            columns=["CASEID", "MUT1UTRA"]))
+n1 = n1.merge(w2, on="MCASEID")
+n1 = n1[n1.MUT1UTRA.isin([3, 4, 7, 8])].copy()  # marriage to separation / divorce / still intact / reunited
+n1["split"] = n1.MUT1UTRA.isin([3, 4]).astype(int)
+n1["w"] = n1.AWEIGHT / n1.AWEIGHT.mean()
+n1["ab"] = pd.cut(n1.age, AGE_EDGES, right=False, labels=AGES)
+
+# GSS panels, wave 1 -> waves 2-3
+frames = []
+for f in GSS_PANELS:
+    frames.append(pd.read_stata(DATA / "gss_panel" / f, convert_categoricals=False,
+                                columns=["age_1", "marital_1", "marital_2", "marital_3", "sexfreq_1", "hapmar_1",
+                                         "wtpannr12"]))
+g = pd.concat(frames)
+g = g[(g.marital_1 == 1) & g.sexfreq_1.between(0, 6)].copy()
+later = g[["marital_2", "marital_3"]]
+g = g[later.notna().any(axis=1) & ~later.isin([2]).any(axis=1)].copy()
+g["split"] = g[["marital_2", "marital_3"]].isin([3, 4]).any(axis=1).astype(int)
+g["nosex"] = (g.sexfreq_1 == 0).astype(int)
+g["age"] = g.age_1
+g["agesq"] = g.age ** 2
+g["w"] = g.wtpannr12.fillna(1)
+g["w"] /= g.w.mean()
+
+# A: split rate by age, sexless vs not (NSFH)
+split_by_age = {s: [wpct(n1.split[(n1.ab == a) & (n1.nosex == s)], n1.w[(n1.ab == a) & (n1.nosex == s)])
+                    for a in AGES] for s in (0, 1)}
+n_sexless = [int(((n1.ab == a) & (n1.nosex == 1)).sum()) for a in AGES]
+share_sexless = [wpct(n1.nosex[n1.ab == a], n1.w[n1.ab == a]) for a in AGES]
+
+# B: odds ratios, raw then adjusted
+nf = n1.dropna(subset=["dur", "health"])
+gf = g.dropna(subset=["age", "hapmar_1"])
+ORS = [("NSFH: no sex in past month, split within ~5 yrs", [
+           ("Raw", odds_ratio("split ~ nosex", nf)),
+           ("+ age, marriage length,\n   kids, health", odds_ratio("split ~ nosex + age + agesq + dur + kids + C(health)", nf)),
+           ("+ marriage rating", odds_ratio("split ~ nosex + age + agesq + dur + kids + C(health) + C(E701)", nf))]),
+       ("GSS panels: no sex in past year, split within 2–4 yrs", [
+           ("Raw", odds_ratio("split ~ nosex", gf)),
+           ("+ age", odds_ratio("split ~ nosex + age + agesq", gf)),
+           ("+ marital happiness", odds_ratio("split ~ nosex + age + agesq + C(hapmar_1)", gf))])]
+
+# C: share rating the marriage 4 or lower, by age (NSFH)
+low_by_age = {s: [wpct(n1.E701[(n1.ab == a) & (n1.nosex == s)] <= 4, n1.w[(n1.ab == a) & (n1.nosex == s)])
+                  for a in AGES] for s in (0, 1)}
+
+# D: still sexless ~5 years later, couples still together (NSFH)
+stay = n1[(n1.split == 0) & n1.MT608.between(0, 95)]
+persist = {s: [wpct(stay.MT608[(stay.ab == a) & (stay.nosex == s)] == 0, stay.w[(stay.ab == a) & (stay.nosex == s)])
+               for a in AGES] for s in (0, 1)}
+
+pb.apply()
+fig = plt.figure(figsize=(14, 11))
+gs = fig.add_gridspec(2, 2, width_ratios=[1, 1], left=0.06, right=0.97, top=0.84, bottom=0.13, wspace=0.28,
+                      hspace=0.5)
+axA, axB = fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1])
+axC, axD = fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])
+SEXLESS, ACTIVE = pb.RED, pb.NAVY
+x = np.arange(len(AGES))
+
+
+def paired_bars(ax, data, ylim, fmt="{:.0f}%"):
+    for i, (s, color) in enumerate([(0, ACTIVE), (1, SEXLESS)]):
+        ax.bar(x + (i - 0.5) * 0.38, data[s], width=0.36, color=color)
+        for xi, v in zip(x, data[s]):
+            ax.text(xi + (i - 0.5) * 0.38, v + ylim * 0.012, fmt.format(v), ha="center", va="bottom", fontsize=9,
+                    fontweight="bold", color=pb.INK)
+    ax.set_xticks(x, AGES)
+    ax.set_ylim(0, ylim)
+    ax.set_yticks([])
+    for s_ in ax.spines.values():
+        s_.set_visible(False)
+
+
+LEGEND = [Patch(color=ACTIVE, label="Had sex in the past month"), Patch(color=SEXLESS, label="No sex in the past month")]
+
+paired_bars(axA, split_by_age, 40)
+for xi, n, sh in zip(x, n_sexless, share_sexless):
+    axA.text(xi, -5.2, f"{sh:.0f}% sexless\n(n = {n})", ha="center", va="top", fontsize=8.5, color=pb.INK2,
+             linespacing=1.1)
+axA.legend(handles=LEGEND, loc="upper right", fontsize=9, frameon=False)
+axA.set_xlabel("Age at the first interview", color=pb.INK2, labelpad=44)
+axA.set_title("A  Share split within ~5 years, by age (NSFH)", loc="left", fontsize=12, fontweight="bold", pad=10)
+
+yb, labels, y0 = [], [], 0
+for block, rows in ORS:
+    axB.text(0.01, y0 + 0.15, block, fontsize=10, fontweight="bold", color=pb.INK2, va="bottom",
+             transform=axB.get_yaxis_transform(), bbox=dict(facecolor=pb.SURFACE, edgecolor="none", pad=1.5))
+    for label, (orr, lo, hi) in rows:
+        y0 -= 1
+        color = pb.RED if label.startswith("+ age") else pb.NAVY
+        axB.plot([lo, hi], [y0, y0], color=color, lw=2.2, solid_capstyle="round")
+        axB.scatter([orr], [y0], s=60, color=color, zorder=3, edgecolor=pb.SURFACE, linewidth=1.2)
+        axB.text(hi * 1.08, y0, f"{orr:.1f}×", va="center", fontsize=9.5, fontweight="bold", color=pb.INK)
+        yb.append(y0)
+        labels.append(label)
+    y0 -= 0.9
+axB.axvline(1, color=pb.INK2, lw=0.8)
+axB.set_xscale("log")
+axB.set_xlim(0.5, 9)
+axB.set_xticks([0.5, 1, 2, 4, 8], ["0.5×", "1×", "2×", "4×", "8×"])
+axB.minorticks_off()
+axB.set_yticks(yb, labels, fontsize=9.5)
+axB.set_ylim(y0 + 0.4, 0.9)
+axB.grid(axis="x")
+axB.set_xlabel("Odds of splitting, sexless vs not (95% interval)", color=pb.INK2)
+axB.set_title("B  Hold age fixed and the sexless penalty appears", loc="left", fontsize=12, fontweight="bold", pad=10)
+
+paired_bars(axC, low_by_age, 55)
+axC.legend(handles=LEGEND, loc="upper right", fontsize=9, frameon=False)
+axC.set_xlabel("Age at the first interview", color=pb.INK2)
+axC.set_title("C  Rate the marriage 4 or lower out of 7 (NSFH)", loc="left", fontsize=12, fontweight="bold", pad=10)
+
+paired_bars(axD, persist, 100)
+axD.legend(handles=[Patch(color=ACTIVE, label="Had sex at the first interview"),
+                    Patch(color=SEXLESS, label="Sexless at the first interview")],
+           loc="upper left", fontsize=9, frameon=False)
+axD.set_xlabel("Age at the first interview", color=pb.INK2)
+axD.set_title("D  No sex in the past month ~5 years later, couples still together", loc="left", fontsize=12,
+              fontweight="bold", pad=10)
+
+young = (n1.age < 45)
+young_rates = [wpct(n1.split[young & (n1.nosex == s)], n1.w[young & (n1.nosex == s)]) for s in (1, 0)]
+fig.text(0.06, 0.955, "A dead bedroom isn't harmless: under 45 it roughly doubles the chance of splitting",
+         fontsize=16, fontweight="bold", color=pb.INK)
+fig.text(0.06, 0.915, f"Overall it looks like baseline risk only because most sexless marriages are older ones, which "
+         f"rarely end. Under 45: {young_rates[0]:.0f}% of sexless couples split within ~5 years vs {young_rates[1]:.0f}% "
+         "of the rest", fontsize=11, color=pb.INK2)
+fig.text(0.06, 0.015, f"Source: National Survey of Families and Households, 1987–88 married respondents followed to "
+         f"1992–94 (n = {len(n1):,});\nGSS 2006, 2008 and 2010 panels, married at wave 1 and followed 2–4 years "
+         f"(n = {len(g):,}). Weighted; widowhood excluded.\nB: weighted logistic regressions; NSFH controls are age and "
+         "age squared, years in the current marriage, children under 18 at home and self-rated health, then the 1–7 "
+         "marriage rating;\nGSS controls are age and age squared, then marital happiness. Young sexless cells are small: "
+         "A's under-45 sexless bars rest on 66–83 people each.",
+         fontsize=9, color=pb.MUTED, linespacing=1.4)
+
+# Single-panel versions for "SaRGCJ single graphs" (the Sex and relationships post), methods: sex-dynamics
+import pb_singles  # noqa: E402
+
+S = pb_singles.SARGCJ
+NSFH_FOOT = (f"Source: National Survey of Families and Households, 1987–88 married respondents followed to 1992–94 "
+             f"(n = {len(n1):,}), weighted; widowhood excluded. Sexless = no sex in the past month.")
+S.export(fig, axA, "sargcj_sexless_split_by_age",
+         f"Under 45, sexless couples split about twice as often: {young_rates[0]:.0f}% vs {young_rates[1]:.0f}% "
+         "within ~5 years",
+         "Share of married couples who split within ~5 years, by age and whether they had sex in the past month. US.",
+         NSFH_FOOT + " Young sexless cells are small: the under-45 sexless bars rest on 66–83 people each.",
+         size=(8.5, 6.8), xlab_room=1.25, panel_title="Split within ~5 years, by age")
+S.export(fig, axB, "sargcj_sexless_split_odds", "Hold age fixed and a sexless marriage's odds of splitting more than double",
+         "Odds of splitting for sexless vs other married couples, raw and with controls, in two US panel surveys.",
+         f"Sources: NSFH 1987–88 followed to 1992–94 (n = {len(n1):,}); GSS 2006, 2008 and 2010 panels, married at "
+         f"wave 1 and followed 2–4 years (n = {len(g):,}). Weighted logistic regressions; NSFH controls are age and age "
+         "squared, years in the current marriage, children under 18 at home and self-rated health, then the 1–7 "
+         "marriage rating; GSS controls are age and age squared, then marital happiness.",
+         size=(9, 6.8), left=0.27, panel_title="Odds of splitting, sexless vs not")
+S.export(fig, axC, "sargcj_sexless_low_rating",
+         "Sexless spouses are far likelier to rate their marriage 4 or lower out of 7, at every age",
+         "Share of married people rating their marriage 4 or lower on a 1–7 scale, by age and whether they had sex in "
+         "the past month. US.", NSFH_FOOT, size=(8.5, 6.4), panel_title="Rate the marriage 4 or lower out of 7")
+S.export(fig, axD, "sargcj_sexless_persists",
+         f"From 35 on, a dead bedroom rarely revives: {persist[1][1]:.0f}–{max(persist[1]):.0f}% of sexless couples "
+         "are still sexless ~5 years later",
+         "Share with no sex in the past month at the second interview, couples still together, by age and whether "
+         "they were sexless at the first. US.", NSFH_FOOT, size=(8.5, 6.4),
+         panel_title="No sex in the past month ~5 years later")
+
+NOTES.mkdir(parents=True, exist_ok=True)
+OUT.parent.mkdir(parents=True, exist_ok=True)
+fig.savefig(OUT, dpi=200, facecolor=pb.SURFACE)
+subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(OUT),
+                str(NOTES / (OUT.stem + "_wm.png"))], check=True)
+print("split", {s: np.round(v, 1) for s, v in split_by_age.items()}, "n sexless", n_sexless,
+      "share", np.round(share_sexless, 1))
+for block, rows in ORS:
+    print(block, [(label.replace("\n", " "), np.round(v, 2)) for label, v in rows])
+print("low", {s: np.round(v, 1) for s, v in low_by_age.items()})
+print("persist", {s: np.round(v, 1) for s, v in persist.items()}, "young", np.round(young_rates, 1))
+```
+
+### `nsfh_marriage_ledger_chart.py`
+
+```python
+"""Marriage quality the honest way: NSFH problem ledger, both spouses' ratings, whether ratings predict splits,
+and how people who split feel afterwards.
+
+Data: notebooks/us_public_data/nsfh/wave2/ICPSR_06906 (NSFH Wave 2, 1992-94; self-enumerated questionnaires of the
+main respondent DS0004 and spouse DS0005; weight MUFINW93 and NSFH1 union status MUT1UTRA from DS0007),
+nsfh/wave1/ICPSR_06041 (Wave 1, 1987-88; weight AWEIGHT) and nsfh/wave3 (2001-03 marriage history and status file).
+Waves link on MCASEID (= Wave 3 case id).
+A, B, C: currently married main respondents (answered the married-couple section, MT601).
+D: Wave 2 respondents who had separated from their Wave 1 partner (MT313F).
+C: share split by the next wave, by the respondent's own rating, for two windows: the Wave 1 marriage to Wave 2
+   (about 5 years, MUT1UTRA) and the Wave 2 marriage to Wave 3 (about 9 years, from the marriage history); widowhood
+   dropped. "Serious trouble" = rates the marriage 4 or lower, puts the chance of separating at even or higher, or
+   expects to be happier separated. Only about half of Wave 2 was re-interviewed at Wave 3 and dropouts skew toward
+   the unstable, so that window's rates run low. The stacked bar is the Wave 2 cross-section of ratings.
+The spouse file (DS0005) links to the main respondent on MCASEID; its CASEID is its own row index.
+Run:  uv run --with pandas,pyreadstat,matplotlib,pillow,fonttools python notebooks/marital_happiness/nsfh_marriage_ledger_chart.py
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import pyreadstat
+
+sys.path.insert(0, str(Path.home() / "_watermark"))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+W2 = HERE.parent / "us_public_data" / "nsfh" / "wave2" / "ICPSR_06906"
+W1 = HERE.parent / "us_public_data" / "nsfh" / "wave1" / "ICPSR_06041"
+W3 = HERE.parent / "us_public_data" / "nsfh" / "wave3"
+NOTES = Path.home() / "Desktop" / "Recent Projects" / "Substack Notes" / "Marriage"
+OUT = NOTES.parent / "Unwatermarked graphs" / "Marriage" / "nsfh_marriage_ledger.png"
+
+
+def w2(ds, cols):
+    return pd.read_stata(W2 / f"DS{ds}" / f"06906-{ds}-Data.dta", convert_categoricals=False, columns=cols)
+
+
+ITEMS = ["MT601", "MT620G", "MT624", "MT627", "MT608", "MT614C", "MT615"]
+resp = w2("0004", ["CASEID", "MCASEID", "MT313F"] + ITEMS).merge(w2("0007", ["CASEID", "MUFINW93"]))
+spouse = w2("0005", ["MCASEID", "CT601"])
+mar = resp[resp.MT601.between(1, 7)].merge(spouse, on="MCASEID", how="left")
+
+
+def share(df, mask, valid):
+    d = df[valid]
+    return np.average(mask[valid], weights=d.MUFINW93) * 100
+
+
+# A: problem ledger
+LEDGER = [("Thought the marriage was in trouble, past year", mar.MT624 == 1, mar.MT624.isin([1, 2])),
+          ("No sex in the past month", mar.MT608 == 0, mar.MT608 < 99),
+          ("Rates the marriage 4 or lower out of 7", mar.MT601 <= 4, mar.MT601.between(1, 7)),
+          ("Chance of separating: even or higher", mar.MT627 >= 3, mar.MT627.between(1, 5)),
+          ("Would be happier separated", mar.MT620G >= 4, mar.MT620G.between(1, 5)),
+          ("Heated arguments often or always", mar.MT614C >= 4, mar.MT614C.between(1, 5)),
+          ("Physical fight in the past year", mar.MT615 == 1, mar.MT615.isin([1, 2]))]
+all_valid = np.logical_and.reduce([v for _, _, v in LEDGER])
+any_flag = np.logical_or.reduce([m for _, m, _ in LEDGER])
+serious = (mar.MT601 <= 4) | (mar.MT627 >= 3) | (mar.MT620G >= 4)
+ledger = [(label, share(mar, m, v)) for label, m, v in LEDGER]
+ledger_any = share(mar, any_flag, all_valid)
+ledger_serious = share(mar, serious, all_valid)
+
+# B: both spouses' 1-7 ratings
+cpl = mar[mar.CT601.between(1, 7)]
+lo, hi = np.minimum(cpl.MT601, cpl.CT601), np.maximum(cpl.MT601, cpl.CT601)
+COUPLE = [("Both happy (6–7)", lo >= 6), ("One happy, one not", (hi >= 6) & (lo <= 5)), ("Neither (both ≤5)", hi <= 5)]
+couple = [(label, np.average(m, weights=cpl.MUFINW93) * 100) for label, m in COUPLE]
+both7 = np.average(lo == 7, weights=cpl.MUFINW93) * 100
+
+# C: own rating -> split by the next wave
+def split_rate(df, mask, wt):
+    return np.average(df.split[mask], weights=df[wt][mask]) * 100
+
+
+BUCKETS = [("1–3", 0, 3), ("4", 4, 4), ("5", 5, 5), ("6", 6, 6), ("7", 7, 7)]
+
+# Wave 1 -> Wave 2
+w1 = pd.read_stata(W1 / "DS0001" / "06041-0001-Data.dta", convert_categoricals=False,
+                   columns=["MCASEID", "E701", "E713D", "E718", "AWEIGHT"])
+w1 = w1[w1.E701.between(1, 7)].merge(w2("0004", ["CASEID", "MCASEID"]).merge(w2("0007", ["CASEID", "MUT1UTRA"])))
+w1 = w1[w1.MUT1UTRA.isin([3, 4, 7, 8])]  # marriage to separation / divorce / still intact / reunited
+w1["split"] = w1.MUT1UTRA.isin([3, 4])
+w1["serious"] = (w1.E701 <= 4) | w1.E718.between(3, 5) | w1.E713D.between(4, 5)
+
+# Wave 2 -> Wave 3
+mh, _ = pyreadstat.read_sav(W3 / "marhist111605.sav")
+st, _ = pyreadstat.read_sav(W3 / "statusfile_010307.sav", usecols=["caseid", "r2intyr", "r2intmo", "r3intyr_", "r3intmo_"])
+st["cm2"] = st.r2intyr * 12 + st.r2intmo
+st["cm3"] = (st.r3intyr_ - 1900) * 12 + st.r3intmo_
+mh = mh.merge(st, left_on="case", right_on="caseid")
+slots = sorted({m.group(1) for c in mh.columns if (m := re.match(r"howend(\d+)", c))})
+
+
+def w3_outcome(r):
+    for k in slots:
+        md, how, end = r[f"mardat{k}"], r[f"howend{k}"], r[f"enddat{k}"]
+        if pd.isna(md) or md >= 9999 or pd.isna(how) or md > r.cm2:
+            continue
+        if how == 8 or (0 < end < 9999 and end > r.cm2):
+            if how == 8 or end > r.cm3:
+                return "intact"
+            return {2: "split", 3: "split", 4: "widowed"}.get(how)
+    return None
+
+
+mh["w3"] = mh.apply(w3_outcome, axis=1)
+fol = mar.merge(mh[["case", "w3"]].rename(columns={"case": "MCASEID"}))
+fol = fol[fol.w3.isin(["intact", "split"])]
+fol["split"] = fol.w3 == "split"
+fol["serious"] = (fol.MT601 <= 4) | fol.MT627.between(3, 5) | fol.MT620G.between(4, 5)
+WINDOWS = [("1987–88 → 1992–94", w1, "E701", "AWEIGHT", pb.NAVY),
+           ("1992–94 → 2001–03", fol, "MT601", "MUFINW93", pb.GRAYS[0])]
+split_tab = {}
+for name, d, col, wt, _ in WINDOWS:
+    rows_ = [split_rate(d, d[col].between(a, b), wt) for _, a, b in BUCKETS]
+    rows_ += [split_rate(d, d.serious, wt), split_rate(d, ~d.serious, wt)]
+    split_tab[name] = rows_
+split_all = {name: np.average(d.split, weights=d[wt]) * 100 for name, d, _, wt, _ in WINDOWS}
+C_LABELS = [label for label, _, _ in BUCKETS] + ["Serious\ntrouble", "Everyone\nelse"]
+bucket_share = [np.average(mar.MT601.between(a, b), weights=mar.MUFINW93) * 100 for _, a, b in BUCKETS]
+
+# D: separated since Wave 1, happiness vs before
+sep = resp[resp.MT313F.between(1, 5)]
+AFTER = ["Much worse", "Worse", "Same", "Better", "Much better"]
+after = [np.average(sep.MT313F == k, weights=sep.MUFINW93) * 100 for k in range(1, 6)]
+
+pb.apply()
+fig = plt.figure(figsize=(14, 8.8))
+gs = fig.add_gridspec(2, 2, width_ratios=[1.15, 1], height_ratios=[1.7, 0.6], left=0.04, right=0.97, top=0.84,
+                      bottom=0.19, wspace=0.18, hspace=0.42)
+axA = fig.add_subplot(gs[0, 0])
+gsC = gs[0, 1].subgridspec(2, 1, height_ratios=[1, 0.16], hspace=0.62)
+axC, axS = fig.add_subplot(gsC[0]), fig.add_subplot(gsC[1])
+axB, axD = fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1])
+
+
+def clean(ax):
+    ax.set_xticks([])
+    for s in ax.spines.values():
+        s.set_visible(False)
+
+
+rows = ledger + [("Any of the above", ledger_any), ("Serious: rates ≤4, split likely, or happier apart", ledger_serious)]
+y = np.arange(len(rows))[::-1].astype(float)
+y[-2:] -= 0.4
+for yi, (label, v) in zip(y, rows):
+    color = pb.RED if label.startswith("Any") else (pb.GRAYS[2] if label.startswith("Serious") else pb.NAVY)
+    axA.barh(yi, v, height=0.68, color=color)
+    axA.text(v + 0.8, yi, f"{v:.0f}%", va="center", fontsize=10, fontweight="bold", color=pb.INK)
+    axA.text(-1.5, yi, label, va="center", ha="right", fontsize=10, color=pb.INK,
+             fontweight="bold" if label.startswith(("Any", "Serious")) else "normal")
+axA.set_xlim(0, 50)
+axA.set_yticks([])
+clean(axA)
+axA.set_position([0.33, *axA.get_position().bounds[1:]])
+posA = axA.get_position()
+axA.set_position([0.33, posA.y0, 0.20, posA.height])
+fig.text(0.04, posA.y1 + 0.022, "A  Share of married people reporting each problem", fontsize=12, fontweight="bold",
+         color=pb.INK)
+
+COUPLE_COLORS = [(pb.NAVY, "white"), ("#dcdad4", pb.INK), (pb.RED, "white")]
+left = 0
+for (label, v), (color, txt) in zip(couple, COUPLE_COLORS):
+    axB.barh(0, v, left=left, height=0.5, color=color, edgecolor=pb.SURFACE, linewidth=1.5)
+    axB.text(left + v / 2, 0, f"{v:.0f}%", ha="center", va="center", fontsize=12, fontweight="bold", color=txt)
+    axB.text(left + v / 2, -0.32, label, ha="center", va="bottom", fontsize=10, color=pb.INK2)
+    left += v
+axB.set_xlim(0, 100)
+axB.set_ylim(0.6, -0.9)
+axB.set_yticks([])
+clean(axB)
+axB.text(0, 0.32, f"Both spouses rate it 7 of 7: {both7:.0f}%", va="top", fontsize=10, color=pb.INK2)
+axB.set_title(f"B  Couples where both spouses rated the marriage (n = {len(cpl):,})", loc="left", fontsize=12,
+              fontweight="bold", pad=10)
+posB = axB.get_position()
+axB.set_position([0.04, posB.y0, 0.49, posB.height])
+
+x = np.array([0, 1, 2, 3, 4, 5.6, 6.6])
+for i, (name, *_, color) in enumerate(WINDOWS):
+    vals = split_tab[name]
+    axC.bar(x + (i - 0.5) * 0.38, vals, width=0.36, color=color, label=name)
+    for xi, v in zip(x, vals):
+        axC.text(xi + (i - 0.5) * 0.38, v + 0.6, f"{v:.0f}", ha="center", va="bottom", fontsize=9,
+                 fontweight="bold", color=pb.INK)
+axC.axvline(4.8, color=pb.GRID if hasattr(pb, "GRID") else "#e4e3df", lw=1)
+axC.set_xticks(x, C_LABELS)
+axC.set_xlabel("Own rating of the marriage, 1 (very unhappy) to 7 (very happy)", color=pb.INK2, x=0.36)
+axC.set_ylim(0, 30)
+axC.set_yticks([])
+for s_ in axC.spines.values():
+    s_.set_visible(False)
+axC.set_ylim(0, 36)
+axC.legend(loc="upper left", bbox_to_anchor=(0.36, 1.0), fontsize=9, frameon=False,
+           title="% split by the next interview", title_fontsize=9, alignment="left")
+axC.set_title("C  Did they see it coming? Share whose marriage ended", loc="left", fontsize=12,
+              fontweight="bold", pad=10)
+
+left = 0
+for (label, _, _), v, color in zip(BUCKETS, bucket_share, [pb.GRAYS[1], pb.GRAYS[0], pb.NAVY_RAMP[0],
+                                                            pb.NAVY_RAMP[1], pb.NAVY]):
+    axS.barh(0, v, left=left, height=1, color=color, edgecolor=pb.SURFACE, linewidth=1.5)
+    axS.text(left + v / 2, 0, f"{v:.0f}%", ha="center", va="center", fontsize=9, fontweight="bold",
+             color=pb.INK if color == pb.NAVY_RAMP[0] else "white")
+    axS.text(left + v / 2, 0.62, label, ha="center", va="top", fontsize=8.5, color=pb.INK2)
+    left += v
+axS.set_xlim(0, 100)
+axS.set_ylim(0.5, -0.5)
+axS.set_yticks([])
+clean(axS)
+axS.set_title(f"Share giving each rating, 1992–94; {ledger_serious:.0f}% are in serious trouble",
+              loc="left", fontsize=10, color=pb.INK2, pad=4)
+
+AFTER_COLORS = [(pb.RED, "white"), ("#e59a95", pb.INK), ("#dcdad4", pb.INK), (pb.NAVY_RAMP[0], pb.INK),
+                (pb.NAVY, "white")]
+left = 0
+for label, v, (color, txt) in zip(AFTER, after, AFTER_COLORS):
+    axD.barh(0, v, left=left, height=0.5, color=color, edgecolor=pb.SURFACE, linewidth=1.5)
+    if v >= 6:
+        axD.text(left + v / 2, 0, f"{v:.0f}%", ha="center", va="center", fontsize=11, fontweight="bold", color=txt)
+    else:
+        axD.text(left, 0.32, f"{label}: {v:.0f}%", ha="left", va="top", fontsize=10, color=pb.INK2)
+    if v >= 8:
+        axD.text(left + v / 2, -0.32, label, ha="center", va="bottom", fontsize=10, color=pb.INK2)
+    left += v
+axD.set_xlim(0, 100)
+axD.set_ylim(0.75, -0.9)
+axD.set_yticks([])
+clean(axD)
+axD.set_title(f"D  Separated since 1987–88: overall happiness vs before (n = {len(sep):,})", loc="left",
+              fontsize=12, fontweight="bold", pad=10)
+
+fig.text(0.04, 0.955, f"About {ledger_serious:.0f}% of marriages are in serious trouble, and the people in them know it",
+         fontsize=16, fontweight="bold", color=pb.INK)
+fig.text(0.04, 0.915, f"National Survey of Families and Households, married couples 1987–94, followed to 1992–2003. "
+         f"Low ratings predicted splits; {after[3] + after[4]:.0f}% of those who left say they're happier",
+         fontsize=11, color=pb.INK2)
+fig.text(0.04, 0.02, f"Source: NSFH Waves 1–3, private self-administered questionnaires, weighted. A, B and the "
+         f"stacked bar: Wave 2, n = {len(mar):,} married respondents, all ages (no sex in the past month rises with age).\n"
+         "Serious trouble = rates the marriage ≤4, puts the chance of separating at even or higher, or expects to be "
+         "happier apart.\n"
+         f"C: n = {len(w1):,} marriages followed ~5 years ({split_all[WINDOWS[0][0]]:.0f}% split) and {len(fol):,} "
+         f"followed ~9 years ({split_all[WINDOWS[1][0]]:.0f}% split), widowhood excluded. Only half of Wave 2 was "
+         "re-interviewed in 2001–03 and unstable couples dropped out more, so that window runs low.\n"
+         "D asks people who had separated since Wave 1 how happy they are now compared with before.",
+         fontsize=9, color=pb.MUTED, linespacing=1.4)
+
+# Panel B alone, for "SaRGCJ single graphs" (the Sex and relationships post), methods: sex-dynamics
+import pb_singles  # noqa: E402
+
+pb_singles.SARGCJ.export(
+    fig, axB, "sargcj_couple_ratings",
+    f"In only {couple[0][1]:.0f}% of marriages are both spouses happy; in {couple[1][1]:.0f}% one of them isn't",
+    "US married couples where both spouses rated the marriage from 1 (very unhappy) to 7 (very happy), 1992–94.",
+    f"Source: National Survey of Families and Households, Wave 2 (1992–94), private self-administered questionnaires "
+    f"of both spouses, weighted; n = {len(cpl):,} couples, all ages. Happy = rates the marriage 6 or 7.",
+    size=(8.5, 4.6), left=0.06, right=0.94, title_room=0.5, xlab_room=0.35,
+    panel_title="Both spouses' ratings of the marriage")
+
+NOTES.mkdir(parents=True, exist_ok=True)
+OUT.parent.mkdir(parents=True, exist_ok=True)
+fig.savefig(OUT, dpi=200, facecolor=pb.SURFACE)
+subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(OUT),
+                str(NOTES / (OUT.stem + "_wm.png"))], check=True)
+print(ledger, ledger_any, ledger_serious, couple, both7, split_tab, split_all, bucket_share, after, sep="\n")
 ```
