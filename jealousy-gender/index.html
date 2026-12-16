@@ -425,26 +425,26 @@ pb.apply()
 d1 = res[res.chart == 1]
 labels = list(dict.fromkeys(d1.label))
 fig, ax = plt.subplots(figsize=(9, 6.6))
-fig.subplots_adjust(left=0.40, right=0.95, top=0.76, bottom=0.17)
-bars(ax, d1, labels, 54)
+fig.subplots_adjust(left=0.40, right=0.96, top=0.76, bottom=0.17)
+bars(ax, d1, labels, 44)
 ax.set_yticklabels(labels, fontsize=9.3, linespacing=1.35)
 for t in ax.get_yticklabels():
     t.set_color(pb.INK)
-ax.set_xlim(0, 64)
+ax.set_xlim(0, 53)
 ax.set_xticks([0, 10, 20, 30, 40])
 ax.set_xticklabels([&quot;0%&quot;, &quot;10%&quot;, &quot;20%&quot;, &quot;30%&quot;, &quot;40%&quot;])
 top = len(labels) - 1
 m1 = d1[(d1.label == labels[0]) &amp; (d1.sex == &quot;Men&quot;)].iloc[0]
-ax.text(m1.hi90 * 100 + 1.2, top + 0.19, &quot;Men&quot;, va=&quot;center&quot;, fontsize=9, fontweight=700, color=pb.INK)
+ax.text(0.8, top + 0.19, &quot;Men&quot;, va=&quot;center&quot;, fontsize=9, fontweight=700, color=&quot;white&quot;, zorder=4)
 w1 = d1[(d1.label == labels[0]) &amp; (d1.sex == &quot;Women&quot;)].iloc[0]
-ax.text(w1.hi90 * 100 + 1.2, top - 0.19, &quot;Women&quot;, va=&quot;center&quot;, fontsize=9, fontweight=700, color=pb.INK)
+ax.text(0.8, top - 0.19, &quot;Women&quot;, va=&quot;center&quot;, fontsize=9, fontweight=700, color=&quot;white&quot;, zorder=4)
 pm, pf = m1.share * 100, w1.share * 100
 fig.text(0.03, 0.955, &quot;Women report more jealousy than men, in every survey we have&quot;, fontsize=15.5,
          fontweight=700, color=pb.INK, va=&quot;top&quot;)
 fig.text(0.03, 0.895,
          f&quot;Share reporting jealousy, men vs women. The biggest gap is in the US: {pf:.0f}% of women vs {pm:.0f}% of &quot;
-         &quot;men\nhave felt jealous over how their partner acts on social media. In China, the gap is small but &quot;
-         &quot;points\nthe same way whether people describe themselves or their spouse.&quot;,
+         &quot;men\nhave felt jealous over how their partner acts on social media. In China, wives are more jealous &quot;
+         &quot;than\nhusbands both by their own account and by their spouse's.&quot;,
          fontsize=10, color=pb.INK2, va=&quot;top&quot;, linespacing=1.45)
 fig.text(0.03, 0.025,
          &quot;Sources: Pew Research Center ATP Wave 56 (Oct 2019, partnered adults whose partner uses social media); Add &quot;
@@ -458,19 +458,19 @@ plt.close(fig)
 # ---------------- Chart 2 ----------------
 d2 = res[res.chart == 2]
 fig, axes = plt.subplots(1, 2, figsize=(10, 5.6), sharex=True)
-fig.subplots_adjust(left=0.12, right=0.97, top=0.72, bottom=0.17, wspace=0.42)
+fig.subplots_adjust(left=0.12, right=0.97, top=0.72, bottom=0.17, wspace=0.3)
 for ax, (panel, d) in zip(axes, d2.groupby(&quot;panel&quot;, sort=True)):
     labs = list(dict.fromkeys(d.label))
-    bars(ax, d, labs, 64)
+    bars(ax, d, labs, 60)
     ax.set_yticklabels(labs, fontsize=9.5)
     ax.set_title(panel, loc=&quot;left&quot;, fontsize=11.5, fontweight=700, color=pb.INK, pad=10)
-    ax.set_xlim(0, 76)
+    ax.set_xlim(0, 72)
     ax.set_xticks([0, 20, 40])
     ax.set_xticklabels([&quot;0%&quot;, &quot;20%&quot;, &quot;40%&quot;])
 a0 = d2[d2.panel.str.startswith(&quot;A&quot;) &amp; (d2.label == &quot;18-29&quot;)]
 for sex, off in [(&quot;Men&quot;, 0.19), (&quot;Women&quot;, -0.19)]:
     r = a0[a0.sex == sex].iloc[0]
-    axes[0].text(r.hi90 * 100 + 1.2, 3 + off, sex, va=&quot;center&quot;, fontsize=9, fontweight=700, color=pb.INK)
+    axes[0].text(1, 3 + off, sex, va=&quot;center&quot;, fontsize=9, fontweight=700, color=&quot;white&quot;, zorder=4)
 young = a0.set_index(&quot;sex&quot;).share * 100
 fig.text(0.03, 0.955, &quot;The gender gap in jealousy shows up at every age and income&quot;, fontsize=15.5, fontweight=700,
          color=pb.INK, va=&quot;top&quot;)
