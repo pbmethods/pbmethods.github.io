@@ -474,7 +474,7 @@ def chart_pool(res, ncouples):
                     fontweight=700, color=pb.INK)
         ax.set_title(f"{'AB'[i]}  {panel}", loc="left", fontsize=12, fontweight=700)
         ax.set_xlim(0, 16.5)
-        ax.set_xticks([0, 5, 10, 15])
+        ax.set_xticks([0, 5, 10])
         ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
         ax.grid(axis="x", color=pb.GRID, lw=0.6)
         ax.grid(axis="y", visible=False)
@@ -526,7 +526,7 @@ def chart_gap(res):
     axes[0].annotate("Sex-neutral benchmark\n(group's women per man, 25–54)",
                      xy=(res.iloc[0].sex_ratio_25_54, 0.12), xytext=(0.27, 0.62), fontsize=8.5,
                      color=pb.INK2, arrowprops=dict(arrowstyle="-", color=pb.MUTED, lw=0.7))
-    fig.text(0.13, 0.925, "Asian–white couples run 3 to 1 Asian wife; still 1.75 to 1 when both "
+    fig.text(0.13, 0.925, "Asian–white couples run 3 to 1 Asian wife; still 1.7 to 1 when both "
              "spouses are US-born", fontsize=15, fontweight=700, ha="left")
     fig.text(0.13, 0.865, "Couples with a wife from the group and a white husband, per couple with a "
              "husband from the group and a white wife (log scale, 95% CI)", fontsize=11.5,
