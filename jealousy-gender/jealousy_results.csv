@@ -1,0 +1,31 @@
+chart,panel,label,sex,n,share,lo90,hi90
+1,,"Felt jealous over partner's social media
+US adults, Pew 2019",Men,1075,0.1697,0.1437,0.1991
+2,A  By age,18-29,Men,122,0.2594,0.1763,0.3645
+2,A  By age,30-49,Men,400,0.2047,0.1612,0.2564
+2,A  By age,50-64,Men,339,0.1481,0.1071,0.2013
+2,A  By age,65+,Men,214,0.0226,0.0087,0.0575
+2,B  By family income,Under $30k,Men,114,0.3657,0.2704,0.4728
+2,B  By family income,$30-75k,Men,343,0.1770,0.1345,0.2294
+2,B  By family income,$75k+,Men,599,0.0977,0.0717,0.1317
+1,,"Felt jealous over partner's social media
+US adults, Pew 2019",Women,1103,0.2944,0.2639,0.3269
+2,A  By age,18-29,Women,272,0.3913,0.3206,0.4668
+2,A  By age,30-49,Women,503,0.3171,0.2716,0.3665
+2,A  By age,50-64,Women,239,0.2377,0.1830,0.3026
+2,A  By age,65+,Women,88,0.0597,0.0262,0.1304
+2,B  By family income,Under $30k,Women,249,0.4428,0.3725,0.5155
+2,B  By family income,$30-75k,Women,402,0.2829,0.2336,0.3380
+2,B  By family income,$75k+,Women,424,0.1858,0.1480,0.2307
+1,,"""I am jealous"": often true or more
+US young adults, Add Health 2001-02",Men,503,0.2426,0.2091,0.2796
+1,,"""I am jealous"": often true or more
+US young adults, Add Health 2001-02",Women,802,0.2975,0.2679,0.3289
+1,,"Jealous of partner, often or sometimes (self)
+China, CHFLS 1999-2000",Men,1678,0.1156,0.0908,0.1460
+1,,"Jealous, often or sometimes (as their spouse tells it)
+China, CHFLS 1999-2000",Women,1678,0.2115,0.1785,0.2488
+1,,"Jealous of partner, often or sometimes (self)
+China, CHFLS 1999-2000",Women,1683,0.1366,0.1100,0.1684
+1,,"Jealous, often or sometimes (as their spouse tells it)
+China, CHFLS 1999-2000",Men,1683,0.1502,0.1224,0.1830

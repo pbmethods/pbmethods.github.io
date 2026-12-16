@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jealousy by gender: Pew ATP 2019, Add Health Wave III, and China&#x27;s CHFLS 1999-2000</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Jealousy by gender: Pew ATP 2019, Add Health Wave III, and China's CHFLS 1999-2000</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-16.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/jealousy-gender/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>jealousy_by_gender.py</code></h3>
+<pre><code class="language-text">Jealousy by gender: every jealousy item in our survey data, men vs women.
+
+Chart 1 (jealousy_by_gender): one row per measure, men vs women.
+- Pew Research Center American Trends Panel Wave 56 (Oct 2019), adults with a spouse or partner who uses social
+  media: SNSFEEL_W56, &quot;Have you ever felt jealous or unsure about your relationship because of the way your current
+  spouse or partner interacts with other people on social media?&quot; Share answering yes. Weight WEIGHT_W56.
+- Add Health Wave III (2001-02, ages about 18-26), public-use file, a random subsample asked the Bem Sex Role
+  Inventory: H3BM20 &quot;I am jealous&quot;, 1 (never or almost never true) to 7 (always or almost always true). Share at 5+
+  (&quot;often true&quot; or more). Weight GSWGT3_2 (DS0021).
+- Chinese Health and Family Life Survey (CHFLS) 1999-2000, adults 20-64 with a current partner: A46 &quot;Have you ever
+  felt insecure, 'swallowing vinegar', or even jealous about your partner?&quot; (self-report) and A47 &quot;Has your partner
+  ever felt ... jealous about you?&quot; Share answering often or sometimes. The partner item is shown by the sex of the
+  jealous person: men's A47 answers describe their wives, women's describe their husbands. Weight weight0x.
+
+Chart 2 (jealousy_by_age_income): the Pew item by age group and by family income, men vs women.
+
+Bars: weighted shares; whiskers: 90% Wilson intervals on the Kish effective sample size.
+Writes jealousy_results.csv and the two charts to ~/Desktop/Recent Projects/Substack Notes/ (watermarked) and
+Unwatermarked graphs/.
+Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy,pyreadstat python notebooks/jealousy/jealousy_by_gender.py
+</code></pre>
+<h2>Results</h2>
+<h3><code>jealousy_results.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>chart</th>
+<th>panel</th>
+<th>label</th>
+<th>sex</th>
+<th>n</th>
+<th>share</th>
+<th>lo90</th>
+<th>hi90</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td></td>
+<td>Felt jealous over partner's social media US adults, Pew 2019</td>
+<td>Men</td>
+<td>1075</td>
+<td>0.170</td>
+<td>0.144</td>
+<td>0.199</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A  By age</td>
+<td>18-29</td>
+<td>Men</td>
+<td>122</td>
+<td>0.259</td>
+<td>0.176</td>
+<td>0.364</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A  By age</td>
+<td>30-49</td>
+<td>Men</td>
+<td>400</td>
+<td>0.205</td>
+<td>0.161</td>
+<td>0.256</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A  By age</td>
+<td>50-64</td>
+<td>Men</td>
+<td>339</td>
+<td>0.148</td>
+<td>0.107</td>
+<td>0.201</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A  By age</td>
+<td>65+</td>
+<td>Men</td>
+<td>214</td>
+<td>0.023</td>
+<td>0.009</td>
+<td>0.058</td>
+</tr>
+<tr>
+<td>2</td>
+<td>B  By family income</td>
+<td>Under $30k</td>
+<td>Men</td>
+<td>114</td>
+<td>0.366</td>
+<td>0.270</td>
+<td>0.473</td>
+</tr>
+<tr>
+<td>2</td>
+<td>B  By family income</td>
+<td>$30-75k</td>
+<td>Men</td>
+<td>343</td>
+<td>0.177</td>
+<td>0.135</td>
+<td>0.229</td>
+</tr>
+<tr>
+<td>2</td>
+<td>B  By family income</td>
+<td>$75k+</td>
+<td>Men</td>
+<td>599</td>
+<td>0.098</td>
+<td>0.072</td>
+<td>0.132</td>
+</tr>
+<tr>
+<td>1</td>
+<td></td>
+<td>Felt jealous over partner's social media US adults, Pew 2019</td>
+<td>Women</td>
+<td>1103</td>
+<td>0.294</td>
+<td>0.264</td>
+<td>0.327</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A  By age</td>
+<td>18-29</td>
+<td>Women</td>
+<td>272</td>
+<td>0.391</td>
+<td>0.321</td>
+<td>0.467</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A  By age</td>
+<td>30-49</td>
+<td>Women</td>
+<td>503</td>
+<td>0.317</td>
+<td>0.272</td>
+<td>0.366</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A  By age</td>
+<td>50-64</td>
+<td>Women</td>
+<td>239</td>
+<td>0.238</td>
+<td>0.183</td>
+<td>0.303</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A  By age</td>
+<td>65+</td>
+<td>Women</td>
+<td>88</td>
+<td>0.060</td>
+<td>0.026</td>
+<td>0.130</td>
+</tr>
+<tr>
+<td>2</td>
+<td>B  By family income</td>
+<td>Under $30k</td>
+<td>Women</td>
+<td>249</td>
+<td>0.443</td>
+<td>0.372</td>
+<td>0.515</td>
+</tr>
+<tr>
+<td>2</td>
+<td>B  By family income</td>
+<td>$30-75k</td>
+<td>Women</td>
+<td>402</td>
+<td>0.283</td>
+<td>0.234</td>
+<td>0.338</td>
+</tr>
+<tr>
+<td>2</td>
+<td>B  By family income</td>
+<td>$75k+</td>
+<td>Women</td>
+<td>424</td>
+<td>0.186</td>
+<td>0.148</td>
+<td>0.231</td>
+</tr>
+<tr>
+<td>1</td>
+<td></td>
+<td>"I am jealous": often true or more US young adults, Add Health 2001-02</td>
+<td>Men</td>
+<td>503</td>
+<td>0.243</td>
+<td>0.209</td>
+<td>0.280</td>
+</tr>
+<tr>
+<td>1</td>
+<td></td>
+<td>"I am jealous": often true or more US young adults, Add Health 2001-02</td>
+<td>Women</td>
+<td>802</td>
+<td>0.297</td>
+<td>0.268</td>
+<td>0.329</td>
+</tr>
+<tr>
+<td>1</td>
+<td></td>
+<td>Jealous of partner, often or sometimes (self) China, CHFLS 1999-2000</td>
+<td>Men</td>
+<td>1678</td>
+<td>0.116</td>
+<td>0.091</td>
+<td>0.146</td>
+</tr>
+<tr>
+<td>1</td>
+<td></td>
+<td>Jealous, often or sometimes (as their spouse tells it) China, CHFLS 1999-2000</td>
+<td>Women</td>
+<td>1678</td>
+<td>0.211</td>
+<td>0.178</td>
+<td>0.249</td>
+</tr>
+<tr>
+<td>1</td>
+<td></td>
+<td>Jealous of partner, often or sometimes (self) China, CHFLS 1999-2000</td>
+<td>Women</td>
+<td>1683</td>
+<td>0.137</td>
+<td>0.110</td>
+<td>0.168</td>
+</tr>
+<tr>
+<td>1</td>
+<td></td>
+<td>Jealous, often or sometimes (as their spouse tells it) China, CHFLS 1999-2000</td>
+<td>Men</td>
+<td>1683</td>
+<td>0.150</td>
+<td>0.122</td>
+<td>0.183</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>jealousy_by_gender.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Jealousy by gender: every jealousy item in our survey data, men vs women.
+
+Chart 1 (jealousy_by_gender): one row per measure, men vs women.
+- Pew Research Center American Trends Panel Wave 56 (Oct 2019), adults with a spouse or partner who uses social
+  media: SNSFEEL_W56, &quot;Have you ever felt jealous or unsure about your relationship because of the way your current
+  spouse or partner interacts with other people on social media?&quot; Share answering yes. Weight WEIGHT_W56.
+- Add Health Wave III (2001-02, ages about 18-26), public-use file, a random subsample asked the Bem Sex Role
+  Inventory: H3BM20 &quot;I am jealous&quot;, 1 (never or almost never true) to 7 (always or almost always true). Share at 5+
+  (&quot;often true&quot; or more). Weight GSWGT3_2 (DS0021).
+- Chinese Health and Family Life Survey (CHFLS) 1999-2000, adults 20-64 with a current partner: A46 &quot;Have you ever
+  felt insecure, 'swallowing vinegar', or even jealous about your partner?&quot; (self-report) and A47 &quot;Has your partner
+  ever felt ... jealous about you?&quot; Share answering often or sometimes. The partner item is shown by the sex of the
+  jealous person: men's A47 answers describe their wives, women's describe their husbands. Weight weight0x.
+
+Chart 2 (jealousy_by_age_income): the Pew item by age group and by family income, men vs women.
+
+Bars: weighted shares; whiskers: 90% Wilson intervals on the Kish effective sample size.
+Writes jealousy_results.csv and the two charts to ~/Desktop/Recent Projects/Substack Notes/ (watermarked) and
+Unwatermarked graphs/.
+Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy,pyreadstat python notebooks/jealousy/jealousy_by_gender.py
+&quot;&quot;&quot;
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import pyreadstat
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parent / &quot;us_public_data&quot;
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+MEN, WOMEN = pb.NAVY, pb.RED
+
+
+def wprop(x, w, z=1.645):
+    x, w = np.asarray(x, float), np.asarray(w, float)
+    p = np.average(x, weights=w)
+    n = w.sum() ** 2 / (w ** 2).sum()
+    c = (p + z * z / (2 * n)) / (1 + z * z / n)
+    hw = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return p, max(c - hw, 0), min(c + hw, 1)
+
+
+rows = []
+
+
+def add(chart, panel, label, sex, y, w):
+    p, lo, hi = wprop(y, w)
+    rows.append(dict(chart=chart, panel=panel, label=label, sex=sex, n=len(y), share=p, lo90=lo, hi90=hi))
+
+
+# ---------------- Pew W56 ----------------
+pw, _ = pyreadstat.read_sav(str(DATA / &quot;pew&quot; / &quot;atp&quot; / &quot;W056_2019-10_dating&quot; / &quot;W56_Oct19&quot; / &quot;ATP W56.sav&quot;),
+                            apply_value_formats=True)
+pw = pw[pw.SNSFEEL_W56.astype(str).str.startswith((&quot;Yes&quot;, &quot;No&quot;)) &amp; pw.F_SEX.astype(str).isin([&quot;Male&quot;, &quot;Female&quot;])]
+pw = pw.assign(y=pw.SNSFEEL_W56.astype(str).str.startswith(&quot;Yes&quot;).astype(int), sex=pw.F_SEX.astype(str))
+PEW = &quot;Felt jealous over partner's social media\nUS adults, Pew 2019&quot;
+for s, lab in [(&quot;Male&quot;, &quot;Men&quot;), (&quot;Female&quot;, &quot;Women&quot;)]:
+    d = pw[pw.sex == s]
+    add(1, &quot;&quot;, PEW, lab, d.y, d.WEIGHT_W56)
+    for col, panel, order in [(&quot;F_AGECAT&quot;, &quot;A  By age&quot;, [&quot;18-29&quot;, &quot;30-49&quot;, &quot;50-64&quot;, &quot;65+&quot;]),
+                              (&quot;F_INCOME_RECODE&quot;, &quot;B  By family income&quot;, [&quot;&lt;$30,000&quot;, &quot;$30-$74,999&quot;, &quot;$75,000+&quot;])]:
+        for lvl in order:
+            e = d[d[col].astype(str) == lvl]
+            add(2, panel, lvl.replace(&quot;$30-$74,999&quot;, &quot;$30-75k&quot;).replace(&quot;&lt;$30,000&quot;, &quot;Under $30k&quot;)
+                .replace(&quot;$75,000+&quot;, &quot;$75k+&quot;), lab, e.y, e.WEIGHT_W56)
+
+# ---------------- Add Health W3 ----------------
+AH = DATA / &quot;Add Health - ICPSR_21600&quot;
+a, _ = pyreadstat.read_dta(str(AH / &quot;DS0008&quot; / &quot;21600-0008-Data.dta&quot;), usecols=[&quot;AID&quot;, &quot;H3BM20&quot;, &quot;BIO_SEX3&quot;])
+wt, _ = pyreadstat.read_dta(str(AH / &quot;DS0021&quot; / &quot;21600-0021-Data.dta&quot;), usecols=[&quot;AID&quot;, &quot;GSWGT3_2&quot;])
+a = a[a.H3BM20 &lt;= 7].merge(wt, on=&quot;AID&quot;, how=&quot;left&quot;)
+a[&quot;GSWGT3_2&quot;] = a.GSWGT3_2.fillna(a.GSWGT3_2.median())
+for s, lab in [(1, &quot;Men&quot;), (2, &quot;Women&quot;)]:
+    d = a[a.BIO_SEX3 == s]
+    add(1, &quot;&quot;, &quot;\&quot;I am jealous\&quot;: often true or more\nUS young adults, Add Health 2001-02&quot;, lab, d.H3BM20 &gt;= 5,
+        d.GSWGT3_2)
+
+# ---------------- CHFLS ----------------
+c, _ = pyreadstat.read_dta(str(DATA / &quot;CHFLS&quot; / &quot;data&quot; / &quot;chfls1.dta&quot;))
+c = c[c.a46.isin([1, 2, 3, 4]) &amp; c.a47.isin([1, 2, 3, 4])]
+for s, lab, other in [(1, &quot;Men&quot;, &quot;Women&quot;), (2, &quot;Women&quot;, &quot;Men&quot;)]:
+    d = c[c.zj05 == s]
+    add(1, &quot;&quot;, &quot;Jealous of partner, often or sometimes (self)\nChina, CHFLS 1999-2000&quot;, lab, d.a46.isin([1, 2]),
+        d.weight0x)
+    # A47 answered by this sex describes the other sex's jealousy
+    add(1, &quot;&quot;, &quot;Jealous, often or sometimes (as their spouse tells it)\nChina, CHFLS 1999-2000&quot;, other,
+        d.a47.isin([1, 2]), d.weight0x)
+
+res = pd.DataFrame(rows)
+res.to_csv(HERE / &quot;jealousy_results.csv&quot;, index=False, float_format=&quot;%.4f&quot;)
+print(res.round(3).to_string(index=False))
+
+
+def bars(ax, d, labels, value_x):
+    &quot;&quot;&quot;Grouped horizontal bars, men above women, per label.&quot;&quot;&quot;
+    for i, lab in enumerate(labels):
+        y0 = len(labels) - 1 - i
+        for off, sex, col in [(0.19, &quot;Men&quot;, MEN), (-0.19, &quot;Women&quot;, WOMEN)]:
+            r = d[(d.label == lab) &amp; (d.sex == sex)].iloc[0]
+            ax.barh(y0 + off, r.share * 100, height=0.34, color=col, zorder=2)
+            ax.errorbar(r.share * 100, y0 + off, xerr=[[(r.share - r.lo90) * 100], [(r.hi90 - r.share) * 100]],
+                        fmt=&quot;none&quot;, ecolor=pb.INK2, elinewidth=0.9, zorder=3)
+            ax.text(value_x, y0 + off, f&quot;{r.share * 100:.0f}%&quot;, va=&quot;center&quot;, ha=&quot;right&quot;, fontsize=9.5,
+                    fontweight=700, color=pb.INK)
+            ax.text(value_x + 1.5, y0 + off, f&quot;n={r.n:,}&quot;, va=&quot;center&quot;, ha=&quot;left&quot;, fontsize=7.5, color=pb.MUTED)
+    ax.set_yticks(range(len(labels))[::-1])
+    ax.tick_params(axis=&quot;y&quot;, length=0)
+    ax.grid(axis=&quot;y&quot;, visible=False)
+
+
+def save(fig, name):
+    raw = NOTES / &quot;Unwatermarked graphs&quot; / f&quot;{name}.png&quot;
+    raw.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(raw, dpi=200, facecolor=pb.SURFACE)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(raw),
+                    str(NOTES / f&quot;{name}_wm.png&quot;)], check=True, env=os.environ)
+    print(&quot;wrote&quot;, name)
+
+
+pb.apply()
+
+# ---------------- Chart 1 ----------------
+d1 = res[res.chart == 1]
+labels = list(dict.fromkeys(d1.label))
+fig, ax = plt.subplots(figsize=(9, 6.6))
+fig.subplots_adjust(left=0.40, right=0.95, top=0.76, bottom=0.17)
+bars(ax, d1, labels, 54)
+ax.set_yticklabels(labels, fontsize=9.3, linespacing=1.35)
+for t in ax.get_yticklabels():
+    t.set_color(pb.INK)
+ax.set_xlim(0, 64)
+ax.set_xticks([0, 10, 20, 30, 40])
+ax.set_xticklabels([&quot;0%&quot;, &quot;10%&quot;, &quot;20%&quot;, &quot;30%&quot;, &quot;40%&quot;])
+top = len(labels) - 1
+m1 = d1[(d1.label == labels[0]) &amp; (d1.sex == &quot;Men&quot;)].iloc[0]
+ax.text(m1.hi90 * 100 + 1.2, top + 0.19, &quot;Men&quot;, va=&quot;center&quot;, fontsize=9, fontweight=700, color=pb.INK)
+w1 = d1[(d1.label == labels[0]) &amp; (d1.sex == &quot;Women&quot;)].iloc[0]
+ax.text(w1.hi90 * 100 + 1.2, top - 0.19, &quot;Women&quot;, va=&quot;center&quot;, fontsize=9, fontweight=700, color=pb.INK)
+pm, pf = m1.share * 100, w1.share * 100
+fig.text(0.03, 0.955, &quot;Women report more jealousy than men, in every survey we have&quot;, fontsize=15.5,
+         fontweight=700, color=pb.INK, va=&quot;top&quot;)
+fig.text(0.03, 0.895,
+         f&quot;Share reporting jealousy, men vs women. The biggest gap is in the US: {pf:.0f}% of women vs {pm:.0f}% of &quot;
+         &quot;men\nhave felt jealous over how their partner acts on social media. In China, the gap is small but &quot;
+         &quot;points\nthe same way whether people describe themselves or their spouse.&quot;,
+         fontsize=10, color=pb.INK2, va=&quot;top&quot;, linespacing=1.45)
+fig.text(0.03, 0.025,
+         &quot;Sources: Pew Research Center ATP Wave 56 (Oct 2019, partnered adults whose partner uses social media); Add &quot;
+         &quot;Health Wave III public-use\nfile (random subsample asked a 1-7 personality item); Chinese Health and Family &quot;
+         &quot;Life Survey 1999-2000 (partnered adults 20-64).\nThe items differ, so compare men with women within a row, &quot;
+         &quot;not rows with each other. Weighted; whiskers are 90% intervals.&quot;,
+         fontsize=7.6, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.5)
+save(fig, &quot;jealousy_by_gender&quot;)
+plt.close(fig)
+
+# ---------------- Chart 2 ----------------
+d2 = res[res.chart == 2]
+fig, axes = plt.subplots(1, 2, figsize=(10, 5.6), sharex=True)
+fig.subplots_adjust(left=0.12, right=0.97, top=0.72, bottom=0.17, wspace=0.42)
+for ax, (panel, d) in zip(axes, d2.groupby(&quot;panel&quot;, sort=True)):
+    labs = list(dict.fromkeys(d.label))
+    bars(ax, d, labs, 64)
+    ax.set_yticklabels(labs, fontsize=9.5)
+    ax.set_title(panel, loc=&quot;left&quot;, fontsize=11.5, fontweight=700, color=pb.INK, pad=10)
+    ax.set_xlim(0, 76)
+    ax.set_xticks([0, 20, 40])
+    ax.set_xticklabels([&quot;0%&quot;, &quot;20%&quot;, &quot;40%&quot;])
+a0 = d2[d2.panel.str.startswith(&quot;A&quot;) &amp; (d2.label == &quot;18-29&quot;)]
+for sex, off in [(&quot;Men&quot;, 0.19), (&quot;Women&quot;, -0.19)]:
+    r = a0[a0.sex == sex].iloc[0]
+    axes[0].text(r.hi90 * 100 + 1.2, 3 + off, sex, va=&quot;center&quot;, fontsize=9, fontweight=700, color=pb.INK)
+young = a0.set_index(&quot;sex&quot;).share * 100
+fig.text(0.03, 0.955, &quot;The gender gap in jealousy shows up at every age and income&quot;, fontsize=15.5, fontweight=700,
+         color=pb.INK, va=&quot;top&quot;)
+fig.text(0.03, 0.885,
+         &quot;Share of US adults who have felt jealous or unsure because of how their partner interacts with others on &quot;
+         f&quot;social media.\nJealousy falls with age and income for both sexes; young women are highest ({young.Women:.0f}%&quot;
+         f&quot; vs {young.Men:.0f}% of young men).&quot;,
+         fontsize=10, color=pb.INK2, va=&quot;top&quot;, linespacing=1.45)
+fig.text(0.03, 0.025,
+         &quot;Source: Pew Research Center American Trends Panel Wave 56 (Oct 2019), adults with a spouse or partner who &quot;
+         &quot;uses social media, weighted.\nWhiskers are 90% intervals. Women 65+ are a small group (n=88).&quot;,
+         fontsize=7.6, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.5)
+save(fig, &quot;jealousy_by_age_income&quot;)
+</code></pre>
+</main></body></html>
