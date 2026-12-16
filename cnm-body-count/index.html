@@ -22,7 +22,7 @@ th{color:var(--ink2)}
 li{margin:.2rem 0}
 </style></head><body><main>
 <h1>Non-monogamy among high-body-count men: HCMST 2020 and Aella's Big Kink Survey</h1>
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-15.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-16.</p>
 
 <p><img alt="chart 1" src="chart.png" /></p>
 <p><img alt="chart 2" src="chart2.png" /></p>
@@ -335,6 +335,28 @@ Evidence per step (all man-woman couples unless noted):
 Writes ~/Desktop/Recent Projects/Substack Notes/CNM single graphs/cnm_flowchart_wm.png (unwatermarked under
 Unwatermarked graphs/CNM single graphs/).
 Run: uv run --with matplotlib,pillow,fonttools python notebooks/cnm/cnm_flowchart.py
+</code></pre>
+<h3><code>cnm_who_open_chart.py</code></h3>
+<pre><code class="language-text">Who is open? Man-woman couples split by which partner is expected to have sex with others.
+
+Data: How Couples Meet and Stay Together (HCMST) 2017-2022 v2.2, man-woman couples (w3_same_sex_couple == 0).
+One respondent per couple answers both exclusivity items about the same named partner, in wave 3 (2022):
+w3_monogamy (&quot;Do YOU expect to have sex only with [partner]?&quot;) and w3_p_monogamy (&quot;Do you expect [partner] to have
+sexual activity only with you?&quot;); 0 = no. The respondent's sex (w3_ppgender, 1 = male) maps the two answers onto
+him and her: &quot;him only&quot; = he is expected to have sex with others and she is not, &quot;her only&quot; the reverse, &quot;both&quot; and
+&quot;neither&quot;. Weighted by w3_combo_weight.
+
+Outcomes (2022, weighted): relationship quality excellent (w3_rel_qual == 1); sex drought, partner sex once a month or
+less (w3_sex_frequency == 5); living together, inferred as not being asked the questions put only to couples who live
+apart (w3_why_not_cohab, w3_how_often). Breakups (panel D) use a different definition because wave 2 (2020) asked
+only about the partner (w2_p_monogamy, 2 = no): men reporting that she is open vs women reporting that he is open,
+split by 2022 (w3_relationship_end_combo 1 or 2; partner deaths dropped), weighted by w2_combo_weight. The
+respondent's own exclusivity is unknown in that panel.
+Whiskers: 90% Wilson intervals on the Kish effective sample size. With 8 &quot;her only&quot; respondents, every comparison
+here is suggestive at best.
+
+Writes cnm_who_open_results.csv and ~/Desktop/Recent Projects/Substack Notes/CNM single graphs/cnm_who_open_wm.png.
+Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy python notebooks/cnm/cnm_who_open_chart.py
 </code></pre>
 <h2>Results</h2>
 <h3><code>cnm_results.csv</code></h3>
@@ -1202,6 +1224,157 @@ Run: uv run --with matplotlib,pillow,fonttools python notebooks/cnm/cnm_flowchar
 </tr>
 </tbody>
 </table>
+<h3><code>cnm_who_open_results.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>panel</th>
+<th>group</th>
+<th>n</th>
+<th>share_of_couples</th>
+<th>p</th>
+<th>lo</th>
+<th>hi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>exc</td>
+<td>Neither (monogamous)</td>
+<td>1155</td>
+<td>0.955</td>
+<td>0.520</td>
+<td>0.492</td>
+<td>0.548</td>
+</tr>
+<tr>
+<td>drought</td>
+<td>Neither (monogamous)</td>
+<td>1110</td>
+<td>0.955</td>
+<td>0.386</td>
+<td>0.359</td>
+<td>0.414</td>
+</tr>
+<tr>
+<td>together</td>
+<td>Neither (monogamous)</td>
+<td>1155</td>
+<td>0.955</td>
+<td>0.898</td>
+<td>0.879</td>
+<td>0.914</td>
+</tr>
+<tr>
+<td>exc</td>
+<td>Him only</td>
+<td>20</td>
+<td>0.019</td>
+<td>0.189</td>
+<td>0.075</td>
+<td>0.401</td>
+</tr>
+<tr>
+<td>drought</td>
+<td>Him only</td>
+<td>20</td>
+<td>0.019</td>
+<td>0.311</td>
+<td>0.155</td>
+<td>0.527</td>
+</tr>
+<tr>
+<td>together</td>
+<td>Him only</td>
+<td>20</td>
+<td>0.019</td>
+<td>0.649</td>
+<td>0.435</td>
+<td>0.816</td>
+</tr>
+<tr>
+<td>exc</td>
+<td>Her only</td>
+<td>8</td>
+<td>0.007</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.503</td>
+</tr>
+<tr>
+<td>drought</td>
+<td>Her only</td>
+<td>8</td>
+<td>0.007</td>
+<td>0.306</td>
+<td>0.063</td>
+<td>0.745</td>
+</tr>
+<tr>
+<td>together</td>
+<td>Her only</td>
+<td>8</td>
+<td>0.007</td>
+<td>0.407</td>
+<td>0.102</td>
+<td>0.806</td>
+</tr>
+<tr>
+<td>exc</td>
+<td>Both open</td>
+<td>20</td>
+<td>0.019</td>
+<td>0.091</td>
+<td>0.023</td>
+<td>0.295</td>
+</tr>
+<tr>
+<td>drought</td>
+<td>Both open</td>
+<td>18</td>
+<td>0.019</td>
+<td>0.634</td>
+<td>0.398</td>
+<td>0.819</td>
+</tr>
+<tr>
+<td>together</td>
+<td>Both open</td>
+<td>20</td>
+<td>0.019</td>
+<td>0.400</td>
+<td>0.216</td>
+<td>0.618</td>
+</tr>
+<tr>
+<td>split</td>
+<td>Neither (monogamous)</td>
+<td>1099</td>
+<td></td>
+<td>0.030</td>
+<td>0.022</td>
+<td>0.042</td>
+</tr>
+<tr>
+<td>split</td>
+<td>Him only</td>
+<td>12</td>
+<td></td>
+<td>0.225</td>
+<td>0.073</td>
+<td>0.517</td>
+</tr>
+<tr>
+<td>split</td>
+<td>Her only</td>
+<td>10</td>
+<td></td>
+<td>0.433</td>
+<td>0.189</td>
+<td>0.715</td>
+</tr>
+</tbody>
+</table>
 <h2>Notes and caveats</h2>
 <h1>Caveats: non-monogamy and body count</h1>
 <ul>
@@ -1377,6 +1550,21 @@ couples about as unhappy as cheating couples) and the HCMST breakup contrast; it
 rescuing bad relationships. The jealousy step uses Moors et al. 2021's reasons among single adults who had tried
 polyamory; the items are not exclusive, and "emotional side effects" is broader than jealousy. The kids step was
 dropped because HCMST shows no difference in children at home.</p>
+<h2>Who answers the exclusivity questions (2026-12-16)</h2>
+<p>HCMST interviews one person per couple. Both items are that person's answers about the same named partner ("Do YOU
+expect to have sex only with [partner]?" and "Do you expect [partner] to have sexual activity only with you?"), asked
+only of respondents with a spouse or main romantic partner, so roommates never enter. The partner is not
+interviewed, so the partner's own view can't be checked. Co-residence differs a lot: among man-woman couples in 2022,
+40% of open-both-ways respondents (n=20) live with their partner and 44% are married, vs 90% and 79% of monogamous
+respondents (n=1,155), weighted. Living apart is inferred from the questions asked only of non-cohabiting couples.</p>
+<h2>Him open vs her open (2026-12-16)</h2>
+<p>Script: <code>cnm_who_open_chart.py</code>. Man-woman couples in HCMST 2022 split by who is expected to have sex with others:
+him only 1.9% of couples (n=20), her only 0.7% (n=8), both 1.9% (n=20). With 8 "her only" respondents, none of the
+differences between the open groups is reliable; only the gap between each open group and monogamous couples is. Both
+answers come from one partner, and who answers differs by group (13 of the 20 "him only" reports come from men, 6 of the
+8 "her only" from women), so reporting style is mixed in with the arrangement. The breakup panel uses the 2020 wave,
+which asked only about the partner: "she's open" there means a man reported she was open (his own status unknown),
+3 of 10 split by 2022, vs 3 of 12 when a woman reported he was open.</p>
 <h2>Code</h2>
 <p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
 <h3><code>cnm_charts.py</code></h3>
@@ -3316,5 +3504,131 @@ singles.export(fig, ax, &quot;cnm_flowchart&quot;, &quot;Should you try consensu
                &quot;Moors, Gesselman &amp; Garcia 2021 (Singles in America); GSS panels 2006–2020; Levine et al. 2018 (NSSHB). &quot;
                &quot;Couple figures are Monte Carlo estimates with wide ranges.&quot;,
                size=(9, 13.2), left=0.03, right=0.99, title_room=0.13, xlab_room=0.075, panel_title=&quot;&quot;)
+</code></pre>
+<h3><code>cnm_who_open_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Who is open? Man-woman couples split by which partner is expected to have sex with others.
+
+Data: How Couples Meet and Stay Together (HCMST) 2017-2022 v2.2, man-woman couples (w3_same_sex_couple == 0).
+One respondent per couple answers both exclusivity items about the same named partner, in wave 3 (2022):
+w3_monogamy (&quot;Do YOU expect to have sex only with [partner]?&quot;) and w3_p_monogamy (&quot;Do you expect [partner] to have
+sexual activity only with you?&quot;); 0 = no. The respondent's sex (w3_ppgender, 1 = male) maps the two answers onto
+him and her: &quot;him only&quot; = he is expected to have sex with others and she is not, &quot;her only&quot; the reverse, &quot;both&quot; and
+&quot;neither&quot;. Weighted by w3_combo_weight.
+
+Outcomes (2022, weighted): relationship quality excellent (w3_rel_qual == 1); sex drought, partner sex once a month or
+less (w3_sex_frequency == 5); living together, inferred as not being asked the questions put only to couples who live
+apart (w3_why_not_cohab, w3_how_often). Breakups (panel D) use a different definition because wave 2 (2020) asked
+only about the partner (w2_p_monogamy, 2 = no): men reporting that she is open vs women reporting that he is open,
+split by 2022 (w3_relationship_end_combo 1 or 2; partner deaths dropped), weighted by w2_combo_weight. The
+respondent's own exclusivity is unknown in that panel.
+Whiskers: 90% Wilson intervals on the Kish effective sample size. With 8 &quot;her only&quot; respondents, every comparison
+here is suggestive at best.
+
+Writes cnm_who_open_results.csv and ~/Desktop/Recent Projects/Substack Notes/CNM single graphs/cnm_who_open_wm.png.
+Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy python notebooks/cnm/cnm_who_open_chart.py
+&quot;&quot;&quot;
+import subprocess
+import sys
+import textwrap
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+import singles  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+h = pd.read_stata(HERE.parent / &quot;us_public_data&quot; / &quot;hcmst&quot; / &quot;hcmst_2017_2022_v2.2.dta&quot;, convert_categoricals=False)
+
+
+def wprop(x, w, z=1.645):
+    x, w = np.asarray(x, float), np.asarray(w, float)
+    p = np.average(x, weights=w)
+    n = w.sum() ** 2 / (w ** 2).sum()
+    c = (p + z * z / (2 * n)) / (1 + z * z / n)
+    hw = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return p, max(c - hw, 0), min(c + hw, 1)
+
+
+t = h[(h.w3_same_sex_couple == 0) &amp; h.w3_monogamy.notna() &amp; h.w3_p_monogamy.notna()].copy()
+male = t.w3_ppgender == 1
+him = np.where(male, t.w3_monogamy == 0, t.w3_p_monogamy == 0)
+her = np.where(male, t.w3_p_monogamy == 0, t.w3_monogamy == 0)
+t[&quot;grp&quot;] = np.select([him &amp; her, him, her], [&quot;Both open&quot;, &quot;Him only&quot;, &quot;Her only&quot;], default=&quot;Neither (monogamous)&quot;)
+t[&quot;exc&quot;] = t.w3_rel_qual == 1
+t[&quot;drought&quot;] = t.w3_sex_frequency == 5
+t[&quot;together&quot;] = ~(t.w3_why_not_cohab.notna() | t.w3_how_often.notna())
+ORDER = [&quot;Neither (monogamous)&quot;, &quot;Him only&quot;, &quot;Her only&quot;, &quot;Both open&quot;]
+COL = {&quot;Neither (monogamous)&quot;: pb.NAVY, &quot;Him only&quot;: pb.GRAYS[2], &quot;Her only&quot;: pb.RED, &quot;Both open&quot;: pb.GRAYS[0]}
+
+rows = []
+for g in ORDER:
+    d = t[t.grp == g]
+    share = np.average(t.grp == g, weights=t.w3_combo_weight)
+    for k, col in [(&quot;exc&quot;, &quot;exc&quot;), (&quot;drought&quot;, &quot;drought&quot;), (&quot;together&quot;, &quot;together&quot;)]:
+        dd = d[d[col].notna()] if k != &quot;drought&quot; else d[d.w3_sex_frequency.notna()]
+        p, lo, hi = wprop(dd[col], dd.w3_combo_weight)
+        rows.append(dict(panel=k, group=g, n=len(dd), share_of_couples=share, p=p, lo=lo, hi=hi))
+
+b = h[(h.w2_same_sex_couple == 0) &amp; h.w2_p_monogamy.isin([1, 2]) &amp; h.w3_relationship_end_combo.isin([0, 1, 2])].copy()
+b[&quot;split&quot;] = b.w3_relationship_end_combo.isin([1, 2])
+bm = b.w3_ppgender == 1
+for g, m in [(&quot;Neither (monogamous)&quot;, b.w2_p_monogamy == 1), (&quot;Him only&quot;, (~bm) &amp; (b.w2_p_monogamy == 2)),
+             (&quot;Her only&quot;, bm &amp; (b.w2_p_monogamy == 2))]:
+    d = b[m]
+    p, lo, hi = wprop(d.split, d.w2_combo_weight)
+    rows.append(dict(panel=&quot;split&quot;, group=g, n=len(d), share_of_couples=np.nan, p=p, lo=lo, hi=hi))
+res = pd.DataFrame(rows)
+res.to_csv(HERE / &quot;cnm_who_open_results.csv&quot;, index=False)
+print(res.round(3).to_string())
+
+pb.apply()
+fig, axes = plt.subplots(2, 2, figsize=(10, 8.6))
+PANELS = [(&quot;exc&quot;, &quot;A  Rates the relationship excellent&quot;), (&quot;drought&quot;, &quot;B  Sex with partner monthly or less&quot;),
+          (&quot;together&quot;, &quot;C  Lives with partner&quot;), (&quot;split&quot;, &quot;D  Split up 2020–22, by which partner\n&quot;
+                                                           &quot;     the other reported as open&quot;)]
+for ax, (k, ttl) in zip(axes.flat, PANELS):
+    r = res[res.panel == k].set_index(&quot;group&quot;).reindex([g for g in ORDER if g in set(res[res.panel == k].group)])
+    y = np.arange(len(r))[::-1]
+    ax.barh(y, r.p * 100, color=[COL[g] for g in r.index], height=0.62)
+    ax.errorbar(r.p * 100, y, xerr=[(r.p - r.lo) * 100, (r.hi - r.p) * 100], fmt=&quot;none&quot;, ecolor=pb.INK2,
+                elinewidth=1, capsize=3)
+    for yi, (g, rr) in zip(y, r.iterrows()):
+        ax.text(rr.hi * 100 + 2, yi, f&quot;{rr.p * 100:.0f}%&quot;, va=&quot;center&quot;, fontsize=10, fontweight=700, color=pb.INK)
+    ax.set_yticks(y)
+    lab = ({&quot;Neither (monogamous)&quot;: &quot;Partner exclusive&quot;, &quot;Him only&quot;: &quot;He's open&quot;, &quot;Her only&quot;: &quot;She's open&quot;}
+           if k == &quot;split&quot; else {g: g.replace(&quot; (monogamous)&quot;, &quot;&quot;) for g in ORDER})
+    ax.set_yticklabels([f&quot;{lab[g]}  (n={int(rr.n):,})&quot; for g, rr in r.iterrows()], fontsize=9.5)
+    ax.set_xlim(0, 112)
+    ax.set_xticks([0, 25, 50, 75, 100])
+    ax.set_xticklabels([f&quot;{v}%&quot; for v in [0, 25, 50, 75, 100]], fontsize=9)
+    ax.grid(axis=&quot;x&quot;, color=pb.GRID, lw=0.8)
+    ax.set_axisbelow(True)
+    ax.tick_params(axis=&quot;y&quot;, length=0)
+    ax.set_title(ttl, loc=&quot;left&quot;, fontsize=11, fontweight=700, pad=8)
+
+sh = res[res.panel == &quot;exc&quot;].set_index(&quot;group&quot;).share_of_couples
+title = &quot;When only one partner is open, it's usually him, and neither version looks happy&quot;
+sub = (f&quot;Man–woman couples by who is expected to have sex with others: him only {sh['Him only'] * 100:.1f}% of couples, &quot;
+       f&quot;her only {sh['Her only'] * 100:.1f}%, both {sh['Both open'] * 100:.1f}%. Whiskers are 90% intervals; &quot;
+       &quot;with 8 'her only' couples the gaps between the open groups are not reliable.&quot;)
+foot = (&quot;Source: How Couples Meet and Stay Together 2017–2022 (Rosenfeld, Thomas &amp; Hausen), 2022 wave, weighted. One &quot;
+        &quot;partner answers about both. Panel D uses the 2020 wave, which asked only about the partner, so 'she's open' &quot;
+        &quot;means men reporting she is open (his own status unknown), and vice versa; 3 of 10 and 3 of 12 split. &quot;
+        &quot;Living together is inferred from questions asked only of couples living apart.&quot;)
+W, H = 10, 8.6
+fig.text(0.05, 1 - 0.32 / H, textwrap.fill(title, 80), fontsize=15, fontweight=700, color=pb.INK, va=&quot;top&quot;)
+fig.text(0.05, 1 - 0.68 / H, textwrap.fill(sub, 118), fontsize=10.5, color=pb.INK2, va=&quot;top&quot;, linespacing=1.4)
+fig.text(0.05, 0.2 / H, textwrap.fill(foot, 150), fontsize=8, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.5)
+fig.subplots_adjust(left=0.2, right=0.97, top=0.79, bottom=0.14, wspace=0.75, hspace=0.45)
+
+raw, wm = singles.RAW / &quot;cnm_who_open.png&quot;, singles.OUT / &quot;cnm_who_open_wm.png&quot;
+fig.savefig(raw, dpi=200, facecolor=pb.SURFACE)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(raw), str(wm),
+                &quot;--methods&quot;, singles.SLUG], check=True, capture_output=True)
+print(&quot;wrote&quot;, wm)
 </code></pre>
 </main></body></html>
