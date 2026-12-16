@@ -514,26 +514,30 @@ Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy python notebooks/cnm
 
 ### `cnm_who_open_results.csv`
 
-| panel | group | n | share_of_couples | p | lo | hi |
-|---|---|---|---|---|---|---|
-| exc | Neither (monogamous) | 1155 | 0.955 | 0.520 | 0.492 | 0.548 |
-| drought | Neither (monogamous) | 1110 | 0.955 | 0.386 | 0.359 | 0.414 |
-| together | Neither (monogamous) | 1155 | 0.955 | 0.898 | 0.879 | 0.914 |
-| exc | Him only | 20 | 0.019 | 0.189 | 0.075 | 0.401 |
-| drought | Him only | 20 | 0.019 | 0.311 | 0.155 | 0.527 |
-| together | Him only | 20 | 0.019 | 0.649 | 0.435 | 0.816 |
-| exc | Her only | 8 | 0.007 | 0.000 | 0.000 | 0.503 |
-| drought | Her only | 8 | 0.007 | 0.306 | 0.063 | 0.745 |
-| together | Her only | 8 | 0.007 | 0.407 | 0.102 | 0.806 |
-| exc | Both open | 20 | 0.019 | 0.091 | 0.023 | 0.295 |
-| drought | Both open | 18 | 0.019 | 0.634 | 0.398 | 0.819 |
-| together | Both open | 20 | 0.019 | 0.400 | 0.216 | 0.618 |
-| split | Neither (monogamous) | 1099 |  | 0.030 | 0.022 | 0.042 |
-| split | Him only | 12 |  | 0.225 | 0.073 | 0.517 |
-| split | Her only | 10 |  | 0.433 | 0.189 | 0.715 |
-| incidence | Both open | 20 |  | 0.019 | 0.011 | 0.028 |
-| incidence | Him only | 20 |  | 0.019 | 0.011 | 0.028 |
-| incidence | Her only | 8 |  | 0.007 | 0.001 | 0.014 |
+| panel | group | n | share_of_couples | p | lo | hi | events | raw |
+|---|---|---|---|---|---|---|---|---|
+| exc | Neither (monogamous) | 1155 | 0.955 | 0.520 | 0.492 | 0.548 |  |  |
+| drought | Neither (monogamous) | 1110 | 0.955 | 0.386 | 0.359 | 0.414 |  |  |
+| together | Neither (monogamous) | 1155 | 0.955 | 0.898 | 0.879 | 0.914 |  |  |
+| exc | Him only | 20 | 0.019 | 0.189 | 0.075 | 0.401 |  |  |
+| drought | Him only | 20 | 0.019 | 0.311 | 0.155 | 0.527 |  |  |
+| together | Him only | 20 | 0.019 | 0.649 | 0.435 | 0.816 |  |  |
+| exc | Her only | 8 | 0.007 | 0.000 | 0.000 | 0.503 |  |  |
+| drought | Her only | 8 | 0.007 | 0.306 | 0.063 | 0.745 |  |  |
+| together | Her only | 8 | 0.007 | 0.407 | 0.102 | 0.806 |  |  |
+| exc | Both open | 20 | 0.019 | 0.091 | 0.023 | 0.295 |  |  |
+| drought | Both open | 18 | 0.019 | 0.634 | 0.398 | 0.819 |  |  |
+| together | Both open | 20 | 0.019 | 0.400 | 0.216 | 0.618 |  |  |
+| split | Neither (monogamous) | 1099 |  | 0.030 | 0.022 | 0.042 |  |  |
+| split | Him only | 12 |  | 0.225 | 0.073 | 0.517 |  |  |
+| split | Her only | 10 |  | 0.433 | 0.189 | 0.715 |  |  |
+| incidence | Both open | 20 |  | 0.019 | 0.011 | 0.028 |  |  |
+| incidence | Him only | 20 |  | 0.019 | 0.011 | 0.028 |  |  |
+| incidence | Her only | 8 |  | 0.007 | 0.001 | 0.014 |  |  |
+| split_by_type | mono | 1099 |  | 0.032 | 0.022 | 0.044 | 34.000 | 0.030 |
+| split_by_type | dead | 436 |  | 0.022 | 0.007 | 0.043 | 9.000 | 0.017 |
+| split_by_type | he | 12 |  | 0.225 | 0.022 | 0.479 | 3.000 | 0.225 |
+| split_by_type | she | 10 |  | 0.433 | 0.117 | 0.736 | 3.000 | 0.433 |
 
 ## Notes and caveats
 
@@ -715,6 +719,17 @@ answers come from one partner, and who answers differs by group (13 of the 20 "h
 8 "her only" from women), so reporting style is mixed in with the arrangement. The breakup panel uses the 2020 wave,
 which asked only about the partner: "she's open" there means a man reported she was open (his own status unknown),
 3 of 10 split by 2022, vs 3 of 12 when a woman reported he was open.
+
+## Split-up rates by who is open, and dead bedrooms (2026-12-16)
+
+Script: `cnm_who_open_chart.py` (single `cnm_who_open_splits`). 2020 -> 2022 breakups, man-woman couples. The 2020 wave
+asked only whether the partner is exclusive, so types are "he's open" (reported by her, 3 of 12 split) and "she's open"
+(reported by him, 3 of 10); "both open" can't be separated. Monogamous comparisons are directly standardized to the
+open couples' age bands (<35, 35-49, 50-64, 65+): all monogamous 3.2% (raw 3.0%), dead bedroom (partner exclusive, sex
+monthly or less in 2020) 2.2% (raw 1.7%). Dead bedrooms do not raise breakup risk in HCMST, even under 40: 2017 sex
+frequency, split by 2022, 28% (18 of 58) vs 28% (67 of 242); 2017 -> 2020 21% vs 19%; 2020 -> 2022 10% vs 6%
+(7 of 36 vs 12 of 189); logit adjusted for age and marriage, OR 1.28 (0.63-2.59). Over 40, dead-bedroom couples split
+slightly less. This does not reproduce a "3x" figure; HCMST's sample is older and small under 40.
 
 ## Code
 
@@ -2862,4 +2877,94 @@ singles.export(fig2, ax2, "cnm_who_open_incidence",
                "weighted. One partner answers for both: whether they expect to have sex only with their partner, and "
                "whether they expect the partner to. 'Only she's open' rests on 8 couples, so the 3x ratio is rough.",
                size=(8, 5.6), left=0.3, right=0.95, title_room=0.5, xlab_room=0.45, panel_title="Share of man–woman couples")
+
+# ------------------------------------------------------------------ single: split-up rates by type, with comparisons
+# 2020 -> 2022 breakups (w3_relationship_end_combo 1 or 2; partner deaths dropped), weighted by w2_combo_weight.
+# Types from the 2020 wave, which asked only whether the partner is expected to be exclusive (w2_p_monogamy):
+# "he's open" = a woman reported he is open; "she's open" = a man reported she is open (the reporter's own status is
+# unknown, so "both open" can't be split out). Comparisons: monogamous (partner exclusive) and dead-bedroom monogamous
+# (partner exclusive, partner sex once a month or less in 2020, w2_sex_frequency == 5), both directly standardized to
+# the age distribution of the open couples (four bands of w2_ppage, open couples' survey weights).
+# 90% intervals: weighted bootstrap, 2,000 draws.
+b = h[(h.w2_same_sex_couple == 0) & h.w2_p_monogamy.isin([1, 2]) & h.w3_relationship_end_combo.isin([0, 1, 2])].copy()
+b["split"] = b.w3_relationship_end_combo.isin([1, 2]).astype(float)
+bm2 = b.w2_ppgender == 1
+b["typ"] = np.select([b.w2_p_monogamy == 1, (~bm2) & (b.w2_p_monogamy == 2)], ["mono", "he"], default="she")
+b["dead"] = (b.typ == "mono") & (b.w2_sex_frequency == 5)
+b["band"] = pd.cut(b.w2_ppage, [0, 34, 49, 64, 120], labels=False)
+op = b[b.typ != "mono"]
+std_w = op.groupby("band").w2_combo_weight.sum() / op.w2_combo_weight.sum()
+
+
+def split_rate(d, standardize):
+    if not standardize:
+        return np.average(d.split, weights=d.w2_combo_weight)
+    r = d.groupby("band").apply(lambda x: np.average(x.split, weights=x.w2_combo_weight))
+    return float((r.reindex(std_w.index).fillna(0) * std_w).sum())
+
+
+SPL = [("mono", "Monogamous\n(age-matched)", b[b.typ == "mono"], True),
+       ("dead", "Monogamous, dead bedroom\n(sex monthly or less; age-matched)", b[b.dead], True),
+       ("he", "He's open\n(reported by her)", b[b.typ == "he"], False),
+       ("she", "She's open\n(reported by him)", b[b.typ == "she"], False)]
+COL2 = {"mono": pb.NAVY, "dead": "#8fa9cf", "he": pb.GRAYS[2], "she": pb.RED}
+spl = []
+for key, lab, d, stdz in SPL:
+    bs = [split_rate(d.iloc[rng.integers(0, len(d), len(d))], stdz) for _ in range(2000)]
+    spl.append(dict(panel="split_by_type", group=key, n=len(d), share_of_couples=np.nan, p=split_rate(d, stdz),
+                    lo=np.quantile(bs, .05), hi=np.quantile(bs, .95), events=int(d.split.sum()),
+                    raw=split_rate(d, False)))
+spl = pd.DataFrame(spl)
+pd.concat([res, inc, spl]).to_csv(HERE / "cnm_who_open_results.csv", index=False)
+print(spl.round(4).to_string())
+
+fig3, ax3 = plt.subplots(figsize=(8, 5))
+y = np.arange(len(spl))[::-1]
+ax3.barh(y, spl.p * 100, color=[COL2[k] for k in spl.group], height=0.6)
+ax3.errorbar(spl.p * 100, y, xerr=[(spl.p - spl.lo) * 100, (spl.hi - spl.p) * 100], fmt="none", ecolor=pb.INK2,
+             elinewidth=1, capsize=3)
+for yi, (_, rr) in zip(y, spl.iterrows()):
+    ax3.text(rr.hi * 100 + 1.2, yi, f"{rr.p * 100:.0f}%", va="center", fontsize=11, fontweight=700, color=pb.INK)
+ax3.set_yticks(y)
+ax3.set_yticklabels([f"{lab}\n{int(rr.events)} of {int(rr.n):,} split" for (_, lab, _, _), (_, rr)
+                     in zip(SPL, spl.iterrows())], fontsize=9.5)
+ax3.set_xlim(0, 85)
+ax3.set_xticks([0, 20, 40, 60, 80])
+ax3.set_xticklabels([f"{v}%" for v in [0, 20, 40, 60, 80]])
+ax3.grid(axis="x", color=pb.GRID, lw=0.8)
+ax3.set_axisbelow(True)
+ax3.tick_params(axis="y", length=0)
+ax3.set_title("Split up within two years", loc="left", fontsize=12, fontweight=700, pad=10)
+m_raw, d_raw = spl.set_index("group").loc[["mono", "dead"], "raw"]
+singles.export(fig3, ax3, "cnm_who_open_splits",
+               "Open couples split up far more often than monogamous ones, even those in a dead bedroom",
+               "Share of man–woman couples that split up between 2020 and 2022, by whether one partner said the other "
+               "was open in 2020. The monogamous comparisons are adjusted to the open couples' ages. "
+               "Whiskers are 90% intervals.",
+               "Source: How Couples Meet and Stay Together 2017–2022 (Rosenfeld, Thomas & Hausen), weighted. The 2020 "
+               "wave asked only about the partner, so the reporter's own status is unknown and 'both open' can't be "
+               "separated. Dead bedroom = partner exclusive and sex once a month or less in 2020. Before age "
+               f"matching: monogamous {m_raw * 100:.1f}%, dead bedroom {d_raw * 100:.1f}%. Even under 40, a dead bedroom "
+               "barely raises breakup risk here (2017 sex, split by 2022: 28% vs 28%). Open groups rest on 12 and 10 "
+               "couples.",
+               size=(8, 6.2), left=0.36, right=0.95, title_room=0.5, xlab_room=0.45)
+
+
+# ------------------------------------------------------------------ singles of panels A-C of the four-panel chart
+FOOT = ("Source: How Couples Meet and Stay Together 2017–2022 (Rosenfeld, Thomas & Hausen), 2022 wave, weighted. One "
+        "partner answers for both: whether they expect to have sex only with their partner, and whether they expect "
+        "the partner to. 'Her only' rests on 8 couples, so gaps between the open groups are not reliable.")
+for ax, name, title, sub in [
+        (axes[0, 0], "cnm_who_open_excellent", "Open couples rarely rate their relationship excellent",
+         "Share rating their relationship excellent, man–woman couples in 2022, by who is expected to have sex with "
+         "others. Whiskers are 90% intervals."),
+        (axes[0, 1], "cnm_who_open_sexmonthly", "Sex droughts are most common when both partners are open",
+         "Share having sex with their partner once a month or less, man–woman couples in 2022, by who is expected "
+         "to have sex with others. Whiskers are 90% intervals."),
+        (axes[1, 0], "cnm_who_open_together", "Open couples are much less likely to live together",
+         "Share living with their partner, man–woman couples in 2022, by who is expected to have sex with others. "
+         "Living together is inferred from questions asked only of couples living apart. Whiskers are 90% "
+         "intervals.")]:
+    singles.export(fig, ax, name, title, sub, FOOT, size=(8, 5.8), left=0.3, right=0.95, title_room=0.5,
+                   xlab_room=0.45)
 ```
