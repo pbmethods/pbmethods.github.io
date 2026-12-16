@@ -535,9 +535,8 @@ Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy python notebooks/cnm
 | incidence | Him only | 20 |  | 0.019 | 0.011 | 0.028 |  |  |
 | incidence | Her only | 8 |  | 0.007 | 0.001 | 0.014 |  |  |
 | split_by_type | mono | 1099 |  | 0.032 | 0.022 | 0.044 | 34.000 | 0.030 |
-| split_by_type | dead | 436 |  | 0.022 | 0.007 | 0.043 | 9.000 | 0.017 |
-| split_by_type | he | 12 |  | 0.225 | 0.022 | 0.479 | 3.000 | 0.225 |
-| split_by_type | she | 10 |  | 0.433 | 0.117 | 0.736 | 3.000 | 0.433 |
+| split_by_type | he | 12 |  | 0.225 | 0.022 | 0.478 | 3.000 | 0.225 |
+| split_by_type | she | 10 |  | 0.433 | 0.117 | 0.740 | 3.000 | 0.433 |
 
 ## Notes and caveats
 
@@ -733,6 +732,8 @@ splits; this matches NSFH's 2.6x. Under 45 the married effect is weaker and impr
 18 of 188; adjusted OR 1.50, 0.59-3.81). Two reasons HCMST understates it: its lowest answer, "once a month or less",
 holds 23% of married people under 45 (NSFH's zero-sex group is about 5%), so most of the bin isn't sexless; and
 dating couples split for many other reasons. Pooling all partnered couples gives OR 1.07 after age adjustment.
+
+The dead-bedroom comparison bar was then dropped from `cnm_who_open_splits`: it mixed married and dating couples and a broad lowest sex answer, so it understated the married effect and confused the comparison.
 
 ## Code
 
@@ -2885,15 +2886,15 @@ singles.export(fig2, ax2, "cnm_who_open_incidence",
 # 2020 -> 2022 breakups (w3_relationship_end_combo 1 or 2; partner deaths dropped), weighted by w2_combo_weight.
 # Types from the 2020 wave, which asked only whether the partner is expected to be exclusive (w2_p_monogamy):
 # "he's open" = a woman reported he is open; "she's open" = a man reported she is open (the reporter's own status is
-# unknown, so "both open" can't be split out). Comparisons: monogamous (partner exclusive) and dead-bedroom monogamous
-# (partner exclusive, partner sex once a month or less in 2020, w2_sex_frequency == 5), both directly standardized to
-# the age distribution of the open couples (four bands of w2_ppage, open couples' survey weights).
+# unknown, so "both open" can't be split out). Comparison: monogamous (partner exclusive), directly standardized to the age
+# distribution of the open couples (four bands of w2_ppage, open couples' survey weights). A dead-bedroom comparison
+# was dropped: HCMST's lowest sex answer ("once a month or less") mixes monthly and sexless couples, and pooling
+# married with dating couples hides the age-adjusted married effect (see CAVEATS.md).
 # 90% intervals: weighted bootstrap, 2,000 draws.
 b = h[(h.w2_same_sex_couple == 0) & h.w2_p_monogamy.isin([1, 2]) & h.w3_relationship_end_combo.isin([0, 1, 2])].copy()
 b["split"] = b.w3_relationship_end_combo.isin([1, 2]).astype(float)
 bm2 = b.w2_ppgender == 1
 b["typ"] = np.select([b.w2_p_monogamy == 1, (~bm2) & (b.w2_p_monogamy == 2)], ["mono", "he"], default="she")
-b["dead"] = (b.typ == "mono") & (b.w2_sex_frequency == 5)
 b["band"] = pd.cut(b.w2_ppage, [0, 34, 49, 64, 120], labels=False)
 op = b[b.typ != "mono"]
 std_w = op.groupby("band").w2_combo_weight.sum() / op.w2_combo_weight.sum()
@@ -2907,10 +2908,9 @@ def split_rate(d, standardize):
 
 
 SPL = [("mono", "Monogamous\n(age-matched)", b[b.typ == "mono"], True),
-       ("dead", "Monogamous, dead bedroom\n(sex monthly or less; age-matched)", b[b.dead], True),
        ("he", "He's open\n(reported by her)", b[b.typ == "he"], False),
        ("she", "She's open\n(reported by him)", b[b.typ == "she"], False)]
-COL2 = {"mono": pb.NAVY, "dead": "#8fa9cf", "he": pb.GRAYS[2], "she": pb.RED}
+COL2 = {"mono": pb.NAVY, "he": pb.GRAYS[2], "she": pb.RED}
 spl = []
 for key, lab, d, stdz in SPL:
     bs = [split_rate(d.iloc[rng.integers(0, len(d), len(d))], stdz) for _ in range(2000)]
@@ -2938,20 +2938,17 @@ ax3.grid(axis="x", color=pb.GRID, lw=0.8)
 ax3.set_axisbelow(True)
 ax3.tick_params(axis="y", length=0)
 ax3.set_title("Split up within two years", loc="left", fontsize=12, fontweight=700, pad=10)
-m_raw, d_raw = spl.set_index("group").loc[["mono", "dead"], "raw"]
+m_raw = spl.set_index("group").loc["mono", "raw"]
 singles.export(fig3, ax3, "cnm_who_open_splits",
-               "Open couples split up far more often than monogamous ones, even those in a dead bedroom",
+               "Couples where one partner is open split up far more often than monogamous ones",
                "Share of man–woman couples that split up between 2020 and 2022, by whether one partner said the other "
-               "was open in 2020. The monogamous comparisons are adjusted to the open couples' ages. "
+               "was open in 2020. The monogamous comparison is adjusted to the open couples' ages. "
                "Whiskers are 90% intervals.",
                "Source: How Couples Meet and Stay Together 2017–2022 (Rosenfeld, Thomas & Hausen), weighted. The 2020 "
                "wave asked only about the partner, so the reporter's own status is unknown and 'both open' can't be "
-               "separated. Dead bedroom = partner exclusive and sex once a month or less in 2020. Before age "
-               f"matching: monogamous {m_raw * 100:.1f}%, dead bedroom {d_raw * 100:.1f}%. Among married couples, adjusting "
-               "for age, low sex does raise the odds of splitting about 2.5x (2017–22), in line with NSFH; it is "
-               "diluted here by dating couples and by the survey's lowest answer including monthly sex. Open groups "
-               "rest on 12 and 10 couples.",
-               size=(8, 6.2), left=0.36, right=0.95, title_room=0.5, xlab_room=0.45)
+               f"separated. Before age matching, monogamous couples split {m_raw * 100:.1f}% of the time. Open groups "
+               "rest on 12 and 10 couples, so the gap between them is not reliable.",
+               size=(8, 5.6), left=0.36, right=0.95, title_room=0.5, xlab_room=0.45)
 
 
 # ------------------------------------------------------------------ singles of panels A-C of the four-panel chart
