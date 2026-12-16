@@ -22,7 +22,7 @@ th{color:var(--ink2)}
 li{margin:.2rem 0}
 </style></head><body><main>
 <h1>Do rich men marry much younger women? The husband-wife age gap by income and net worth</h1>
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-11-15.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-16.</p>
 
 <p><img alt="chart 1" src="chart.png" /></p>
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/rich-age-gap/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
@@ -866,7 +866,7 @@ s1, sall = tenplus(SCF, &quot;All married&quot;, &quot;top 1%&quot;), tenplus(SC
 axs[0, 1].text(10.3, 0.124, f&quot;Husband 10+ years older:\ntop 1% {s1.pct_10plus:.0f}%, everyone {sall.pct_10plus:.1f}%&quot;,
                fontsize=10, fontweight=&quot;bold&quot;, color=INK, va=&quot;top&quot;)
 axs[0, 1].plot([10.3, 11.5], [0.152, 0.152], color=RED, lw=2.4)
-axs[0, 1].text(11.9, 0.152, f&quot;top 1% net worth (n = {nB[&quot;Top 1%&quot;]:,})&quot;, fontsize=9.5, color=INK2,
+axs[0, 1].text(11.9, 0.152, f&quot;top 1% net worth (n = {nB['Top 1%']:,})&quot;, fontsize=9.5, color=INK2,
                va=&quot;center&quot;)
 axs[0, 1].plot([10.3, 11.5], [0.141, 0.141], color=NAVY, lw=1.8)
 axs[0, 1].text(11.9, 0.141, f&quot;bottom 99% (n = {nB['Bottom 99%']:,})&quot;, fontsize=9.5, color=INK2, va=&quot;center&quot;)
@@ -921,6 +921,40 @@ fig.text(0.01, 0.035,
          &quot;combine imputation and an approximate sampling variance, so treat them as rough. Bands\n&quot;
          &quot;are percentiles within each group. Histograms pool gaps beyond -15 and +25 years; ages are whole years.&quot;,
          fontsize=8.2, color=MUTED, ha=&quot;left&quot;, va=&quot;top&quot;, linespacing=1.45)
+
+# Single-panel versions for &quot;SaRGCJ single graphs&quot; (the Sex and relationships post); methods: rich-age-gap
+import pb_singles  # noqa: E402
+
+S = pb_singles.SARGCJ
+ACS_FOOT = (&quot;Source: ACS 2023 1-year PUMS; householder and opposite-sex spouse; husband's own total income (top 1%: &quot;
+            f&quot;${tenplus(ACS, 'Married in the last 5 years', 'top 1%').threshold / 1e3:,.0f}k+ among recent marriages); &quot;
+            &quot;the husband's year of current marriage, which may be a remarriage. 95% intervals from the 80 replicate &quot;
+            &quot;weights. Bands are percentiles within each group; ages are whole years.&quot;)
+SCF_FOOT = (&quot;Source: Survey of Consumer Finances 2022, married opposite-sex couples, household net worth (top 1%: &quot;
+            f&quot;${tenplus(SCF, 'All married', 'top 1%').threshold / 1e6:,.0f}M+), 5 implicates; 95% intervals combine &quot;
+            &quot;imputation and an approximate sampling variance, so treat them as rough. Ages are whole years.&quot;)
+S.export(fig, axs[0, 0], &quot;sargcj_rich_gap_income_hist&quot;,
+         f&quot;In new marriages, {r1.pct_10plus:.0f}% of top-1% earning husbands are 10+ years older than their wife, vs &quot;
+         f&quot;{rall.pct_10plus:.0f}% of everyone&quot;,
+         &quot;Husband's age minus wife's, US couples married in the last 5 years, top-1% earning husbands vs the rest.&quot;,
+         ACS_FOOT + &quot; Gaps beyond -15 and +25 years are pooled.&quot;, size=(9, 6.6), slug=&quot;rich-age-gap&quot;,
+         panel_title=&quot;Age gaps in marriages from the last 5 years, by husband's income&quot;)
+S.export(fig, axs[0, 1], &quot;sargcj_rich_gap_networth_hist&quot;,
+         f&quot;Across all marriages, {s1.pct_10plus:.0f}% of top-1% net worth husbands are 10+ years older, vs &quot;
+         f&quot;{sall.pct_10plus:.1f}% of everyone&quot;,
+         &quot;Husband's age minus wife's, all US married couples, top 1% by household net worth vs the rest.&quot;,
+         SCF_FOOT + &quot; The SCF has no marriage year. Gaps beyond -15 and +25 years are pooled.&quot;, size=(9, 6.6),
+         slug=&quot;rich-age-gap&quot;, panel_title=&quot;Age gaps in all marriages, by household net worth&quot;)
+S.export(fig, axs[1, 0], &quot;sargcj_rich_gap_income_bands&quot;,
+         &quot;Top earners' new marriages have about twice the 10+ year age gaps; across all marriages they don't&quot;,
+         &quot;Share of US couples where the husband is 10+ years older, by the husband's own income band.&quot;,
+         ACS_FOOT, size=(9, 6.6), slug=&quot;rich-age-gap&quot;, panel_title=&quot;Husband 10+ years older, by his income&quot;)
+t_ = b[b.source.eq(SCF)].set_index(&quot;band&quot;).reindex(BANDS).pct_10plus
+S.export(fig, axs[1, 1], &quot;sargcj_rich_gap_networth_bands&quot;,
+         f&quot;By net worth, only the top 1% stands out: {t_['top 1%']:.1f}% of husbands 10+ years older vs &quot;
+         f&quot;{t_['all']:.1f}% overall&quot;,
+         &quot;Share of US married couples where the husband is 10+ years older, by household net worth band.&quot;,
+         SCF_FOOT, size=(8.5, 6.6), slug=&quot;rich-age-gap&quot;, panel_title=&quot;Husband 10+ years older, by net worth&quot;)
 
 OUT_WM.mkdir(parents=True, exist_ok=True); OUT_RAW.mkdir(parents=True, exist_ok=True)
 raw, wm = OUT_RAW / f&quot;{NAME}.png&quot;, OUT_WM / f&quot;{NAME}_wm.png&quot;
