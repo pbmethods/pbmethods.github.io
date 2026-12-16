@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Who marries white Americans, by race and sex</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Who marries white Americans, by race and sex</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-16.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/white-spouse/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>white_spouse_by_race.py</code></h3>
+<pre><code class="language-text">Share of married Americans of each race/ethnicity whose spouse is non-Hispanic white, by sex.
+
+Data: American Community Survey 1-year PUMS, 2022, 2023 and 2024 pooled (person files, local parquet
+copy in notebooks/us_public_data/acs_full/persons/). ~2.0M opposite-sex married couples.
+
+Couples: the ACS only records relationships to the householder, so a couple is a householder
+(RELSHIPP 20) plus their opposite-sex spouse (RELSHIPP 21) in the same household (SERIALNO, year).
+Married couples where neither partner is the householder (e.g. living with parents) are missed;
+same-sex spouses (RELSHIPP 23) are excluded. Each spouse is counted once as &quot;ego&quot;, so a white man
+with an Asian wife counts toward &quot;white men&quot; and toward &quot;Asian women&quot;.
+
+Race/ethnicity: mutually exclusive groups. Hispanic of any race (HISP != 1) first; the rest by RAC1P:
+non-Hispanic white (1), Black (2), AIAN (3-5), Asian (6), NHPI (7), some other race (8), two or more
+races (9). &quot;White spouse&quot; means a non-Hispanic white spouse.
+
+Measure: weighted share (person weight PWGTP of the ego) of married egos in each race x sex cell whose
+spouse is non-Hispanic white.
+  Panel A: all married couples.
+  Panel B: newlyweds, egos who married in the 12 months before the survey (MARHM == 1).
+  Panel C: all married couples, US-born egos only (NATIVITY == 1); immigrants often arrive
+           already married to someone from their origin country, which drags the all-couples rate down.
+NHPI and &quot;some other race&quot; are computed and saved to the CSV but not charted (newlywed cells of
+~60-250 people). Pooling three years keeps the smallest charted cell above ~300 people.
+
+Output: chart in the Substack Notes folder (watermarked copy via ~/_watermark/watermark.py 7) and
+white_spouse_by_race.csv with shares and unweighted n for every cell.
+</code></pre>
+<h2>Results</h2>
+<h3><code>white_spouse_by_race.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>panel</th>
+<th>race</th>
+<th>sex</th>
+<th>pct</th>
+<th>n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All married couples</td>
+<td>AIAN</td>
+<td>Men</td>
+<td>44.483</td>
+<td>10866</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>AIAN</td>
+<td>Women</td>
+<td>44.207</td>
+<td>11090</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>Asian</td>
+<td>Men</td>
+<td>6.717</td>
+<td>121907</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>Asian</td>
+<td>Women</td>
+<td>17.582</td>
+<td>145635</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>Black</td>
+<td>Men</td>
+<td>9.921</td>
+<td>104762</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>Black</td>
+<td>Women</td>
+<td>5.347</td>
+<td>93801</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>Hispanic</td>
+<td>Men</td>
+<td>17.111</td>
+<td>224559</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>Hispanic</td>
+<td>Women</td>
+<td>19.849</td>
+<td>235136</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>Multiracial</td>
+<td>Men</td>
+<td>46.374</td>
+<td>62711</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>Multiracial</td>
+<td>Women</td>
+<td>48.935</td>
+<td>65244</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>NHPI</td>
+<td>Men</td>
+<td>24.158</td>
+<td>2203</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>NHPI</td>
+<td>Women</td>
+<td>22.385</td>
+<td>2087</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>Other</td>
+<td>Men</td>
+<td>9.552</td>
+<td>8307</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>Other</td>
+<td>Women</td>
+<td>11.659</td>
+<td>8322</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>White</td>
+<td>Men</td>
+<td>90.419</td>
+<td>1479279</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>White</td>
+<td>Women</td>
+<td>92.106</td>
+<td>1453279</td>
+</tr>
+<tr>
+<td>Newlyweds (married in the past year)</td>
+<td>AIAN</td>
+<td>Men</td>
+<td>47.601</td>
+<td>304</td>
+</tr>
+<tr>
+<td>Newlyweds (married in the past year)</td>
+<td>AIAN</td>
+<td>Women</td>
+<td>37.911</td>
+<td>309</td>
+</tr>
+<tr>
+<td>Newlyweds (married in the past year)</td>
+<td>Asian</td>
+<td>Men</td>
+<td>14.078</td>
+<td>2581</td>
+</tr>
+<tr>
+<td>Newlyweds (married in the past year)</td>
+<td>Asian</td>
+<td>Women</td>
+<td>27.223</td>
+<td>3328</td>
+</tr>
+<tr>
+<td>Newlyweds (married in the past year)</td>
+<td>Black</td>
+<td>Men</td>
+<td>16.713</td>
+<td>2994</td>
+</tr>
+<tr>
+<td>Newlyweds (married in the past year)</td>
+<td>Black</td>
+<td>Women</td>
+<td>11.771</td>
+<td>2534</td>
+</tr>
+<tr>
+<td>Newlyweds (married in the past year)</td>
+<td>Hispanic</td>
+<td>Men</td>
+<td>22.202</td>
+<td>7906</td>
+</tr>
+<tr>
+<td>Newlyweds (married in the past year)</td>
+<td>Hispanic</td>
+<td>Women</td>
+<td>26.171</td>
+<td>8381</td>
+</tr>
+<tr>
+<td>Newlyweds (married in the past year)</td>
+<td>Multiracial</td>
+<td>Men</td>
+<td>50.120</td>
+<td>2136</td>
+</tr>
+<tr>
+<td>Newlyweds (married in the past year)</td>
+<td>Multiracial</td>
+<td>Women</td>
+<td>52.321</td>
+<td>2215</td>
+</tr>
+<tr>
+<td>Newlyweds (married in the past year)</td>
+<td>NHPI</td>
+<td>Men</td>
+<td>40.599</td>
+<td>64</td>
+</tr>
+<tr>
+<td>Newlyweds (married in the past year)</td>
+<td>NHPI</td>
+<td>Women</td>
+<td>22.769</td>
+<td>64</td>
+</tr>
+<tr>
+<td>Newlyweds (married in the past year)</td>
+<td>Other</td>
+<td>Men</td>
+<td>19.390</td>
+<td>254</td>
+</tr>
+<tr>
+<td>Newlyweds (married in the past year)</td>
+<td>Other</td>
+<td>Women</td>
+<td>20.313</td>
+<td>250</td>
+</tr>
+<tr>
+<td>Newlyweds (married in the past year)</td>
+<td>White</td>
+<td>Men</td>
+<td>83.681</td>
+<td>34445</td>
+</tr>
+<tr>
+<td>Newlyweds (married in the past year)</td>
+<td>White</td>
+<td>Women</td>
+<td>86.069</td>
+<td>33603</td>
+</tr>
+<tr>
+<td>US-born, all married couples</td>
+<td>AIAN</td>
+<td>Men</td>
+<td>44.928</td>
+<td>10691</td>
+</tr>
+<tr>
+<td>US-born, all married couples</td>
+<td>AIAN</td>
+<td>Women</td>
+<td>44.637</td>
+<td>10871</td>
+</tr>
+<tr>
+<td>US-born, all married couples</td>
+<td>Asian</td>
+<td>Men</td>
+<td>19.229</td>
+<td>19795</td>
+</tr>
+<tr>
+<td>US-born, all married couples</td>
+<td>Asian</td>
+<td>Women</td>
+<td>29.500</td>
+<td>22821</td>
+</tr>
+<tr>
+<td>US-born, all married couples</td>
+<td>Black</td>
+<td>Men</td>
+<td>10.922</td>
+<td>86409</td>
+</tr>
+<tr>
+<td>US-born, all married couples</td>
+<td>Black</td>
+<td>Women</td>
+<td>5.400</td>
+<td>77224</td>
+</tr>
+<tr>
+<td>US-born, all married couples</td>
+<td>Hispanic</td>
+<td>Men</td>
+<td>29.512</td>
+<td>108452</td>
+</tr>
+<tr>
+<td>US-born, all married couples</td>
+<td>Hispanic</td>
+<td>Women</td>
+<td>30.773</td>
+<td>118336</td>
+</tr>
+<tr>
+<td>US-born, all married couples</td>
+<td>Multiracial</td>
+<td>Men</td>
+<td>50.735</td>
+<td>55143</td>
+</tr>
+<tr>
+<td>US-born, all married couples</td>
+<td>Multiracial</td>
+<td>Women</td>
+<td>52.809</td>
+<td>56885</td>
+</tr>
+<tr>
+<td>US-born, all married couples</td>
+<td>NHPI</td>
+<td>Men</td>
+<td>30.540</td>
+<td>1537</td>
+</tr>
+<tr>
+<td>US-born, all married couples</td>
+<td>NHPI</td>
+<td>Women</td>
+<td>28.354</td>
+<td>1425</td>
+</tr>
+<tr>
+<td>US-born, all married couples</td>
+<td>Other</td>
+<td>Men</td>
+<td>9.367</td>
+<td>6385</td>
+</tr>
+<tr>
+<td>US-born, all married couples</td>
+<td>Other</td>
+<td>Women</td>
+<td>8.587</td>
+<td>6014</td>
+</tr>
+<tr>
+<td>US-born, all married couples</td>
+<td>White</td>
+<td>Men</td>
+<td>90.486</td>
+<td>1411092</td>
+</tr>
+<tr>
+<td>US-born, all married couples</td>
+<td>White</td>
+<td>Women</td>
+<td>92.131</td>
+<td>1386937</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 1th row of 48 shown; full file: <a href="white_spouse_by_race.csv">white_spouse_by_race.csv</a>.</em></p>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>white_spouse_by_race.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Share of married Americans of each race/ethnicity whose spouse is non-Hispanic white, by sex.
+
+Data: American Community Survey 1-year PUMS, 2022, 2023 and 2024 pooled (person files, local parquet
+copy in notebooks/us_public_data/acs_full/persons/). ~2.0M opposite-sex married couples.
+
+Couples: the ACS only records relationships to the householder, so a couple is a householder
+(RELSHIPP 20) plus their opposite-sex spouse (RELSHIPP 21) in the same household (SERIALNO, year).
+Married couples where neither partner is the householder (e.g. living with parents) are missed;
+same-sex spouses (RELSHIPP 23) are excluded. Each spouse is counted once as &quot;ego&quot;, so a white man
+with an Asian wife counts toward &quot;white men&quot; and toward &quot;Asian women&quot;.
+
+Race/ethnicity: mutually exclusive groups. Hispanic of any race (HISP != 1) first; the rest by RAC1P:
+non-Hispanic white (1), Black (2), AIAN (3-5), Asian (6), NHPI (7), some other race (8), two or more
+races (9). &quot;White spouse&quot; means a non-Hispanic white spouse.
+
+Measure: weighted share (person weight PWGTP of the ego) of married egos in each race x sex cell whose
+spouse is non-Hispanic white.
+  Panel A: all married couples.
+  Panel B: newlyweds, egos who married in the 12 months before the survey (MARHM == 1).
+  Panel C: all married couples, US-born egos only (NATIVITY == 1); immigrants often arrive
+           already married to someone from their origin country, which drags the all-couples rate down.
+NHPI and &quot;some other race&quot; are computed and saved to the CSV but not charted (newlywed cells of
+~60-250 people). Pooling three years keeps the smallest charted cell above ~300 people.
+
+Output: chart in the Substack Notes folder (watermarked copy via ~/_watermark/watermark.py 7) and
+white_spouse_by_race.csv with shares and unweighted n for every cell.
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import pyarrow.dataset as ds
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).parent
+D = HERE.parent / &quot;us_public_data/acs_full/persons&quot;
+OUT = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+NAME = &quot;white_spouse_by_race&quot;
+YEARS = (2022, 2023, 2024)
+RACE = {1: &quot;White&quot;, 2: &quot;Black&quot;, 3: &quot;AIAN&quot;, 4: &quot;AIAN&quot;, 5: &quot;AIAN&quot;, 6: &quot;Asian&quot;, 7: &quot;NHPI&quot;,
+        8: &quot;Other&quot;, 9: &quot;Multiracial&quot;}
+
+
+def load():
+    cols = [&quot;SERIALNO&quot;, &quot;RELSHIPP&quot;, &quot;SEX&quot;, &quot;HISP&quot;, &quot;RAC1P&quot;, &quot;PWGTP&quot;, &quot;MARHM&quot;, &quot;NATIVITY&quot;]
+    parts = []
+    for y in YEARS:
+        t = ds.dataset(D / f&quot;year={y}&quot;).to_table(
+            columns=cols, filter=ds.field(&quot;RELSHIPP&quot;).isin([&quot;20&quot;, &quot;21&quot;])).to_pandas()
+        t[&quot;year&quot;] = y
+        parts.append(t)
+    d = pd.concat(parts)
+    for c in cols[1:]:
+        d[c] = pd.to_numeric(d[c])
+    d[&quot;race&quot;] = d.RAC1P.map(RACE)
+    d.loc[d.HISP != 1, &quot;race&quot;] = &quot;Hispanic&quot;
+    h = d[d.RELSHIPP == 20].set_index([&quot;year&quot;, &quot;SERIALNO&quot;])
+    s = d[d.RELSHIPP == 21].set_index([&quot;year&quot;, &quot;SERIALNO&quot;])
+    c = h.join(s, lsuffix=&quot;_h&quot;, rsuffix=&quot;_s&quot;, how=&quot;inner&quot;)
+    c = c[c.SEX_h != c.SEX_s]
+    egos = [pd.DataFrame({&quot;race&quot;: c[f&quot;race_{a}&quot;], &quot;sex&quot;: c[f&quot;SEX_{a}&quot;].map({1: &quot;Men&quot;, 2: &quot;Women&quot;}),
+                          &quot;white_sp&quot;: c[f&quot;race_{b}&quot;] == &quot;White&quot;, &quot;w&quot;: c[f&quot;PWGTP_{a}&quot;],
+                          &quot;new&quot;: c[f&quot;MARHM_{a}&quot;] == 1, &quot;usborn&quot;: c[f&quot;NATIVITY_{a}&quot;] == 1})
+            for a, b in ((&quot;h&quot;, &quot;s&quot;), (&quot;s&quot;, &quot;h&quot;))]
+    return pd.concat(egos), len(c)
+
+
+def shares(p):
+    p = p.assign(ww=p.w * p.white_sp)
+    t = p.groupby([&quot;race&quot;, &quot;sex&quot;]).agg(n=(&quot;w&quot;, &quot;size&quot;), w=(&quot;w&quot;, &quot;sum&quot;), ww=(&quot;ww&quot;, &quot;sum&quot;))
+    t[&quot;pct&quot;] = 100 * t.ww / t.w
+    return t[[&quot;pct&quot;, &quot;n&quot;]]
+
+
+def main():
+    p, ncouples = load()
+    panels = {&quot;All married couples&quot;: p, &quot;Newlyweds (married in the past year)&quot;: p[p.new],
+              &quot;US-born, all married couples&quot;: p[p.usborn]}
+    res = pd.concat({k: shares(v) for k, v in panels.items()}, names=[&quot;panel&quot;]).reset_index()
+    res.to_csv(HERE / f&quot;{NAME}.csv&quot;, index=False)
+    print(f&quot;{ncouples:,} couples&quot;)
+    print(res.pivot_table(index=&quot;race&quot;, columns=[&quot;panel&quot;, &quot;sex&quot;], values=&quot;pct&quot;).round(1).to_string())
+
+    pb.apply()
+    order = [&quot;Multiracial&quot;, &quot;AIAN&quot;, &quot;Hispanic&quot;, &quot;Asian&quot;, &quot;Black&quot;]
+    labels = {&quot;AIAN&quot;: &quot;American Indian /\nAlaska Native&quot;, &quot;Multiracial&quot;: &quot;Two or more races&quot;}
+    fig, axes = plt.subplots(1, 3, figsize=(13, 6.2), sharey=True)
+    fig.subplots_adjust(left=0.13, right=0.98, top=0.78, bottom=0.12, wspace=0.12)
+    bh = 0.38
+    for i, (ax, (title, _)) in enumerate(zip(axes, panels.items())):
+        r = res[res.panel == title].set_index([&quot;race&quot;, &quot;sex&quot;]).pct
+        for j, race in enumerate(order):
+            for k, (sex, col) in enumerate(((&quot;Women&quot;, pb.NAVY), (&quot;Men&quot;, pb.GRAYS[0]))):
+                v = r[(race, sex)]
+                y = j - bh / 2 + k * bh
+                ax.barh(y, v, height=bh * 0.92, color=col)
+                ax.text(v + 1, y, f&quot;{v:.0f}%&quot;, va=&quot;center&quot;, fontsize=10, fontweight=700, color=pb.INK)
+        ax.set_title(f&quot;{'ABC'[i]}  {title}&quot;, loc=&quot;left&quot;, fontsize=12, fontweight=700)
+        ax.set_xlim(0, 62)
+        ax.set_xticks([0, 20, 40, 60])
+        ax.xaxis.set_major_formatter(lambda x, _: f&quot;{x:.0f}%&quot;)
+        ax.grid(axis=&quot;x&quot;, color=pb.GRID, lw=0.6)
+        ax.grid(axis=&quot;y&quot;, visible=False)
+        ax.tick_params(axis=&quot;y&quot;, length=0)
+        ax.set_yticks(range(len(order)), [labels.get(o, o) for o in order])
+        ax.invert_yaxis()
+    # direct legend in panel A
+    r0 = res[res.panel == &quot;All married couples&quot;].set_index([&quot;race&quot;, &quot;sex&quot;]).pct
+    axes[0].text(r0[(&quot;Multiracial&quot;, &quot;Women&quot;)] + 8, -bh / 2, &quot;Women&quot;, va=&quot;center&quot;, fontsize=10,
+                 color=pb.NAVY, fontweight=700)
+    axes[0].text(r0[(&quot;Multiracial&quot;, &quot;Men&quot;)] + 8, bh / 2, &quot;Men&quot;, va=&quot;center&quot;, fontsize=10,
+                 color=pb.GRAYS[1], fontweight=700)
+
+    fig.text(0.13, 0.93, &quot;Asian women marry white men far more than Asian men marry white women; &quot;
+             &quot;for Black Americans it's reversed&quot;, fontsize=15.5, fontweight=700, ha=&quot;left&quot;)
+    fig.text(0.13, 0.875, &quot;Share of married people in each group whose spouse is non-Hispanic white, &quot;
+             &quot;by sex&quot;, fontsize=11.5, color=pb.INK2, ha=&quot;left&quot;)
+    fig.text(0.13, 0.03, &quot;Source: American Community Survey PUMS 2022–2024 pooled, &quot;
+             f&quot;{ncouples / 1e6:.1f}M opposite-sex householder–spouse couples, person-weighted. &quot;
+             &quot;Groups are mutually exclusive; Hispanic of any race.\nNewlyweds = married in the 12 months &quot;
+             &quot;before the survey. Pacific Islander and 'some other race' omitted (small samples).&quot;,
+             fontsize=8.5, color=pb.MUTED, ha=&quot;left&quot;)
+    png = OUT / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;
+    fig.savefig(png, dpi=200, facecolor=pb.SURFACE)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(png),
+                    str(OUT / f&quot;{NAME}_wm.png&quot;)], check=True)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>

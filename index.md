@@ -3,9 +3,10 @@
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
 - [Men who cheat, by occupation and status: China 1999-2000 (CHFLS) vs United States 1991-2022 (GSS)](boss-cheating/) (2026-12-16)
+- [What a US green card is worth to a Chinese professional](china-green-card/) (2026-12-16)
 - [Non-monogamy among high-body-count men: HCMST 2020 and Aella's Big Kink Survey](cnm-body-count/) (2026-12-16)
 - [Jealousy by gender: Pew ATP 2019, Add Health Wave III, and China's CHFLS 1999-2000](jealousy-gender/) (2026-12-16)
-- [What a US green card is worth to a Chinese professional](china-green-card/) (2026-12-16)
+- [Who marries white Americans, by race and sex](white-spouse/) (2026-12-16)
 - [Kids and marital happiness: GSS 1973-2024 cross-section, NSFH 1987-94 before/after a first child, and what splits troubled marriages](kids-marriage/) (2026-12-14)
 - [Federal RICO and VICAR prosecutions by fiscal year, FY1996-2026 (FJC Integrated Database)](rico-prosecutions/) (2026-12-14)
 - [What a VC-backed startup is worth to its founder: replicating and stress-testing Hall & Woodward (2010)](founder-risk/) (2026-12-12)
