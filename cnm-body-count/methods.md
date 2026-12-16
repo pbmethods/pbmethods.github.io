@@ -531,6 +531,9 @@ Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy python notebooks/cnm
 | split | Neither (monogamous) | 1099 |  | 0.030 | 0.022 | 0.042 |
 | split | Him only | 12 |  | 0.225 | 0.073 | 0.517 |
 | split | Her only | 10 |  | 0.433 | 0.189 | 0.715 |
+| incidence | Both open | 20 |  | 0.019 | 0.011 | 0.028 |
+| incidence | Him only | 20 |  | 0.019 | 0.011 | 0.028 |
+| incidence | Her only | 8 |  | 0.007 | 0.001 | 0.014 |
 
 ## Notes and caveats
 
@@ -2815,4 +2818,48 @@ fig.savefig(raw, dpi=200, facecolor=pb.SURFACE)
 subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(raw), str(wm),
                 "--methods", singles.SLUG], check=True, capture_output=True)
 print("wrote", wm)
+
+# ------------------------------------------------------------------ single: how common each arrangement is
+# Share of man-woman couples (2022, weighted) in each open arrangement; 90% weighted bootstrap (2,000 draws, seed
+# 20261216). Appended to cnm_who_open_results.csv as panel "incidence".
+rng = np.random.default_rng(20261216)
+INC = [("Both open", "Both open"), ("Him only", "Only he's open\n(she's exclusive)"),
+       ("Her only", "Only she's open\n(he's exclusive)")]
+w = t.w3_combo_weight.to_numpy(float)
+idx = rng.integers(0, len(t), (2000, len(t)))
+inc = []
+for g, lab in INC:
+    x = (t.grp == g).to_numpy(float)
+    bs = (x[idx] * w[idx]).sum(1) / w[idx].sum(1)
+    inc.append(dict(panel="incidence", group=g, n=int(x.sum()), share_of_couples=np.nan,
+                    p=np.average(x, weights=w), lo=np.quantile(bs, .05), hi=np.quantile(bs, .95)))
+inc = pd.DataFrame(inc)
+pd.concat([res, inc]).to_csv(HERE / "cnm_who_open_results.csv", index=False)
+print(inc.round(4).to_string())
+
+fig2, ax2 = plt.subplots(figsize=(8, 5))
+y = np.arange(len(inc))[::-1]
+ax2.barh(y, inc.p * 100, color=[COL[g] for g in inc.group], height=0.6)
+ax2.errorbar(inc.p * 100, y, xerr=[(inc.p - inc.lo) * 100, (inc.hi - inc.p) * 100], fmt="none", ecolor=pb.INK2,
+             elinewidth=1, capsize=3)
+for yi, (_, rr) in zip(y, inc.iterrows()):
+    ax2.text(rr.hi * 100 + 0.08, yi, f"{rr.p * 100:.1f}%", va="center", fontsize=11, fontweight=700, color=pb.INK)
+ax2.set_yticks(y)
+ax2.set_yticklabels([f"{lab}\n{int(rr.n)} of {len(t):,} couples" for (_, lab), (_, rr) in zip(INC, inc.iterrows())],
+                    fontsize=10)
+ax2.set_xlim(0, 3.6)
+ax2.set_xticks([0, 1, 2, 3])
+ax2.set_xticklabels(["0%", "1%", "2%", "3%"])
+ax2.grid(axis="x", color=pb.GRID, lw=0.8)
+ax2.set_axisbelow(True)
+ax2.tick_params(axis="y", length=0)
+ax2.set_title("Share of man–woman couples", loc="left", fontsize=12, fontweight=700, pad=10)
+singles.export(fig2, ax2, "cnm_who_open_incidence",
+               "When only one partner is open, it's him about three times as often as her",
+               f"Share of man–woman couples in each open arrangement, 2022. About {inc.p.sum() * 100:.1f}% of couples "
+               "have any open arrangement; the rest expect each other to be exclusive. Whiskers are 90% intervals.",
+               "Source: How Couples Meet and Stay Together 2017–2022 (Rosenfeld, Thomas & Hausen), 2022 wave, "
+               "weighted. One partner answers for both: whether they expect to have sex only with their partner, and "
+               "whether they expect the partner to. 'Only she's open' rests on 8 couples, so the 3x ratio is rough.",
+               size=(8, 5.6), left=0.3, right=0.95, title_room=0.5, xlab_room=0.45, panel_title="Share of man–woman couples")
 ```
