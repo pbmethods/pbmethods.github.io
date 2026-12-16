@@ -1,0 +1,996 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What a US green card is worth to a Chinese professional</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>What a US green card is worth to a Chinese professional</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-16.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/china-green-card/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>acs_us_side.py</code></h3>
+<pre><code class="language-text">US side: earnings of China-born workers in ACS 2022-2024 1-year PUMS, by degree and job family.
+
+Data: notebooks/us_public_data/acs_full/persons/year=YYYY (Census ACS 1-year PUMS).
+Sample: born in mainland China (POBP 207; Hong Kong and Taiwan excluded), ages 30-54,
+full-time full-year (WKHP &gt;= 35, WKWN &gt;= 48), positive earnings (PERNP: wages + self-employment).
+Dollars: ADJINC to survey-year dollars, then CPI-U annual average to 2024 USD.
+Foreign-degree proxy: age at US entry (AGEP - (year - YOEP)) &gt;= 25 for BA, &gt;= 28 for MA/professional,
+&gt;= 30 for PhD, i.e. arrived after the degree would usually have been finished at home. The
+&quot;all China-born&quot; rows include people educated in the US (positively selected for US earnings).
+Job families: first two digits of SOCP (SOC major group).
+Weights: PWGTP, weighted medians and means. Output: acs_us_side.csv.
+</code></pre>
+<h3><code>pv_model.py</code></h3>
+<pre><code class="language-text">Lifetime value of US permanent residence to a Chinese national, by degree and job family.
+
+Method
+------
+For each stratum s, the annual gain in year t (t = 0..T-1) after moving at age 32 is
+    gain_t = net_US(h * Y_US_s) - net_CN(m * Y_CN_s * (1+g)^t) / P
+in 2024 consumption-equivalent US dollars, and value = sum_t gain_t / (1+r)^t.
+
+Inputs
+- Y_US_s: weighted median annual earnings (wages + self-employment, 2024 USD) of full-time full-year
+  workers aged 30-54 born in mainland China who arrived at 25+ (BA) / 28+ (MA, prof) / 30+ (PhD),
+  from ACS 2022-24 (acs_us_side.py -&gt; acs_us_side.csv). Same-stratum medians.
+- h: selection haircut on US earnings. Observed migrants were positively selected (they got through
+  H-1B / employer / family channels); an auction winner drawn from the wider pool would earn less.
+  Lottery studies (McKenzie-Gibson-Stillman; Clemens 2013) find non-experimental gaps overstate gains;
+  Hendricks-Schoellman find wage gains at migration of 2-3x falling with education. Triangular(0.65, 0.85, 1.0).
+- Y_CN_s: China annual earnings in yuan (mid-career, urban formal sector), from NBS 2024 average wage
+  tables (by position for above-designated-size enterprises; by industry for urban non-private units),
+  given as a triangular (low, mode, high) per stratum. Degree strata have no NBS series; they are
+  anchored on the NBS professional-technical mean (148,046) with the CHIP/CFPS college premium
+  (Hanushek-Wang-Zhang 2025) and posting-based MA/PhD premia. See CN dict below.
+- m: mean-to-median factor for NBS means (which are means of formal-sector employees). Triangular(0.75, 0.88, 1.0).
+- P: yuan per consumption-equivalent dollar (World Bank private-consumption PPP, ~4.07 in 2021).
+  Triangular(3.6, 3.9, 4.3). Market rate (~7.19) shown separately as a nominal-dollar view.
+- g: extra real wage growth in China vs US (convergence). Triangular(0.0, 0.01, 0.025).
+- r: real discount rate. Triangular(0.03, 0.05, 0.08). T = 33 working years (age 32 to 65; median
+  arrival age of the foreign-degree ACS sample is 32).
+- net_US: 2024 federal income tax (single, standard deduction), FICA (SS capped at $168,600),
+  flat 5% state tax. net_CN: employee social insurance 10.5% plus 2024 IIT annual brackets with the
+  60,000 yuan basic deduction. Housing fund contributions treated as the worker's own savings.
+
+Not modeled: family members, children's earnings, non-wage amenities, homesickness, US immigration
+and job-search costs, unemployment risk differences, US Social Security benefits, regional prices
+within either country. Output: pv_results.csv (10th/50th/90th percentile of 20,000 draws per stratum).
+</code></pre>
+<h3><code>rival_check.py</code></h3>
+<pre><code class="language-text">Rival-explanation check: is the low PhD / science median driven by young postdocs, and how many
+foreign-degree China-born graduates aged 30-54 work full-time at all (employment risk)?
+</code></pre>
+<h3><code>chart.py</code></h3>
+<pre><code class="language-text">Chart: lifetime value of US permanent residence to a Chinese national, by degree, job family and frontier-AI tier.
+
+Reads pv_results.csv (from pv_model.py; see its docstring for the full method). Each row shows the
+median (dot) and 10th-90th percentile (bar) of 20,000 Monte Carlo draws of the present value of the
+after-tax, consumption-adjusted (PPP) lifetime earnings gain from moving China -&gt; US at age ~32,
+in 2024 US dollars. Log scale, because frontier-AI values are ~50x the others.
+Writes the unwatermarked PNG to Substack Notes/Unwatermarked graphs/ and the watermarked copy
+(house footer + methods link) to Substack Notes/.
+</code></pre>
+<h2>Results</h2>
+<h3><code>acs_us_side.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>group</th>
+<th>label</th>
+<th>n</th>
+<th>wt_pop</th>
+<th>median</th>
+<th>p25</th>
+<th>p75</th>
+<th>mean</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cn_foreign_deg</td>
+<td>BA</td>
+<td>1681</td>
+<td>158668</td>
+<td>81220</td>
+<td>50275</td>
+<td>142135</td>
+<td>117701</td>
+</tr>
+<tr>
+<td>cn_all</td>
+<td>BA</td>
+<td>4186</td>
+<td>405113</td>
+<td>94463</td>
+<td>55861</td>
+<td>152288</td>
+<td>124659</td>
+</tr>
+<tr>
+<td>us_born</td>
+<td>BA</td>
+<td>451901</td>
+<td>46619905</td>
+<td>84909</td>
+<td>57727</td>
+<td>126906</td>
+<td>111072</td>
+</tr>
+<tr>
+<td>cn_foreign_deg</td>
+<td>MA</td>
+<td>1593</td>
+<td>146020</td>
+<td>125951</td>
+<td>75128</td>
+<td>203050</td>
+<td>158633</td>
+</tr>
+<tr>
+<td>cn_all</td>
+<td>MA</td>
+<td>5746</td>
+<td>542046</td>
+<td>135184</td>
+<td>89378</td>
+<td>204670</td>
+<td>170940</td>
+</tr>
+<tr>
+<td>us_born</td>
+<td>MA</td>
+<td>226249</td>
+<td>22698863</td>
+<td>94463</td>
+<td>66124</td>
+<td>137059</td>
+<td>120900</td>
+</tr>
+<tr>
+<td>cn_foreign_deg</td>
+<td>Prof</td>
+<td>122</td>
+<td>12076</td>
+<td>111723</td>
+<td>79190</td>
+<td>200471</td>
+<td>172132</td>
+</tr>
+<tr>
+<td>cn_all</td>
+<td>Prof</td>
+<td>550</td>
+<td>52654</td>
+<td>165486</td>
+<td>100510</td>
+<td>262397</td>
+<td>215205</td>
+</tr>
+<tr>
+<td>us_born</td>
+<td>Prof</td>
+<td>50343</td>
+<td>4915390</td>
+<td>139653</td>
+<td>88165</td>
+<td>251376</td>
+<td>207309</td>
+</tr>
+<tr>
+<td>cn_foreign_deg</td>
+<td>PhD</td>
+<td>765</td>
+<td>72676</td>
+<td>111677</td>
+<td>68022</td>
+<td>173182</td>
+<td>147538</td>
+</tr>
+<tr>
+<td>cn_all</td>
+<td>PhD</td>
+<td>3731</td>
+<td>333705</td>
+<td>138536</td>
+<td>87116</td>
+<td>208126</td>
+<td>175871</td>
+</tr>
+<tr>
+<td>us_born</td>
+<td>PhD</td>
+<td>34634</td>
+<td>3345866</td>
+<td>115455</td>
+<td>81220</td>
+<td>167584</td>
+<td>150326</td>
+</tr>
+<tr>
+<td>cn_foreign_deg</td>
+<td>Management</td>
+<td>686</td>
+<td>62430</td>
+<td>122895</td>
+<td>69037</td>
+<td>209918</td>
+<td>163900</td>
+</tr>
+<tr>
+<td>cn_all</td>
+<td>Management</td>
+<td>2090</td>
+<td>199096</td>
+<td>145239</td>
+<td>89215</td>
+<td>223445</td>
+<td>188613</td>
+</tr>
+<tr>
+<td>cn_foreign_deg</td>
+<td>Business &amp; finance</td>
+<td>523</td>
+<td>47974</td>
+<td>100550</td>
+<td>67034</td>
+<td>152288</td>
+<td>124286</td>
+</tr>
+<tr>
+<td>cn_all</td>
+<td>Business &amp; finance</td>
+<td>1917</td>
+<td>176391</td>
+<td>109647</td>
+<td>78206</td>
+<td>162440</td>
+<td>137670</td>
+</tr>
+<tr>
+<td>cn_foreign_deg</td>
+<td>Computer &amp; math</td>
+<td>883</td>
+<td>81260</td>
+<td>167584</td>
+<td>112306</td>
+<td>233508</td>
+<td>202242</td>
+</tr>
+<tr>
+<td>cn_all</td>
+<td>Computer &amp; math</td>
+<td>3302</td>
+<td>308480</td>
+<td>167934</td>
+<td>120703</td>
+<td>253812</td>
+<td>208031</td>
+</tr>
+<tr>
+<td>cn_foreign_deg</td>
+<td>Engineering</td>
+<td>308</td>
+<td>26871</td>
+<td>139653</td>
+<td>104959</td>
+<td>212273</td>
+<td>182419</td>
+</tr>
+<tr>
+<td>cn_all</td>
+<td>Engineering</td>
+<td>1243</td>
+<td>114743</td>
+<td>142135</td>
+<td>104959</td>
+<td>203050</td>
+<td>178132</td>
+</tr>
+<tr>
+<td>cn_foreign_deg</td>
+<td>Life &amp; physical science</td>
+<td>357</td>
+<td>35815</td>
+<td>81220</td>
+<td>60915</td>
+<td>131982</td>
+<td>105075</td>
+</tr>
+<tr>
+<td>cn_all</td>
+<td>Life &amp; physical science</td>
+<td>1295</td>
+<td>117533</td>
+<td>106136</td>
+<td>65991</td>
+<td>157438</td>
+<td>130271</td>
+</tr>
+<tr>
+<td>cn_foreign_deg</td>
+<td>Healthcare practitioners</td>
+<td>241</td>
+<td>23227</td>
+<td>121830</td>
+<td>78206</td>
+<td>201101</td>
+<td>174021</td>
+</tr>
+<tr>
+<td>cn_all</td>
+<td>Healthcare practitioners</td>
+<td>893</td>
+<td>80534</td>
+<td>129598</td>
+<td>86026</td>
+<td>223355</td>
+<td>186968</td>
+</tr>
+<tr>
+<td>cn_foreign_deg</td>
+<td>Education</td>
+<td>302</td>
+<td>29058</td>
+<td>62975</td>
+<td>43572</td>
+<td>101525</td>
+<td>74411</td>
+</tr>
+<tr>
+<td>cn_all</td>
+<td>Education</td>
+<td>1131</td>
+<td>110084</td>
+<td>89378</td>
+<td>56854</td>
+<td>131982</td>
+<td>102571</td>
+</tr>
+<tr>
+<td>cn_foreign_deg</td>
+<td>Sales</td>
+<td>240</td>
+<td>23228</td>
+<td>67174</td>
+<td>35266</td>
+<td>125951</td>
+<td>113373</td>
+</tr>
+<tr>
+<td>cn_all</td>
+<td>Sales</td>
+<td>587</td>
+<td>58057</td>
+<td>86296</td>
+<td>46397</td>
+<td>170033</td>
+<td>145995</td>
+</tr>
+<tr>
+<td>cn_foreign_deg</td>
+<td>Office &amp; admin</td>
+<td>195</td>
+<td>17217</td>
+<td>53808</td>
+<td>39103</td>
+<td>76144</td>
+<td>70221</td>
+</tr>
+<tr>
+<td>cn_all</td>
+<td>Office &amp; admin</td>
+<td>570</td>
+<td>50905</td>
+<td>67034</td>
+<td>47231</td>
+<td>100550</td>
+<td>84092</td>
+</tr>
+<tr>
+<td>cn_foreign_deg</td>
+<td>Food service</td>
+<td>38</td>
+<td>3985</td>
+<td>40610</td>
+<td>26240</td>
+<td>52793</td>
+<td>44480</td>
+</tr>
+<tr>
+<td>cn_all</td>
+<td>Food service</td>
+<td>87</td>
+<td>8748</td>
+<td>40610</td>
+<td>24770</td>
+<td>58096</td>
+<td>52549</td>
+</tr>
+<tr>
+<td>cn_foreign_deg</td>
+<td>Production</td>
+<td>37</td>
+<td>3234</td>
+<td>44242</td>
+<td>33517</td>
+<td>94463</td>
+<td>76891</td>
+</tr>
+<tr>
+<td>cn_all</td>
+<td>Production</td>
+<td>112</td>
+<td>10871</td>
+<td>62975</td>
+<td>40220</td>
+<td>115455</td>
+<td>99583</td>
+</tr>
+</tbody>
+</table>
+<h3><code>pv_results.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>stratum</th>
+<th>us_median_earn</th>
+<th>cn_mode_yuan</th>
+<th>cn_mode_usd_ppp</th>
+<th>ratio_ppp</th>
+<th>yr1_gain_p50</th>
+<th>yr1_gain_nominal_usd</th>
+<th>pv_p10</th>
+<th>pv_p50</th>
+<th>pv_p90</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BA</td>
+<td>81220</td>
+<td>125000</td>
+<td>32051</td>
+<td>2.400</td>
+<td>28300.000</td>
+<td>40500.000</td>
+<td>279000.000</td>
+<td>400000.000</td>
+<td>531000.000</td>
+</tr>
+<tr>
+<td>MA</td>
+<td>125951</td>
+<td>170000</td>
+<td>43590</td>
+<td>2.800</td>
+<td>43800.000</td>
+<td>60900.000</td>
+<td>446000.000</td>
+<td>628000.000</td>
+<td>825000.000</td>
+</tr>
+<tr>
+<td>PhD</td>
+<td>111677</td>
+<td>190000</td>
+<td>48718</td>
+<td>2.200</td>
+<td>32300.000</td>
+<td>51000.000</td>
+<td>262000.000</td>
+<td>437000.000</td>
+<td>621000.000</td>
+</tr>
+<tr>
+<td>Computer &amp; math</td>
+<td>167584</td>
+<td>240000</td>
+<td>61538</td>
+<td>2.600</td>
+<td>55800.000</td>
+<td>76600.000</td>
+<td>587000.000</td>
+<td>802000.000</td>
+<td>1037000.000</td>
+</tr>
+<tr>
+<td>Management</td>
+<td>122895</td>
+<td>203000</td>
+<td>52051</td>
+<td>2.300</td>
+<td>37100.000</td>
+<td>56000.000</td>
+<td>337000.000</td>
+<td>511000.000</td>
+<td>695000.000</td>
+</tr>
+<tr>
+<td>Business &amp; finance</td>
+<td>100550</td>
+<td>170000</td>
+<td>43590</td>
+<td>2.200</td>
+<td>30600.000</td>
+<td>46800.000</td>
+<td>278000.000</td>
+<td>419000.000</td>
+<td>563000.000</td>
+</tr>
+<tr>
+<td>Engineering</td>
+<td>139653</td>
+<td>145000</td>
+<td>37179</td>
+<td>3.600</td>
+<td>56200.000</td>
+<td>70900.000</td>
+<td>654000.000</td>
+<td>842000.000</td>
+<td>1052000.000</td>
+</tr>
+<tr>
+<td>Life &amp; physical science</td>
+<td>81220</td>
+<td>170000</td>
+<td>43590</td>
+<td>1.800</td>
+<td>21700.000</td>
+<td>36100.000</td>
+<td>161000.000</td>
+<td>278000.000</td>
+<td>396000.000</td>
+</tr>
+<tr>
+<td>Healthcare practitioners</td>
+<td>121830</td>
+<td>140000</td>
+<td>35897</td>
+<td>3.300</td>
+<td>48100.000</td>
+<td>61600.000</td>
+<td>548000.000</td>
+<td>715000.000</td>
+<td>899000.000</td>
+</tr>
+<tr>
+<td>Education</td>
+<td>62975</td>
+<td>120000</td>
+<td>30769</td>
+<td>2.000</td>
+<td>18400.000</td>
+<td>30000.000</td>
+<td>142000.000</td>
+<td>242000.000</td>
+<td>346000.000</td>
+</tr>
+<tr>
+<td>Sales</td>
+<td>67174</td>
+<td>100000</td>
+<td>25641</td>
+<td>2.500</td>
+<td>24200.000</td>
+<td>34900.000</td>
+<td>232000.000</td>
+<td>342000.000</td>
+<td>456000.000</td>
+</tr>
+<tr>
+<td>Office &amp; admin</td>
+<td>53808</td>
+<td>93000</td>
+<td>23846</td>
+<td>2.200</td>
+<td>18200.000</td>
+<td>27000.000</td>
+<td>165000.000</td>
+<td>250000.000</td>
+<td>338000.000</td>
+</tr>
+<tr>
+<td>Production</td>
+<td>44242</td>
+<td>78000</td>
+<td>20000</td>
+<td>2.100</td>
+<td>15100.000</td>
+<td>22500.000</td>
+<td>137000.000</td>
+<td>206000.000</td>
+<td>280000.000</td>
+</tr>
+<tr>
+<td>Frontier AI researcher</td>
+<td>800000</td>
+<td>1200000</td>
+<td>307692</td>
+<td>2.300</td>
+<td>202800.000</td>
+<td>291500.000</td>
+<td>1075000.000</td>
+<td>2005000.000</td>
+<td>3230000.000</td>
+</tr>
+<tr>
+<td>Frontier AI star (senior)</td>
+<td>4500000</td>
+<td>4000000</td>
+<td>1025641</td>
+<td>3.900</td>
+<td>1757700.000</td>
+<td>1793900.000</td>
+<td>7750000.000</td>
+<td>15154000.000</td>
+<td>26575000.000</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: what a US green card is worth to a Chinese professional</h1>
+<ul>
+<li><strong>Values assume full-time work in both countries.</strong> Only 53% (BA), 62% (MA) and 81% (PhD) of foreign-degree China-born graduates aged 30-54 in the ACS work full-time year-round. Many are trailing spouses. For a randomly drawn degree holder, the expected value is lower.</li>
+<li><strong>US earnings come from people who already got in.</strong> They passed H-1B, employer and family channels, so they are positively selected. The model applies a 0.65-1.0 haircut, which is not China-specific.</li>
+<li><strong>China degree-level pay is assumed.</strong> NBS publishes wages by position and industry, not by degree. The BA/MA/PhD figures are anchored on the NBS professional-technical mean and published college premia. CFPS microdata would replace this.</li>
+<li><strong>PhD and science values are pulled down by postdocs.</strong> Foreign-degree China-born PhDs earn a median of $79k at 30-39 and $125k at 40-54. Using the older group would put the PhD value near the master's value.</li>
+<li><strong>The "foreign degree" group is a proxy.</strong> It is defined as arriving at 25+ for a BA, 28+ for an MA and 30+ for a PhD. Some people in it earned the degree in the US.</li>
+<li><strong>Frontier AI pay comes from press reports and salary aggregators, not survey data.</strong></li>
+<li>DeepSeek: published bands of about 0.84-1.54M yuan a year (14-month pay).</li>
+<li>China LLM algorithm engineers: 51job reports an average of 650k yuan.</li>
+<li>Zhipu and Moonshot: no reliable full-time figures were found. Equity at Zhipu, now listed in Hong Kong, may be large.</li>
+<li>OpenAI/Anthropic: technical-staff medians of about $0.5-0.9M, with private equity counted at paper value. Senior "star" pay is $3-10M a year, per FT reporting.</li>
+<li>The AI premium is assumed to last 5-20 years and then revert to the computer &amp; math gain.</li>
+<li><strong>Not modeled:</strong> children's earnings, family members, amenities, homesickness, political risk, deportation or visa risk, US Social Security benefits, and price differences within either country. Taxes are simplified (5% state; 10% for AI workers in California).</li>
+<li><strong>Policy limits:</strong> US labs' willingness and ability to hire PRC nationals (security reviews, export-control "deemed export" licensing) is not modeled. This could make the AI numbers moot in practice.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>acs_us_side.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;US side: earnings of China-born workers in ACS 2022-2024 1-year PUMS, by degree and job family.
+
+Data: notebooks/us_public_data/acs_full/persons/year=YYYY (Census ACS 1-year PUMS).
+Sample: born in mainland China (POBP 207; Hong Kong and Taiwan excluded), ages 30-54,
+full-time full-year (WKHP &gt;= 35, WKWN &gt;= 48), positive earnings (PERNP: wages + self-employment).
+Dollars: ADJINC to survey-year dollars, then CPI-U annual average to 2024 USD.
+Foreign-degree proxy: age at US entry (AGEP - (year - YOEP)) &gt;= 25 for BA, &gt;= 28 for MA/professional,
+&gt;= 30 for PhD, i.e. arrived after the degree would usually have been finished at home. The
+&quot;all China-born&quot; rows include people educated in the US (positively selected for US earnings).
+Job families: first two digits of SOCP (SOC major group).
+Weights: PWGTP, weighted medians and means. Output: acs_us_side.csv.
+&quot;&quot;&quot;
+import glob
+import numpy as np
+import pandas as pd
+
+ROOT = &quot;~/src/revimg/notebooks/us_public_data/acs_full/persons&quot;
+CPI = {2022: 292.655, 2023: 304.702, 2024: 313.689}  # CPI-U annual averages (BLS)
+COLS = [&quot;POBP&quot;, &quot;AGEP&quot;, &quot;YOEP&quot;, &quot;SCHL&quot;, &quot;PERNP&quot;, &quot;ADJINC&quot;, &quot;WKHP&quot;, &quot;WKWN&quot;, &quot;PWGTP&quot;, &quot;SOCP&quot;, &quot;SEX&quot;]
+
+frames = []
+for yr in (2022, 2023, 2024):
+    for f in glob.glob(f&quot;{ROOT}/year={yr}/*.parquet&quot;):
+        d = pd.read_parquet(f, columns=COLS)
+        for c in COLS:
+            if c != &quot;SOCP&quot;:
+                d[c] = pd.to_numeric(d[c], errors=&quot;coerce&quot;)
+        d = d[(d.AGEP.between(30, 54)) &amp; (d.WKHP &gt;= 35) &amp; (d.WKWN &gt;= 48) &amp; (d.PERNP &gt; 0)]
+        d = d[d.SCHL &gt;= 21]
+        d[&quot;year&quot;] = yr
+        frames.append(d)
+d = pd.concat(frames, ignore_index=True)
+d[&quot;earn&quot;] = d.PERNP * d.ADJINC / 1e6 * CPI[2024] / d.year.map(CPI)
+d[&quot;arr_age&quot;] = d.AGEP - (d.year - d.YOEP)
+d[&quot;deg&quot;] = d.SCHL.map({21: &quot;BA&quot;, 22: &quot;MA&quot;, 23: &quot;Prof&quot;, 24: &quot;PhD&quot;})
+d[&quot;soc2&quot;] = d.SOCP.astype(str).str[:2]
+cn = d[d.POBP == 207].copy()
+usb = d[d.POBP &lt;= 56]  # US-born (states)
+thr = {&quot;BA&quot;: 25, &quot;MA&quot;: 28, &quot;Prof&quot;: 28, &quot;PhD&quot;: 30}
+cn[&quot;foreign_deg&quot;] = cn.arr_age &gt;= cn.deg.map(thr)
+
+FAM = {&quot;11&quot;: &quot;Management&quot;, &quot;13&quot;: &quot;Business &amp; finance&quot;, &quot;15&quot;: &quot;Computer &amp; math&quot;, &quot;17&quot;: &quot;Engineering&quot;,
+       &quot;19&quot;: &quot;Life &amp; physical science&quot;, &quot;29&quot;: &quot;Healthcare practitioners&quot;, &quot;25&quot;: &quot;Education&quot;,
+       &quot;41&quot;: &quot;Sales&quot;, &quot;43&quot;: &quot;Office &amp; admin&quot;, &quot;35&quot;: &quot;Food service&quot;, &quot;51&quot;: &quot;Production&quot;}
+
+
+def wq(x, w, q=0.5):
+    o = np.argsort(x.values); x, w = x.values[o], w.values[o]
+    c = np.cumsum(w); return float(x[np.searchsorted(c, q * c[-1])])
+
+
+def summ(g, label, grp):
+    return {&quot;group&quot;: grp, &quot;label&quot;: label, &quot;n&quot;: len(g), &quot;wt_pop&quot;: int(g.PWGTP.sum()),
+            &quot;median&quot;: round(wq(g.earn, g.PWGTP)), &quot;p25&quot;: round(wq(g.earn, g.PWGTP, .25)),
+            &quot;p75&quot;: round(wq(g.earn, g.PWGTP, .75)), &quot;mean&quot;: round(np.average(g.earn, weights=g.PWGTP))}
+
+
+rows = []
+for deg in [&quot;BA&quot;, &quot;MA&quot;, &quot;Prof&quot;, &quot;PhD&quot;]:
+    rows.append(summ(cn[(cn.deg == deg) &amp; cn.foreign_deg], deg, &quot;cn_foreign_deg&quot;))
+    rows.append(summ(cn[cn.deg == deg], deg, &quot;cn_all&quot;))
+    rows.append(summ(usb[usb.deg == deg], deg, &quot;us_born&quot;))
+fd = cn[cn.foreign_deg]
+for k, v in FAM.items():
+    for grp, g in ((&quot;cn_foreign_deg&quot;, fd[fd.soc2 == k]), (&quot;cn_all&quot;, cn[cn.soc2 == k])):
+        if len(g) &gt;= 30:
+            rows.append(summ(g, v, grp))
+out = pd.DataFrame(rows)
+out.to_csv(&quot;acs_us_side.csv&quot;, index=False)
+print(out.to_string(index=False))
+print(&quot;foreign-degree share of China-born grads:&quot;, round(np.average(cn.foreign_deg, weights=cn.PWGTP), 3))
+print(&quot;median arrival age, foreign-deg:&quot;, wq(fd.arr_age, fd.PWGTP), &quot; median age:&quot;, wq(fd.AGEP, fd.PWGTP))
+</code></pre>
+<h3><code>pv_model.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Lifetime value of US permanent residence to a Chinese national, by degree and job family.
+
+Method
+------
+For each stratum s, the annual gain in year t (t = 0..T-1) after moving at age 32 is
+    gain_t = net_US(h * Y_US_s) - net_CN(m * Y_CN_s * (1+g)^t) / P
+in 2024 consumption-equivalent US dollars, and value = sum_t gain_t / (1+r)^t.
+
+Inputs
+- Y_US_s: weighted median annual earnings (wages + self-employment, 2024 USD) of full-time full-year
+  workers aged 30-54 born in mainland China who arrived at 25+ (BA) / 28+ (MA, prof) / 30+ (PhD),
+  from ACS 2022-24 (acs_us_side.py -&gt; acs_us_side.csv). Same-stratum medians.
+- h: selection haircut on US earnings. Observed migrants were positively selected (they got through
+  H-1B / employer / family channels); an auction winner drawn from the wider pool would earn less.
+  Lottery studies (McKenzie-Gibson-Stillman; Clemens 2013) find non-experimental gaps overstate gains;
+  Hendricks-Schoellman find wage gains at migration of 2-3x falling with education. Triangular(0.65, 0.85, 1.0).
+- Y_CN_s: China annual earnings in yuan (mid-career, urban formal sector), from NBS 2024 average wage
+  tables (by position for above-designated-size enterprises; by industry for urban non-private units),
+  given as a triangular (low, mode, high) per stratum. Degree strata have no NBS series; they are
+  anchored on the NBS professional-technical mean (148,046) with the CHIP/CFPS college premium
+  (Hanushek-Wang-Zhang 2025) and posting-based MA/PhD premia. See CN dict below.
+- m: mean-to-median factor for NBS means (which are means of formal-sector employees). Triangular(0.75, 0.88, 1.0).
+- P: yuan per consumption-equivalent dollar (World Bank private-consumption PPP, ~4.07 in 2021).
+  Triangular(3.6, 3.9, 4.3). Market rate (~7.19) shown separately as a nominal-dollar view.
+- g: extra real wage growth in China vs US (convergence). Triangular(0.0, 0.01, 0.025).
+- r: real discount rate. Triangular(0.03, 0.05, 0.08). T = 33 working years (age 32 to 65; median
+  arrival age of the foreign-degree ACS sample is 32).
+- net_US: 2024 federal income tax (single, standard deduction), FICA (SS capped at $168,600),
+  flat 5% state tax. net_CN: employee social insurance 10.5% plus 2024 IIT annual brackets with the
+  60,000 yuan basic deduction. Housing fund contributions treated as the worker's own savings.
+
+Not modeled: family members, children's earnings, non-wage amenities, homesickness, US immigration
+and job-search costs, unemployment risk differences, US Social Security benefits, regional prices
+within either country. Output: pv_results.csv (10th/50th/90th percentile of 20,000 draws per stratum).
+&quot;&quot;&quot;
+import numpy as np
+import pandas as pd
+
+rng = np.random.default_rng(20261216)
+N, T, FX = 20_000, 33, 7.19
+
+us = pd.read_csv(&quot;acs_us_side.csv&quot;)
+us = us[us.group == &quot;cn_foreign_deg&quot;].set_index(&quot;label&quot;)[&quot;median&quot;]
+
+# China earnings, yuan: (low, mode, high). Sources: NBS 2024 tables (see notebook.md / claims.md).
+CN = {
+    &quot;BA&quot;: (95_000, 125_000, 160_000),
+    &quot;MA&quot;: (130_000, 170_000, 230_000),
+    &quot;PhD&quot;: (140_000, 190_000, 260_000),
+    &quot;Computer &amp; math&quot;: (190_000, 240_000, 270_000),   # IT industry: non-private 238,966; professional 266,974
+    &quot;Management&quot;: (160_000, 203_000, 250_000),        # managers, above-designated 203,014
+    &quot;Business &amp; finance&quot;: (146_000, 170_000, 202_000),  # business-services professional 146,240; finance 201,883
+    &quot;Engineering&quot;: (120_000, 145_000, 180_000),       # manufacturing professional 140,536; all professional 148,046
+    &quot;Life &amp; physical science&quot;: (140_000, 170_000, 180_000),  # sci. research professional 169,318; industry 175,425
+    &quot;Healthcare practitioners&quot;: (110_000, 140_000, 170_000),  # health professional 112,032; non-private 143,173
+    &quot;Education&quot;: (100_000, 120_000, 145_000),         # education professional 117,794; non-private 126,185
+    &quot;Sales&quot;: (80_000, 100_000, 136_000),              # services staff 77,584; wholesale/retail professional 136,449
+    &quot;Office &amp; admin&quot;: (75_000, 93_000, 110_000),      # clerical 93,189
+    &quot;Production&quot;: (65_000, 78_000, 90_000),           # production 78,561
+}
+
+
+def us_net(y, state=0.05):
+    y = np.asarray(y, float)
+    ti = np.maximum(y - 14_600, 0)
+    br = [(11_600, .10), (47_150, .12), (100_525, .22), (191_950, .24), (243_725, .32), (609_350, .35), (np.inf, .37)]
+    fed, lo = np.zeros_like(ti), 0.0
+    for hi, rate in br:
+        fed += np.clip(ti - lo, 0, hi - lo) * rate; lo = hi
+    fica = np.minimum(y, 168_600) * .062 + y * .0145
+    return y - fed - fica - state * ti
+
+
+def cn_net(y):
+    y = np.asarray(y, float)
+    si = 0.105 * np.minimum(y, 3 * 124_110)
+    ti = np.maximum(y - si - 60_000, 0)
+    br = [(36_000, .03), (144_000, .10), (300_000, .20), (420_000, .25), (660_000, .30), (960_000, .35), (np.inf, .45)]
+    tax, lo = np.zeros_like(ti), 0.0
+    for hi, rate in br:
+        tax += np.clip(ti - lo, 0, hi - lo) * rate; lo = hi
+    return y - si - tax
+
+
+tri = lambda a, b, c: rng.triangular(a, b, c, N)
+h, m, P, g, r = tri(.65, .85, 1.0), tri(.75, .88, 1.0), tri(3.6, 3.9, 4.3), tri(0, .01, .025), tri(.03, .05, .08)
+t = np.arange(T)[:, None]
+
+
+def pv(y_us, cn_lo, cn_mode, cn_hi, h=h, m=m, P=P, g=g, r=r):
+    ycn = tri(cn_lo, cn_mode, cn_hi) * m
+    gain = us_net(h * y_us)[None, :] - cn_net(ycn[None, :] * (1 + g) ** t) / P
+    return (gain / (1 + r) ** t).sum(0), gain[0]
+
+
+# limiting-case checks
+z = np.zeros(N)
+assert abs(us_net(np.array([0.0]))[0]) &lt; 1e-9 and abs(cn_net(np.array([0.0]))[0]) &lt; 1e-9
+v0, _ = pv(0.0, 1, 1.0001, 1.0002, h=np.ones(N), m=np.ones(N), P=np.full(N, 1e12), g=z, r=z)
+assert np.allclose(v0, 0, atol=1e-3), &quot;zero earnings on both sides must give PV 0&quot;
+vT, _ = pv(100_000, 1, 1.0001, 1.0002, h=np.ones(N), m=np.ones(N), P=np.full(N, 1e12), g=z, r=z)
+assert np.allclose(vT, T * us_net(np.array([100_000.]))[0], rtol=1e-6), &quot;r=0 PV must equal T x annual gain&quot;
+
+rows = []
+for s, (lo, mo, hi) in CN.items():
+    v, g0 = pv(us[s], lo, mo, hi)
+    cn_nom = cn_net(np.array([mo * .88]))[0] / FX
+    rows.append({&quot;stratum&quot;: s, &quot;us_median_earn&quot;: int(us[s]), &quot;cn_mode_yuan&quot;: mo,
+                 &quot;cn_mode_usd_ppp&quot;: round(mo / 3.9), &quot;ratio_ppp&quot;: round(us[s] * .85 / (mo * .88 / 3.9), 1),
+                 &quot;yr1_gain_p50&quot;: round(np.median(g0), -2),
+                 &quot;yr1_gain_nominal_usd&quot;: round(us_net(np.array([us[s] * .85]))[0] - cn_nom, -2),
+                 &quot;pv_p10&quot;: round(np.percentile(v, 10), -3), &quot;pv_p50&quot;: round(np.median(v), -3),
+                 &quot;pv_p90&quot;: round(np.percentile(v, 90), -3)})
+# Frontier AI strata. Chinese side = DeepSeek / Zhipu (z.ai) / Moonshot (Kimi) staff; US side = OpenAI / Anthropic.
+# Pay inputs are total annual compensation from press reports and aggregators (claims.md C12-C15), not survey data.
+# The AI premium lasts H years (Triangular 5, 10, 20), then the gain falls back to the Computer &amp; math stratum's gain.
+# California state tax ~10% effective at these incomes; no mean-to-median factor (inputs are already typical values).
+AI = {
+    &quot;Frontier AI researcher&quot;: ((500_000, 800_000, 1_300_000), (650_000, 1_200_000, 1_800_000)),
+    &quot;Frontier AI star (senior)&quot;: ((3_000_000, 4_500_000, 10_000_000), (2_000_000, 4_000_000, 10_000_000)),
+}
+H = np.round(tri(5, 10, 20)).astype(int)
+ha = tri(.7, .9, 1.0)
+cm_lo, cm_mo, cm_hi = CN[&quot;Computer &amp; math&quot;]
+v_cm_gain = us_net(h * us[&quot;Computer &amp; math&quot;])[None, :] - cn_net(tri(cm_lo, cm_mo, cm_hi)[None, :] * m * (1 + g) ** t) / P
+for s, (us_t, cn_t) in AI.items():
+    yus, ycn = tri(*us_t), tri(*cn_t)
+    ai_gain = us_net(ha * yus, state=0.10)[None, :] - cn_net(ycn[None, :] * (1 + g) ** t) / P
+    gain = np.where(t &lt; H[None, :], ai_gain, v_cm_gain)
+    v = (gain / (1 + r) ** t).sum(0)
+    rows.append({&quot;stratum&quot;: s, &quot;us_median_earn&quot;: us_t[1], &quot;cn_mode_yuan&quot;: cn_t[1],
+                 &quot;cn_mode_usd_ppp&quot;: round(cn_t[1] / 3.9), &quot;ratio_ppp&quot;: round(us_t[1] * .9 / (cn_t[1] / 3.9), 1),
+                 &quot;yr1_gain_p50&quot;: round(np.median(gain[0]), -2),
+                 &quot;yr1_gain_nominal_usd&quot;: round(us_net(np.array([us_t[1] * .9]), .10)[0] - cn_net(np.array([cn_t[1]]))[0] / FX, -2),
+                 &quot;pv_p10&quot;: round(np.percentile(v, 10), -3), &quot;pv_p50&quot;: round(np.median(v), -3),
+                 &quot;pv_p90&quot;: round(np.percentile(v, 90), -3)})
+
+out = pd.DataFrame(rows)
+out.to_csv(&quot;pv_results.csv&quot;, index=False)
+pd.set_option(&quot;display.width&quot;, 200)
+print(out.to_string(index=False))
+</code></pre>
+<h3><code>rival_check.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Rival-explanation check: is the low PhD / science median driven by young postdocs, and how many
+foreign-degree China-born graduates aged 30-54 work full-time at all (employment risk)?&quot;&quot;&quot;
+import glob, numpy as np, pandas as pd
+ROOT=&quot;~/src/revimg/notebooks/us_public_data/acs_full/persons&quot;
+CPI={2022:292.655,2023:304.702,2024:313.689}
+C=[&quot;POBP&quot;,&quot;AGEP&quot;,&quot;YOEP&quot;,&quot;SCHL&quot;,&quot;PERNP&quot;,&quot;ADJINC&quot;,&quot;WKHP&quot;,&quot;WKWN&quot;,&quot;PWGTP&quot;,&quot;SOCP&quot;]
+fr=[]
+for y in (2022,2023,2024):
+    for f in glob.glob(f&quot;{ROOT}/year={y}/*.parquet&quot;):
+        d=pd.read_parquet(f,columns=C)
+        for c in C:
+            if c!=&quot;SOCP&quot;: d[c]=pd.to_numeric(d[c],errors=&quot;coerce&quot;)
+        d=d[(d.POBP==207)&amp;d.AGEP.between(30,54)&amp;(d.SCHL&gt;=21)]; d[&quot;year&quot;]=y; fr.append(d)
+d=pd.concat(fr); d[&quot;arr&quot;]=d.AGEP-(d.year-d.YOEP)
+thr=d.SCHL.map({21:25,22:28,23:28,24:30}); d=d[d.arr&gt;=thr]
+d[&quot;ft&quot;]=(d.WKHP&gt;=35)&amp;(d.WKWN&gt;=48)&amp;(d.PERNP&gt;0)
+d[&quot;earn&quot;]=d.PERNP*d.ADJINC/1e6*CPI[2024]/d.year.map(CPI)
+def wq(x,w):
+    o=np.argsort(x.values);c=np.cumsum(w.values[o]);return round(float(x.values[o][np.searchsorted(c,c[-1]/2)]))
+for s,lab in ((21,&quot;BA&quot;),(22,&quot;MA&quot;),(24,&quot;PhD&quot;)):
+    g=d[d.SCHL==s]; print(lab,&quot;full-time share:&quot;,round(np.average(g.ft,weights=g.PWGTP),2))
+p=d[(d.SCHL==24)&amp;d.ft]
+for lo,hi in ((30,39),(40,54)):
+    q=p[p.AGEP.between(lo,hi)]; print(f&quot;PhD FT age {lo}-{hi}: n={len(q)} median={wq(q.earn,q.PWGTP)}&quot;)
+q=p[p.SOCP.astype(str).str[:2]==&quot;19&quot;]; print(&quot;PhD in science occs: n&quot;,len(q),&quot;median&quot;,wq(q.earn,q.PWGTP))
+q=p[p.SOCP.astype(str).str[:2]!=&quot;19&quot;]; print(&quot;PhD outside science: n&quot;,len(q),&quot;median&quot;,wq(q.earn,q.PWGTP))
+</code></pre>
+<h3><code>chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart: lifetime value of US permanent residence to a Chinese national, by degree, job family and frontier-AI tier.
+
+Reads pv_results.csv (from pv_model.py; see its docstring for the full method). Each row shows the
+median (dot) and 10th-90th percentile (bar) of 20,000 Monte Carlo draws of the present value of the
+after-tax, consumption-adjusted (PPP) lifetime earnings gain from moving China -&gt; US at age ~32,
+in 2024 US dollars. Log scale, because frontier-AI values are ~50x the others.
+Writes the unwatermarked PNG to Substack Notes/Unwatermarked graphs/ and the watermarked copy
+(house footer + methods link) to Substack Notes/.
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+OUTDIR = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+RAW = OUTDIR / &quot;Unwatermarked graphs/china_us_residence_value.png&quot;
+WM = OUTDIR / &quot;china_us_residence_value_wm.png&quot;
+
+pal = pb.apply()
+d = pd.read_csv(HERE / &quot;pv_results.csv&quot;).set_index(&quot;stratum&quot;)
+LABEL = {&quot;BA&quot;: &quot;Bachelor's&quot;, &quot;MA&quot;: &quot;Master's&quot;, &quot;PhD&quot;: &quot;PhD&quot;,
+         &quot;Frontier AI researcher&quot;: &quot;Frontier AI researcher\n(DeepSeek / Zhipu / Moonshot → OpenAI / Anthropic)&quot;,
+         &quot;Frontier AI star (senior)&quot;: &quot;Frontier AI star, senior researcher&quot;}
+groups = [(&quot;BY DEGREE&quot;, [&quot;BA&quot;, &quot;MA&quot;, &quot;PhD&quot;]),
+          (&quot;BY JOB FAMILY&quot;, d.drop([&quot;BA&quot;, &quot;MA&quot;, &quot;PhD&quot;, &quot;Frontier AI researcher&quot;, &quot;Frontier AI star (senior)&quot;])
+           .sort_values(&quot;pv_p50&quot;, ascending=False).index.tolist()),
+          (&quot;FRONTIER AI&quot;, [&quot;Frontier AI researcher&quot;, &quot;Frontier AI star (senior)&quot;])]
+
+rows, y, ticks = [], 0, []
+for head, names in groups:
+    ticks.append((y, head, True)); y += 1
+    for n in names:
+        rows.append((y, n)); ticks.append((y, LABEL.get(n, n), False)); y += 1
+    y += 0.6
+
+fig, ax = plt.subplots(figsize=(10, 9.2))
+for yy, n in rows:
+    r = d.loc[n]; ai = n.startswith(&quot;Frontier&quot;)
+    c = pb.RED if ai else (pb.NAVY if n in (&quot;BA&quot;, &quot;MA&quot;, &quot;PhD&quot;) else pb.GRAYS[1])
+    ax.plot([r.pv_p10, r.pv_p90], [yy, yy], color=c, lw=5, alpha=.28, solid_capstyle=&quot;round&quot;)
+    ax.plot(r.pv_p50, yy, &quot;o&quot;, color=c, ms=8)
+    v = r.pv_p50
+    txt = f&quot;${v/1e6:.1f}M&quot; if v &gt;= 1e6 else f&quot;${v/1e3:.0f}k&quot;
+    ax.text(r.pv_p90 * 1.12, yy, txt, va=&quot;center&quot;, fontsize=10.5, fontweight=&quot;bold&quot;, color=pal[&quot;INK&quot;] if &quot;INK&quot; in pal else &quot;#0b0b0b&quot;)
+
+ax.set_yticks([t[0] for t in ticks])
+ax.set_yticklabels([t[1] for t in ticks], fontsize=10)
+for lab, (_, _, head) in zip(ax.get_yticklabels(), ticks):
+    if head:
+        lab.set_fontweight(&quot;bold&quot;); lab.set_fontsize(9); lab.set_color(&quot;#8a8984&quot;)
+ax.invert_yaxis()
+ax.set_xscale(&quot;log&quot;)
+ax.set_xlim(1e5, 6e7)
+ax.set_xticks([1e5, 3e5, 1e6, 3e6, 1e7, 3e7])
+ax.set_xticklabels([&quot;$100k&quot;, &quot;$300k&quot;, &quot;$1M&quot;, &quot;$3M&quot;, &quot;$10M&quot;, &quot;$30M&quot;])
+ax.grid(axis=&quot;x&quot;, color=&quot;#e4e3df&quot;, lw=.8); ax.grid(axis=&quot;y&quot;, visible=False)
+ax.tick_params(axis=&quot;y&quot;, length=0)
+for s in ax.spines.values():
+    s.set_visible(False)
+
+fig.text(0.02, 0.975, &quot;What a US green card is worth to a Chinese professional&quot;,
+         fontsize=17, fontweight=&quot;bold&quot;, ha=&quot;left&quot;, va=&quot;top&quot;)
+fig.text(0.02, 0.938, &quot;Lifetime gain in after-tax, cost-of-living-adjusted pay from moving China → US at ~32, &quot;
+         &quot;discounted to today (2024 $).\nDot = median, bar = 10th–90th percentile of 20,000 simulations. Log scale.&quot;,
+         fontsize=10.5, color=&quot;#52514e&quot;, ha=&quot;left&quot;, va=&quot;top&quot;)
+fig.text(0.02, 0.012, &quot;US pay: ACS 2022–24, China-born full-time workers 30–54 who arrived after finishing their degree. &quot;
+         &quot;China pay: NBS 2024 wage tables.\nFrontier AI pay: press reports and Levels.fyi-type aggregators (assumed, not survey data). &quot;
+         &quot;Excludes family, children, amenities and unemployment risk.&quot;, fontsize=8.5, color=&quot;#8a8984&quot;, ha=&quot;left&quot;, va=&quot;bottom&quot;)
+fig.subplots_adjust(left=0.36, right=0.95, top=0.87, bottom=0.10)
+RAW.parent.mkdir(parents=True, exist_ok=True)
+fig.savefig(RAW, dpi=200, facecolor=pb.SURFACE)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(RAW), str(WM)], check=True)
+print(&quot;wrote&quot;, RAW, WM)
+</code></pre>
+</main></body></html>
