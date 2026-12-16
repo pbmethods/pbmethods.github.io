@@ -466,7 +466,7 @@ S.export(fig, ax, "sargcj_age_gap_trend",
          "Sources: IPUMS USA census samples 1940-1980 (women married within about a year; husband's age from the spouse "
          "link); ACS 1-year PUMS 2008-2024, no 2020 (wives married in the past 12 months). 1981-2007: ACS 2008-10 couples "
          "by the year they married, only marriages still intact then, so lower bounds. 1970's 30-35 point is a small, "
-         "noisy cell. " + GAP_SRC, size=(9.5, 6.6), slug="marriage-age-gap",
+         "noisy cell. " + GAP_SRC, size=(10.5, 7.6), right=0.86, slug="marriage-age-gap",
          panel_title="Husband's age minus wife's, by her age at marriage")
 S.export(fig, bx, "sargcj_age_gap_distribution",
          f"The average age gap stays near +{r.mean_gap:.0f} years because when he's older, he's older by more",
