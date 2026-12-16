@@ -1,6 +1,6 @@
 # The master post of sexual and relationship dynamics: looks, money, height, paying for sex, marriage, porn and wanting more
 
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-11-16.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-16.</p>
 
 ![chart 1](chart.png)
 
@@ -2019,6 +2019,14 @@ import pandas as pd
 
 sys.path.insert(0, str(Path.home() / "_watermark"))
 import pb_style as pb  # noqa: E402
+import pb_singles  # noqa: E402
+
+
+def single(fig, ax, name, title, sub, foot, **kw):
+    """One panel as its own chart, for 'SaRGCJ single graphs' (the Sex and relationships post), methods link
+    pbmethods.github.io/sex-dynamics. Call before save(), which closes the figure."""
+    pb_singles.SARGCJ.export(fig, ax, f"sargcj_{name}", title, sub, foot, **kw)
+
 
 HERE = Path(__file__).resolve().parent
 NOTES = Path.home() / "Desktop" / "Recent Projects" / "Substack Notes"
@@ -2120,6 +2128,25 @@ footnote(fig, f"A: GSS 2016-22 (the only years with the interviewer's 1-5 looks 
               f"C: NSFG 2011-17, heterosexual non-Hispanic white men 18-29 (n = {int(ht.loc[ht.inches == 0, 'n'].iloc[0]):,}), "
               "weighted. Replicates NuancePill's analysis (nuancepill.substack.com); virginity by height is just as flat.",
          y=0.0)
+single(fig, axes[0], "looks_partners", "Better-looking single men don't report more partners",
+       "Mean lifetime female partners by the interviewer's 1-5 looks rating. US never-married, divorced or separated "
+       "men 20-60, GSS 2016-22.",
+       f"Source: GSS 2016-22 (the only years with the interviewer's looks rating), survey-weighted, uncapped means, "
+       f"bootstrap 95% intervals. Rating 2 rests on {int(looks.n[1])} men, one of whom reported "
+       f"{looks.largest_answer[1]:.0f} partners (without him: {looks.mean_without_largest[1]:.0f}).",
+       panel_title="Lifetime female partners, by looks")
+single(fig, axes[1], "income_prestige_partners", "Income and job prestige barely move men's partner counts",
+       "Mean lifetime female partners by income x occupational prestige, college graduates vs not. US men 25-60, "
+       "GSS 1989-2022.",
+       "Source: GSS 1989-2022, survey-weighted, partners capped at 300, bootstrap 95% intervals. Income and occupational "
+       "prestige are each split into thirds within survey year; 'top both' = top third on both. College = bachelor's "
+       "or more.", size=(9, 6.4), panel_title="Lifetime female partners, by income and prestige")
+single(fig, axes[2], "height_sexless", f"About {avg:.0f}% of young men had no sex last year, whatever their height",
+       "Share of men 18-29 with no sex in the past year, by height. Heterosexual non-Hispanic white men, NSFG 2011-17.",
+       f"Source: NSFG 2011-17, heterosexual non-Hispanic white men 18-29 "
+       f"(n = {int(ht.loc[ht.inches == 0, 'n'].iloc[0]):,}), weighted, 95% intervals. Replicates NuancePill's analysis "
+       "(nuancepill.substack.com); virginity by height is just as flat.", size=(9, 6.4),
+       panel_title="No sex in the past year, by height")
 save(fig, "motivation_looks_ses_height")
 
 # =============================================================== 2. paying for sex
@@ -2175,6 +2202,21 @@ footnote(fig, "Survey-weighted, bootstrap 95% intervals. A: differences in means
               f"{pp.mean_uncapped.iloc[1]:.0f}; medians shown in B).\n'Looks, SES-adjusted' removes age, income "
               "rank, prestige rank, degree and year first. Height was asked only in 2022, so its bar rests on 20 buyers.",
          y=0.0)
+PAID_FOOT = ("Source: GSS 1991-2022, men 25-60, survey-weighted, bootstrap 95% intervals. Partners capped at 300 "
+             f"(uncapped means {pp.mean_uncapped.iloc[0]:.0f} vs {pp.mean_uncapped.iloc[1]:.0f}).")
+single(fig, ax, "paid_sex_profile", "What sets men who pay for sex apart is partner count, not status",
+       f"Men who have ever paid for sex ({allm:.1%}) minus everyone else, in standard deviations. US men 25-60, "
+       "GSS 1991-2022.",
+       PAID_FOOT + " Differences in means divided by the pooled SD so measures are comparable. 'Looks, SES-adjusted' "
+       "removes age, income rank, prestige rank, degree and year first. Height was asked only in 2022, so its bar "
+       "rests on 20 buyers.", size=(9, 6.6), left=0.36, panel_title="Buyers vs everyone else")
+single(fig, axm, "paid_sex_partners", f"Men who have paid for sex report {ratio:.1f}x the partners",
+       "Mean lifetime female partners, men who have ever paid for sex vs those who have not. US men 25-60, "
+       "GSS 1991-2022.", PAID_FOOT + " Medians shown at the foot of each bar.", size=(6.5, 6.6), left=0.16,
+       panel_title="Lifetime female partners")
+single(fig, ax2, "paid_sex_by_income", f"Paying for sex barely varies with income: about {allm:.0%} of men at every level",
+       "Share of men who have ever paid for sex, by own income decile within survey year. US men 25-60, GSS 1991-2022.",
+       PAID_FOOT, size=(8.5, 6.4), panel_title="Have ever paid for sex, by income decile")
 save(fig, "paid_sex_profile")
 
 # =============================================================== 3. married sex falls, porn rises
