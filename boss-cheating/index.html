@@ -365,14 +365,12 @@ for ax, (country, d), letter in zip(axes, res.groupby(&quot;country&quot;, sort=
     ax.errorbar(d.share * 100, ypos, xerr=[(d.share - d.lo90) * 100, (d.hi90 - d.share) * 100], fmt=&quot;none&quot;,
                 ecolor=pb.INK2, elinewidth=0.9, capsize=0, zorder=3)
     for y, (r, row) in zip(ypos, d.iterrows()):
-        inside = row.share &gt; 0.4  # wide bars: label inside the bar, clear of the whisker
-        ax.text(row.share * 100 - 1.5 if inside else row.hi90 * 100 + 1.5, y + (0.22 if inside else 0),
-                f&quot;{row.share * 100:.0f}%&quot;, va=&quot;center&quot;, ha=&quot;right&quot; if inside else &quot;left&quot;, fontsize=9.5,
-                fontweight=700, color=&quot;white&quot; if inside and r != &quot;Top 5% of income&quot; and r != &quot;Managers&quot; else pb.INK)
-        ax.text(112, y, f&quot;n={row.n:,}&quot;, va=&quot;center&quot;, ha=&quot;right&quot;, fontsize=7.5, color=pb.MUTED)
-    ax.set_xlim(0, 112)
-    ax.set_xticks([0, 25, 50, 75])
-    ax.set_xticklabels([&quot;0%&quot;, &quot;25%&quot;, &quot;50%&quot;, &quot;75%&quot;])
+        ax.text(108, y, f&quot;{row.share * 100:.0f}%&quot;, va=&quot;center&quot;, ha=&quot;right&quot;, fontsize=9.5, fontweight=700,
+                color=pb.INK)  # value column, clear of the long whiskers
+        ax.text(110, y, f&quot;n={row.n:,}&quot;, va=&quot;center&quot;, ha=&quot;left&quot;, fontsize=7.5, color=pb.MUTED)
+    ax.set_xlim(0, 125)
+    ax.set_xticks([0, 25, 50, 75, 100])
+    ax.set_xticklabels([&quot;0%&quot;, &quot;25%&quot;, &quot;50%&quot;, &quot;75%&quot;, &quot;100%&quot;])
     ax.axhline(ypos[0] - 0.5, color=pb.GRID if hasattr(pb, &quot;GRID&quot;) else &quot;#e4e3df&quot;, lw=0.8)
     ax.set_title(f&quot;{letter}  {country}&quot;, loc=&quot;left&quot;, fontsize=11.5, fontweight=700, color=pb.INK, pad=10)
     ax.grid(axis=&quot;y&quot;, visible=False)
