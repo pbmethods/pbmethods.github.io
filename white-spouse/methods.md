@@ -220,8 +220,8 @@ def main():
     axes[0].text(r0[("Multiracial", "Men")] + 8, bh / 2, "Men", va="center", fontsize=10,
                  color=pb.GRAYS[1], fontweight=700)
 
-    fig.text(0.13, 0.93, "Asian women marry white men far more than Asian men marry white women; "
-             "for Black Americans it's reversed", fontsize=15.5, fontweight=700, ha="left")
+    fig.text(0.13, 0.93, "Asian women are far likelier than Asian men to have a white spouse; "
+             "among Black Americans it flips", fontsize=15.5, fontweight=700, ha="left")
     fig.text(0.13, 0.875, "Share of married people in each group whose spouse is non-Hispanic white, "
              "by sex", fontsize=11.5, color=pb.INK2, ha="left")
     fig.text(0.13, 0.03, "Source: American Community Survey PUMS 2022–2024 pooled, "
