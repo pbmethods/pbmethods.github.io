@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Men who cheat, by occupation and status: China 1999-2000 (CHFLS) vs United States 1991-2022 (GSS)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Men who cheat, by occupation and status: China 1999-2000 (CHFLS) vs United States 1991-2022 (GSS)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-16.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/boss-cheating/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>cheating_by_status.py</code></h3>
+<pre><code class="language-text">Men who cheat, by occupation and status: China 1999-2000 vs the United States 1991-2022.
+
+Question: in China, do business owners and other high-status men cheat far more than other men, and does the US
+show the same status gradient?
+
+China: Chinese Health and Family Life Survey (CHFLS) 1999-2000 (Parish, Laumann et al.), a national probability
+sample of adults aged 20-64 in 60 urban and rural sites, sensitive items answered on a computer self-interview.
+Sample: men with a current spouse or regular partner who answered ax36, &quot;Have you had sex with anyone else while you
+were with [partner]?&quot; (1 = yes). Occupation: zj20 (farmer, manual, sales/service, self-employed, clerical,
+professional/technical, manager, administrator, other). &quot;Business owners and bosses&quot;: managers (zj20 = 7) whose work
+unit (zj21) is private or foreign/joint-venture, the closest the survey comes to owners of private firms. Government
+administrators (zj20 = 8) and &quot;other&quot; are left out of the occupation rows. Top 5% income: the top 5% of men's own
+monthly income (incrm, imputed). Weighted by weight0x.
+
+United States: General Social Survey cumulative file 1972-2024 (R2), years with EVSTRAY (1991-2022). Sample: men
+who have ever been married who answered EVSTRAY, &quot;Have you ever had sex with someone other than your husband or wife
+while you were married?&quot; (1 = yes). Occupation: ISCO-08 major group of the current or last job (isco08):
+1 managers, 2-3 professionals and technicians, 4 clerical, 5 sales and service, 6 farm, 7-9 manual. Self-employed:
+WRKSLF = 1, excluding managers. &quot;Business owners and bosses&quot;: self-employed managers (ISCO 1 and WRKSLF = 1). Top 5%
+income: the top 5% of men's real personal income (REALRINC) within each survey year. Weighted by WTSSPS.
+
+The two questions differ: CHFLS asks about the current relationship, the GSS about any marriage over a lifetime, so
+the US level is not directly comparable to China's. The comparison that matters is the gradient within each country.
+Bars: weighted share; whiskers: 90% Wilson intervals on the Kish effective sample size.
+
+Writes cheating_by_status_results.csv, ~/Desktop/Recent Projects/Substack Notes/cheating_by_status_wm.png and the
+unwatermarked original under Unwatermarked graphs/.
+Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy,pyreadstat python notebooks/cheating_status/cheating_by_status.py
+</code></pre>
+<h2>Results</h2>
+<h3><code>cheating_by_status_results.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>country</th>
+<th>group</th>
+<th>n</th>
+<th>share</th>
+<th>lo90</th>
+<th>hi90</th>
+<th>unweighted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>China 1999-2000</td>
+<td>All men</td>
+<td>1674</td>
+<td>0.131</td>
+<td>0.105</td>
+<td>0.163</td>
+<td>0.195</td>
+</tr>
+<tr>
+<td>China 1999-2000</td>
+<td>Farmers</td>
+<td>182</td>
+<td>0.037</td>
+<td>0.016</td>
+<td>0.081</td>
+<td>0.088</td>
+</tr>
+<tr>
+<td>China 1999-2000</td>
+<td>Manual workers</td>
+<td>517</td>
+<td>0.132</td>
+<td>0.086</td>
+<td>0.196</td>
+<td>0.168</td>
+</tr>
+<tr>
+<td>China 1999-2000</td>
+<td>Clerical</td>
+<td>233</td>
+<td>0.215</td>
+<td>0.126</td>
+<td>0.342</td>
+<td>0.210</td>
+</tr>
+<tr>
+<td>China 1999-2000</td>
+<td>Sales and service</td>
+<td>176</td>
+<td>0.269</td>
+<td>0.164</td>
+<td>0.409</td>
+<td>0.250</td>
+</tr>
+<tr>
+<td>China 1999-2000</td>
+<td>Professional and technical</td>
+<td>136</td>
+<td>0.297</td>
+<td>0.181</td>
+<td>0.446</td>
+<td>0.199</td>
+</tr>
+<tr>
+<td>China 1999-2000</td>
+<td>Self-employed (non-managers)</td>
+<td>270</td>
+<td>0.167</td>
+<td>0.110</td>
+<td>0.245</td>
+<td>0.215</td>
+</tr>
+<tr>
+<td>China 1999-2000</td>
+<td>Managers</td>
+<td>57</td>
+<td>0.520</td>
+<td>0.315</td>
+<td>0.719</td>
+<td>0.474</td>
+</tr>
+<tr>
+<td>China 1999-2000</td>
+<td>Business owners and bosses</td>
+<td>30</td>
+<td>0.758</td>
+<td>0.380</td>
+<td>0.941</td>
+<td>0.600</td>
+</tr>
+<tr>
+<td>China 1999-2000</td>
+<td>Top 5% of income</td>
+<td>113</td>
+<td>0.662</td>
+<td>0.473</td>
+<td>0.811</td>
+<td>0.416</td>
+</tr>
+<tr>
+<td>United States 1991-2022</td>
+<td>All men</td>
+<td>10669</td>
+<td>0.206</td>
+<td>0.199</td>
+<td>0.214</td>
+<td>0.225</td>
+</tr>
+<tr>
+<td>United States 1991-2022</td>
+<td>Farmers</td>
+<td>40</td>
+<td>0.157</td>
+<td>0.079</td>
+<td>0.286</td>
+<td>0.175</td>
+</tr>
+<tr>
+<td>United States 1991-2022</td>
+<td>Manual workers</td>
+<td>3611</td>
+<td>0.209</td>
+<td>0.197</td>
+<td>0.222</td>
+<td>0.233</td>
+</tr>
+<tr>
+<td>United States 1991-2022</td>
+<td>Clerical</td>
+<td>334</td>
+<td>0.193</td>
+<td>0.155</td>
+<td>0.237</td>
+<td>0.216</td>
+</tr>
+<tr>
+<td>United States 1991-2022</td>
+<td>Sales and service</td>
+<td>982</td>
+<td>0.227</td>
+<td>0.203</td>
+<td>0.253</td>
+<td>0.244</td>
+</tr>
+<tr>
+<td>United States 1991-2022</td>
+<td>Professional and technical</td>
+<td>3066</td>
+<td>0.211</td>
+<td>0.198</td>
+<td>0.225</td>
+<td>0.226</td>
+</tr>
+<tr>
+<td>United States 1991-2022</td>
+<td>Self-employed (non-managers)</td>
+<td>1182</td>
+<td>0.267</td>
+<td>0.243</td>
+<td>0.292</td>
+<td>0.288</td>
+</tr>
+<tr>
+<td>United States 1991-2022</td>
+<td>Managers</td>
+<td>1185</td>
+<td>0.203</td>
+<td>0.182</td>
+<td>0.225</td>
+<td>0.221</td>
+</tr>
+<tr>
+<td>United States 1991-2022</td>
+<td>Business owners and bosses</td>
+<td>326</td>
+<td>0.190</td>
+<td>0.153</td>
+<td>0.232</td>
+<td>0.218</td>
+</tr>
+<tr>
+<td>United States 1991-2022</td>
+<td>Top 5% of income</td>
+<td>473</td>
+<td>0.231</td>
+<td>0.197</td>
+<td>0.269</td>
+<td>0.252</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>cheating_by_status.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Men who cheat, by occupation and status: China 1999-2000 vs the United States 1991-2022.
+
+Question: in China, do business owners and other high-status men cheat far more than other men, and does the US
+show the same status gradient?
+
+China: Chinese Health and Family Life Survey (CHFLS) 1999-2000 (Parish, Laumann et al.), a national probability
+sample of adults aged 20-64 in 60 urban and rural sites, sensitive items answered on a computer self-interview.
+Sample: men with a current spouse or regular partner who answered ax36, &quot;Have you had sex with anyone else while you
+were with [partner]?&quot; (1 = yes). Occupation: zj20 (farmer, manual, sales/service, self-employed, clerical,
+professional/technical, manager, administrator, other). &quot;Business owners and bosses&quot;: managers (zj20 = 7) whose work
+unit (zj21) is private or foreign/joint-venture, the closest the survey comes to owners of private firms. Government
+administrators (zj20 = 8) and &quot;other&quot; are left out of the occupation rows. Top 5% income: the top 5% of men's own
+monthly income (incrm, imputed). Weighted by weight0x.
+
+United States: General Social Survey cumulative file 1972-2024 (R2), years with EVSTRAY (1991-2022). Sample: men
+who have ever been married who answered EVSTRAY, &quot;Have you ever had sex with someone other than your husband or wife
+while you were married?&quot; (1 = yes). Occupation: ISCO-08 major group of the current or last job (isco08):
+1 managers, 2-3 professionals and technicians, 4 clerical, 5 sales and service, 6 farm, 7-9 manual. Self-employed:
+WRKSLF = 1, excluding managers. &quot;Business owners and bosses&quot;: self-employed managers (ISCO 1 and WRKSLF = 1). Top 5%
+income: the top 5% of men's real personal income (REALRINC) within each survey year. Weighted by WTSSPS.
+
+The two questions differ: CHFLS asks about the current relationship, the GSS about any marriage over a lifetime, so
+the US level is not directly comparable to China's. The comparison that matters is the gradient within each country.
+Bars: weighted share; whiskers: 90% Wilson intervals on the Kish effective sample size.
+
+Writes cheating_by_status_results.csv, ~/Desktop/Recent Projects/Substack Notes/cheating_by_status_wm.png and the
+unwatermarked original under Unwatermarked graphs/.
+Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy,pyreadstat python notebooks/cheating_status/cheating_by_status.py
+&quot;&quot;&quot;
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import pyreadstat
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+DATA = HERE.parent / &quot;us_public_data&quot;
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+NAME = &quot;cheating_by_status&quot;
+
+
+def wprop(x, w, z=1.645):
+    x, w = np.asarray(x, float), np.asarray(w, float)
+    p = np.average(x, weights=w)
+    n = w.sum() ** 2 / (w ** 2).sum()
+    c = (p + z * z / (2 * n)) / (1 + z * z / n)
+    hw = z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return p, max(c - hw, 0), min(c + hw, 1)
+
+
+ROWS = [&quot;All men&quot;, &quot;Farmers&quot;, &quot;Manual workers&quot;, &quot;Clerical&quot;, &quot;Sales and service&quot;, &quot;Professional and technical&quot;,
+        &quot;Self-employed (non-managers)&quot;, &quot;Managers&quot;, &quot;Business owners and bosses&quot;, &quot;Top 5% of income&quot;]
+
+# ---------------- China (CHFLS) ----------------
+c, _ = pyreadstat.read_dta(str(DATA / &quot;CHFLS&quot; / &quot;data&quot; / &quot;chfls1.dta&quot;))
+c = c[(c.zj05 == 1) &amp; c.ax36.isin([1, 2])].copy()
+c[&quot;y&quot;] = (c.ax36 == 1).astype(int)
+inc = pd.to_numeric(c.incrm, errors=&quot;coerce&quot;)
+occ = {1: &quot;Farmers&quot;, 2: &quot;Manual workers&quot;, 3: &quot;Sales and service&quot;, 4: &quot;Self-employed (non-managers)&quot;, 5: &quot;Clerical&quot;,
+       6: &quot;Professional and technical&quot;, 7: &quot;Managers&quot;}
+cn = {&quot;All men&quot;: c, &quot;Business owners and bosses&quot;: c[(c.zj20 == 7) &amp; c.zj21.isin([4, 5])],
+      &quot;Top 5% of income&quot;: c[inc &gt;= inc.quantile(0.95)]}
+for k, v in occ.items():
+    cn[v] = c[c.zj20 == k]
+
+# ---------------- United States (GSS) ----------------
+cols = [&quot;year&quot;, &quot;sex&quot;, &quot;evstray&quot;, &quot;wrkslf&quot;, &quot;isco08&quot;, &quot;realrinc&quot;, &quot;wtssps&quot;]
+g = pd.concat(pd.read_stata(DATA / &quot;gss7224_r2.dta&quot;, columns=cols, convert_categoricals=False, chunksize=20000))
+g = g[(g.sex == 1) &amp; g.evstray.isin([1, 2]) &amp; g.wtssps.notna()].copy()
+g[&quot;y&quot;] = (g.evstray == 1).astype(int)
+maj = g.isco08 // 1000
+pct = g.groupby(&quot;year&quot;).realrinc.rank(pct=True)
+us = {&quot;All men&quot;: g, &quot;Farmers&quot;: g[maj == 6], &quot;Manual workers&quot;: g[maj.isin([7, 8, 9])], &quot;Clerical&quot;: g[maj == 4],
+      &quot;Sales and service&quot;: g[maj == 5], &quot;Professional and technical&quot;: g[maj.isin([2, 3])],
+      &quot;Self-employed (non-managers)&quot;: g[(g.wrkslf == 1) &amp; (maj != 1) &amp; maj.notna()], &quot;Managers&quot;: g[maj == 1],
+      &quot;Business owners and bosses&quot;: g[(maj == 1) &amp; (g.wrkslf == 1)], &quot;Top 5% of income&quot;: g[pct &gt;= 0.95]}
+
+rows = []
+for country, groups, wcol in [(&quot;China 1999-2000&quot;, cn, &quot;weight0x&quot;), (&quot;United States 1991-2022&quot;, us, &quot;wtssps&quot;)]:
+    for r in ROWS:
+        d = groups[r]
+        p, lo, hi = wprop(d.y, d[wcol])
+        rows.append(dict(country=country, group=r, n=len(d), share=p, lo90=lo, hi90=hi, unweighted=d.y.mean()))
+res = pd.DataFrame(rows)
+res.to_csv(HERE / f&quot;{NAME}_results.csv&quot;, index=False, float_format=&quot;%.4f&quot;)
+print(res.round(3).to_string(index=False))
+
+# ---------------- Chart ----------------
+pb.apply()
+fig, axes = plt.subplots(1, 2, figsize=(10, 6.6), sharey=True)
+fig.subplots_adjust(left=0.235, right=0.97, top=0.76, bottom=0.17, wspace=0.12)
+ypos = np.arange(len(ROWS))[::-1]
+for ax, (country, d), letter in zip(axes, res.groupby(&quot;country&quot;, sort=False), &quot;AB&quot;):
+    d = d.set_index(&quot;group&quot;).loc[ROWS]
+    col = [pb.NAVY if r == &quot;All men&quot; else pb.RED if r == &quot;Business owners and bosses&quot; else pb.MUTE for r in ROWS]
+    ax.barh(ypos, d.share * 100, height=0.66, color=col, zorder=2)
+    ax.errorbar(d.share * 100, ypos, xerr=[(d.share - d.lo90) * 100, (d.hi90 - d.share) * 100], fmt=&quot;none&quot;,
+                ecolor=pb.INK2, elinewidth=0.9, capsize=0, zorder=3)
+    for y, (r, row) in zip(ypos, d.iterrows()):
+        ax.text(row.hi90 * 100 + 1.5, y, f&quot;{row.share * 100:.0f}%&quot;, va=&quot;center&quot;, fontsize=9.5, fontweight=700,
+                color=pb.INK)
+        ax.text(99, y, f&quot;n={row.n:,}&quot;, va=&quot;center&quot;, ha=&quot;right&quot;, fontsize=7.5, color=pb.MUTED)
+    ax.set_xlim(0, 100)
+    ax.set_xticks([0, 25, 50, 75])
+    ax.set_xticklabels([&quot;0%&quot;, &quot;25%&quot;, &quot;50%&quot;, &quot;75%&quot;])
+    ax.axhline(ypos[0] - 0.5, color=pb.GRID if hasattr(pb, &quot;GRID&quot;) else &quot;#e4e3df&quot;, lw=0.8)
+    ax.set_title(f&quot;{letter}  {country}&quot;, loc=&quot;left&quot;, fontsize=11.5, fontweight=700, color=pb.INK, pad=10)
+    ax.grid(axis=&quot;y&quot;, visible=False)
+axes[0].set_yticks(ypos)
+axes[0].set_yticklabels(ROWS, fontsize=9.5)
+axes[0].tick_params(axis=&quot;y&quot;, length=0)
+axes[0].set_xlabel(&quot;Had sex with someone else during current relationship&quot;, fontsize=8.5, color=pb.INK2)
+axes[1].set_xlabel(&quot;Ever had sex with someone else while married&quot;, fontsize=8.5, color=pb.INK2)
+
+cnb = res[(res.country.str.startswith(&quot;China&quot;)) &amp; (res.group == &quot;Business owners and bosses&quot;)].iloc[0]
+cna = res[(res.country.str.startswith(&quot;China&quot;)) &amp; (res.group == &quot;All men&quot;)].iloc[0]
+fig.text(0.03, 0.955, &quot;In China, the bosses cheat. In America, status barely matters&quot;,
+         fontsize=16, fontweight=700, color=pb.INK, va=&quot;top&quot;)
+fig.text(0.03, 0.895,
+         f&quot;Share of men who report sex outside their relationship, by occupation. Chinese private-firm bosses: &quot;
+         f&quot;{cnb.share * 100:.0f}%, vs {cna.share * 100:.0f}% of all men.\n&quot;
+         &quot;American men cheat at about the same rate whatever their job or income.&quot;,
+         fontsize=10.5, color=pb.INK2, va=&quot;top&quot;, linespacing=1.45)
+fig.text(0.03, 0.025,
+         &quot;Sources: Chinese Health and Family Life Survey 1999-2000 (partnered men 20-64, computer self-interview); &quot;
+         &quot;General Social Survey 1991-2022 (ever-married men).\nThe questions differ (current relationship vs any &quot;
+         &quot;marriage, lifetime), so compare the pattern within each panel, not levels across them. Bosses: China, &quot;
+         &quot;managers\nof private or foreign firms; US, self-employed managers. Weighted; whiskers are 90% intervals. &quot;
+         &quot;Chinese boss group is small (n=30).&quot;,
+         fontsize=7.8, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.5)
+
+raw = NOTES / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;
+wm = NOTES / f&quot;{NAME}_wm.png&quot;
+raw.parent.mkdir(parents=True, exist_ok=True)
+fig.savefig(raw, dpi=200, facecolor=pb.SURFACE)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(raw), str(wm)],
+               check=True, env=os.environ)
+print(&quot;wrote&quot;, wm)
+</code></pre>
+</main></body></html>
