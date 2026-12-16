@@ -470,25 +470,25 @@ def chart_pool(res, ncouples):
                 ax.barh(y, v, height=bh * 0.92, color=c)
                 ax.text(v + 0.3, y, f"{v:.1f}%", va="center", fontsize=10,
                         fontweight=700 if k == 0 else 400, color=pb.INK if k == 0 else pb.INK2)
-            ax.text(17.6, j, f"{r.loc[x, 'multiple']:.2f}×", va="center", ha="right", fontsize=11,
+            ax.text(16.5, j, f"{r.loc[x, 'multiple']:.2f}×", va="center", ha="right", fontsize=11,
                     fontweight=700, color=pb.INK)
         ax.set_title(f"{'AB'[i]}  {panel}", loc="left", fontsize=12, fontweight=700)
-        ax.set_xlim(0, 18)
+        ax.set_xlim(0, 16.5)
         ax.set_xticks([0, 5, 10, 15])
         ax.xaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
         ax.grid(axis="x", color=pb.GRID, lw=0.6)
         ax.grid(axis="y", visible=False)
         ax.tick_params(axis="y", length=0)
         ax.set_yticks(range(len(GROUPS)), [LABEL.get(g, g) for g in GROUPS])
-        ax.invert_yaxis()
-        ax.text(17.6, -0.75, "actual ÷ random", ha="right", fontsize=9, color=pb.MUTED)
+        ax.set_ylim(len(GROUPS) - 0.5, -0.75)
+        ax.text(16.5, -0.62, "actual ÷ random", ha="right", fontsize=9, color=pb.MUTED)
     r0 = res[res.panel == res.panel.iloc[0]].set_index("group")
     axes[0].text(r0.loc["Asian", "actual"] + 2.3, -bh / 2, "Actual", va="center", fontsize=10,
                  color=pb.NAVY, fontweight=700)
-    axes[0].text(r0.loc["Asian", "expected"] + 2.3, bh / 2, "If spouses were random within state",
+    axes[0].text(r0.loc["Asian", "expected"] + 1.6, bh / 2, "Random within state",
                  va="center", fontsize=10, color=pb.INK2)
     fig.text(0.13, 0.925, "For their numbers, white men marry Asian women as often as Hispanic women; "
-             "Asian men and Black women lag far behind", fontsize=15, fontweight=700, ha="left")
+             "Asian men rarely", fontsize=15, fontweight=700, ha="left")
     fig.text(0.13, 0.865, "Share of white Americans' spouses who belong to each group, against what "
              "random pairing within their state would give", fontsize=11.5, color=pb.INK2, ha="left")
     fig.text(0.13, 0.03, "Source: American Community Survey PUMS 2022–2024 pooled, "
@@ -501,7 +501,7 @@ def chart_pool(res, ncouples):
 
 def chart_gap(res):
     fig, axes = plt.subplots(1, 2, figsize=(12, 5.0), sharey=True)
-    fig.subplots_adjust(left=0.13, right=0.97, top=0.73, bottom=0.17, wspace=0.10)
+    fig.subplots_adjust(left=0.13, right=0.97, top=0.73, bottom=0.2, wspace=0.10)
     for i, (ax, panel) in enumerate(zip(axes, res.panel.unique())):
         r = res[res.panel == panel].set_index("group")
         for j, x in enumerate(GROUPS):
@@ -531,10 +531,11 @@ def chart_gap(res):
     fig.text(0.13, 0.865, "Couples with a wife from the group and a white husband, per couple with a "
              "husband from the group and a white wife (log scale, 95% CI)", fontsize=11.5,
              color=pb.INK2, ha="left")
-    fig.text(0.13, 0.03, "Source: American Community Survey PUMS 2022–2024 pooled, householder–spouse "
-             "couples, householder weights; CIs from the 80 replicate weights. Benchmark: if the group's "
-             "women and men\nmarried white people at the same rate, the ratio would equal the group's "
-             "adult sex ratio. Right of it, the group's women out-marry its men; left, its men do.",
+    fig.text(0.13, 0.025, "Source: American Community Survey PUMS 2022–2024 pooled, householder–spouse "
+             "couples, householder weights; 95% CIs from the 80 replicate weights.\nBenchmark (gray tick): "
+             "if the group's women and men married white people at the same rate, the ratio would equal "
+             "the group's adult sex ratio.\nRight of the tick, the group's women marry white people more "
+             "than its men do; left of it, its men do.",
              fontsize=8.5, color=pb.MUTED, ha="left")
     save(fig, "white_spouse_sex_gap")
 
