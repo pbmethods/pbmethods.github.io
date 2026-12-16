@@ -726,10 +726,13 @@ Script: `cnm_who_open_chart.py` (single `cnm_who_open_splits`). 2020 -> 2022 bre
 asked only whether the partner is exclusive, so types are "he's open" (reported by her, 3 of 12 split) and "she's open"
 (reported by him, 3 of 10); "both open" can't be separated. Monogamous comparisons are directly standardized to the
 open couples' age bands (<35, 35-49, 50-64, 65+): all monogamous 3.2% (raw 3.0%), dead bedroom (partner exclusive, sex
-monthly or less in 2020) 2.2% (raw 1.7%). Dead bedrooms do not raise breakup risk in HCMST, even under 40: 2017 sex
-frequency, split by 2022, 28% (18 of 58) vs 28% (67 of 242); 2017 -> 2020 21% vs 19%; 2020 -> 2022 10% vs 6%
-(7 of 36 vs 12 of 189); logit adjusted for age and marriage, OR 1.28 (0.63-2.59). Over 40, dead-bedroom couples split
-slightly less. This does not reproduce a "3x" figure; HCMST's sample is older and small under 40.
+monthly or less in 2020) 2.2% (raw 1.7%). Correction (same day): an earlier draft said dead bedrooms don't raise breakup risk in HCMST. That held only
+when married and dating couples were pooled. Among married couples, 2017 sex frequency once a month or less, split by
+2022, weighted logit: raw OR 1.36 (0.79-2.34), adjusted for age and age squared OR 2.51 (1.38-4.58), n = 904, 55
+splits; this matches NSFH's 2.6x. Under 45 the married effect is weaker and imprecise here (13% vs 10.5%, 9 of 58 vs
+18 of 188; adjusted OR 1.50, 0.59-3.81). Two reasons HCMST understates it: its lowest answer, "once a month or less",
+holds 23% of married people under 45 (NSFH's zero-sex group is about 5%), so most of the bin isn't sexless; and
+dating couples split for many other reasons. Pooling all partnered couples gives OR 1.07 after age adjustment.
 
 ## Code
 
@@ -2944,9 +2947,10 @@ singles.export(fig3, ax3, "cnm_who_open_splits",
                "Source: How Couples Meet and Stay Together 2017–2022 (Rosenfeld, Thomas & Hausen), weighted. The 2020 "
                "wave asked only about the partner, so the reporter's own status is unknown and 'both open' can't be "
                "separated. Dead bedroom = partner exclusive and sex once a month or less in 2020. Before age "
-               f"matching: monogamous {m_raw * 100:.1f}%, dead bedroom {d_raw * 100:.1f}%. Even under 40, a dead bedroom "
-               "barely raises breakup risk here (2017 sex, split by 2022: 28% vs 28%). Open groups rest on 12 and 10 "
-               "couples.",
+               f"matching: monogamous {m_raw * 100:.1f}%, dead bedroom {d_raw * 100:.1f}%. Among married couples, adjusting "
+               "for age, low sex does raise the odds of splitting about 2.5x (2017–22), in line with NSFH; it is "
+               "diluted here by dating couples and by the survey's lowest answer including monthly sex. Open groups "
+               "rest on 12 and 10 couples.",
                size=(8, 6.2), left=0.36, right=0.95, title_room=0.5, xlab_room=0.45)
 
 
