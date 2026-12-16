@@ -25,6 +25,7 @@ li{margin:.2rem 0}
 <p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-16.</p>
 
 <p><img alt="chart 1" src="chart.png" /></p>
+<p><img alt="chart 2" src="chart2.png" /></p>
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/white-spouse/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
 <h2>Method</h2>
@@ -50,11 +51,47 @@ spouse is non-Hispanic white.
   Panel B: newlyweds, egos who married in the 12 months before the survey (MARHM == 1).
   Panel C: all married couples, US-born egos only (NATIVITY == 1); immigrants often arrive
            already married to someone from their origin country, which drags the all-couples rate down.
-NHPI and &quot;some other race&quot; are computed and saved to the CSV but not charted (newlywed cells of
-~60-250 people). Pooling three years keeps the smallest charted cell above ~300 people.
+AIAN, NHPI and &quot;some other race&quot; are computed and saved to the CSV but not charted (small groups;
+NHPI/other newlywed cells of ~60-250 people). Pooling three years keeps the smallest charted cell above ~300 people.
 
 Output: chart in the Substack Notes folder (watermarked copy via ~/_watermark/watermark.py 7) and
 white_spouse_by_race.csv with shares and unweighted n for every cell.
+</code></pre>
+<h3><code>white_spouse_pool.py</code></h3>
+<pre><code class="language-text">Intermarriage with white Americans against two baselines: pool size, and a sex-neutral benchmark.
+
+Data: American Community Survey 1-year PUMS, 2022, 2023 and 2024 pooled (person files, local parquet copy
+in notebooks/us_public_data/acs_full/persons/). Couples are householders (RELSHIPP 20) with an
+opposite-sex spouse (RELSHIPP 21) in the same household, as in white_spouse_by_race.py, weighted by the
+householder's person weight PWGTP. Standard errors use the householder's 80 successive-difference
+replicate weights (PWGTP1-80): var = 4/80 * sum_r (est_r - est)^2, with replicate r of the pooled
+estimate being the sum of each year's replicate r. Race/ethnicity groups are mutually exclusive:
+Hispanic of any race first, then non-Hispanic white, Black, Asian, two or more races; American Indian,
+Pacific Islander and &quot;some other race&quot; are kept in the pool but not charted.
+
+Chart 1 (white_spouse_vs_pool): who white people marry, against the size of each group.
+  Actual: share of white husbands whose wife is in group X (and of white wives' husbands).
+  Random-pairing expectation: what that share would be if each white husband had picked a wife at
+  random from the married women in his own state: sum over states of (white husbands in state) x
+  (share of married women in state who are X), divided by all white husbands. The pool is married
+  people, so it reflects the group's size and where it lives (Asian and Hispanic Americans live in
+  states with fewer white people). Actual / expected is the &quot;multiple of random&quot;.
+
+Chart 2 (white_spouse_sex_gap): is a group's intermarriage with white people sex-symmetric?
+  A single group-level endogamy score (the log-linear odds ratio (XX * WW) / (XW * WX), about 100 for
+  Hispanics, 600 for Asians, 1,700 for Black Americans) describes how strongly a group marries in, but it
+  is one number for both sexes. If that tendency were the same for X men and X women, the number of
+  (X wife, white husband) couples would match the number of (X husband, white wife) couples, scaled by how
+  many X women there are per X man. So the measure is
+      R = N(X wife + white husband) / N(X husband + white wife)
+  and the sex-neutral benchmark is the group's adult sex ratio (women per man, ages 25-54, all marital
+  statuses, person-weighted). R far from the benchmark means the gap is about sex, not group size.
+  Panel A: all couples. Panel B: couples where both spouses were born in the US (NATIVITY 1), which
+  removes couples formed abroad and spouses who immigrated as spouses.
+
+Outputs: two charts in the Substack Notes folder (watermarked via ~/_watermark/watermark.py 7) and
+white_spouse_pool.csv (chart 1) and white_spouse_sex_gap.csv (chart 2, with 95% CIs, the benchmark and
+the endogamy odds ratio).
 </code></pre>
 <h2>Results</h2>
 <h3><code>white_spouse_by_race.csv</code></h3>
@@ -408,6 +445,182 @@ white_spouse_by_race.csv with shares and unweighted n for every cell.
 </tbody>
 </table>
 <p><em>Every 1th row of 48 shown; full file: <a href="white_spouse_by_race.csv">white_spouse_by_race.csv</a>.</em></p>
+<h3><code>white_spouse_pool.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>panel</th>
+<th>group</th>
+<th>actual</th>
+<th>expected</th>
+<th>multiple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>White men's wives</td>
+<td>Asian</td>
+<td>2.004</td>
+<td>6.752</td>
+<td>0.297</td>
+</tr>
+<tr>
+<td>White men's wives</td>
+<td>Hispanic</td>
+<td>4.224</td>
+<td>12.938</td>
+<td>0.326</td>
+</tr>
+<tr>
+<td>White men's wives</td>
+<td>Black</td>
+<td>0.469</td>
+<td>6.424</td>
+<td>0.073</td>
+</tr>
+<tr>
+<td>White men's wives</td>
+<td>Multiracial</td>
+<td>2.374</td>
+<td>3.151</td>
+<td>0.753</td>
+</tr>
+<tr>
+<td>White women's husbands</td>
+<td>Asian</td>
+<td>0.664</td>
+<td>5.609</td>
+<td>0.118</td>
+</tr>
+<tr>
+<td>White women's husbands</td>
+<td>Hispanic</td>
+<td>3.667</td>
+<td>12.333</td>
+<td>0.297</td>
+</tr>
+<tr>
+<td>White women's husbands</td>
+<td>Black</td>
+<td>1.001</td>
+<td>7.146</td>
+<td>0.140</td>
+</tr>
+<tr>
+<td>White women's husbands</td>
+<td>Multiracial</td>
+<td>2.180</td>
+<td>2.984</td>
+<td>0.731</td>
+</tr>
+</tbody>
+</table>
+<h3><code>white_spouse_sex_gap.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>panel</th>
+<th>group</th>
+<th>ratio</th>
+<th>lo</th>
+<th>hi</th>
+<th>n_xwife_whus</th>
+<th>n_xhus_wwife</th>
+<th>sex_ratio_25_54</th>
+<th>endogamy_OR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All married couples</td>
+<td>Asian</td>
+<td>3.070</td>
+<td>2.989</td>
+<td>3.151</td>
+<td>27680</td>
+<td>8706</td>
+<td>1.090</td>
+<td>601.543</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>Hispanic</td>
+<td>1.172</td>
+<td>1.154</td>
+<td>1.189</td>
+<td>53442</td>
+<td>44417</td>
+<td>0.945</td>
+<td>100.863</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>Black</td>
+<td>0.477</td>
+<td>0.458</td>
+<td>0.495</td>
+<td>5169</td>
+<td>10649</td>
+<td>1.070</td>
+<td>1728.102</td>
+</tr>
+<tr>
+<td>All married couples</td>
+<td>Multiracial</td>
+<td>1.108</td>
+<td>1.086</td>
+<td>1.130</td>
+<td>34824</td>
+<td>31511</td>
+<td>1.029</td>
+<td>27.702</td>
+</tr>
+<tr>
+<td>Both spouses US-born</td>
+<td>Asian</td>
+<td>1.747</td>
+<td>1.668</td>
+<td>1.827</td>
+<td>6590</td>
+<td>3714</td>
+<td>1.090</td>
+<td>385.438</td>
+</tr>
+<tr>
+<td>Both spouses US-born</td>
+<td>Hispanic</td>
+<td>1.106</td>
+<td>1.087</td>
+<td>1.125</td>
+<td>38184</td>
+<td>33657</td>
+<td>0.945</td>
+<td>48.248</td>
+</tr>
+<tr>
+<td>Both spouses US-born</td>
+<td>Black</td>
+<td>0.437</td>
+<td>0.418</td>
+<td>0.456</td>
+<td>3890</td>
+<td>8831</td>
+<td>1.070</td>
+<td>1932.895</td>
+</tr>
+<tr>
+<td>Both spouses US-born</td>
+<td>Multiracial</td>
+<td>1.083</td>
+<td>1.061</td>
+<td>1.105</td>
+<td>31272</td>
+<td>28838</td>
+<td>1.029</td>
+<td>22.998</td>
+</tr>
+</tbody>
+</table>
 <h2>Code</h2>
 <p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
 <h3><code>white_spouse_by_race.py</code></h3>
@@ -432,8 +645,8 @@ spouse is non-Hispanic white.
   Panel B: newlyweds, egos who married in the 12 months before the survey (MARHM == 1).
   Panel C: all married couples, US-born egos only (NATIVITY == 1); immigrants often arrive
            already married to someone from their origin country, which drags the all-couples rate down.
-NHPI and &quot;some other race&quot; are computed and saved to the CSV but not charted (newlywed cells of
-~60-250 people). Pooling three years keeps the smallest charted cell above ~300 people.
+AIAN, NHPI and &quot;some other race&quot; are computed and saved to the CSV but not charted (small groups;
+NHPI/other newlywed cells of ~60-250 people). Pooling three years keeps the smallest charted cell above ~300 people.
 
 Output: chart in the Substack Notes folder (watermarked copy via ~/_watermark/watermark.py 7) and
 white_spouse_by_race.csv with shares and unweighted n for every cell.
@@ -499,10 +712,10 @@ def main():
     print(res.pivot_table(index=&quot;race&quot;, columns=[&quot;panel&quot;, &quot;sex&quot;], values=&quot;pct&quot;).round(1).to_string())
 
     pb.apply()
-    order = [&quot;Multiracial&quot;, &quot;AIAN&quot;, &quot;Hispanic&quot;, &quot;Asian&quot;, &quot;Black&quot;]
-    labels = {&quot;AIAN&quot;: &quot;American Indian /\nAlaska Native&quot;, &quot;Multiracial&quot;: &quot;Two or more races&quot;}
-    fig, axes = plt.subplots(1, 3, figsize=(13, 6.2), sharey=True)
-    fig.subplots_adjust(left=0.13, right=0.98, top=0.78, bottom=0.12, wspace=0.12)
+    order = [&quot;Multiracial&quot;, &quot;Hispanic&quot;, &quot;Asian&quot;, &quot;Black&quot;]
+    labels = {&quot;Multiracial&quot;: &quot;Two or more races&quot;}
+    fig, axes = plt.subplots(1, 3, figsize=(13, 5.4), sharey=True)
+    fig.subplots_adjust(left=0.13, right=0.98, top=0.76, bottom=0.14, wspace=0.12)
     bh = 0.38
     for i, (ax, (title, _)) in enumerate(zip(axes, panels.items())):
         r = res[res.panel == title].set_index([&quot;race&quot;, &quot;sex&quot;]).pct
@@ -528,19 +741,266 @@ def main():
     axes[0].text(r0[(&quot;Multiracial&quot;, &quot;Men&quot;)] + 8, bh / 2, &quot;Men&quot;, va=&quot;center&quot;, fontsize=10,
                  color=pb.GRAYS[1], fontweight=700)
 
-    fig.text(0.13, 0.93, &quot;Asian women are far likelier than Asian men to have a white spouse; &quot;
+    fig.text(0.13, 0.925, &quot;Asian women are far likelier than Asian men to have a white spouse; &quot;
              &quot;among Black Americans it flips&quot;, fontsize=15.5, fontweight=700, ha=&quot;left&quot;)
-    fig.text(0.13, 0.875, &quot;Share of married people in each group whose spouse is non-Hispanic white, &quot;
+    fig.text(0.13, 0.865, &quot;Share of married people in each group whose spouse is non-Hispanic white, &quot;
              &quot;by sex&quot;, fontsize=11.5, color=pb.INK2, ha=&quot;left&quot;)
     fig.text(0.13, 0.03, &quot;Source: American Community Survey PUMS 2022–2024 pooled, &quot;
              f&quot;{ncouples / 1e6:.1f}M opposite-sex householder–spouse couples, person-weighted. &quot;
              &quot;Groups are mutually exclusive; Hispanic of any race.\nNewlyweds = married in the 12 months &quot;
-             &quot;before the survey. Pacific Islander and 'some other race' omitted (small samples).&quot;,
+             &quot;before the survey. American Indian, Pacific Islander and 'some other race' omitted (in the CSV).&quot;,
              fontsize=8.5, color=pb.MUTED, ha=&quot;left&quot;)
     png = OUT / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;
     fig.savefig(png, dpi=200, facecolor=pb.SURFACE)
     subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(png),
                     str(OUT / f&quot;{NAME}_wm.png&quot;)], check=True)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<h3><code>white_spouse_pool.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Intermarriage with white Americans against two baselines: pool size, and a sex-neutral benchmark.
+
+Data: American Community Survey 1-year PUMS, 2022, 2023 and 2024 pooled (person files, local parquet copy
+in notebooks/us_public_data/acs_full/persons/). Couples are householders (RELSHIPP 20) with an
+opposite-sex spouse (RELSHIPP 21) in the same household, as in white_spouse_by_race.py, weighted by the
+householder's person weight PWGTP. Standard errors use the householder's 80 successive-difference
+replicate weights (PWGTP1-80): var = 4/80 * sum_r (est_r - est)^2, with replicate r of the pooled
+estimate being the sum of each year's replicate r. Race/ethnicity groups are mutually exclusive:
+Hispanic of any race first, then non-Hispanic white, Black, Asian, two or more races; American Indian,
+Pacific Islander and &quot;some other race&quot; are kept in the pool but not charted.
+
+Chart 1 (white_spouse_vs_pool): who white people marry, against the size of each group.
+  Actual: share of white husbands whose wife is in group X (and of white wives' husbands).
+  Random-pairing expectation: what that share would be if each white husband had picked a wife at
+  random from the married women in his own state: sum over states of (white husbands in state) x
+  (share of married women in state who are X), divided by all white husbands. The pool is married
+  people, so it reflects the group's size and where it lives (Asian and Hispanic Americans live in
+  states with fewer white people). Actual / expected is the &quot;multiple of random&quot;.
+
+Chart 2 (white_spouse_sex_gap): is a group's intermarriage with white people sex-symmetric?
+  A single group-level endogamy score (the log-linear odds ratio (XX * WW) / (XW * WX), about 100 for
+  Hispanics, 600 for Asians, 1,700 for Black Americans) describes how strongly a group marries in, but it
+  is one number for both sexes. If that tendency were the same for X men and X women, the number of
+  (X wife, white husband) couples would match the number of (X husband, white wife) couples, scaled by how
+  many X women there are per X man. So the measure is
+      R = N(X wife + white husband) / N(X husband + white wife)
+  and the sex-neutral benchmark is the group's adult sex ratio (women per man, ages 25-54, all marital
+  statuses, person-weighted). R far from the benchmark means the gap is about sex, not group size.
+  Panel A: all couples. Panel B: couples where both spouses were born in the US (NATIVITY 1), which
+  removes couples formed abroad and spouses who immigrated as spouses.
+
+Outputs: two charts in the Substack Notes folder (watermarked via ~/_watermark/watermark.py 7) and
+white_spouse_pool.csv (chart 1) and white_spouse_sex_gap.csv (chart 2, with 95% CIs, the benchmark and
+the endogamy odds ratio).
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import pyarrow.dataset as ds
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).parent
+D = HERE.parent / &quot;us_public_data/acs_full/persons&quot;
+OUT = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+YEARS = (2022, 2023, 2024)
+RACE = {1: &quot;White&quot;, 2: &quot;Black&quot;, 3: &quot;AIAN&quot;, 4: &quot;AIAN&quot;, 5: &quot;AIAN&quot;, 6: &quot;Asian&quot;, 7: &quot;NHPI&quot;,
+        8: &quot;Other&quot;, 9: &quot;Multiracial&quot;}
+GROUPS = [&quot;Asian&quot;, &quot;Hispanic&quot;, &quot;Black&quot;, &quot;Multiracial&quot;]
+LABEL = {&quot;Multiracial&quot;: &quot;Two or more races&quot;}
+REPS = [f&quot;PWGTP{i}&quot; for i in range(1, 81)]
+W = [&quot;PWGTP&quot;] + REPS
+
+
+def race(df):
+    r = pd.to_numeric(df.RAC1P).map(RACE)
+    r[pd.to_numeric(df.HISP) != 1] = &quot;Hispanic&quot;
+    return r
+
+
+def load():
+    &quot;&quot;&quot;Couple table summed by (state, husband race, wife race, both US-born), plus adult sex ratios.&quot;&quot;&quot;
+    tabs, sexr = [], []
+    for y in YEARS:
+        dset = ds.dataset(D / f&quot;year={y}&quot;)
+        st = &quot;ST&quot; if &quot;ST&quot; in dset.schema.names else &quot;STATE&quot;
+        cols = [&quot;SERIALNO&quot;, &quot;RELSHIPP&quot;, &quot;SEX&quot;, &quot;HISP&quot;, &quot;RAC1P&quot;, &quot;NATIVITY&quot;, &quot;AGEP&quot;, st] + W
+        t = dset.to_table(columns=cols, filter=ds.field(&quot;RELSHIPP&quot;).isin([&quot;20&quot;, &quot;21&quot;])).to_pandas()
+        t[&quot;race&quot;] = race(t)
+        t[&quot;sex&quot;] = pd.to_numeric(t.SEX)
+        t[&quot;ub&quot;] = t.NATIVITY == &quot;1&quot;
+        h = t[t.RELSHIPP == &quot;20&quot;].set_index(&quot;SERIALNO&quot;)
+        s = t[t.RELSHIPP == &quot;21&quot;].set_index(&quot;SERIALNO&quot;)[[&quot;sex&quot;, &quot;race&quot;, &quot;ub&quot;]]
+        c = h.join(s, rsuffix=&quot;_s&quot;, how=&quot;inner&quot;)
+        c = c[c.sex != c.sex_s]
+        hm = c.sex == 1
+        c[&quot;hus&quot;] = np.where(hm, c.race, c.race_s)
+        c[&quot;wife&quot;] = np.where(hm, c.race_s, c.race)
+        c[&quot;both_ub&quot;] = c.ub &amp; c.ub_s
+        c[&quot;n&quot;] = 1
+        tabs.append(c.groupby([st, &quot;hus&quot;, &quot;wife&quot;, &quot;both_ub&quot;])[W + [&quot;n&quot;]].sum()
+                    .rename_axis([&quot;st&quot;, &quot;hus&quot;, &quot;wife&quot;, &quot;both_ub&quot;]))
+        # adult sex ratio by group, all marital statuses
+        a = dset.to_table(columns=[&quot;SEX&quot;, &quot;HISP&quot;, &quot;RAC1P&quot;, &quot;AGEP&quot;] + W,
+                          filter=(ds.field(&quot;AGEP&quot;) &gt;= 25) &amp; (ds.field(&quot;AGEP&quot;) &lt;= 54)).to_pandas()
+        a[&quot;race&quot;] = race(a)
+        sexr.append(a.groupby([&quot;race&quot;, &quot;SEX&quot;])[W].sum())
+        print(y, f&quot;{len(c):,} couples&quot;)
+    tab = pd.concat(tabs).groupby(level=[0, 1, 2, 3]).sum()
+    sexr = pd.concat(sexr).groupby(level=[0, 1]).sum()
+    return tab, sexr
+
+
+def se(est, reps):
+    return np.sqrt(4 / 80 * ((np.asarray(reps) - est) ** 2).sum())
+
+
+def pool_vs_random(tab):
+    &quot;&quot;&quot;For white husbands (wives of) and white wives (husbands of): actual vs state-random share of X.&quot;&quot;&quot;
+    t = tab.groupby(level=[&quot;st&quot;, &quot;hus&quot;, &quot;wife&quot;]).PWGTP.sum()
+    rows = []
+    for side, ego, other in ((&quot;White men's wives&quot;, &quot;hus&quot;, &quot;wife&quot;), (&quot;White women's husbands&quot;, &quot;wife&quot;, &quot;hus&quot;)):
+        m = t.unstack(other, fill_value=0)                    # index (st, ego race), cols partner race
+        white = m.xs(&quot;White&quot;, level=1)                       # rows: state, cols: partner race
+        pool = m.groupby(level=&quot;st&quot;).sum()                   # all married partners by state
+        pool_share = pool.div(pool.sum(1), axis=0)
+        nwhite = white.sum(1)
+        for x in GROUPS:
+            actual = white[x].sum() / nwhite.sum()
+            expected = (nwhite * pool_share[x]).sum() / nwhite.sum()
+            rows.append(dict(panel=side, group=x, actual=100 * actual, expected=100 * expected,
+                             multiple=actual / expected))
+    return pd.DataFrame(rows)
+
+
+def sex_gap(tab, sexr):
+    rows = []
+    sr = sexr.PWGTP.unstack()
+    for panel, sub in ((&quot;All married couples&quot;, tab),
+                       (&quot;Both spouses US-born&quot;, tab.xs(True, level=&quot;both_ub&quot;, drop_level=False))):
+        g = sub.groupby(level=[&quot;hus&quot;, &quot;wife&quot;]).sum()
+        for x in GROUPS:
+            a, b = g.loc[(&quot;White&quot;, x)], g.loc[(x, &quot;White&quot;)]     # (hus, wife)
+            r = a.PWGTP / b.PWGTP
+            rr = a[REPS].values / b[REPS].values
+            s = se(r, rr)
+            ratio = sr.loc[x, &quot;2&quot;] / sr.loc[x, &quot;1&quot;]
+            OR = (g.loc[(x, x)].PWGTP * g.loc[(&quot;White&quot;, &quot;White&quot;)].PWGTP) / (a.PWGTP * b.PWGTP)
+            rows.append(dict(panel=panel, group=x, ratio=r, lo=r - 1.96 * s, hi=r + 1.96 * s,
+                             n_xwife_whus=int(a.n), n_xhus_wwife=int(b.n),
+                             sex_ratio_25_54=ratio, endogamy_OR=OR))
+    return pd.DataFrame(rows)
+
+
+def save(fig, name):
+    png = OUT / &quot;Unwatermarked graphs&quot; / f&quot;{name}.png&quot;
+    fig.savefig(png, dpi=200, facecolor=pb.SURFACE)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(png),
+                    str(OUT / f&quot;{name}_wm.png&quot;)], check=True)
+
+
+def chart_pool(res, ncouples):
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5.2), sharey=True)
+    fig.subplots_adjust(left=0.13, right=0.97, top=0.75, bottom=0.15, wspace=0.12)
+    bh = 0.38
+    for i, (ax, panel) in enumerate(zip(axes, res.panel.unique())):
+        r = res[res.panel == panel].set_index(&quot;group&quot;)
+        for j, x in enumerate(GROUPS):
+            for k, (col, c) in enumerate(((&quot;actual&quot;, pb.NAVY), (&quot;expected&quot;, pb.MUTE))):
+                v = r.loc[x, col]
+                y = j - bh / 2 + k * bh
+                ax.barh(y, v, height=bh * 0.92, color=c)
+                ax.text(v + 0.3, y, f&quot;{v:.1f}%&quot;, va=&quot;center&quot;, fontsize=10,
+                        fontweight=700 if k == 0 else 400, color=pb.INK if k == 0 else pb.INK2)
+            ax.text(17.6, j, f&quot;{r.loc[x, 'multiple']:.2f}×&quot;, va=&quot;center&quot;, ha=&quot;right&quot;, fontsize=11,
+                    fontweight=700, color=pb.INK)
+        ax.set_title(f&quot;{'AB'[i]}  {panel}&quot;, loc=&quot;left&quot;, fontsize=12, fontweight=700)
+        ax.set_xlim(0, 18)
+        ax.set_xticks([0, 5, 10, 15])
+        ax.xaxis.set_major_formatter(lambda v, _: f&quot;{v:.0f}%&quot;)
+        ax.grid(axis=&quot;x&quot;, color=pb.GRID, lw=0.6)
+        ax.grid(axis=&quot;y&quot;, visible=False)
+        ax.tick_params(axis=&quot;y&quot;, length=0)
+        ax.set_yticks(range(len(GROUPS)), [LABEL.get(g, g) for g in GROUPS])
+        ax.invert_yaxis()
+        ax.text(17.6, -0.75, &quot;actual ÷ random&quot;, ha=&quot;right&quot;, fontsize=9, color=pb.MUTED)
+    r0 = res[res.panel == res.panel.iloc[0]].set_index(&quot;group&quot;)
+    axes[0].text(r0.loc[&quot;Asian&quot;, &quot;actual&quot;] + 2.3, -bh / 2, &quot;Actual&quot;, va=&quot;center&quot;, fontsize=10,
+                 color=pb.NAVY, fontweight=700)
+    axes[0].text(r0.loc[&quot;Asian&quot;, &quot;expected&quot;] + 2.3, bh / 2, &quot;If spouses were random within state&quot;,
+                 va=&quot;center&quot;, fontsize=10, color=pb.INK2)
+    fig.text(0.13, 0.925, &quot;Every group marries white people well below random; Asian women are the &quot;
+             &quot;exception that comes closest&quot;, fontsize=15, fontweight=700, ha=&quot;left&quot;)
+    fig.text(0.13, 0.865, &quot;Share of white Americans' spouses who belong to each group, against what &quot;
+             &quot;random pairing within their state would give&quot;, fontsize=11.5, color=pb.INK2, ha=&quot;left&quot;)
+    fig.text(0.13, 0.03, &quot;Source: American Community Survey PUMS 2022–2024 pooled, &quot;
+             f&quot;{ncouples / 1e6:.1f}M opposite-sex householder–spouse couples. Random = each white spouse &quot;
+             &quot;picks a partner at random from married people\nof the opposite sex in their state. &quot;
+             &quot;Groups are mutually exclusive; Hispanic of any race; white = non-Hispanic white.&quot;,
+             fontsize=8.5, color=pb.MUTED, ha=&quot;left&quot;)
+    save(fig, &quot;white_spouse_vs_pool&quot;)
+
+
+def chart_gap(res):
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5.0), sharey=True)
+    fig.subplots_adjust(left=0.13, right=0.97, top=0.73, bottom=0.17, wspace=0.10)
+    for i, (ax, panel) in enumerate(zip(axes, res.panel.unique())):
+        r = res[res.panel == panel].set_index(&quot;group&quot;)
+        for j, x in enumerate(GROUPS):
+            c = pb.RED if x == &quot;Asian&quot; else pb.NAVY
+            v, lo, hi = r.loc[x, [&quot;ratio&quot;, &quot;lo&quot;, &quot;hi&quot;]]
+            ax.plot([lo, hi], [j, j], color=c, lw=2.2, solid_capstyle=&quot;butt&quot;)
+            ax.plot(v, j, &quot;o&quot;, color=c, ms=9)
+            ax.plot(r.loc[x, &quot;sex_ratio_25_54&quot;], j, &quot;|&quot;, color=pb.INK2, ms=16, mew=2)
+            lab = f&quot;{v:.1f} : 1&quot; if v &gt;= 1 else f&quot;1 : {1 / v:.1f}&quot;
+            ax.text(v, j - 0.28, lab, ha=&quot;center&quot;, fontsize=10.5, fontweight=700, color=pb.INK)
+        ax.set_xscale(&quot;log&quot;)
+        ax.set_xlim(0.25, 5)
+        ax.set_xticks([0.25, 0.5, 1, 2, 4], [&quot;1 : 4&quot;, &quot;1 : 2&quot;, &quot;1 : 1&quot;, &quot;2 : 1&quot;, &quot;4 : 1&quot;])
+        ax.minorticks_off()
+        ax.axvline(1, color=pb.INK2, lw=0.8)
+        ax.set_title(f&quot;{'AB'[i]}  {panel}&quot;, loc=&quot;left&quot;, fontsize=12, fontweight=700)
+        ax.grid(axis=&quot;x&quot;, color=pb.GRID, lw=0.6)
+        ax.grid(axis=&quot;y&quot;, visible=False)
+        ax.tick_params(axis=&quot;y&quot;, length=0)
+        ax.set_yticks(range(len(GROUPS)), [LABEL.get(g, g) for g in GROUPS])
+        ax.set_ylim(len(GROUPS) - 0.5, -0.8)
+    axes[0].annotate(&quot;Sex-neutral benchmark\n(group's women per man, 25–54)&quot;,
+                     xy=(res.iloc[0].sex_ratio_25_54, 0.12), xytext=(0.27, 0.62), fontsize=8.5,
+                     color=pb.INK2, arrowprops=dict(arrowstyle=&quot;-&quot;, color=pb.MUTED, lw=0.7))
+    fig.text(0.13, 0.925, &quot;Asian–white marriages are about 3 to 1 Asian wife, and the benchmark &quot;
+             &quot;says it should be about even&quot;, fontsize=15, fontweight=700, ha=&quot;left&quot;)
+    fig.text(0.13, 0.865, &quot;Couples with a wife from the group and a white husband, per couple with a &quot;
+             &quot;husband from the group and a white wife (log scale, 95% CI)&quot;, fontsize=11.5,
+             color=pb.INK2, ha=&quot;left&quot;)
+    fig.text(0.13, 0.03, &quot;Source: American Community Survey PUMS 2022–2024 pooled, householder–spouse &quot;
+             &quot;couples, householder weights; CIs from the 80 replicate weights. Benchmark: if the group's &quot;
+             &quot;women and men\nmarried white people at the same rate, the ratio would equal the group's &quot;
+             &quot;adult sex ratio. Right of it, the group's women out-marry its men; left, its men do.&quot;,
+             fontsize=8.5, color=pb.MUTED, ha=&quot;left&quot;)
+    save(fig, &quot;white_spouse_sex_gap&quot;)
+
+
+def main():
+    tab, sexr = load()
+    ncouples = int(tab.n.sum())
+    pool = pool_vs_random(tab)
+    gap = sex_gap(tab, sexr)
+    pool.to_csv(HERE / &quot;white_spouse_pool.csv&quot;, index=False)
+    gap.to_csv(HERE / &quot;white_spouse_sex_gap.csv&quot;, index=False)
+    pd.set_option(&quot;display.width&quot;, 200)
+    print(pool.round(2).to_string(index=False))
+    print(gap.round(2).to_string(index=False))
+    pb.apply()
+    chart_pool(pool, ncouples)
+    chart_gap(gap)
 
 
 if __name__ == &quot;__main__&quot;:
