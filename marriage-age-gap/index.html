@@ -22,7 +22,7 @@ th{color:var(--ink2)}
 li{margin:.2rem 0}
 </style></head><body><main>
 <h1>The husband-wife age gap at marriage, US 1940-2024, by the wife's age at marriage</h1>
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-11-14.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-16.</p>
 
 <p><img alt="chart 1" src="chart.png" /></p>
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/marriage-age-gap/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
@@ -1280,6 +1280,28 @@ fig.text(0.01, -0.03,
          &quot;(widowhood removes big-gap marriages). Wife's first marriage only; opposite-sex couples living together; &quot;
          f&quot;weighted. 1970's 30-35 point is a small, noisy cell. B: ACS 2021-24, n = {n_recent:,}; ends pooled at 10 and 15 years. Ages are whole years.&quot;,
          fontsize=8.2, color=MUTED, ha=&quot;left&quot;, va=&quot;top&quot;, linespacing=1.45)
+
+# Single-panel versions for &quot;SaRGCJ single graphs&quot; (the Sex and relationships post); methods: marriage-age-gap
+import pb_singles  # noqa: E402
+
+S = pb_singles.SARGCJ
+GAP_SRC = (&quot;Wife's first marriage only; opposite-sex couples living together; weighted. Ages are whole years.&quot;)
+S.export(fig, ax, &quot;sargcj_age_gap_trend&quot;,
+         f&quot;The age gap for young brides has halved: {y18:.1f} years in 1940, {recent.loc['18-24'].mean_gap:.1f} in 2021-24&quot;,
+         &quot;Husband's age minus wife's among US newlyweds in her first marriage, by her age at marriage, 1940-2024.&quot;,
+         &quot;Sources: IPUMS USA census samples 1940-1980 (women married within about a year; husband's age from the spouse &quot;
+         &quot;link); ACS 1-year PUMS 2008-2024, no 2020 (wives married in the past 12 months). 1981-2007: ACS 2008-10 couples &quot;
+         &quot;by the year they married, only marriages still intact then, so lower bounds. 1970's 30-35 point is a small, &quot;
+         &quot;noisy cell. &quot; + GAP_SRC, size=(9.5, 6.6), slug=&quot;marriage-age-gap&quot;,
+         panel_title=&quot;Husband's age minus wife's, by her age at marriage&quot;)
+S.export(fig, bx, &quot;sargcj_age_gap_distribution&quot;,
+         f&quot;The average age gap stays near +{r.mean_gap:.0f} years because when he's older, he's older by more&quot;,
+         f&quot;Husband's age minus wife's among US newlyweds, 2021-24. He's older in {he_share:.0%} of couples, by &quot;
+         f&quot;{r.mean_when_he_older:.1f} years on average; she's older in {r.share_she_older:.0%}, by &quot;
+         f&quot;{-r.mean_when_she_older:.1f}.&quot;,
+         f&quot;Source: ACS 1-year PUMS 2021-24, wives in their first marriage married in the past 12 months, linked to the &quot;
+         f&quot;husband in the household (n = {n_recent:,}); ends pooled at 10 and 15 years. &quot; + GAP_SRC,
+         size=(8.5, 6.6), slug=&quot;marriage-age-gap&quot;, panel_title=&quot;Newlywed couples by age gap, 2021-24&quot;)
 
 OUT_WM.mkdir(parents=True, exist_ok=True); OUT_RAW.mkdir(parents=True, exist_ok=True)
 raw, wm = OUT_RAW / f&quot;{NAME}.png&quot;, OUT_WM / f&quot;{NAME}_wm.png&quot;

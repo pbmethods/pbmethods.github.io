@@ -1,6 +1,6 @@
 # The husband-wife age gap at marriage, US 1940-2024, by the wife's age at marriage
 
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-11-14.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-16.</p>
 
 ![chart 1](chart.png)
 
@@ -454,6 +454,28 @@ fig.text(0.01, -0.03,
          "(widowhood removes big-gap marriages). Wife's first marriage only; opposite-sex couples living together; "
          f"weighted. 1970's 30-35 point is a small, noisy cell. B: ACS 2021-24, n = {n_recent:,}; ends pooled at 10 and 15 years. Ages are whole years.",
          fontsize=8.2, color=MUTED, ha="left", va="top", linespacing=1.45)
+
+# Single-panel versions for "SaRGCJ single graphs" (the Sex and relationships post); methods: marriage-age-gap
+import pb_singles  # noqa: E402
+
+S = pb_singles.SARGCJ
+GAP_SRC = ("Wife's first marriage only; opposite-sex couples living together; weighted. Ages are whole years.")
+S.export(fig, ax, "sargcj_age_gap_trend",
+         f"The age gap for young brides has halved: {y18:.1f} years in 1940, {recent.loc['18-24'].mean_gap:.1f} in 2021-24",
+         "Husband's age minus wife's among US newlyweds in her first marriage, by her age at marriage, 1940-2024.",
+         "Sources: IPUMS USA census samples 1940-1980 (women married within about a year; husband's age from the spouse "
+         "link); ACS 1-year PUMS 2008-2024, no 2020 (wives married in the past 12 months). 1981-2007: ACS 2008-10 couples "
+         "by the year they married, only marriages still intact then, so lower bounds. 1970's 30-35 point is a small, "
+         "noisy cell. " + GAP_SRC, size=(9.5, 6.6), slug="marriage-age-gap",
+         panel_title="Husband's age minus wife's, by her age at marriage")
+S.export(fig, bx, "sargcj_age_gap_distribution",
+         f"The average age gap stays near +{r.mean_gap:.0f} years because when he's older, he's older by more",
+         f"Husband's age minus wife's among US newlyweds, 2021-24. He's older in {he_share:.0%} of couples, by "
+         f"{r.mean_when_he_older:.1f} years on average; she's older in {r.share_she_older:.0%}, by "
+         f"{-r.mean_when_she_older:.1f}.",
+         f"Source: ACS 1-year PUMS 2021-24, wives in their first marriage married in the past 12 months, linked to the "
+         f"husband in the household (n = {n_recent:,}); ends pooled at 10 and 15 years. " + GAP_SRC,
+         size=(8.5, 6.6), slug="marriage-age-gap", panel_title="Newlywed couples by age gap, 2021-24")
 
 OUT_WM.mkdir(parents=True, exist_ok=True); OUT_RAW.mkdir(parents=True, exist_ok=True)
 raw, wm = OUT_RAW / f"{NAME}.png", OUT_WM / f"{NAME}_wm.png"
