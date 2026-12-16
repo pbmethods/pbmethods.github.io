@@ -256,6 +256,31 @@ Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy,pyreadstat python no
 </tbody>
 </table>
 <h2>Notes and caveats</h2>
+<h1>Caveats: men who cheat by occupation, China vs US</h1>
+<ul>
+<li><strong>Small Chinese elite groups.</strong> "Business owners and bosses" in CHFLS is 30 men (managers of private or
+  foreign/joint-venture firms); managers overall 57; top 5% of income 113. The 90% interval for the bosses runs
+  from about 38% to 94%.</li>
+<li><strong>Weights move the small Chinese cells a lot.</strong> CHFLS weights (weight0x) vary widely across sites. Unweighted,
+  the bosses are 60% (vs 76% weighted), the top 5% of income 42% (vs 66%), and all men 20% (vs 13%). The status
+  gradient is steep either way; the exact levels are not robust.</li>
+<li><strong>The two questions differ.</strong> CHFLS asks about sex with someone else during the current relationship
+  (married or cohabiting); the GSS asks whether an ever-married man has ever had sex with someone other than his
+  wife while married, in any marriage. Levels are not comparable across the panels; the gradient within each panel
+  is the finding.</li>
+<li><strong>Self-reports.</strong> Both surveys rely on men admitting infidelity. CHFLS used a computer self-interview for these
+  items and the GSS a self-completed form, which reduces but does not remove under-reporting. If high-status men
+  under-report more (or less) than others, the gradients shift accordingly.</li>
+<li><strong>Occupation coding.</strong> CHFLS uses its own nine-category occupation item (zj20); "self-employed" there means
+  small household businesses (getihu). The GSS uses ISCO-08 major groups (missing for about 12% of the men, who
+  drop out of the occupation rows but stay in "All men"). Chinese government administrators (n=62, 22%) are left
+  out of the chart. US farmers are only 40 men.</li>
+<li><strong>Time.</strong> CHFLS is a single 1999-2000 wave, early in China's private-business boom; the GSS pools 1991-2022.
+  Neither says what Chinese business owners do today.</li>
+<li><strong>Income.</strong> GSS real personal income (REALRINC) is top-coded, so "top 5%" cannot single out the very rich.</li>
+<li><strong>Not causal.</strong> Status may raise opportunity (business entertaining, money, travel), or men inclined to take
+  risks may select into private business. The data cannot separate these.</li>
+</ul>
 <h2>Code</h2>
 <p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
 <h3><code>cheating_by_status.py</code></h3>

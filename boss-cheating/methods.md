@@ -70,7 +70,30 @@ Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy,pyreadstat python no
 
 ## Notes and caveats
 
+# Caveats: men who cheat by occupation, China vs US
 
+- **Small Chinese elite groups.** "Business owners and bosses" in CHFLS is 30 men (managers of private or
+  foreign/joint-venture firms); managers overall 57; top 5% of income 113. The 90% interval for the bosses runs
+  from about 38% to 94%.
+- **Weights move the small Chinese cells a lot.** CHFLS weights (weight0x) vary widely across sites. Unweighted,
+  the bosses are 60% (vs 76% weighted), the top 5% of income 42% (vs 66%), and all men 20% (vs 13%). The status
+  gradient is steep either way; the exact levels are not robust.
+- **The two questions differ.** CHFLS asks about sex with someone else during the current relationship
+  (married or cohabiting); the GSS asks whether an ever-married man has ever had sex with someone other than his
+  wife while married, in any marriage. Levels are not comparable across the panels; the gradient within each panel
+  is the finding.
+- **Self-reports.** Both surveys rely on men admitting infidelity. CHFLS used a computer self-interview for these
+  items and the GSS a self-completed form, which reduces but does not remove under-reporting. If high-status men
+  under-report more (or less) than others, the gradients shift accordingly.
+- **Occupation coding.** CHFLS uses its own nine-category occupation item (zj20); "self-employed" there means
+  small household businesses (getihu). The GSS uses ISCO-08 major groups (missing for about 12% of the men, who
+  drop out of the occupation rows but stay in "All men"). Chinese government administrators (n=62, 22%) are left
+  out of the chart. US farmers are only 40 men.
+- **Time.** CHFLS is a single 1999-2000 wave, early in China's private-business boom; the GSS pools 1991-2022.
+  Neither says what Chinese business owners do today.
+- **Income.** GSS real personal income (REALRINC) is top-coded, so "top 5%" cannot single out the very rich.
+- **Not causal.** Status may raise opportunity (business entertaining, money, travel), or men inclined to take
+  risks may select into private business. The data cannot separate these.
 
 ## Code
 
