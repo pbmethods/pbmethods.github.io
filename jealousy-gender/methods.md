@@ -66,7 +66,27 @@ Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy,pyreadstat python no
 
 ## Notes and caveats
 
+# Caveats: jealousy by gender
 
+- **Three different items, not one scale.** Pew asks about jealousy or insecurity triggered by a partner's social
+  media use; Add Health asks a general personality item ("I am jealous", 1-7) with no partner in view; CHFLS asks
+  whether the respondent has ever felt jealous or insecure about their partner. Compare men with women within a
+  row, not rows with each other.
+- **Pew covers only part of the population.** The item was asked of partnered adults whose partner uses social
+  media (about 2,200 people). The age and income gradients may partly reflect how much partners use social media,
+  not jealousy in general. Women 65+ (n=88) are a small group.
+- **Add Health is a subsample of young adults.** About a quarter of the Wave III public-use sample (1,305 of 4,882)
+  was asked the Bem Sex Role Inventory, ages roughly 18-26 in 2001-02. The cutoff (5+ = "often true" or more) is a
+  choice; at the top box alone (7) the gap is 6% vs 8% and not statistically clear.
+- **CHFLS "as their spouse tells it" is a proxy report.** Men's answers about their wives and women's answers about
+  their husbands come from different couples (one respondent per household), so the row compares wives as
+  described by husbands with husbands as described by wives. A spouse who cheated may notice or remember jealousy
+  more. CHFLS is China in 1999-2000.
+- **Self-reports.** People may differ by sex in their willingness to admit jealousy. The CHFLS spouse-report row is
+  the one check against that, and it points the same way.
+- **No controls.** These are raw weighted shares by sex. Earlier checks showed that education effects in both Pew
+  and CHFLS disappear once age, income and urban residence are controlled; the sex gap was not tested with
+  controls here.
 
 ## Code
 
