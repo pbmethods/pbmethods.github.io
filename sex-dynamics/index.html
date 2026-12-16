@@ -5989,7 +5989,7 @@ single(fig, ax, &quot;paid_sex_profile&quot;, &quot;What sets men who pay for se
        &quot;rests on 20 buyers.&quot;, size=(9, 6.6), left=0.36, panel_title=&quot;Buyers vs everyone else&quot;)
 single(fig, axm, &quot;paid_sex_partners&quot;, f&quot;Men who have paid for sex report {ratio:.1f}x the partners&quot;,
        &quot;Mean lifetime female partners, men who have ever paid for sex vs those who have not. US men 25-60, &quot;
-       &quot;GSS 1991-2022.&quot;, PAID_FOOT + &quot; Medians shown at the foot of each bar.&quot;, size=(6.5, 6.6), left=0.16,
+       &quot;GSS 1991-2022.&quot;, PAID_FOOT + &quot; Medians shown at the foot of each bar.&quot;, size=(7.5, 6.6), left=0.14,
        panel_title=&quot;Lifetime female partners&quot;)
 single(fig, ax2, &quot;paid_sex_by_income&quot;, f&quot;Paying for sex barely varies with income: about {allm:.0%} of men at every level&quot;,
        &quot;Share of men who have ever paid for sex, by own income decile within survey year. US men 25-60, GSS 1991-2022.&quot;,
@@ -6202,6 +6202,20 @@ footnote(fig, &quot;A: Frankenbach et al. 2022, meta-analysis of 211 studies (N 
               &quot;as often (a lognormal fit; 'a bit more' capped at twice the actual count). Blue: if a man wants sex x times &quot;
               &quot;a month, the share of women whose ideal is x or more. Gray: if a woman wants it x times, the share\n&quot;
               &quot;of men whose ideal is x or less.&quot;, y=0.0)
+MATCH_FOOT = (&quot;Natsal-3 (Britain 2010-12), partnered men and women aged 25-40 (n = 1,097 / 1,797). Ideal frequency is &quot;
+              &quot;estimated per sex from each person's actual count in the last 4 weeks plus whether they wanted sex more, &quot;
+              &quot;less or about as often (a lognormal fit; 'a bit more' capped at twice the actual count).&quot;)
+single(fig, ax, &quot;libido_gap&quot;, f&quot;Only about a quarter of women ({share_above:.1%}) want sex more than the median man&quot;,
+       f&quot;Sex drive of women and men, drawn as two normal curves {G_SD} standard deviations apart: the gap found across &quot;
+       &quot;211 studies.&quot;,
+       &quot;Source: Frankenbach et al. 2022, meta-analysis of 211 studies (N = 621,463), overall sex drive, g = 0.69; about &quot;
+       &quot;0.54 after removing the gap on bias-prone items. Drawn as two normal curves with equal spread.&quot;,
+       size=(8.5, 6.4), left=0.06, panel_title=&quot;Sex drive, women vs men&quot;)
+single(fig, bx, &quot;libido_match&quot;, f&quot;If he wants sex twice a week, only {he2:.0%} of women want it that often&quot;,
+       &quot;Share of the other sex who'd be a match, by how often you'd ideally like sex. Partnered adults 25-40, Britain.&quot;,
+       &quot;Source: &quot; + MATCH_FOOT + &quot; Blue: if a man wants sex x times a month, the share of women whose ideal is x or &quot;
+       &quot;more. Gray: if a woman wants it x times, the share of men whose ideal is x or less.&quot;, size=(10, 6.8),
+       panel_title=&quot;Who wants it as often as you do?&quot;)
 save(fig, &quot;libido_gap_match&quot;)
 
 # --------------------------------------------------------------- 4d. how well could men and women be paired by desire?
@@ -6262,6 +6276,22 @@ footnote(fig, &quot;Sources: Natsal-3 (Britain 2010-12), partnered men and women
               &quot;Typical gap: exp of\nthe mean absolute log ratio. Sorting on income or status barely helps: it passes &quot;
               &quot;on only the product of libido's small correlations with status. Ideals partly estimated from recent &quot;
               &quot;counts, which widens the spread.&quot;, y=0.0)
+PAIR_FOOT = (&quot;Source: Natsal-3 (Britain 2010-12), partnered men and women aged 25-40, ideal monthly frequency fitted per &quot;
+             &quot;sex as a lognormal. Paired by a Gaussian copula on log desire: sorted (rank to rank, the best one-to-one &quot;
+             &quot;pairing), random, and reverse sorted. Real couples use r = .21, the correlation between partners' desire &quot;
+             &quot;in 366 mixed-sex couples (Kim, Muise et al. 2020), an upper bound for sorting at pairing. Typical gap: exp &quot;
+             &quot;of the mean absolute log ratio.&quot;)
+single(fig, ax, &quot;desire_pairing_gap&quot;,
+       f&quot;Couples are paired almost at random on libido: real couples get only {got:.0%} of the way to the best pairing&quot;,
+       &quot;Average gap between his and her ideal sex frequency, times a month, under four ways of pairing partnered &quot;
+       &quot;British men and women aged 25-40.&quot;, PAIR_FOOT, size=(9, 6.4), left=0.2,
+       panel_title=&quot;Gap between his and her ideal, by pairing&quot;)
+bx.set_yticks(yb[1:], [labs[k] for k in order[1:]], fontsize=10.5)
+single(fig, bx, &quot;desire_pairing_share&quot;, f&quot;Only {pr.loc[RE].share_08_12:.0%} of real couples want sex about equally often&quot;,
+       f&quot;Couples by how far apart their ideal sex frequencies are; in {pr.loc[RE].share_3x_apart:.0%} of real couples one &quot;
+       &quot;wants 3x or more what the other does. Partnered adults 25-40, Britain.&quot;, PAIR_FOOT, size=(9.5, 6.4), left=0.2,
+       panel_title=&quot;How far apart couples' ideals are&quot;)
+bx.set_yticks([])
 save(fig, &quot;desire_pairing&quot;)
 
 # --------------------------------------------------------------- 4c. sex falls, porn rises, men still want more
@@ -6279,6 +6309,26 @@ footnote(fig, f&quot;A and C: Natsal-3 (Britain 2010-12), married respondents wi
               &quot;year; single men for comparison. B: redrawn from Aella ('Monogamous men in long-term\nrelationships aren't &quot;
               &quot;doin too hot', aella.substack.com, 2023); values read off her chart. A different sample from A and C, so &quot;
               &quot;compare shapes, not levels.&quot;, y=0.0)
+NATSAL_YM = (f&quot;Source: Natsal-3 (Britain 2010-12), married respondents with a known year of marriage (n = &quot;
+             f&quot;{int(ym[(ym.outcome == 'sex_per_month')].n.sum()):,}), weighted; each duration bin adjusted to the same &quot;
+             &quot;age mix, so the lines show years married rather than ageing. Shaded bands are 95% intervals.&quot;)
+_sm = ym[(ym.outcome == &quot;sex_per_month&quot;) &amp; (ym.sex == &quot;men&quot;)].set_index(&quot;years_married&quot;).adj
+_wm = ym[(ym.outcome == &quot;want_more&quot;) &amp; (ym.sex == &quot;men&quot;)].set_index(&quot;years_married&quot;).adj
+single(fig, axs[0], &quot;married_sex_falls&quot;,
+       f&quot;Married men's sex falls from {_sm.loc[0]:.1f} to {_sm.loc[5.5]:.1f} times a month by years 5-6, then levels off&quot;,
+       &quot;Sex per month by years married, men and women, age-adjusted. Britain, Natsal-3.&quot;,
+       NATSAL_YM + &quot; Occasions of sex in the last 4 weeks.&quot;, size=(8.5, 6.4),
+       panel_title=&quot;Sex per month, by years married&quot;)
+single(fig, axs[1], &quot;porn_climbs&quot;, &quot;As sex fades over a relationship, his porn use climbs&quot;,
+       &quot;Sex and porn use per month by years together, men and women in relationships. Aella's relationships survey.&quot;,
+       &quot;Source: redrawn from Aella ('Monogamous men in long-term relationships aren't doin too hot', aella.substack.com, &quot;
+       &quot;2023); values read off her chart. Her sample is mostly her own followers, so treat levels as indicative.&quot;,
+       size=(8.5, 6.4), xlab_room=0.95, panel_title=&quot;Times a month, by years together&quot;)
+single(fig, axs[2], &quot;wants_more_by_years&quot;,
+       f&quot;Most married men want more sex: {_wm.loc[5.5]:.0%} by years 5-6, and it stays there while women's wish fades&quot;,
+       &quot;Share who'd like sex more often, by years married, age-adjusted. Britain, Natsal-3; single men for comparison.&quot;,
+       NATSAL_YM + &quot; Would like sex 'much' or 'a bit' more often, asked of those who had sex in the past year.&quot;,
+       size=(8.5, 6.4), panel_title=&quot;Would like sex more often, by years married&quot;)
 save(fig, &quot;married_sex_porn_want&quot;)
 
 # =============================================================== 5. sex-life satisfaction
@@ -6313,6 +6363,18 @@ footnote(fig, &quot;Redrawn from Aella's relationships survey (n = 3,720 men; 'M
               &quot;aren't doin too hot', aella.substack.com, 2023). Values read off her chart, to within about 0.2 points.\n&quot;
               &quot;Her sample is mostly her own followers, who skew liberal and sexually open, so treat levels as indicative.&quot;,
          y=-0.02)
+SAT_FOOT = (&quot;Source: redrawn from Aella's relationships survey (n = 3,720 men; 'Monogamous men in long-term &quot;
+            &quot;relationships aren't doin too hot', aella.substack.com, 2023). Values read off her chart, to within about &quot;
+            &quot;0.2 points. Her sample is mostly her own followers, who skew liberal and sexually open, so treat levels as &quot;
+            &quot;indicative.&quot;)
+single(fig, ax, &quot;satisfaction_scale&quot;,
+       f&quot;Only {sat.pct[sat.agreement == 3].sum():.0f}% of long-partnered men fully agree they're satisfied with their sex life&quot;,
+       &quot;Straight, monogamous men in relationships of 12+ years: agreement with “I'm satisfied with my sex life” on a -3 &quot;
+       &quot;to +3 scale.&quot;, SAT_FOOT, size=(8.5, 6.4), xlab_room=0.95)
+single(fig, ax2, &quot;satisfaction_grouped&quot;,
+       f&quot;{groups[0][1]:.0f}% of long-partnered men are neutral or unhappy about their sex life&quot;,
+       &quot;Straight, monogamous men in relationships of 12+ years: “I'm satisfied with my sex life”, grouped.&quot;, SAT_FOOT,
+       size=(7.5, 6.4), xlab_room=0.95, panel_title=&quot;“I'm satisfied with my sex life”, grouped&quot;)
 save(fig, &quot;sex_satisfaction&quot;)
 
 # =============================================================== 6. men's lifetime partner distribution
@@ -6377,6 +6439,22 @@ footnote(fig, &quot;GSS 1989-2022, men 40-60 (n = 5,435; older, so counts are cl
               &quot;counts are self-reported; the mean and B cap answers at 300 so a few implausibly large ones don't dominate.\n&quot;
               &quot;B ranks men by count and splits them into fifths. C: each trait's rate among men at the 40th-60th percentile &quot;
               &quot;(4-10 partners) vs the top 10% (40+); ratios are top / median. Looks were rated only in 2016-22.&quot;, y=0.0)
+BC_FOOT = (&quot;Source: GSS 1989-2022, men 40-60 (n = 5,435; older, so counts are close to lifetime), survey-weighted. &quot;
+           &quot;Partner counts are self-reported; the mean and shares cap answers at 300 so a few implausibly large ones &quot;
+           &quot;don't dominate.&quot;)
+single(fig, axes[0], &quot;bodycount_percentiles&quot;,
+       f&quot;The median man has had {dist['p50']:.0f} female partners; the 90th percentile, {dist['p90']:.0f}&quot;,
+       f&quot;Lifetime female partners by percentile, US men aged 40-60. The mean, {mean:.0f}, is above &quot;
+       f&quot;{dist['share_below_mean']:.0%} of men.&quot;, BC_FOOT, size=(8.5, 6.4),
+       panel_title=&quot;Lifetime female partners, by percentile of men&quot;)
+single(fig, axes[1], &quot;bodycount_fifths&quot;, f&quot;The top fifth of men account for {shares[-1]:.0%} of all partners men report&quot;,
+       &quot;Each fifth of US men aged 40-60, ranked by lifetime female partners: its share of the total, and its average.&quot;,
+       BC_FOOT, size=(7, 6.4), left=0.13, panel_title=&quot;Share of all reported partners&quot;)
+single(fig, axes[2], &quot;bodycount_top10_traits&quot;, &quot;The top 10% of men by partner count are cheaters and buyers, not elites&quot;,
+       &quot;How common each trait is among men with 40+ lifetime female partners (the top 10%) vs men with 4-10 (the &quot;
+       &quot;median). US men aged 40-60.&quot;,
+       BC_FOOT + &quot; Ratios are top / median. Looks were rated only in 2016-22.&quot;, size=(8.5, 6.6), left=0.3,
+       panel_title=&quot;Who the top 10% are&quot;)
 save(fig, &quot;bodycount_distribution&quot;)
 
 # =============================================================== 7. concentration: partners and sex
@@ -6443,6 +6521,20 @@ footnote(fig, f&quot;A: GSS 1989-2022, men 40-60 (n = {nA:,}), survey-weighted, 
               f&quot;(n = {nB:,}), weighted; occasions of sex in the last 4 weeks. Each person's own report counts, so a &quot;
               &quot;couple's sex appears once for each partner; men and women give nearly the same shares.&quot;,
          y=0.0)
+_cA = conc[conc.measure == &quot;lifetime female partners&quot;].sort_values(&quot;top&quot;).iloc[1]
+_cB = conc[conc.measure == &quot;sex in the last 4 weeks&quot;].sort_values(&quot;top&quot;).iloc[1]
+single(fig, axes[0], &quot;concentration_partners&quot;,
+       f&quot;The top {_cA.top:.0%} of men report {_cA.share_volume:.0%} of all female partners&quot;,
+       &quot;US men aged 40-60 ranked by lifetime female partners, and their share of all the partners men report.&quot;,
+       f&quot;Source: GSS 1989-2022, men 40-60 (n = {nA:,}), survey-weighted, partner counts capped at 300 (uncapped, the &quot;
+       &quot;top 10% and 5% hold 57% and 43%).&quot;, size=(8.5, 6.6), left=0.06,
+       panel_title=&quot;Lifetime female partners&quot;)
+single(fig, axes[1], &quot;concentration_sex&quot;,
+       f&quot;The top {_cB.top:.0%} of people have {_cB.share_volume:.0%} of all the sex&quot;,
+       &quot;Everyone in Britain aged 16-74 ranked by how often they had sex in the last 4 weeks, and their share of all of it.&quot;,
+       f&quot;Source: Natsal-3 (Britain 2010-12), all respondents 16-74 (n = {nB:,}), weighted; occasions of sex in the &quot;
+       &quot;last 4 weeks. Each person's own report counts, so a couple's sex appears once for each partner; men and women &quot;
+       &quot;give nearly the same shares.&quot;, size=(8.5, 6.6), left=0.06, panel_title=&quot;Sex in the last 4 weeks&quot;)
 save(fig, &quot;concentration&quot;)
 
 # =============================================================== 8. who has the most sex: top band vs median band
@@ -6485,6 +6577,46 @@ footnote(fig, &quot;GSS 1989-2022, survey-weighted. 'More than 3 times a week' i
               &quot;are percentiles within year and sex. Lifetime partners are opposite-sex, capped at 300; last-year &quot;
               &quot;partners score\nthe 5-10, 11-20 and 21-100 bands at 7.5, 15.5 and 60.5. Height was asked only in &quot;
               &quot;2022 and looks only in 2016-22, so those two rest on small samples.&quot;, y=0.02)
+
+
+def _fv(trait, sex, grp):
+    return fr[(fr.trait == trait) &amp; (fr.sex == sex) &amp; (fr.group == grp)].value.iloc[0]
+
+
+TOPB, MEDB = GRP[1][0], GRP[0][0]
+MS_FOOT = (&quot;Source: GSS 1989-2022, survey-weighted. 'More than 3 times a week' is the survey's top frequency band (8% &quot;
+           &quot;of men and 6% of women); the top band is 4 years younger, so every value is regression-adjusted to the &quot;
+           &quot;same age mix (lines: 95% intervals). Income and prestige are percentiles within year and sex. Lifetime &quot;
+           &quot;partners are opposite-sex, capped at 300.&quot;)
+MS_SUB = &quot;US adults 25-60 having sex more than 3 times a week vs about once a week, compared at the same age.&quot;
+MS_TITLES = {
+    &quot;Lifetime partners&quot;: lambda t, m, tw, mw: f&quot;The people having the most sex have about twice the lifetime partners: &quot;
+                                              f&quot;{t:.0f} vs {m:.0f} for men&quot;,
+    &quot;Partners in the last year&quot;: lambda t, m, tw, mw: f&quot;Men having the most sex had {t:.1f} partners last year, vs &quot;
+                                                      f&quot;{m:.1f} for the median&quot;,
+    &quot;Bachelor's degree+&quot;: lambda t, m, tw, mw: f&quot;The people having the most sex are less likely to have a degree: &quot;
+                                               f&quot;{t:.0%} vs {m:.0%}&quot;,
+    &quot;Currently married&quot;: lambda t, m, tw, mw: f&quot;The people having the most sex are less often married: {t:.0%} vs &quot;
+                                              f&quot;{m:.0%} of men&quot;,
+    &quot;Income percentile&quot;: lambda t, m, tw, mw: f&quot;The people having the most sex earn less: men at the {t:.0f}th income &quot;
+                                              f&quot;percentile vs the {m:.0f}th&quot;,
+    &quot;Job prestige percentile&quot;: lambda t, m, tw, mw: f&quot;The people having the most sex have lower-prestige jobs: &quot;
+                                                    f&quot;{tw:.0f}th vs {mw:.0f}th percentile for women&quot;,
+    &quot;Height (inches)&quot;: lambda t, m, tw, mw: f&quot;Men having the most sex are barely taller: {t:.1f} vs {m:.1f} inches&quot;,
+    &quot;Looks rating (1-5)&quot;: lambda t, m, tw, mw: f&quot;Looks barely differ for the people having the most sex: {t:.1f} vs &quot;
+                                               f&quot;{m:.1f} of 5 for men&quot;,
+}
+MS_EXTRA = {&quot;Partners in the last year&quot;: &quot; Last-year partners score the 5-10, 11-20 and 21-100 bands at 7.5, 15.5 and &quot;
+                                         &quot;60.5.&quot;,
+            &quot;Height (inches)&quot;: &quot; Height was asked only in 2022, so this rests on a small sample.&quot;,
+            &quot;Looks rating (1-5)&quot;: &quot; Looks (interviewer-rated) were asked only in 2016-22, so this rests on a small &quot;
+                                  &quot;sample.&quot;}
+for ax_, trait in zip(axes.flat, ORDER):
+    single(fig, ax_, &quot;most_sex_&quot; + trait.split(&quot; (&quot;)[0].lower().replace(&quot;'&quot;, &quot;&quot;).replace(&quot;+&quot;, &quot;&quot;).replace(&quot; &quot;, &quot;_&quot;),
+           MS_TITLES[trait](_fv(trait, &quot;men&quot;, TOPB), _fv(trait, &quot;men&quot;, MEDB), _fv(trait, &quot;women&quot;, TOPB),
+                            _fv(trait, &quot;women&quot;, MEDB)),
+           MS_SUB, MS_FOOT + MS_EXTRA.get(trait, &quot;&quot;), size=(7, 6.6), left=0.14,
+           legend_items=[(&quot;about once a week (the median)&quot;, GRAY), (&quot;more than 3 times a week (top ~7%)&quot;, NAVY)])
 save(fig, &quot;most_sex_profile&quot;)
 
 # =============================================================== 9. men by segment: all vs BA+ vs single BA+
@@ -6615,6 +6747,26 @@ footnote(fig, f&quot;GSS, men, survey-weighted. A: currently married men 25-60, 
               &quot;'Ever cheated' is undated, so it also rises simply\nwith more years married; the cohort and income splits &quot;
               &quot;rule out generation and earnings, not that. The two older generations are flat with age but sit higher: &quot;
               &quot;cheating has fallen over time.&quot;, y=0.0)
+CH_FOOT = (&quot;Source: GSS 1991-2022, ever-married men 25-64, survey-weighted (shaded: 95% intervals; cells under 60 men &quot;
+           &quot;dropped). 'Ever cheated' is undated, so it also rises simply with more years married; the splits rule out &quot;
+           &quot;generation and earnings, not that.&quot;)
+single(fig, axes[0], &quot;cheating_one_partner&quot;,
+       f&quot;{one:.0%} of cheating husbands have one outside partner; the top 20% hold {held_top:.0%} of them all&quot;,
+       &quot;How outside partners are spread across married US men who had one in the last year.&quot;,
+       f&quot;Source: GSS, currently married men 25-60, 1988-2022, survey-weighted; outside partners = partners in the last &quot;
+       f&quot;year minus the wife ({op['share_married_men_with_outside_partner']:.1%} had any; n = &quot;
+       f&quot;{int(op_df.n['share_cheaters_exactly_one'])} men with an outside partner). Divorce: ever-married men 25-70, &quot;
+       &quot;1991-2022.&quot;, size=(8.5, 6.6), left=0.06, panel_title=&quot;Married men with an outside partner last year&quot;)
+single(fig, axes[1], &quot;cheating_by_age_cohort&quot;,
+       &quot;Among younger generations of husbands, having ever cheated climbs with age&quot;,
+       &quot;Share of ever-married US men who have ever cheated while married, by age and birth cohort.&quot;,
+       CH_FOOT + &quot; The two older generations are flat with age but sit higher: cheating has fallen over time.&quot;,
+       size=(8, 6.4), panel_title=&quot;Ever cheated while married, by birth cohort&quot;)
+single(fig, axes[2], &quot;cheating_by_age_income&quot;,
+       &quot;Having ever cheated climbs with age in every income third, through the 40s&quot;,
+       &quot;Share of ever-married US men who have ever cheated while married, by age and income third.&quot;,
+       CH_FOOT + &quot; Income thirds ranked within survey year.&quot;, size=(8, 6.4),
+       panel_title=&quot;Ever cheated while married, by income third&quot;)
 save(fig, &quot;cheating_men&quot;)
 
 # =============================================================== 11. women's cheating as mate switching
@@ -6710,6 +6862,21 @@ footnote(fig, f&quot;GSS 1989-2024, men 25-65, weighted. {cut:.0f}+ partners = t
               &quot;GSS 2010-2024 alone has only 36 such men, with the same pattern (cheaters 27% vs 14% of equally rich &quot;
               &quot;men, never married 6%,\nfaithful and never divorced 53%). Fidelity is self-reported, so cheating is &quot;
               &quot;probably undercounted.&quot;, y=0.0)
+AR_FOOT = (f&quot;Source: GSS 1989-2024, men 25-65, weighted. {cut:.0f}+ partners = top 10% of men by lifetime female &quot;
+           &quot;partners. Rich = top 10% of own income, ranked within each survey year. Cheater = ever had sex with someone &quot;
+           &quot;other than his wife while married. Divorced = currently or ever divorced. Fidelity is self-reported, so &quot;
+           &quot;cheating is probably undercounted.&quot;)
+AR_SUB = (f&quot;Men 25-65 in the top 10% of own income with {cut:.0f}+ lifetime female partners (about &quot;
+          f&quot;{ar.rich_top_share_of_men.iloc[0]:.0%} of men, n = {n_rt}), by marital and fidelity history. US.&quot;)
+single(fig, axes[0], &quot;rich_30plus_cheaters&quot;,
+       f&quot;Rich men with {cut:.0f}+ partners are &quot;
+       f&quot;{ch.loc['cheater', 'share_rich_top'] / ch.loc['cheater', 'share_rich_rest']:.1f}x as likely to have cheated as &quot;
+       &quot;equally rich men&quot;, AR_SUB, AR_FOOT, size=(8.5, 6.6), left=0.17,
+       panel_title=f&quot;vs rich men with fewer partners&quot;)
+single(fig, axes[1], &quot;rich_30plus_marry&quot;,
+       f&quot;Rich men with {cut:.0f}+ partners almost all marry: {ch.loc['never married', 'share_rich_top']:.0%} never &quot;
+       f&quot;have, vs {ch.loc['never married', 'share_all_top']:.0%} of all men with that many&quot;,
+       AR_SUB, AR_FOOT, size=(8.5, 6.6), left=0.17, panel_title=f&quot;vs all men with {cut:.0f}+ partners&quot;)
 save(fig, &quot;top_decile_archetypes&quot;)
 
 
@@ -6907,6 +7074,21 @@ footnote(fig, &quot;Source: Natsal-3 (UK probability sample, 2010-12), weighted.
               f&quot;{o('women', 'nosex'):.1f}x, no sex or orgasm trouble {o('women', 'nosex_or_org'):.2f}x, depression &quot;
               f&quot;{o('women', 'depr'):.1f}x, orgasm trouble among the sexually active {o('women', 'org_active'):.2f}x &quot;
               f&quot;(not significant). Men: obesity also raises orgasm trouble ({o('men', 'org_active'):.1f}x).&quot;, y=0.0)
+OT_FOOT = (&quot;Source: Natsal-3 (UK probability sample, 2010-12), weighted. Orgasm trouble = no orgasm or a long time to &quot;
+           &quot;orgasm despite arousal for 3+ months in the past year (16% of sexually active women).&quot;)
+single(fig, ax, &quot;orgasm_trouble_odds&quot;, &quot;Women's orgasm trouble tracks partner fit and her health&quot;,
+       &quot;What predicts 3+ months of no or slow orgasm among sexually active UK women in a relationship; in brackets, &quot;
+       &quot;the share of women with each factor.&quot;,
+       OT_FOOT + f&quot; One logistic model, all factors at once (n = {int(dr.n.iloc[0]):,}). Associations, not proven &quot;
+       &quot;causes. BMI is left out: among women still having sex it shows nothing, because heavier women with problems &quot;
+       &quot;more often stop having sex.&quot;, size=(9.5, 6.8), left=0.4, panel_title=&quot;Odds of orgasm trouble&quot;)
+single(fig, bx, &quot;orgasm_trouble_bmi&quot;,
+       f&quot;Weight's cost for women is having no sex at all: {ends['nosex']:.0%} of the heaviest had none last year&quot;,
+       &quot;Sex life, orgasm trouble and depression by BMI, all UK women 25-64, counting women who had no sex.&quot;,
+       OT_FOOT + f&quot; Obese vs not, age-adjusted odds: no sex in the past year {o('women', 'nosex'):.1f}x, no sex or &quot;
+       f&quot;orgasm trouble {o('women', 'nosex_or_org'):.2f}x, depression {o('women', 'depr'):.1f}x, orgasm trouble among &quot;
+       f&quot;the sexually active {o('women', 'org_active'):.2f}x (not significant).&quot;, size=(8.5, 6.6),
+       panel_title=&quot;Share of all women 25-64, by BMI&quot;)
 save(fig, &quot;orgasm_trouble_drivers&quot;)
 
 
