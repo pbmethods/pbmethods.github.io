@@ -487,8 +487,8 @@ def chart_pool(res, ncouples):
                  color=pb.NAVY, fontweight=700)
     axes[0].text(r0.loc["Asian", "expected"] + 2.3, bh / 2, "If spouses were random within state",
                  va="center", fontsize=10, color=pb.INK2)
-    fig.text(0.13, 0.925, "Every group marries white people well below random; Asian women are the "
-             "exception that comes closest", fontsize=15, fontweight=700, ha="left")
+    fig.text(0.13, 0.925, "For their numbers, white men marry Asian women as often as Hispanic women; "
+             "Asian men and Black women lag far behind", fontsize=15, fontweight=700, ha="left")
     fig.text(0.13, 0.865, "Share of white Americans' spouses who belong to each group, against what "
              "random pairing within their state would give", fontsize=11.5, color=pb.INK2, ha="left")
     fig.text(0.13, 0.03, "Source: American Community Survey PUMS 2022–2024 pooled, "
@@ -526,8 +526,8 @@ def chart_gap(res):
     axes[0].annotate("Sex-neutral benchmark\n(group's women per man, 25–54)",
                      xy=(res.iloc[0].sex_ratio_25_54, 0.12), xytext=(0.27, 0.62), fontsize=8.5,
                      color=pb.INK2, arrowprops=dict(arrowstyle="-", color=pb.MUTED, lw=0.7))
-    fig.text(0.13, 0.925, "Asian–white marriages are about 3 to 1 Asian wife, and the benchmark "
-             "says it should be about even", fontsize=15, fontweight=700, ha="left")
+    fig.text(0.13, 0.925, "Asian–white couples run 3 to 1 Asian wife; still 1.75 to 1 when both "
+             "spouses are US-born", fontsize=15, fontweight=700, ha="left")
     fig.text(0.13, 0.865, "Couples with a wife from the group and a white husband, per couple with a "
              "husband from the group and a white wife (log scale, 95% CI)", fontsize=11.5,
              color=pb.INK2, ha="left")

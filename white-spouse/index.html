@@ -937,8 +937,8 @@ def chart_pool(res, ncouples):
                  color=pb.NAVY, fontweight=700)
     axes[0].text(r0.loc[&quot;Asian&quot;, &quot;expected&quot;] + 2.3, bh / 2, &quot;If spouses were random within state&quot;,
                  va=&quot;center&quot;, fontsize=10, color=pb.INK2)
-    fig.text(0.13, 0.925, &quot;Every group marries white people well below random; Asian women are the &quot;
-             &quot;exception that comes closest&quot;, fontsize=15, fontweight=700, ha=&quot;left&quot;)
+    fig.text(0.13, 0.925, &quot;For their numbers, white men marry Asian women as often as Hispanic women; &quot;
+             &quot;Asian men and Black women lag far behind&quot;, fontsize=15, fontweight=700, ha=&quot;left&quot;)
     fig.text(0.13, 0.865, &quot;Share of white Americans' spouses who belong to each group, against what &quot;
              &quot;random pairing within their state would give&quot;, fontsize=11.5, color=pb.INK2, ha=&quot;left&quot;)
     fig.text(0.13, 0.03, &quot;Source: American Community Survey PUMS 2022–2024 pooled, &quot;
@@ -976,8 +976,8 @@ def chart_gap(res):
     axes[0].annotate(&quot;Sex-neutral benchmark\n(group's women per man, 25–54)&quot;,
                      xy=(res.iloc[0].sex_ratio_25_54, 0.12), xytext=(0.27, 0.62), fontsize=8.5,
                      color=pb.INK2, arrowprops=dict(arrowstyle=&quot;-&quot;, color=pb.MUTED, lw=0.7))
-    fig.text(0.13, 0.925, &quot;Asian–white marriages are about 3 to 1 Asian wife, and the benchmark &quot;
-             &quot;says it should be about even&quot;, fontsize=15, fontweight=700, ha=&quot;left&quot;)
+    fig.text(0.13, 0.925, &quot;Asian–white couples run 3 to 1 Asian wife; still 1.75 to 1 when both &quot;
+             &quot;spouses are US-born&quot;, fontsize=15, fontweight=700, ha=&quot;left&quot;)
     fig.text(0.13, 0.865, &quot;Couples with a wife from the group and a white husband, per couple with a &quot;
              &quot;husband from the group and a white wife (log scale, 95% CI)&quot;, fontsize=11.5,
              color=pb.INK2, ha=&quot;left&quot;)
