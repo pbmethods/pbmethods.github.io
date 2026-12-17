@@ -1271,7 +1271,6 @@ fig.text(0.035, 0.91, f"After tax and big-city living costs, the job tops out ne
 ax = fig.add_subplot(gs[0])
 ax.set_yscale("log")
 ax.axhline(10e6, color=pb.RED, lw=1.4, ls=(0, (5, 3)), zorder=1)
-ax.text(0.05, 10e6 * 0.82, "$10M:\npost-\neconomic", color=pb.INK, fontsize=10.5, fontweight=700, va="top", ha="left", linespacing=1.15)
 lines = [("p99", "Top 1% of founders", pb.GRAYS[2]), ("p95", "Top 5%", pb.GRAYS[2]), ("p90", "Top 10%", pb.GRAYS[1]),
          ("p85", "Top 15%", pb.GRAYS[1]), ("p50", "Median founder", pb.GRAYS[0])]
 for key, lbl, col in lines:
@@ -1291,7 +1290,7 @@ for s_ in ax.spines.values():
     s_.set_visible(False)
 ax.tick_params(length=0)
 fig.text(ax.get_position().x0 - 0.04, ax.get_position().y1 + 0.062, "A  Net worth over time (log scale)", fontsize=13.5, fontweight=700, color=pb.INK)
-fig.text(ax.get_position().x0 - 0.04, ax.get_position().y1 + 0.004, "Founder percentiles each year (H&W payouts).\nFounders who exit with nothing go back to the job.", fontsize=10.5, color=pb.INK2)
+fig.text(ax.get_position().x0 - 0.04, ax.get_position().y1 + 0.004, "Founder percentiles each year (H&W payouts); those who exit with\nnothing go back to the job. Red dashes: $10M, 'post-economic'.", fontsize=10.5, color=pb.INK2)
 
 # ---- Panel B: chance of at least $X at year 10 (survival curve, log-log)
 bx = fig.add_subplot(gs[1])
