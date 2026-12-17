@@ -1282,12 +1282,12 @@ def k(v):
 
 fig, ax = plt.subplots(figsize=(11.5, 8.4))
 fig.patch.set_facecolor(pb.SURFACE)
-fig.subplots_adjust(left=0.10, right=0.95, top=0.74, bottom=0.20)
+fig.subplots_adjust(left=0.10, right=0.95, top=0.70, bottom=0.20)
 fig.text(0.04, 0.955, "Two years on a startup buys a 1-in-7 to 1-in-13 shot", fontsize=21, fontweight=700, color=pb.INK)
 fig.text(0.04, 0.913, "at never needing a salary again", fontsize=21, fontweight=700, color=pb.INK)
 fig.text(0.04, 0.868, f"A $300k FAANG job in SF or NYC leaves a family about {k(stay)} after 10 years, mostly the savings they started "
-         f"with.\nTry a VC-backed startup for 2 years instead: if it fails (3 in 4 do), go back to the job and end with about "
-         f"{k(fail)}.\nIf it works, {p10:.0%} of founders ({p10a:.0%} at today's slower, smaller exits) end with $10M+, "
+         f"with.\nTry a VC-backed startup for 2 years instead: if it fails (3 in 4 do), go back to the job and end with "
+         "$130k–$250k.\nIf it works, {p10:.0%} of founders ({p10a:.0%} at today's slower, smaller exits) end with $10M+, "
          "enough to out-earn the salary.", fontsize=12.5, color=pb.INK2, va="top", linespacing=1.4)
 
 ax.set_xscale("log"); ax.set_yscale("log")
@@ -1300,7 +1300,7 @@ for p, dy in [(p10, 1.13), (p10a, 0.82)]:
     ax.text(12.5e6, p * dy, f"{p:.0%}", fontsize=13, fontweight=700, color=pb.INK, va="center")
 
 ax.text(stay * 1.12, 0.55, f"Stay in the job:\nalways about {k(stay)}", fontsize=11.5, fontweight=700, color=pb.INK, va="center")
-ax.text(1.15e4, 0.165, f"Try a startup, fail, go back:\nabout {k(fail)} (3 in 4 founders)", fontsize=11, color=pb.INK, va="center")
+ax.text(1.15e4, 0.165, "Try a startup, it dies, go back:\nabout $130k–$250k (3 in 4 founders)", fontsize=11, color=pb.INK, va="center")
 ax.text(4.0e7, 0.15, "Try a startup,\nHall & Woodward payouts", fontsize=11, color=pb.INK, va="center")
 ax.text(1.35e7, 0.0042, "Try a startup,\n2020s-adjusted", fontsize=11, color=pb.INK, va="center")
 ax.text(10e6 * 0.88, 0.0016, "Post-economic: $10M\nat 4% = $400k/yr passive,\nabove the $300k salary",
@@ -1319,7 +1319,7 @@ for s_ in ax.spines.values():
 ax.tick_params(length=0)
 ax.set_xlabel("Net worth after 10 years, at least …", fontsize=11.5, color=pb.INK2, labelpad=8)
 ax.set_ylabel("Share of people", fontsize=11.5, color=pb.INK2)
-fig.text(0.04, 0.775, "Chance of ending year 10 worth at least $X (log-log: a power-law tail is a straight line)",
+fig.text(0.04, 0.735, "Chance of ending year 10 worth at least $X (log-log: a power-law tail is a straight line)",
          fontsize=13, fontweight=700, color=pb.INK)
 
 fig.text(0.04, 0.025, "Simulation on Hall & Woodward (2010, AER) founder payouts, 22,004 US VC-backed companies 1987–2008, in 2026 dollars. "
