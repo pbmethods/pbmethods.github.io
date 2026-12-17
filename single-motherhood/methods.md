@@ -455,6 +455,8 @@ HERE = Path(__file__).resolve().parent
 NOTES = Path.home() / "Desktop/Recent Projects/Substack Notes"
 RAW = NOTES / "Unwatermarked graphs/single_motherhood.png"
 WM = NOTES / "single_motherhood_wm.png"
+RAW2 = NOTES / "Unwatermarked graphs/single_motherhood_routes_2000.png"
+WM2 = NOTES / "single_motherhood_routes_2000_wm.png"
 
 EDU = ["Less than high school", "High school", "Some college", "Bachelor's+"]
 EDU_SHORT = ["No HS diploma", "High school", "Some college", "Bachelor's+"]
@@ -489,7 +491,7 @@ def main():
                         fontsize=10.5, fontweight=700, color=pb.INK)
     ax.text(1944, 2.0, "Widowed", fontsize=10, color=pb.INK, va="center")
     ax.text(1979, 9.0, "Divorced, separated\nor spouse absent", fontsize=10, color=pb.INK, va="center")
-    ax.text(2010, 8.5, "Never\nmarried", fontsize=10, color="white", fontweight=700, va="center", ha="center")
+    ax.text(2012, 24.5, "Never\nmarried", fontsize=10, color="white", fontweight=700, va="center", ha="center")
     ax.set_ylim(0, 38)
     ax.set_title("A  Share of mothers who are single, by route", loc="left", fontweight=700, fontsize=12.5)
 
@@ -566,6 +568,53 @@ def main():
     subprocess.run([sys.executable, str(Path.home() / "_watermark/watermark.py"), "7", str(RAW), str(WM)],
                    check=True, env=os.environ)
     print(RAW, WM, sep="\n")
+    routes_2000(s)
+
+
+def watermark(raw, wm):
+    subprocess.run([sys.executable, str(Path.home() / "_watermark/watermark.py"), "7", str(raw), str(wm)],
+                   check=True, env=os.environ)
+
+
+def routes_2000(s):
+    """Standalone single: panel A for 2000-2024 only (census 2000, then ACS 2005-2024)."""
+    s = s.filter(pl.col("year") >= 2000)
+    yrs = s["year"].to_list()
+    wid, div, nev = (s[c].to_numpy() * 100 for c in ("widowed", "div_sep_absent", "never_married"))
+    tot = wid + div + nev
+    fig, ax = plt.subplots(figsize=(10, 7.2))
+    fig.subplots_adjust(left=0.08, right=0.80, top=0.80, bottom=0.14)
+    ax.stackplot(yrs, wid, div, nev, colors=[pb.MUTE, pb.GRAYS[0], pb.RED], linewidth=0)
+    ax.plot(yrs, tot, color=pb.INK, lw=1.4)
+    for y, v in zip(yrs, tot):
+        if y in (2000, 2012, 2024):
+            ax.annotate(f"{v:.0f}%", (y, v), xytext=(0, 7), textcoords="offset points", ha="center",
+                        fontsize=12, fontweight=700, color=pb.INK)
+    ends = {"Never married": (div[-1] + wid[-1] + nev[-1] / 2, nev[-1]),
+            "Divorced, separated\nor spouse absent": (wid[-1] + div[-1] / 2, div[-1]),
+            "Widowed": (wid[-1] / 2 + 0.6, wid[-1])}
+    for lab, (y, v) in ends.items():
+        ax.text(2024.6, y, f"{lab}  {v:.0f}%" if "\n" not in lab else f"{lab}  {v:.0f}%", fontsize=11,
+                va="center", color=pb.INK, fontweight=700 if lab == "Never married" else 400)
+    ax.text(2001.5, nev[0] / 2 + div[0] + wid[0], f"{nev[0]:.0f}%", color="white", fontsize=11,
+            fontweight=700, va="center")
+    ax.set_xlim(2000, 2024)
+    ax.set_ylim(0, 37)
+    ax.set_xticks([2000, 2005, 2010, 2015, 2020, 2024])
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+    ax.tick_params(labelsize=11)
+    fig.text(0.08, 0.935, "Never-married mothers now outnumber divorced and separated ones",
+             fontsize=17, fontweight=700, color=pb.INK)
+    fig.text(0.08, 0.895, "Share of US mothers aged 18–54 living with their own child under 18 who are not married "
+             "with a spouse\npresent, by marital status. Census 2000, then American Community Survey 2005–2024.",
+             fontsize=11.5, color=pb.INK2, va="top", linespacing=1.4)
+    fig.text(0.08, 0.03, "Single includes cohabiting mothers (at least 16% of single mothers in 2024 live with a "
+             "partner). 2001–04 interpolated;\nno ACS 2020 (experimental weights). Sources: IPUMS USA 2000 census 5% "
+             "sample; Census Bureau ACS 1-year PUMS. Own tabulation.",
+             fontsize=9, color=pb.MUTED, va="bottom", linespacing=1.45)
+    fig.savefig(RAW2, dpi=200)
+    watermark(RAW2, WM2)
+    print(RAW2, WM2, sep="\n")
 
 
 if __name__ == "__main__":

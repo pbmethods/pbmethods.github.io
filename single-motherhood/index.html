@@ -1476,6 +1476,8 @@ HERE = Path(__file__).resolve().parent
 NOTES = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
 RAW = NOTES / &quot;Unwatermarked graphs/single_motherhood.png&quot;
 WM = NOTES / &quot;single_motherhood_wm.png&quot;
+RAW2 = NOTES / &quot;Unwatermarked graphs/single_motherhood_routes_2000.png&quot;
+WM2 = NOTES / &quot;single_motherhood_routes_2000_wm.png&quot;
 
 EDU = [&quot;Less than high school&quot;, &quot;High school&quot;, &quot;Some college&quot;, &quot;Bachelor's+&quot;]
 EDU_SHORT = [&quot;No HS diploma&quot;, &quot;High school&quot;, &quot;Some college&quot;, &quot;Bachelor's+&quot;]
@@ -1510,7 +1512,7 @@ def main():
                         fontsize=10.5, fontweight=700, color=pb.INK)
     ax.text(1944, 2.0, &quot;Widowed&quot;, fontsize=10, color=pb.INK, va=&quot;center&quot;)
     ax.text(1979, 9.0, &quot;Divorced, separated\nor spouse absent&quot;, fontsize=10, color=pb.INK, va=&quot;center&quot;)
-    ax.text(2010, 8.5, &quot;Never\nmarried&quot;, fontsize=10, color=&quot;white&quot;, fontweight=700, va=&quot;center&quot;, ha=&quot;center&quot;)
+    ax.text(2012, 24.5, &quot;Never\nmarried&quot;, fontsize=10, color=&quot;white&quot;, fontweight=700, va=&quot;center&quot;, ha=&quot;center&quot;)
     ax.set_ylim(0, 38)
     ax.set_title(&quot;A  Share of mothers who are single, by route&quot;, loc=&quot;left&quot;, fontweight=700, fontsize=12.5)
 
@@ -1587,6 +1589,53 @@ def main():
     subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(RAW), str(WM)],
                    check=True, env=os.environ)
     print(RAW, WM, sep=&quot;\n&quot;)
+    routes_2000(s)
+
+
+def watermark(raw, wm):
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(raw), str(wm)],
+                   check=True, env=os.environ)
+
+
+def routes_2000(s):
+    &quot;&quot;&quot;Standalone single: panel A for 2000-2024 only (census 2000, then ACS 2005-2024).&quot;&quot;&quot;
+    s = s.filter(pl.col(&quot;year&quot;) &gt;= 2000)
+    yrs = s[&quot;year&quot;].to_list()
+    wid, div, nev = (s[c].to_numpy() * 100 for c in (&quot;widowed&quot;, &quot;div_sep_absent&quot;, &quot;never_married&quot;))
+    tot = wid + div + nev
+    fig, ax = plt.subplots(figsize=(10, 7.2))
+    fig.subplots_adjust(left=0.08, right=0.80, top=0.80, bottom=0.14)
+    ax.stackplot(yrs, wid, div, nev, colors=[pb.MUTE, pb.GRAYS[0], pb.RED], linewidth=0)
+    ax.plot(yrs, tot, color=pb.INK, lw=1.4)
+    for y, v in zip(yrs, tot):
+        if y in (2000, 2012, 2024):
+            ax.annotate(f&quot;{v:.0f}%&quot;, (y, v), xytext=(0, 7), textcoords=&quot;offset points&quot;, ha=&quot;center&quot;,
+                        fontsize=12, fontweight=700, color=pb.INK)
+    ends = {&quot;Never married&quot;: (div[-1] + wid[-1] + nev[-1] / 2, nev[-1]),
+            &quot;Divorced, separated\nor spouse absent&quot;: (wid[-1] + div[-1] / 2, div[-1]),
+            &quot;Widowed&quot;: (wid[-1] / 2 + 0.6, wid[-1])}
+    for lab, (y, v) in ends.items():
+        ax.text(2024.6, y, f&quot;{lab}  {v:.0f}%&quot; if &quot;\n&quot; not in lab else f&quot;{lab}  {v:.0f}%&quot;, fontsize=11,
+                va=&quot;center&quot;, color=pb.INK, fontweight=700 if lab == &quot;Never married&quot; else 400)
+    ax.text(2001.5, nev[0] / 2 + div[0] + wid[0], f&quot;{nev[0]:.0f}%&quot;, color=&quot;white&quot;, fontsize=11,
+            fontweight=700, va=&quot;center&quot;)
+    ax.set_xlim(2000, 2024)
+    ax.set_ylim(0, 37)
+    ax.set_xticks([2000, 2005, 2010, 2015, 2020, 2024])
+    ax.yaxis.set_major_formatter(lambda v, _: f&quot;{v:.0f}%&quot;)
+    ax.tick_params(labelsize=11)
+    fig.text(0.08, 0.935, &quot;Never-married mothers now outnumber divorced and separated ones&quot;,
+             fontsize=17, fontweight=700, color=pb.INK)
+    fig.text(0.08, 0.895, &quot;Share of US mothers aged 18–54 living with their own child under 18 who are not married &quot;
+             &quot;with a spouse\npresent, by marital status. Census 2000, then American Community Survey 2005–2024.&quot;,
+             fontsize=11.5, color=pb.INK2, va=&quot;top&quot;, linespacing=1.4)
+    fig.text(0.08, 0.03, &quot;Single includes cohabiting mothers (at least 16% of single mothers in 2024 live with a &quot;
+             &quot;partner). 2001–04 interpolated;\nno ACS 2020 (experimental weights). Sources: IPUMS USA 2000 census 5% &quot;
+             &quot;sample; Census Bureau ACS 1-year PUMS. Own tabulation.&quot;,
+             fontsize=9, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.45)
+    fig.savefig(RAW2, dpi=200)
+    watermark(RAW2, WM2)
+    print(RAW2, WM2, sep=&quot;\n&quot;)
 
 
 if __name__ == &quot;__main__&quot;:
