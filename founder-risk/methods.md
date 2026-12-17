@@ -1271,7 +1271,7 @@ fig.text(0.035, 0.91, f"After tax and big-city living costs, the job tops out ne
 ax = fig.add_subplot(gs[0])
 ax.set_yscale("log")
 ax.axhline(10e6, color=pb.RED, lw=1.4, ls=(0, (5, 3)), zorder=1)
-ax.text(0.08, 10e6 * 1.15, "$10M:\npost-economic", color=pb.INK, fontsize=11, fontweight=700, va="bottom", ha="left", linespacing=1.15)
+ax.text(0.05, 10e6 * 0.82, "$10M:\npost-\neconomic", color=pb.INK, fontsize=10.5, fontweight=700, va="top", ha="left", linespacing=1.15)
 lines = [("p99", "Top 1% of founders", pb.GRAYS[2]), ("p95", "Top 5%", pb.GRAYS[2]), ("p90", "Top 10%", pb.GRAYS[1]),
          ("p85", "Top 15%", pb.GRAYS[1]), ("p50", "Median founder", pb.GRAYS[0])]
 for key, lbl, col in lines:
@@ -1281,11 +1281,11 @@ for key, lbl, col in lines:
 ax.plot(yrs, job, color=pb.NAVY, lw=3.0, zorder=3)
 ax.text(10.2, job[-1] * 1.35, f"$300k job  {money(job[-1])}", va="center", fontsize=10.5, fontweight=700, color=pb.INK)
 ax.set_xlim(0, 10)
-ax.set_ylim(5e4, 1e9)
+ax.set_ylim(5e4, 6e8)
 ax.set_xticks(range(0, 11, 2), [f"Yr {i}" if i else "Start" for i in range(0, 11, 2)], fontsize=11)
 ticks = [1e5, 1e6, 1e7, 1e8, 1e9]
-ax.yaxis.set_major_locator(FixedLocator(ticks)); ax.yaxis.set_minor_locator(NullLocator())
-ax.set_yticklabels(["$100k", "$1M", "$10M", "$100M", "$1B"], fontsize=11)
+ax.yaxis.set_major_locator(FixedLocator(ticks[:4])); ax.yaxis.set_minor_locator(NullLocator())
+ax.set_yticklabels(["$100k", "$1M", "$10M", "$100M"], fontsize=11)
 ax.grid(axis="y", color=pb.GRID, lw=0.8)
 for s_ in ax.spines.values():
     s_.set_visible(False)
