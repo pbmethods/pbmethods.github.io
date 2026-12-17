@@ -400,6 +400,22 @@ VC round.
   get $100M+. The 75% share getting nothing is held fixed; the adjustment changes payout sizes, not the odds of a
   zero, and the true 2020s zero share is not measured here (founder_bands.py, founder_bands.csv).
 
+## Second chart: ten-year wealth paths (trajectories.py, convexity_chart.py)
+- Job: $300k pretax flat in real terms (no raises, no equity refreshers), ~$186k after 2026 federal + CA + payroll
+  tax (approximate, single filer), $130k/yr SF/NYC spending, 5% real return, $200k start -> $1.03M at year 10.
+  A big-tech career with equity grants and promotions can do much better; this is the plain-salary case.
+- Founder: $150k pretax (~$102k after tax) until exit, same spending, savings floored at zero; after any exit,
+  including the 75% at $0, the same job. Exit cash after 2026 federal + CA tax with QSBS (exclusion 0/50/75/100% at
+  <3/3/4/5+ years held, $15M cap; CA taxes it all).
+- Payouts are H&W's nominal Table 2 bins in 2026 dollars, not the 0.837-calibrated values used in the
+  certainty-equivalent panel, so means here run ~20% higher than in model.py. Percentile lines are the percentile
+  of wealth in each year, not single founders' paths.
+- $10M+ after 10 years: 14% (H&W era) and 8% (2020s-adjusted: payouts x0.4, exits 1.75x slower). By year 5: 9% and 3%.
+  "Post-economic" at $10M is the author's label, not a defined threshold.
+- Conditional on raising a VC round. Founders who never raise, and other routes to $10M (finance, early employees at
+  hypergrowth companies, privately held businesses), are not modeled. The chart compares two paths; it does not show
+  that founding is the only path.
+
 ## Code
 
 Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.
