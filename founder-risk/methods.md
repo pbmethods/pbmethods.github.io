@@ -422,21 +422,30 @@ VC round.
   zero, and the true 2020s zero share is not measured here (founder_bands.py, founder_bands.csv).
 
 ## Second chart: stay in the job vs try a startup for 2 years (trajectories.py, convexity_chart.py)
-- Household: family of four in SF/NYC. Job $300k pretax; 2026 federal + California + payroll tax leave ~$187k
-  (37.5% average, ~48% marginal; the paycheck is nearer $157k after 401(k) and health premiums). Spending ~$182k
-  (rent $85k, two kids $50k, everything else $47k), so the job saves ~$5k/yr. $200k start, 5% real return. Staying
-  ends year 10 at ~$389k, mostly the starting savings compounding.
-- Attempt: $150k founder salary (~$102k after tax) at the same spending, drawing down savings (floored at zero).
-  Startups that will return $0 (75%) are abandoned at 2 years, or earlier if they die earlier, and the founder goes back
-  to the same job: ending wealth ~$130k (2-year quit) to ~$250k (dies in year 1); ~$40k with a 3-year quit.
-  Knowing by year 2 is the premise of the strategy, not something H&W's data show: many zero-value companies in
-  their data linger for years, and some winners look shaky at year 2.
-- Upside: stay to the H&W exit date; exit cash after 2026 federal + CA tax with QSBS. Companies not exited by
-  year 10 count as $0 cash at year 10. $10M+ at year 10: 14% (H&W payouts), 8% (2020s-adjusted: payouts x0.4,
-  exits 1.75x slower); 3.2% and 1.1% reach $100M+.
+- Household, fully loaded: family of four in SF/NYC. Job $300k pretax with a $24.5k 401(k) contribution, a 50%
+  match ($12.25k) and a $6.5k family health premium: the paycheck is ~$170k after 2026 federal + CA + payroll tax.
+  Spending outside health ~$182k (rent $85k, two kids $50k, everything else $47k), so cash runs ~$12k/yr short
+  while ~$37k/yr goes into the 401(k): net worth +$25k/yr. $200k start, 5% real return (all figures in 2026
+  dollars). Staying ends year 10 at ~$641k, mostly the 401(k), which is not spendable before 59 1/2.
+- Founder: $150k salary with health premium, no 401(k): ~$98k cash, ~$84k/yr drawn from savings (floored at zero).
+- Year-2 rule, as an imperfect signal rather than foresight. At 2 years a traction signal (a follow-on round, or
+  revenue that would get one) fires for 85% of companies that will eventually pay founders something and for ~30% of
+  those that will pay nothing, calibrated so ~45% of surviving companies show it. Basis: about half of VC-backed
+  issuers raise a follow-on within 2 years and follow-ons predict exits (Yimfor); Carta Series A->B within 2 years
+  ranged 28% (2018) to 41% (2020) to 9-15% (2022 cohorts), ~50% eventually. Signal-positive zeros linger until they
+  die or year 4 (CB Insights: median 20-22 months from last raise to shutdown, ~1 in 4 "walking dead" 3+ years).
+  Signal-negative founders quit at 2 years, back to the job, keeping their vested half of a 4-year/1-year-cliff
+  stake; if the company still wins, they get half the payout less 30% for the damage of losing a founder.
+- In H&W's own data only ~26% of eventual zeros are dead by year 2 (Table 2), so a 2-year stop-loss is a decision
+  rule applied by the founder, not the market's natural clock. It is principled only to the extent the signal is
+  informative; the results are insensitive to how informative within the plausible range.
+- Results at year 10: $10M+ 13.4% (H&W payouts), 7.0% (2020s-adjusted: payouts x0.4, exits 1.75x slower). Perfect
+  foresight would give 14.1% / 7.5%; never quitting gives 14.1% but a worse downside (median $204k). Without the vested
+  stake 12.4%; with a noisier signal (catches 70% of winners) 12.8%; quitting at 3 years 13.7%. No-traction outcome:
+  ~$310k (quit at 2) to ~$170k (lingered to year 4) vs $641k staying.
 - "Post-economic" is $10M because 4% of it ($400k/yr, taxed as investment income) beats the $300k salary.
-- Only founders who raise a VC round. Not modeled: job raises and RSU growth, a spouse's income, other routes to
-  $10M (early employees at hypergrowth companies, finance, private businesses).
+- Not modeled: job raises and RSU growth, a spouse's income, other routes to $10M (early employees at hypergrowth
+  companies, finance, private businesses), and founders who never raise a VC round.
 
 ## Code
 
