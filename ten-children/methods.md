@@ -135,7 +135,7 @@ _Every 2th row of 81 shown; full file: [ten_children_frequency.csv](ten_children
   a week and marriage at 25 cannot reach ten on average even with daily sex.
 - **No twins** (would add about 0.2 births), no divorce, widowhood or contraception.
 - **Sex frequency data** are self-reports. The GSS top category is "4+ times a week", so the share at 4.4x a week
-  is at most 6% of married adults aged 18-49 and is probably lower. Couples would also need to keep this up for
+  is at most 8% of married adults aged 18-49 and is probably lower. Couples would also need to keep this up for
   20+ years, while frequency falls with age (14% at 4+ a week under 30, 6% in their 40s). The CHFLS (China
   1999-2000) puts daily sex at 1.8% of married adults.
 
@@ -405,7 +405,7 @@ labels = ["Not at all", "Once or twice\na year", "Once a\nmonth", "2-3 times\na 
 # ---- chart
 pb.apply()
 fig = plt.figure(figsize=(12, 6.6))
-gs = fig.add_gridspec(1, 2, width_ratios=[1.15, 1], wspace=0.28, left=0.06, right=0.97, top=0.78, bottom=0.17)
+gs = fig.add_gridspec(1, 2, width_ratios=[1.1, 1], wspace=0.55, left=0.06, right=0.97, top=0.78, bottom=0.17)
 ax, bx = fig.add_subplot(gs[0]), fig.add_subplot(gs[1])
 
 colors = {20: pb.NAVY, 25: pb.GRAYS[0], 30: pb.GRAYS[2]}
@@ -415,13 +415,13 @@ for age in [20, 25, 30]:
     y = d.mean_births.iloc[-1]
     ax.text(7.12, y, f"Married at {age}", va="center", fontsize=10.5, fontweight=700, color=pb.INK)
 ax.axhline(10, color=pb.RED, lw=1.6, ls=(0, (4, 3)))
-ax.text(0.55, 10.25, "Ten children", color=pb.INK, fontsize=10.5, fontweight=700)
+ax.text(2.2, 10.3, "Ten children", color=pb.INK, fontsize=10.5, fontweight=700)
 for x, age in [(need20, 20), (need25, 25)]:
     ax.plot([x], [10], "o", color=pb.RED, ms=7, zorder=5)
-ax.annotate(f"{need20:.1f}x a week", (need20, 10), xytext=(need20 + 0.15, 11.3), fontsize=9.5, color=pb.INK2)
-ax.annotate(f"{need25:.1f}x a week", (need25, 10), xytext=(need25 - 0.35, 8.6), fontsize=9.5, color=pb.INK2,
+ax.annotate(f"{need20:.1f}x a week", (need20, 10), xytext=(need20 + 0.15, 9.2), fontsize=9.5, color=pb.INK2)
+ax.annotate(f"{need25:.1f}x a week", (need25, 10), xytext=(need25, 10.55), fontsize=9.5, color=pb.INK2,
             ha="center")
-ax.text(4.5, 7.45, "Never reaches ten,\neven with daily sex", fontsize=9.5, color=pb.INK2, ha="center")
+ax.text(4.5, 7.55, "Married at 30 never reaches ten,\neven with daily sex", fontsize=9.5, color=pb.INK2, ha="center")
 ax.set_xlim(0.5, 7)
 ax.set_xticks([1, 2, 3, 4, 5, 6, 7])
 ax.set_xticklabels(["1", "2", "3", "4", "5", "6", "7\n(daily)"])
@@ -454,10 +454,10 @@ bx.grid(False)
 fig.text(0.06, 0.94, "Ten children takes weekly sex if she marries at 20, and sex nearly every day at 25",
          fontsize=17, fontweight=700, color=pb.INK)
 fig.text(0.06, 0.885, "Simulated couples who never use contraception, by her age at marriage. At 30, ten is out of "
-         "reach. Only 6% of married US adults have sex 4+ times a week.", fontsize=11.5, color=pb.INK2)
+         f"reach. Only {share.values[6]:.0f}% of married US adults under 50 have sex 4+ times a week.", fontsize=11.5, color=pb.INK2)
 fig.text(0.06, 0.035, "Model: Geruso et al. (2023) age-fecundability curve, anchored to fecund couples trying to "
-         "conceive (Wilcox et al. 1995, 2000); miscarriage by age (Magnus 2019); 6 months postpartum before she can "
-         "conceive again;\nno twins. Reproduces Hutterite fertility (9.6 simulated vs 10.9 actual). Sex frequency: "
+         "conceive (Wilcox et al. 1995, 2000); miscarriage by age (Magnus 2019);\n6 months postpartum before she can "
+         "conceive again; no twins. Reproduces Hutterite fertility (9.6 simulated vs 10.9 actual). Sex frequency: "
          "GSS 1989-2024, married, weighted; CHFLS 1999-2000.", fontsize=8.5, color=pb.MUTED, va="bottom")
 
 raw = SN / "Unwatermarked graphs" / f"{NAME}.png"
