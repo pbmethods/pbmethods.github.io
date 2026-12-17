@@ -1287,7 +1287,7 @@ fig.text(0.04, 0.955, "Two years on a startup buys a 1-in-7 to 1-in-13 shot", fo
 fig.text(0.04, 0.913, "at never needing a salary again", fontsize=21, fontweight=700, color=pb.INK)
 fig.text(0.04, 0.868, f"A $300k FAANG job in SF or NYC leaves a family about {k(stay)} after 10 years, mostly the savings they started "
          f"with.\nTry a VC-backed startup for 2 years instead: if it fails (3 in 4 do), go back to the job and end with "
-         "$130k–$250k.\nIf it works, {p10:.0%} of founders ({p10a:.0%} at today's slower, smaller exits) end with $10M+, "
+         f"$130k–$250k.\nIf it works, {p10:.0%} of founders ({p10a:.0%} at today's slower, smaller exits) end with $10M+, "
          "enough to out-earn the salary.", fontsize=12.5, color=pb.INK2, va="top", linespacing=1.4)
 
 ax.set_xscale("log"); ax.set_yscale("log")
