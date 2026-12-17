@@ -146,14 +146,13 @@ Writes attempt_summary.csv and attempt_ccdf.csv.
 ### `convexity_chart.py`
 
 ```text
-Chart: ten-year wealth, $300k job in a tier-1 city vs founding a VC-backed startup (positive convexity).
+Chart: ten-year net worth, stay in a $300k FAANG job vs try a VC-backed startup for 2 years then go back.
 
-Data: trajectory_quantiles.csv, trajectory_summary.csv and ccdf_*.npy from trajectories.py (Monte Carlo over
-Hall & Woodward 2010 Table 2; job $300k pretax -> ~$186k after tax, $130k/yr tier-1 city spending, 5% real
-return, $200k start; founder $150k pretax salary until exit, then the same job; exit cash after 2026
-California + federal tax with QSBS; 2026 dollars). Panel A: wealth paths (log scale), the job vs founder
-percentiles (H&W era). Panel B: chance of holding at least $X after 10 years, H&W era and 2020s-adjusted
-(payouts x0.4, exits 1.75x slower). Last step: house watermark (style 7), which rebuilds the methods page.
+Data: attempt_summary.csv and attempt_ccdf.csv from trajectories.py (Monte Carlo over Hall & Woodward 2010
+Table 2; family of four in SF/NYC whose spending eats the job's take-home; failed founders quit at 2 years and
+return to the job; exit cash after 2026 federal + California tax with QSBS; 2026 dollars). One panel: chance of
+being worth at least $X after 10 years, log-log, for staying, trying (H&W era) and trying (2020s-adjusted:
+payouts x0.4, exits 1.75x slower). Last step: house watermark (style 7), which rebuilds the methods page.
 ```
 
 ## Results
@@ -1243,14 +1242,13 @@ if __name__ == "__main__":
 ### `convexity_chart.py`
 
 ```python
-"""Chart: ten-year wealth, $300k job in a tier-1 city vs founding a VC-backed startup (positive convexity).
+"""Chart: ten-year net worth, stay in a $300k FAANG job vs try a VC-backed startup for 2 years then go back.
 
-Data: trajectory_quantiles.csv, trajectory_summary.csv and ccdf_*.npy from trajectories.py (Monte Carlo over
-Hall & Woodward 2010 Table 2; job $300k pretax -> ~$186k after tax, $130k/yr tier-1 city spending, 5% real
-return, $200k start; founder $150k pretax salary until exit, then the same job; exit cash after 2026
-California + federal tax with QSBS; 2026 dollars). Panel A: wealth paths (log scale), the job vs founder
-percentiles (H&W era). Panel B: chance of holding at least $X after 10 years, H&W era and 2020s-adjusted
-(payouts x0.4, exits 1.75x slower). Last step: house watermark (style 7), which rebuilds the methods page.
+Data: attempt_summary.csv and attempt_ccdf.csv from trajectories.py (Monte Carlo over Hall & Woodward 2010
+Table 2; family of four in SF/NYC whose spending eats the job's take-home; failed founders quit at 2 years and
+return to the job; exit cash after 2026 federal + California tax with QSBS; 2026 dollars). One panel: chance of
+being worth at least $X after 10 years, log-log, for staying, trying (H&W era) and trying (2020s-adjusted:
+payouts x0.4, exits 1.75x slower). Last step: house watermark (style 7), which rebuilds the methods page.
 """
 import csv, subprocess, sys
 from pathlib import Path
@@ -1269,93 +1267,66 @@ WM = OUT_DIR / "founder_convexity_wm.png"
 
 pb.apply()
 plt.rcParams["text.parse_math"] = False
-Q = [r for r in csv.DictReader(open(HERE / "trajectory_quantiles.csv"))]
-S = {(r["model"], int(r["year"]), int(r["threshold"])): float(r["p_founder"]) for r in csv.DictReader(open(HERE / "trajectory_summary.csv"))}
-hw = [r for r in Q if r["model"] == "hw"]
-yrs = np.array([int(r["year"]) for r in hw])
-job = np.array([float(r["job"]) for r in hw])
+S = {r["model"]: r for r in csv.DictReader(open(HERE / "attempt_summary.csv"))}
+C = list(csv.DictReader(open(HERE / "attempt_ccdf.csv")))
+g = np.array([float(r["net_worth"]) for r in C])
+hw, adj = S["hw"], S["adj"]
+stay = float(hw["stay_job"])
+fail = float(hw["median_if_no_win"])
+p10, p10a = float(hw["p_ge_10m"]), float(adj["p_ge_10m"])
 
 
-def money(v):
-    if v >= 1e9:
-        return f"${v/1e9:.1f}B"
-    if v >= 1e6:
-        return f"${v/1e6:.0f}M" if v >= 1e7 else f"${v/1e6:.1f}M"
-    return f"${v/1e3:.0f}k"
+def k(v):
+    return f"${v/1e6:.1f}M" if v >= 1e6 else f"${v/1e3:.0f}k"
 
 
-fig = plt.figure(figsize=(13.5, 8.0))
+fig, ax = plt.subplots(figsize=(11.5, 8.4))
 fig.patch.set_facecolor(pb.SURFACE)
-gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.0], left=0.075, right=0.93, top=0.72, bottom=0.16, wspace=0.55)
-p10_hw, p10_adj = S[("hw", 10, 10_000_000)], S[("adj", 10, 10_000_000)]
-p5_hw, p5_adj = S[("hw", 5, 10_000_000)], S[("adj", 5, 10_000_000)]
-fig.text(0.035, 0.955, "A $300k job can't make you rich in 10 years. Founding gives a 1-in-7 to 1-in-13 shot",
-         fontsize=20, fontweight=700, color=pb.INK, ha="left")
-fig.text(0.035, 0.91, f"After tax and big-city living costs, the job tops out near {money(job[-1])} of savings. Founders usually do "
-         f"worse (the median ends {money(float(hw[-1]['p50']))}), but {p10_hw:.0%} of them\n"
-         f"(about {p10_adj:.0%} at today's slower, smaller exits) hold $10M+ after 10 years. That's positive convexity: "
-         "small, bounded losses and a fat right tail.", fontsize=12.5, color=pb.INK2, ha="left", va="top", linespacing=1.4)
+fig.subplots_adjust(left=0.10, right=0.95, top=0.74, bottom=0.20)
+fig.text(0.04, 0.955, "Two years on a startup buys a 1-in-7 to 1-in-13 shot", fontsize=21, fontweight=700, color=pb.INK)
+fig.text(0.04, 0.913, "at never needing a salary again", fontsize=21, fontweight=700, color=pb.INK)
+fig.text(0.04, 0.868, f"A $300k FAANG job in SF or NYC leaves a family about {k(stay)} after 10 years, mostly the savings they started "
+         f"with.\nTry a VC-backed startup for 2 years instead: if it fails (3 in 4 do), go back to the job and end with about "
+         f"{k(fail)}.\nIf it works, {p10:.0%} of founders ({p10a:.0%} at today's slower, smaller exits) end with $10M+, "
+         "enough to out-earn the salary.", fontsize=12.5, color=pb.INK2, va="top", linespacing=1.4)
 
-# ---- Panel A: paths
-ax = fig.add_subplot(gs[0])
-ax.set_yscale("log")
-ax.axhline(10e6, color=pb.RED, lw=1.4, ls=(0, (5, 3)), zorder=1)
-lines = [("p99", "Top 1% of founders", pb.GRAYS[2]), ("p95", "Top 5%", pb.GRAYS[2]), ("p90", "Top 10%", pb.GRAYS[1]),
-         ("p85", "Top 15%", pb.GRAYS[1]), ("p50", "Median founder", pb.GRAYS[0])]
-for key, lbl, col in lines:
-    v = np.maximum(np.array([float(r[key]) for r in hw]), 5e4)
-    ax.plot(yrs, v, color=col, lw=2.0, drawstyle="default", zorder=2)
-    ax.text(10.2, v[-1], f"{lbl}  {money(v[-1])}", va="center", fontsize=10.5, color=pb.INK)
-ax.plot(yrs, job, color=pb.NAVY, lw=3.0, zorder=3)
-ax.text(10.2, job[-1] * 1.35, f"$300k job  {money(job[-1])}", va="center", fontsize=10.5, fontweight=700, color=pb.INK)
-ax.set_xlim(0, 10)
-ax.set_ylim(5e4, 6e8)
-ax.set_xticks(range(0, 11, 2), [f"Yr {i}" if i else "Start" for i in range(0, 11, 2)], fontsize=11)
-ticks = [1e5, 1e6, 1e7, 1e8, 1e9]
-ax.yaxis.set_major_locator(FixedLocator(ticks[:4])); ax.yaxis.set_minor_locator(NullLocator())
-ax.set_yticklabels(["$100k", "$1M", "$10M", "$100M"], fontsize=11)
-ax.grid(axis="y", color=pb.GRID, lw=0.8)
+ax.set_xscale("log"); ax.set_yscale("log")
+ax.axvline(10e6, color=pb.RED, lw=1.4, ls=(0, (5, 3)), zorder=1)
+ax.plot(g, np.maximum([float(r["p_adj"]) for r in C], 1e-4), color=pb.GRAYS[0], lw=2.6, zorder=2)
+ax.plot(g, np.maximum([float(r["p_hw"]) for r in C], 1e-4), color=pb.GRAYS[2], lw=2.6, zorder=3)
+ax.plot([1e4, stay, stay], [1, 1, 1e-4], color=pb.NAVY, lw=3.2, zorder=4)
+for p, dy in [(p10, 1.13), (p10a, 0.82)]:
+    ax.scatter([10e6], [p], s=80, color=pb.RED, zorder=5, edgecolor=pb.SURFACE, lw=1.2)
+    ax.text(12.5e6, p * dy, f"{p:.0%}", fontsize=13, fontweight=700, color=pb.INK, va="center")
+
+ax.text(stay * 1.12, 0.55, f"Stay in the job:\nalways about {k(stay)}", fontsize=11.5, fontweight=700, color=pb.INK, va="center")
+ax.text(1.15e4, 0.165, f"Try a startup, fail, go back:\nabout {k(fail)} (3 in 4 founders)", fontsize=11, color=pb.INK, va="center")
+ax.text(4.0e7, 0.15, "Try a startup,\nHall & Woodward payouts", fontsize=11, color=pb.INK, va="center")
+ax.text(1.35e7, 0.0042, "Try a startup,\n2020s-adjusted", fontsize=11, color=pb.INK, va="center")
+ax.text(10e6 * 0.88, 0.0016, "Post-economic: $10M\nat 4% = $400k/yr passive,\nabove the $300k salary",
+        fontsize=10.5, color=pb.INK2, ha="right", va="center")
+
+ax.set_xlim(1e4, 2e9); ax.set_ylim(1e-3, 1.2)
+xt = [1e4, 1e5, 1e6, 1e7, 1e8, 1e9]
+ax.xaxis.set_major_locator(FixedLocator(xt)); ax.xaxis.set_minor_locator(NullLocator())
+ax.set_xticklabels(["$10k", "$100k", "$1M", "$10M", "$100M", "$1B"], fontsize=11.5)
+yt = [1, 0.3, 0.1, 0.03, 0.01, 0.003, 0.001]
+ax.yaxis.set_major_locator(FixedLocator(yt)); ax.yaxis.set_minor_locator(NullLocator())
+ax.set_yticklabels(["100%", "30%", "10%", "3%", "1%", "0.3%", "0.1%"], fontsize=11.5)
+ax.grid(color=pb.GRID, lw=0.8)
 for s_ in ax.spines.values():
     s_.set_visible(False)
 ax.tick_params(length=0)
-fig.text(ax.get_position().x0 - 0.04, ax.get_position().y1 + 0.062, "A  Net worth over time (log scale)", fontsize=13.5, fontweight=700, color=pb.INK)
-fig.text(ax.get_position().x0 - 0.04, ax.get_position().y1 + 0.004, "Founder percentiles each year (H&W payouts); those who exit with\nnothing go back to the job. Red dashes: $10M, 'post-economic'.", fontsize=10.5, color=pb.INK2)
+ax.set_xlabel("Net worth after 10 years, at least …", fontsize=11.5, color=pb.INK2, labelpad=8)
+ax.set_ylabel("Share of people", fontsize=11.5, color=pb.INK2)
+fig.text(0.04, 0.775, "Chance of ending year 10 worth at least $X (log-log: a power-law tail is a straight line)",
+         fontsize=13, fontweight=700, color=pb.INK)
 
-# ---- Panel B: chance of at least $X at year 10 (survival curve, log-log)
-bx = fig.add_subplot(gs[1])
-bx.set_xscale("log"); bx.set_yscale("log")
-grid = np.geomspace(1e5, 2e9, 400)
-for name, col, lbl in [("hw", pb.GRAYS[2], "Founder, Hall & Woodward era"), ("adj", pb.GRAYS[0], "Founder, 2020s-adjusted")]:
-    w = np.load(HERE / f"ccdf_{name}.npy")
-    surv = 1 - np.searchsorted(w, grid, side="left") / w.size
-    bx.plot(grid, np.maximum(surv, 1e-4), color=col, lw=2.4, zorder=2)
-    pos = (4e7, 0.13) if name == "hw" else (1.4e7, 0.0042)
-    bx.text(*pos, lbl, fontsize=10.5, color=pb.INK, va="center", ha="left")
-bx.plot([1e5, job[-1], job[-1]], [1, 1, 1e-4], color=pb.NAVY, lw=3.0, zorder=3)
-bx.text(job[-1] * 0.85, 0.0016, f"$300k job:\nnever above\n{money(job[-1])}", fontsize=10.5, fontweight=700, color=pb.INK, ha="right")
-bx.axvline(10e6, color=pb.RED, lw=1.4, ls=(0, (5, 3)), zorder=1)
-for p, nm in [(p10_hw, "hw"), (p10_adj, "adj")]:
-    bx.scatter([10e6], [p], s=70, color=pb.RED, zorder=4, edgecolor=pb.SURFACE, lw=1.2)
-    bx.text(12.5e6, p * (1.12 if nm == "hw" else 0.80), f"{p:.0%}", fontsize=12, fontweight=700, color=pb.INK, va="center")
-bx.set_xlim(1e5, 2e9); bx.set_ylim(1e-3, 1.15)
-bx.xaxis.set_major_locator(FixedLocator(ticks)); bx.xaxis.set_minor_locator(NullLocator())
-bx.set_xticklabels(["$100k", "$1M", "$10M", "$100M", "$1B"], fontsize=11)
-yt = [1, 0.3, 0.1, 0.03, 0.01, 0.003, 0.001]
-bx.yaxis.set_major_locator(FixedLocator(yt)); bx.yaxis.set_minor_locator(NullLocator())
-bx.set_yticklabels(["100%", "30%", "10%", "3%", "1%", "0.3%", "0.1%"], fontsize=11)
-bx.grid(color=pb.GRID, lw=0.8)
-for s_ in bx.spines.values():
-    s_.set_visible(False)
-bx.tick_params(length=0)
-bx.set_xlabel("Net worth after 10 years, at least…", fontsize=11, color=pb.INK2)
-fig.text(bx.get_position().x0 - 0.04, bx.get_position().y1 + 0.062, "B  Chance of being worth at least $X after 10 years", fontsize=13.5, fontweight=700, color=pb.INK)
-fig.text(bx.get_position().x0 - 0.04, bx.get_position().y1 + 0.004, f"Log-log: a power-law tail is a straight line.\nBy year 5, {p5_hw:.0%} (H&W) or {p5_adj:.0%} (2020s) hold $10M+.", fontsize=10.5, color=pb.INK2)
-
-fig.text(0.035, 0.02, "Simulation on Hall & Woodward (2010, AER) founder payouts from 22,004 US VC-backed companies, 1987–2008, in 2026 dollars. "
-         "Job: $300k pretax (~$186k after tax), $130k/yr SF/NYC spending,\n5% real return, $200k start. Founder: $150k salary until exit, "
-         "then the same job; exit cash after 2026 federal + California tax with QSBS. 2020s-adjusted: payouts x0.4, exits 1.75x slower.\n"
-         "Not modeled: raises or promotions in the job, equity-heavy big-tech pay, other routes (finance, private businesses), "
-         "and the founders who never raise a VC round.", fontsize=9.2, color=pb.MUTED, va="bottom", linespacing=1.45)
+fig.text(0.04, 0.025, "Simulation on Hall & Woodward (2010, AER) founder payouts, 22,004 US VC-backed companies 1987–2008, in 2026 dollars. "
+         "Family of four: $300k job (~$187k after\n2026 federal + CA tax), ~$182k/yr spending (rent $85k, two kids $50k, "
+         "rest $47k), $200k start, 5% real return. Founder salary $150k; failed founders quit at 2 years\n"
+         "(3 years: ~$40k). Exit cash after tax with QSBS. 2020s-adjusted: payouts x0.4, exits 1.75x slower. Counts only founders "
+         "who raise a VC round.", fontsize=9.2, color=pb.MUTED, va="bottom", linespacing=1.45)
 
 RAW.parent.mkdir(parents=True, exist_ok=True)
 fig.savefig(RAW, dpi=150, facecolor=pb.SURFACE)
