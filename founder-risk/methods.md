@@ -113,25 +113,34 @@ CAVEATS.md. Last step: house watermark (style 7), which also rebuilds the method
 ### `trajectories.py`
 
 ```text
-Ten-year wealth paths: stay in a $300k job in a tier-1 city vs found a VC-backed startup.
+Ten-year net worth: stay in a $300k FAANG job vs try a VC-backed startup for 2 years, then go back if it fails.
 
-Monte Carlo over Hall & Woodward (2010) Table 2 (individual founder exit cash x venture lifetime, 22,004 US
-VC-backed companies first funded 1987-2008), in 2026 dollars, after tax. All values real (2026 $).
+All values real 2026 dollars, after tax. Monte Carlo (400k founders, seed 20261217) over Hall & Woodward (2010)
+Table 2: individual founder exit cash x venture lifetime, 22,004 US VC-backed companies first funded 1987-2008.
 
-Job path (deterministic): $300k/yr pretax, after federal + California income tax and payroll taxes about
-$186k/yr; tier-1 city (SF/NYC) spending $130k/yr (single, renting); savings invested at 5% real. Start: $200k.
+Household (both paths): family of four in SF or NYC.
+- Job: $300k pretax. 2026 federal + California income tax and payroll taxes leave ~$187k (37.5% average,
+  ~48% marginal); after 401(k) and health-premium deductions the paycheck is ~$157k. Spending ~$182k
+  (rent $85k, childcare/school for two kids $50k, everything else $47k). Net saving is ~$5k/yr, counting the
+  401(k): the job builds almost nothing beyond the return on what you start with.
+- Start: $200k of savings, invested at 5% real.
 
-Founder path: from year 0 the founder is paid $150k pretax (~$102k after tax) and spends the same $130k,
-drawing down savings (floored at zero: spending is cut, not borrowed). Exit cash arrives at the exit date;
-after exit (including the 75% of exits worth $0) the founder takes the $300k job. Draws:
-- (value bin, lifetime bin) cell from Table 2; value log-uniform within its bin (0-3 bin from $0.25M), $1B+
-  bin Pareto alpha=3 from $1B; times CPI-U 2006->2026 (1.65). Values are H&W's nominal bins (not the 0.837
-  within-bin calibration of model.py), matching founder_bands.py.
-- lifetime uniform within its bin ("7-9" as 7-9 yrs; "10+" as 10 + exponential, mean 3 yrs).
-- Exit tax: 2026 California founder, federal 23.8% (20% + 3.8% NIIT) and CA 13.3%. QSBS on the first $15M of
-  gain: federal exclusion 0/50/75/100% for holding <3/3-4/4-5/5+ years (stock assumed issued at founding).
-2020s-adjusted founder: every payout x0.4 and every lifetime x1.75 (see triangulate.py and CAVEATS.md).
-Writes trajectory_quantiles.csv and trajectory_summary.csv. Seeded (20261217).
+Stay: the job for 10 years.
+
+Try: found a VC-backed startup at year 0 on a $150k salary (~$102k after tax), same spending, drawing down savings
+(floored at zero: spending is cut, never borrowed).
+- Fail (H&W exit value $0, 75%): you can tell within QUIT_YEARS (2) whether it has traction, so you quit at
+  min(failure date, 2 years) and go back to the same job. This is the attempt's premise; in H&W's data many
+  zero-value companies linger for years, so it assumes founders read the signal and walk away.
+- Any positive outcome: stay until the exit date in Table 2, then take the job (or don't; it doesn't matter above
+  $10M). Exit cash after 2026 federal + CA tax with QSBS (federal exclusion 0/50/75/100% at <3/3/4/5+ years held,
+  $15M cap; CA taxes all of it). A company that has not exited by year 10 counts as $0 cash at year 10.
+- Values: log-uniform within Table 2 bins (the 0-3 bin from $0.25M), $1B+ bin Pareto alpha 3 from $1B, times
+  CPI-U 2006->2026 (1.65). Lifetimes uniform within bins; "10+" is 10 + exponential(mean 3).
+- 2020s-adjusted: payouts x0.4 and lifetimes x1.75 (triangulate.py, CAVEATS.md).
+
+Post-economic: $10M+, so 4% of it ($400k/yr, taxed as capital gains and dividends) beats the $300k salary.
+Writes attempt_summary.csv and attempt_ccdf.csv.
 ```
 
 ### `convexity_chart.py`
@@ -1117,25 +1126,34 @@ print("wrote", WM)
 ### `trajectories.py`
 
 ```python
-"""Ten-year wealth paths: stay in a $300k job in a tier-1 city vs found a VC-backed startup.
+"""Ten-year net worth: stay in a $300k FAANG job vs try a VC-backed startup for 2 years, then go back if it fails.
 
-Monte Carlo over Hall & Woodward (2010) Table 2 (individual founder exit cash x venture lifetime, 22,004 US
-VC-backed companies first funded 1987-2008), in 2026 dollars, after tax. All values real (2026 $).
+All values real 2026 dollars, after tax. Monte Carlo (400k founders, seed 20261217) over Hall & Woodward (2010)
+Table 2: individual founder exit cash x venture lifetime, 22,004 US VC-backed companies first funded 1987-2008.
 
-Job path (deterministic): $300k/yr pretax, after federal + California income tax and payroll taxes about
-$186k/yr; tier-1 city (SF/NYC) spending $130k/yr (single, renting); savings invested at 5% real. Start: $200k.
+Household (both paths): family of four in SF or NYC.
+- Job: $300k pretax. 2026 federal + California income tax and payroll taxes leave ~$187k (37.5% average,
+  ~48% marginal); after 401(k) and health-premium deductions the paycheck is ~$157k. Spending ~$182k
+  (rent $85k, childcare/school for two kids $50k, everything else $47k). Net saving is ~$5k/yr, counting the
+  401(k): the job builds almost nothing beyond the return on what you start with.
+- Start: $200k of savings, invested at 5% real.
 
-Founder path: from year 0 the founder is paid $150k pretax (~$102k after tax) and spends the same $130k,
-drawing down savings (floored at zero: spending is cut, not borrowed). Exit cash arrives at the exit date;
-after exit (including the 75% of exits worth $0) the founder takes the $300k job. Draws:
-- (value bin, lifetime bin) cell from Table 2; value log-uniform within its bin (0-3 bin from $0.25M), $1B+
-  bin Pareto alpha=3 from $1B; times CPI-U 2006->2026 (1.65). Values are H&W's nominal bins (not the 0.837
-  within-bin calibration of model.py), matching founder_bands.py.
-- lifetime uniform within its bin ("7-9" as 7-9 yrs; "10+" as 10 + exponential, mean 3 yrs).
-- Exit tax: 2026 California founder, federal 23.8% (20% + 3.8% NIIT) and CA 13.3%. QSBS on the first $15M of
-  gain: federal exclusion 0/50/75/100% for holding <3/3-4/4-5/5+ years (stock assumed issued at founding).
-2020s-adjusted founder: every payout x0.4 and every lifetime x1.75 (see triangulate.py and CAVEATS.md).
-Writes trajectory_quantiles.csv and trajectory_summary.csv. Seeded (20261217).
+Stay: the job for 10 years.
+
+Try: found a VC-backed startup at year 0 on a $150k salary (~$102k after tax), same spending, drawing down savings
+(floored at zero: spending is cut, never borrowed).
+- Fail (H&W exit value $0, 75%): you can tell within QUIT_YEARS (2) whether it has traction, so you quit at
+  min(failure date, 2 years) and go back to the same job. This is the attempt's premise; in H&W's data many
+  zero-value companies linger for years, so it assumes founders read the signal and walk away.
+- Any positive outcome: stay until the exit date in Table 2, then take the job (or don't; it doesn't matter above
+  $10M). Exit cash after 2026 federal + CA tax with QSBS (federal exclusion 0/50/75/100% at <3/3/4/5+ years held,
+  $15M cap; CA taxes all of it). A company that has not exited by year 10 counts as $0 cash at year 10.
+- Values: log-uniform within Table 2 bins (the 0-3 bin from $0.25M), $1B+ bin Pareto alpha 3 from $1B, times
+  CPI-U 2006->2026 (1.65). Lifetimes uniform within bins; "10+" is 10 + exponential(mean 3).
+- 2020s-adjusted: payouts x0.4 and lifetimes x1.75 (triangulate.py, CAVEATS.md).
+
+Post-economic: $10M+, so 4% of it ($400k/yr, taxed as capital gains and dividends) beats the $300k salary.
+Writes attempt_summary.csv and attempt_ccdf.csv.
 """
 import csv
 import numpy as np
@@ -1146,7 +1164,8 @@ N = 400_000
 YEARS = 10
 R = 0.05
 CPI = 1.65
-JOB_NET, FOUNDER_NET, SPEND, A0 = 186_000, 102_000, 130_000, 200_000
+JOB_NET, FOUNDER_NET, SPEND, A0 = 187_000, 102_000, 182_000, 200_000
+QUIT_YEARS = 2
 LIFE_BOUNDS = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 9), (10, None)]
 
 
@@ -1173,58 +1192,52 @@ def draw(scale=1.0, stretch=1.0, n=N):
 
 def after_tax(gain, held):
     excl = np.select([held >= 5, held >= 4, held >= 3], [1.0, 0.75, 0.5], 0.0)
-    fed_in = 0.238 * (1 - excl)
     below = np.minimum(gain, 15e6)
     above = np.maximum(gain - 15e6, 0)
-    return below * (1 - 0.133 - fed_in) + above * (1 - 0.371)
+    return below * (1 - 0.133 - 0.238 * (1 - excl)) + above * (1 - 0.371)
 
 
-def job_path():
-    w = [A0]
+def stay():
+    w = A0
     for _ in range(YEARS):
-        w.append(w[-1] * (1 + R) + JOB_NET - SPEND)
-    return np.array(w)
+        w = w * (1 + R) + JOB_NET - SPEND
+    return w
 
 
-def founder_paths(scale=1.0, stretch=1.0):
+def attempt(scale=1.0, stretch=1.0, quit_years=QUIT_YEARS):
     x, t = draw(scale, stretch)
-    exit_year = np.ceil(np.maximum(t, 1e-9)).astype(int)  # cash arrives at end of this year
-    cash = after_tax(x, t)
-    W = np.empty((N, YEARS + 1)); W[:, 0] = A0
+    fail = x == 0
+    end = np.where(fail, np.minimum(t, quit_years), t)        # years on the startup salary
+    end_year = np.ceil(np.maximum(end, 1e-9)).astype(int)
+    cash = np.where(fail, 0.0, after_tax(x, t))
+    W = np.full(N, float(A0))
     for y in range(1, YEARS + 1):
-        in_venture = exit_year >= y      # paid the venture salary through the exit year
-        flow = np.where(in_venture, FOUNDER_NET, JOB_NET) - SPEND
-        W[:, y] = np.maximum(W[:, y - 1] * (1 + R) + flow, 0) + np.where(exit_year == y, cash, 0)
+        flow = np.where(end_year >= y, FOUNDER_NET, JOB_NET) - SPEND
+        W = np.maximum(W * (1 + R) + flow, 0) + np.where(end_year == y, cash, 0)
     return W
 
 
 if __name__ == "__main__":
-    job = job_path()
-    out_q, out_s = [], []
-    qs = [0.5, 0.75, 0.85, 0.90, 0.95, 0.99]
-    for name, kw in [("hw", {}), ("adj", dict(scale=0.4, stretch=1.75))]:
-        W = founder_paths(**kw)
-        for y in range(YEARS + 1):
-            row = dict(model=name, year=y, job=round(job[y]))
-            row.update({f"p{int(q*100)}": round(np.quantile(W[:, y], q)) for q in qs})
-            row["mean"] = round(W[:, y].mean())
-            out_q.append(row)
-        for y in (5, 10):
-            for thr in (1e6, 5e6, 10e6, 30e6, 100e6):
-                out_s.append(dict(model=name, year=y, threshold=int(thr), p_founder=round((W[:, y] >= thr).mean(), 4),
-                                  job_reaches=int(job[y] >= thr)))
-        # complementary CDF at year 10 for plotting
-        np.save(f"ccdf_{name}.npy", np.sort(W[:, 10]))
-    with open("trajectory_quantiles.csv", "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(out_q[0])); w.writeheader(); w.writerows(out_q)
-    with open("trajectory_summary.csv", "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(out_s[0])); w.writeheader(); w.writerows(out_s)
-    print("job path:", [round(v / 1e6, 2) for v in job])
-    for r in out_q:
-        if r["year"] in (5, 10):
-            print(r)
-    for r in out_s:
-        print(r)
+    s = stay()
+    print(f"stay in job, year {YEARS}: ${s/1e3:.0f}k")
+    rows, curves = [], {}
+    grid = np.geomspace(1e4, 2e9, 300)
+    for name, kw in [("hw", {}), ("adj", dict(scale=0.4, stretch=1.75)), ("hw_quit3", dict(quit_years=3))]:
+        W = attempt(**kw)
+        failed_med = np.median(W[W < 1e6])
+        rows.append(dict(model=name, stay_job=round(s), median_attempt=round(np.median(W)),
+                         median_if_no_win=round(failed_med), p_ge_1m=round((W >= 1e6).mean(), 4),
+                         p_ge_10m=round((W >= 10e6).mean(), 4), p_ge_100m=round((W >= 100e6).mean(), 4),
+                         p_below_stay=round((W < s).mean(), 4), mean_attempt=round(W.mean())))
+        Ws = np.sort(W)
+        curves[name] = 1 - np.searchsorted(Ws, grid, side="left") / N
+        print(rows[-1])
+    with open("attempt_summary.csv", "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+    with open("attempt_ccdf.csv", "w", newline="") as fh:
+        w = csv.writer(fh); w.writerow(["net_worth", "p_hw", "p_adj", "p_hw_quit3"])
+        for g, a, b, c in zip(grid, curves["hw"], curves["adj"], curves["hw_quit3"]):
+            w.writerow([round(g), round(a, 5), round(b, 5), round(c, 5)])
 ```
 
 ### `convexity_chart.py`
