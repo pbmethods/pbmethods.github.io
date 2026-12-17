@@ -2,6 +2,7 @@
 
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
+- [What a VC-backed startup is worth to its founder: replicating and stress-testing Hall & Woodward (2010)](founder-risk/) (2026-12-17)
 - [US single motherhood 1940-2024: by route, mother's education and poverty (IPUMS census + ACS)](single-motherhood/) (2026-12-17)
 - [Solo professional mothers: never-married, unpartnered, college-educated, high-earning mothers 2005-2024 (ACS)](solo-professional-mothers/) (2026-12-17)
 - [Men who cheat, by occupation and status: China 1999-2000 (CHFLS) vs United States 1991-2022 (GSS)](boss-cheating/) (2026-12-16)
@@ -15,7 +16,6 @@ Methodology, results and code behind charts from <a href="https://performativeba
 - [Who marries white Americans, by race and sex](white-spouse/) (2026-12-16)
 - [Kids and marital happiness: GSS 1973-2024 cross-section, NSFH 1987-94 before/after a first child, and what splits troubled marriages](kids-marriage/) (2026-12-14)
 - [Federal RICO and VICAR prosecutions by fiscal year, FY1996-2026 (FJC Integrated Database)](rico-prosecutions/) (2026-12-14)
-- [What a VC-backed startup is worth to its founder: replicating and stress-testing Hall & Woodward (2010)](founder-risk/) (2026-12-12)
 - [Men who pay for sex: GSS 1991-2024 and Natsal 1990-2010](paid-sex/) (2026-12-12)
 - [Who pays in more than they cost? Lifetime taxes vs public spending, men and women](fiscal-neutrality/) (2026-12-10)
 - [Lineage inequality by sex from ancient DNA, by region, 8000 BP to present (AADR v66 + YFull), with per-person Ginis for mid-century and today (GSS, Natsal-3)](lineage-gini/) (2026-12-10)

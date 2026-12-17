@@ -22,7 +22,7 @@ th{color:var(--ink2)}
 li{margin:.2rem 0}
 </style></head><body><main>
 <h1>What a VC-backed startup is worth to its founder: replicating and stress-testing Hall &amp; Woodward (2010)</h1>
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-12.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-17.</p>
 
 <p><img alt="chart 1" src="chart.png" /></p>
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/founder-risk/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
@@ -76,9 +76,11 @@ chart's whiskers span gamma = 1 to 3.
 <h3><code>founder_risk_chart.py</code></h3>
 <pre><code class="language-text">Chart: what a VC-backed startup is worth to its founder, and what changes that (Hall &amp; Woodward 2010 replication).
 
-Panel A: the founder's payout lottery at the first VC round, from Hall &amp; Woodward (2010) Table 2 (22,004 US
-VC-backed companies first funded 1987-2008; individual-founder exit cash in 2006 dollars), as replicated by
-model.py: share of founders in each payout band vs share of total expected payout that band supplies.
+Panel A: the founder's payout lottery at the first VC round: share of founders by pre-tax exit-cash band in 2026
+dollars (founder_bands.csv from founder_bands.py), from Hall &amp; Woodward (2010) Table 2 (22,004 US VC-backed
+companies first funded 1987-2008; 2006 dollars x1.65 CPI) and a 2020s-adjusted version with every payout scaled
+by 0.4 (see founder_bands.py and triangulate.py). Annotation: share of all founder payout dollars going to the
+$100M+ band (H&amp;W distribution, model.py).
 
 Panel B: certainty-equivalent value of founding (results.csv from scenarios.py): the lump sum a person on a
 safe $300k/yr (pretax) job with the same savings would pay to swap into the founder's position at the first VC
@@ -1593,9 +1595,11 @@ print(f&quot;Route B' (2010-2024, approx): ${lo2:.1f}M - ${hi2:.1f}M per founder
 <h3><code>founder_risk_chart.py</code></h3>
 <pre><code class="language-python">&quot;&quot;&quot;Chart: what a VC-backed startup is worth to its founder, and what changes that (Hall &amp; Woodward 2010 replication).
 
-Panel A: the founder's payout lottery at the first VC round, from Hall &amp; Woodward (2010) Table 2 (22,004 US
-VC-backed companies first funded 1987-2008; individual-founder exit cash in 2006 dollars), as replicated by
-model.py: share of founders in each payout band vs share of total expected payout that band supplies.
+Panel A: the founder's payout lottery at the first VC round: share of founders by pre-tax exit-cash band in 2026
+dollars (founder_bands.csv from founder_bands.py), from Hall &amp; Woodward (2010) Table 2 (22,004 US VC-backed
+companies first funded 1987-2008; 2006 dollars x1.65 CPI) and a 2020s-adjusted version with every payout scaled
+by 0.4 (see founder_bands.py and triangulate.py). Annotation: share of all founder payout dollars going to the
+$100M+ band (H&amp;W distribution, model.py).
 
 Panel B: certainty-equivalent value of founding (results.csv from scenarios.py): the lump sum a person on a
 safe $300k/yr (pretax) job with the same savings would pay to swap into the founder's position at the first VC
@@ -1625,16 +1629,18 @@ pb.apply()
 plt.rcParams[&quot;text.parse_math&quot;] = False
 res = {r[&quot;key&quot;]: r for r in csv.DictReader(open(HERE / &quot;results.csv&quot;))}
 
-# ---- panel A data: payout bands
-K = 0.8371
+# ---- panel A data: founder exit-cash bands in today's dollars (founder_bands.csv from founder_bands.py)
+fb = {r[&quot;model&quot;]: r for r in csv.DictReader(open(HERE / &quot;founder_bands.csv&quot;))}
+BAND_LABELS = [&quot;Nothing&quot;, &quot;Under $1M&quot;, &quot;$1M–$5M&quot;, &quot;$5M–$10M&quot;, &quot;$10M–$100M&quot;, &quot;$100M or more&quot;]
+share_hw = [float(fb[&quot;hw_today_usd&quot;][l]) for l in BAND_LABELS]
+share_adj = [float(fb[&quot;adj_0.4&quot;][l]) for l in BAND_LABELS]
+# share of all payout dollars going to $100M+ (today's $) founders, H&amp;W distribution
+K, CPI = 0.8371, 1.65
 d = exit_distribution(top_mean=1500, value_scale=K)
-px = np.concatenate([x for _, x, _ in d.values()]) / K   # back to H&amp;W's nominal bin units for banding
+px = np.concatenate([x for _, x, _ in d.values()]) / K * CPI
 pw = np.concatenate([p * w for p, _, w in d.values()])
 val = np.concatenate([x for _, x, _ in d.values()])
-bands = [(&quot;Nothing&quot;, px == 0), (&quot;Under $20M&quot;, (px &gt; 0) &amp; (px &lt; 20)), (&quot;$20M–$100M&quot;, (px &gt;= 20) &amp; (px &lt; 100)),
-         (&quot;$100M or more&quot;, px &gt;= 100)]
-share_f = [pw[m].sum() for _, m in bands]
-share_v = [(pw * val)[m].sum() / (pw * val).sum() for _, m in bands]
+top_val_share = (pw * val)[px &gt;= 100].sum() / (pw * val).sum()
 
 fig = plt.figure(figsize=(13.5, 8.2))
 fig.patch.set_facecolor(pb.SURFACE)
@@ -1642,36 +1648,38 @@ gs = fig.add_gridspec(1, 2, width_ratios=[0.50, 1.0], left=0.035, right=0.975, t
 
 fig.text(0.035, 0.955, &quot;A VC-backed startup is worth almost nothing extra to a typical founder&quot;,
          fontsize=21, fontweight=700, color=pb.INK, ha=&quot;left&quot;)
-fig.text(0.035, 0.91, &quot;The average payout is millions, but 3 in 4 founders get nothing, so for anyone who can't diversify the bet &quot;
+fig.text(0.035, 0.91, &quot;3 in 4 founders get nothing and only 1 in 7 clears $10M, so for anyone who can't diversify the bet &quot;
          &quot;is worth about as much as a\n$300k job. Insuring the downside by pooling equity with other founders adds more &quot;
          &quot;value than saving an extra $4M first.&quot;, fontsize=12.5, color=pb.INK2, ha=&quot;left&quot;, va=&quot;top&quot;, linespacing=1.4)
 
 # ---- Panel A
 ax = fig.add_subplot(gs[0])
-y = np.arange(len(bands))[::-1]
+nb = len(BAND_LABELS)
+y = np.arange(nb)[::-1] * 1.25
 h = 0.36
-cols_f = [pb.NAVY] * 4
-cols_v = [pb.MUTE, pb.MUTE, pb.MUTE, pb.RED]
-ax.barh(y + h / 2, share_f, height=h, color=pb.NAVY)
-ax.barh(y - h / 2, share_v, height=h, color=cols_v)
-for yi, f, v in zip(y, share_f, share_v):
-    ax.text(f + 0.015, yi + h / 2, f&quot;{f:.0%}&quot; if f &gt;= 0.01 else f&quot;{f:.1%}&quot;, va=&quot;center&quot;, fontsize=11.5, fontweight=700, color=pb.INK)
-    ax.text(v + 0.015, yi - h / 2, f&quot;{v:.0%}&quot;, va=&quot;center&quot;, fontsize=11.5, fontweight=700, color=pb.INK)
+ax.barh(y + h / 2, share_hw, height=h, color=pb.NAVY)
+ax.barh(y - h / 2, share_adj, height=h, color=pb.MUTED)
+def pct(v):
+    return f&quot;{v:.0%}&quot; if v &gt;= 0.095 else f&quot;{v:.1%}&quot;
+for yi, f, v in zip(y, share_hw, share_adj):
+    ax.text(f + 0.015, yi + h / 2, pct(f), va=&quot;center&quot;, fontsize=11, fontweight=700, color=pb.INK)
+    ax.text(v + 0.015, yi - h / 2, pct(v), va=&quot;center&quot;, fontsize=11, fontweight=700, color=pb.INK)
 ax.set_yticks([])
-for yi, (b, _) in zip(y, bands):
-    ax.text(0, yi + h + 0.08, b, fontsize=12, fontweight=700, color=pb.INK, va=&quot;bottom&quot;, ha=&quot;left&quot;)
-ax.set_ylim(-0.6, len(bands) - 0.2)
+for yi, lbl in zip(y, BAND_LABELS):
+    ax.text(0, yi + h + 0.06, lbl, fontsize=11.5, fontweight=700, color=pb.INK, va=&quot;bottom&quot;, ha=&quot;left&quot;)
+ax.text(0.30, y[-1] - 0.02, f&quot;← they collect {top_val_share:.0%} of\n    all founder payout dollars&quot;, fontsize=10.5,
+        color=pb.INK2, va=&quot;center&quot;, ha=&quot;left&quot;)
+ax.set_ylim(y[-1] - 0.7, y[0] + 0.75)
 ax.set_xlim(0, 1.0)
 ax.xaxis.set_visible(False)
-for s in ax.spines.values():
-    s.set_visible(False)
+for s_ in ax.spines.values():
+    s_.set_visible(False)
 ax.tick_params(axis=&quot;y&quot;, length=0)
 fig.text(ax.get_position().x0, ax.get_position().y1 + 0.056, &quot;A  The lottery: exit cash per founder&quot;, fontsize=13.5, fontweight=700, color=pb.INK, va=&quot;bottom&quot;)
-ax.text(0, 1.035, &quot;&quot;, transform=ax.transAxes)
-ax.text(0.0, 1.02, &quot;■&quot;, color=pb.NAVY, transform=ax.transAxes, fontsize=11, va=&quot;bottom&quot;)
-ax.text(0.04, 1.02, &quot; share of founders&quot;, color=pb.INK2, transform=ax.transAxes, fontsize=11, va=&quot;bottom&quot;)
-ax.text(0.50, 1.02, &quot;■&quot;, color=pb.MUTED, transform=ax.transAxes, fontsize=11, va=&quot;bottom&quot;)
-ax.text(0.54, 1.02, &quot; share of payout $&quot;, color=pb.INK2, transform=ax.transAxes, fontsize=11, va=&quot;bottom&quot;)
+fig.text(ax.get_position().x0, ax.get_position().y1 + 0.004, &quot;■&quot;, color=pb.NAVY, fontsize=11, va=&quot;bottom&quot;)
+fig.text(ax.get_position().x0 + 0.012, ax.get_position().y1 + 0.004, &quot;Hall &amp; Woodward, 1987–2008\n&quot;, color=pb.INK2, fontsize=10.5, va=&quot;bottom&quot;)
+fig.text(ax.get_position().x0, ax.get_position().y1 + 0.004, &quot;\n■&quot;, color=pb.MUTED, fontsize=11, va=&quot;bottom&quot;)
+fig.text(ax.get_position().x0 + 0.012, ax.get_position().y1 + 0.004, &quot;\n2020s-adjusted (payouts x0.4).  Pre-tax, 2026 $&quot;, color=pb.INK2, fontsize=10.5, va=&quot;bottom&quot;)
 
 # ---- Panel B
 bx = fig.add_subplot(gs[1])
