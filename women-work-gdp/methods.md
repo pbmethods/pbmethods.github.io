@@ -707,19 +707,19 @@ def main():
     prof0, prof1 = fo["s0"]["Professional/managerial"], fo["s1"]["Professional/managerial"]
 
     fig = plt.figure(figsize=(14, 8.2))
-    axA = fig.add_axes([0.06, 0.15, 0.40, 0.65])
-    axB = fig.add_axes([0.60, 0.15, 0.36, 0.65])
+    axA = fig.add_axes([0.06, 0.15, 0.36, 0.65])
+    axB = fig.add_axes([0.72, 0.36, 0.24, 0.44])
 
     # A: shares of all pay
     yrs = sh.index.values
-    series = [((False, True), "Women with a degree", pb.RED, 3.0),
-              ((True, True), "Men with a degree", pb.NAVY, 2.4),
-              ((True, False), "Men without a degree", pb.GRAYS[2], 2.0),
-              ((False, False), "Women without a degree", pb.GRAYS[0], 2.0)]
-    for key, lab, col, lw in series:
+    series = [((False, True), "Women with a degree", pb.RED, 3.0, 21.5),
+              ((True, True), "Men with a degree", pb.NAVY, 2.4, 36),
+              ((True, False), "Men without a degree", pb.GRAYS[2], 2.0, 28.5),
+              ((False, False), "Women without a degree", pb.GRAYS[0], 2.0, 13.5)]
+    for key, lab, col, lw, ly in series:
         v = sh[key].values * 100
         axA.plot(yrs, v, color=col, lw=lw, zorder=3 if col == pb.RED else 2)
-        axA.text(2025.2, v[-1], f"{lab}\n{v[0]:.0f}% → {v[-1]:.0f}%", va="center", fontsize=10,
+        axA.text(2025.2, ly, f"{lab}\n{v[0]:.0f}% → {v[-1]:.0f}%", va="center", fontsize=10,
                  color=pb.INK, fontweight=700 if col == pb.RED else 400, linespacing=1.25)
     axA.set_xlim(1959, 2024)
     axA.set_ylim(0, 70)
@@ -744,19 +744,20 @@ def main():
     axB.set_xticks([])
     axB.grid(False)
     axB.set_title(f"B  Where the {np.exp(tot):.1f}x rise in women's real pay came from, 1959–2024",
-                  loc="left", fontweight=700, fontsize=12.5, pad=12, x=-0.38)
-    axB.text(0, -0.85,
+                  loc="left", fontweight=700, fontsize=12.5, pad=12, x=-0.62)
+    fig.text(0.585, 0.31,
              f"At 2024 pay rates, women's shift to degrees is worth ${fe['added']:.1f}T a year.\n"
-             f"Their move into professional and managerial jobs ({prof0:.0%} → {prof1:.0%} of working women)"
-             f"\nis worth ${fo['added']:.1f}T. The two overlap; don't add them.",
+             f"Their move into professional and managerial"
+             f"\njobs ({prof0:.0%} → {prof1:.0%} of working women) is worth ${fo['added']:.1f}T.\nThe two overlap; don't add them.",
              fontsize=10.5, color=pb.INK2, va="top", linespacing=1.4)
+    axB.set_ylim(-0.5, 3.5)
 
     v0, v1 = sh[(False, True)].iloc[0] * 100, sh[(False, True)].iloc[-1] * 100
     fig.text(0.06, 0.955, f"College-educated women went from {v0:.0f}% to {v1:.0f}% of all US pay",
              fontsize=18, fontweight=700, color=pb.INK)
     fig.text(0.06, 0.918,
              f"Degrees explain about {fe['mix'] / tot:.0%} of the growth in women's total pay since 1959, "
-             f"close to the {me['mix'] / me['total']:.0%} for men's (whose total pay grew far less). "
+             f"versus {me['mix'] / me['total']:.0%} of the (much smaller) growth in men's. "
              "Measurable, if degree pay\npremiums reflect output: part of the premium is who gets degrees, "
              "not what the degree adds.",
              fontsize=11.5, color=pb.INK2, va="top", linespacing=1.4)
