@@ -280,57 +280,63 @@ _Every 1th row of 72 shown; full file: [replication.csv](replication.csv)._
 | adj_0.4 | 0.749 | 0.046 | 0.065 | 0.039 | 0.086 | 0.016 | 0.205 | 0.140 | 0.101 | 0.016 |
 | adj_0.2 | 0.749 | 0.064 | 0.086 | 0.034 | 0.059 | 0.008 | 0.187 | 0.101 | 0.067 | 0.008 |
 
-### `trajectory_quantiles.csv`
+### `attempt_summary.csv`
 
-| model | year | job | p50 | p75 | p85 | p90 | p95 | p99 | mean |
-|---|---|---|---|---|---|---|---|---|---|
-| hw | 0 | 200000 | 200000 | 200000 | 200000 | 200000 | 200000 | 200000 | 200000 |
-| hw | 1 | 266000 | 182000 | 182000 | 182000 | 182000 | 182000 | 1044722 | 690563 |
-| hw | 2 | 335300 | 163100 | 163100 | 163100 | 247100 | 247100 | 65897242 | 3419085 |
-| hw | 3 | 408065 | 143255 | 227255 | 227255 | 315455 | 9614321 | 116894266 | 5880105 |
-| hw | 4 | 484468 | 122418 | 294618 | 387228 | 2358122 | 22622263 | 193662884 | 9633657 |
-| hw | 5 | 564692 | 184539 | 365349 | 527399 | 7641363 | 33347144 | 218793504 | 11391378 |
-| hw | 6 | 648926 | 249766 | 439616 | 2138743 | 11985703 | 41229857 | 242030784 | 13011309 |
-| hw | 7 | 737373 | 415494 | 624805 | 4852532 | 15425159 | 47310274 | 258591984 | 14265940 |
-| hw | 8 | 830241 | 492269 | 712045 | 6347972 | 17802000 | 51808702 | 273628618 | 15340106 |
-| hw | 9 | 927753 | 572883 | 803647 | 7987758 | 20199473 | 56246360 | 291598487 | 16500537 |
-| hw | 10 | 1030141 | 657527 | 899829 | 8443146 | 21265446 | 59114678 | 306234411 | 17376161 |
-| adj | 0 | 200000 | 200000 | 200000 | 200000 | 200000 | 200000 | 200000 | 200000 |
-| adj | 1 | 266000 | 182000 | 182000 | 182000 | 182000 | 182000 | 182000 | 310482 |
-| adj | 2 | 335300 | 163100 | 163100 | 163100 | 163100 | 247100 | 3995519 | 548450 |
-| adj | 3 | 408065 | 143255 | 143255 | 143255 | 227255 | 315455 | 18860321 | 1189635 |
-| adj | 4 | 484468 | 122418 | 122418 | 206418 | 294618 | 776754 | 34235253 | 1801371 |
-| adj | 5 | 564692 | 100539 | 184539 | 365349 | 462589 | 3832438 | 47560147 | 2424549 |
-| adj | 6 | 648926 | 77566 | 342376 | 439616 | 541719 | 7404892 | 66338238 | 3272715 |
-| adj | 7 | 737373 | 53444 | 415494 | 545949 | 1364446 | 11500696 | 84110701 | 4230961 |
-| adj | 8 | 830241 | 112116 | 492269 | 712045 | 2890626 | 14699003 | 92747005 | 4773659 |
-| adj | 9 | 927753 | 266332 | 572883 | 803647 | 4331444 | 17505789 | 101663928 | 5343850 |
-| adj | 10 | 1030141 | 335648 | 657527 | 1033595 | 5578052 | 19813542 | 109615641 | 5882506 |
+| model | stay_job | median_attempt | median_if_no_win | p_ge_1m | p_ge_10m | p_ge_100m | p_below_stay | mean_attempt |
+|---|---|---|---|---|---|---|---|---|
+| hw | 388668 | 131222 | 131222 | 0.208 | 0.140 | 0.032 | 0.773 | 17014841 |
+| adj | 388668 | 131222 | 131222 | 0.144 | 0.075 | 0.011 | 0.841 | 5700359 |
+| hw_quit3 | 388668 | 40710 | 40710 | 0.207 | 0.140 | 0.032 | 0.774 | 16623477 |
 
-### `trajectory_summary.csv`
+### `attempt_ccdf.csv`
 
-| model | year | threshold | p_founder | job_reaches |
-|---|---|---|---|---|
-| hw | 5 | 1000000 | 0.140 | 0 |
-| hw | 5 | 5000000 | 0.112 | 0 |
-| hw | 5 | 10000000 | 0.091 | 0 |
-| hw | 5 | 30000000 | 0.053 | 0 |
-| hw | 5 | 100000000 | 0.022 | 0 |
-| hw | 10 | 1000000 | 0.221 | 1 |
-| hw | 10 | 5000000 | 0.173 | 0 |
-| hw | 10 | 10000000 | 0.142 | 0 |
-| hw | 10 | 30000000 | 0.081 | 0 |
-| hw | 10 | 100000000 | 0.032 | 0 |
-| adj | 5 | 1000000 | 0.066 | 0 |
-| adj | 5 | 5000000 | 0.045 | 0 |
-| adj | 5 | 10000000 | 0.033 | 0 |
-| adj | 5 | 30000000 | 0.015 | 0 |
-| adj | 5 | 100000000 | 0.005 | 0 |
-| adj | 10 | 1000000 | 0.151 | 1 |
-| adj | 10 | 5000000 | 0.104 | 0 |
-| adj | 10 | 10000000 | 0.077 | 0 |
-| adj | 10 | 30000000 | 0.035 | 0 |
-| adj | 10 | 100000000 | 0.011 | 0 |
+| net_worth | p_hw | p_adj | p_hw_quit3 |
+|---|---|---|---|
+| 10000 | 0.976 | 0.919 | 0.976 |
+| 13308 | 0.976 | 0.919 | 0.976 |
+| 17710 | 0.976 | 0.919 | 0.976 |
+| 23567 | 0.976 | 0.919 | 0.976 |
+| 31363 | 0.976 | 0.919 | 0.976 |
+| 41737 | 0.976 | 0.919 | 0.417 |
+| 55543 | 0.976 | 0.919 | 0.417 |
+| 73915 | 0.976 | 0.919 | 0.417 |
+| 98364 | 0.976 | 0.919 | 0.417 |
+| 130900 | 0.976 | 0.919 | 0.417 |
+| 174198 | 0.290 | 0.207 | 0.289 |
+| 231819 | 0.290 | 0.204 | 0.289 |
+| 308498 | 0.227 | 0.163 | 0.226 |
+| 410541 | 0.227 | 0.158 | 0.226 |
+| 546338 | 0.223 | 0.154 | 0.221 |
+| 727052 | 0.216 | 0.149 | 0.214 |
+| 967543 | 0.209 | 0.144 | 0.208 |
+| 1287581 | 0.202 | 0.140 | 0.201 |
+| 1713479 | 0.196 | 0.135 | 0.194 |
+| 2280254 | 0.189 | 0.128 | 0.188 |
+| 3034503 | 0.183 | 0.119 | 0.182 |
+| 4038239 | 0.176 | 0.110 | 0.175 |
+| 5373984 | 0.168 | 0.099 | 0.167 |
+| 7151560 | 0.155 | 0.088 | 0.155 |
+| 9517111 | 0.142 | 0.077 | 0.142 |
+| 12665126 | 0.128 | 0.066 | 0.128 |
+| 16854424 | 0.112 | 0.056 | 0.112 |
+| 22429433 | 0.096 | 0.045 | 0.096 |
+| 29848511 | 0.080 | 0.035 | 0.080 |
+| 39721629 | 0.067 | 0.028 | 0.067 |
+| 52860520 | 0.054 | 0.021 | 0.054 |
+| 70345418 | 0.043 | 0.016 | 0.042 |
+| 93613870 | 0.034 | 0.012 | 0.033 |
+| 124578925 | 0.026 | 0.009 | 0.025 |
+| 165786422 | 0.019 | 0.007 | 0.019 |
+| 220624298 | 0.015 | 0.005 | 0.014 |
+| 293601130 | 0.010 | 0.003 | 0.010 |
+| 390716816 | 0.008 | 0.003 | 0.008 |
+| 519955869 | 0.006 | 0.002 | 0.006 |
+| 691943869 | 0.004 | 0.001 | 0.004 |
+| 920821067 | 0.003 | 0.000 | 0.003 |
+| 1225404943 | 0.002 | 0.000 | 0.002 |
+| 1630737316 | 0.001 | 0.000 | 0.001 |
+
+_Every 7th row of 300 shown; full file: [attempt_ccdf.csv](attempt_ccdf.csv)._
 
 ## Notes and caveats
 
@@ -408,21 +414,22 @@ VC round.
   get $100M+. The 75% share getting nothing is held fixed; the adjustment changes payout sizes, not the odds of a
   zero, and the true 2020s zero share is not measured here (founder_bands.py, founder_bands.csv).
 
-## Second chart: ten-year wealth paths (trajectories.py, convexity_chart.py)
-- Job: $300k pretax flat in real terms (no raises, no equity refreshers), ~$186k after 2026 federal + CA + payroll
-  tax (approximate, single filer), $130k/yr SF/NYC spending, 5% real return, $200k start -> $1.03M at year 10.
-  A big-tech career with equity grants and promotions can do much better; this is the plain-salary case.
-- Founder: $150k pretax (~$102k after tax) until exit, same spending, savings floored at zero; after any exit,
-  including the 75% at $0, the same job. Exit cash after 2026 federal + CA tax with QSBS (exclusion 0/50/75/100% at
-  <3/3/4/5+ years held, $15M cap; CA taxes it all).
-- Payouts are H&W's nominal Table 2 bins in 2026 dollars, not the 0.837-calibrated values used in the
-  certainty-equivalent panel, so means here run ~20% higher than in model.py. Percentile lines are the percentile
-  of wealth in each year, not single founders' paths.
-- $10M+ after 10 years: 14% (H&W era) and 8% (2020s-adjusted: payouts x0.4, exits 1.75x slower). By year 5: 9% and 3%.
-  "Post-economic" at $10M is the author's label, not a defined threshold.
-- Conditional on raising a VC round. Founders who never raise, and other routes to $10M (finance, early employees at
-  hypergrowth companies, privately held businesses), are not modeled. The chart compares two paths; it does not show
-  that founding is the only path.
+## Second chart: stay in the job vs try a startup for 2 years (trajectories.py, convexity_chart.py)
+- Household: family of four in SF/NYC. Job $300k pretax; 2026 federal + California + payroll tax leave ~$187k
+  (37.5% average, ~48% marginal; the paycheck is nearer $157k after 401(k) and health premiums). Spending ~$182k
+  (rent $85k, two kids $50k, everything else $47k), so the job saves ~$5k/yr. $200k start, 5% real return. Staying
+  ends year 10 at ~$389k, mostly the starting savings compounding.
+- Attempt: $150k founder salary (~$102k after tax) at the same spending, drawing down savings (floored at zero).
+  Startups that will return $0 (75%) are abandoned at 2 years, or earlier if they die earlier, and the founder goes back
+  to the same job: ending wealth ~$130k (2-year quit) to ~$250k (dies in year 1); ~$40k with a 3-year quit.
+  Knowing by year 2 is the premise of the strategy, not something H&W's data show: many zero-value companies in
+  their data linger for years, and some winners look shaky at year 2.
+- Upside: stay to the H&W exit date; exit cash after 2026 federal + CA tax with QSBS. Companies not exited by
+  year 10 count as $0 cash at year 10. $10M+ at year 10: 14% (H&W payouts), 8% (2020s-adjusted: payouts x0.4,
+  exits 1.75x slower); 3.2% and 1.1% reach $100M+.
+- "Post-economic" is $10M because 4% of it ($400k/yr, taxed as investment income) beats the $300k salary.
+- Only founders who raise a VC round. Not modeled: job raises and RSU growth, a spouse's income, other routes to
+  $10M (early employees at hypergrowth companies, finance, private businesses).
 
 ## Code
 
