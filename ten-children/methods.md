@@ -453,8 +453,8 @@ bx.grid(False)
 
 fig.text(0.06, 0.94, "Ten children takes weekly sex if she marries at 20, and sex nearly every day at 25",
          fontsize=17, fontweight=700, color=pb.INK)
-fig.text(0.06, 0.885, "Simulated couples who never use contraception, by her age at marriage. At 30, ten is out of "
-         f"reach. Only {share.values[6]:.0f}% of married US adults under 50 have sex 4+ times a week.", fontsize=11.5, color=pb.INK2)
+fig.text(0.06, 0.885, "No contraception, by her age at marriage. At 30, ten is out of reach; "
+         f"only {share.values[6]:.0f}% of married US adults under 50 have sex 4+ times a week.", fontsize=11.5, color=pb.INK2)
 fig.text(0.06, 0.035, "Model: Geruso et al. (2023) age-fecundability curve, anchored to fecund couples trying to "
          "conceive (Wilcox et al. 1995, 2000); miscarriage by age (Magnus 2019);\n6 months postpartum before she can "
          "conceive again; no twins. Reproduces Hutterite fertility (9.6 simulated vs 10.9 actual). Sex frequency: "
