@@ -590,7 +590,8 @@ def routes_2000(s):
     ax.plot(yrs, tot, color=pb.INK, lw=1.4)
     for y, v in zip(yrs, tot):
         if y in (2000, 2012, 2024):
-            ax.annotate(f"{v:.0f}%", (y, v), xytext=(0, 7), textcoords="offset points", ha="center",
+            ax.annotate(f"{v:.0f}%", (y, v), xytext=(4 if y == 2000 else 0, 7), textcoords="offset points",
+                        ha="left" if y == 2000 else "center",
                         fontsize=12, fontweight=700, color=pb.INK)
     ends = {"Never married": (div[-1] + wid[-1] + nev[-1] / 2, nev[-1]),
             "Divorced, separated\nor spouse absent": (wid[-1] + div[-1] / 2, div[-1]),
