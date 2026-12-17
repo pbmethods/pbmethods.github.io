@@ -1522,7 +1522,7 @@ def main():
         ax.scatter(d.filter(pl.col(&quot;source&quot;) == &quot;census&quot;)[&quot;year&quot;],
                    d.filter(pl.col(&quot;source&quot;) == &quot;census&quot;)[&quot;single_share&quot;] * 100, s=14, color=edu_col[k], zorder=3)
     last = e.filter(pl.col(&quot;year&quot;) == 2024).sort(&quot;edu&quot;)[&quot;single_share&quot;].to_list()
-    nudge = {0: -1.6, 1: 1.6, 2: 0, 3: 0}
+    nudge = {0: -0.6, 1: 1.6, 2: -1.6, 3: 0}
     for k in range(4):
         ax.text(2025.5, last[k] * 100 + nudge[k], f&quot;{EDU_SHORT[k]}  {last[k]*100:.0f}%&quot;, fontsize=10,
                 va=&quot;center&quot;, color=pb.INK, fontweight=700 if k == 3 else 400)

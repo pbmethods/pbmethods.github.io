@@ -501,7 +501,7 @@ def main():
         ax.scatter(d.filter(pl.col("source") == "census")["year"],
                    d.filter(pl.col("source") == "census")["single_share"] * 100, s=14, color=edu_col[k], zorder=3)
     last = e.filter(pl.col("year") == 2024).sort("edu")["single_share"].to_list()
-    nudge = {0: -1.6, 1: 1.6, 2: 0, 3: 0}
+    nudge = {0: -0.6, 1: 1.6, 2: -1.6, 3: 0}
     for k in range(4):
         ax.text(2025.5, last[k] * 100 + nudge[k], f"{EDU_SHORT[k]}  {last[k]*100:.0f}%", fontsize=10,
                 va="center", color=pb.INK, fontweight=700 if k == 3 else 400)
