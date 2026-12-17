@@ -338,5 +338,9 @@
  "wife-looks-income": {
   "title": "Are richer households' wives better-looking? Interviewer looks ratings of married women by household income and stay-at-home status",
   "updated": "2026-11-29"
+ },
+ "women-work-gdp": {
+  "title": "Did women's paid work add to US output? Wage bill by sex, a state-decade test of the 'net neutral' claim, and the degree shift, 1959-2024",
+  "updated": "2026-12-17"
  }
 }
