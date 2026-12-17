@@ -1300,7 +1300,7 @@ for p, dy in [(p10, 1.13), (p10a, 0.82)]:
     ax.text(12.5e6, p * dy, f"{p:.0%}", fontsize=13, fontweight=700, color=pb.INK, va="center")
 
 ax.text(stay * 1.12, 0.55, f"Stay in the job:\nalways about {k(stay)}", fontsize=11.5, fontweight=700, color=pb.INK, va="center")
-ax.text(1.15e4, 0.165, "Try a startup, it dies, go back:\nabout $130k–$250k (3 in 4 founders)", fontsize=11, color=pb.INK, va="center")
+ax.text(1.15e4, 0.06, "Try a startup, it dies, go back:\nabout $130k–$250k (3 in 4 founders)", fontsize=11, color=pb.INK, va="center")
 ax.text(4.0e7, 0.15, "Try a startup,\nHall & Woodward payouts", fontsize=11, color=pb.INK, va="center")
 ax.text(1.35e7, 0.0042, "Try a startup,\n2020s-adjusted", fontsize=11, color=pb.INK, va="center")
 ax.text(10e6 * 0.88, 0.0016, "Post-economic: $10M\nat 4% = $400k/yr passive,\nabove the $300k salary",
