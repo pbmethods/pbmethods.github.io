@@ -282,59 +282,66 @@ _Every 1th row of 72 shown; full file: [replication.csv](replication.csv)._
 
 ### `attempt_summary.csv`
 
-| model | stay_job | median_attempt | median_if_no_win | p_ge_1m | p_ge_10m | p_ge_100m | p_below_stay | mean_attempt |
-|---|---|---|---|---|---|---|---|---|
-| hw | 388668 | 131222 | 131222 | 0.208 | 0.140 | 0.032 | 0.773 | 17014841 |
-| adj | 388668 | 131222 | 131222 | 0.144 | 0.075 | 0.011 | 0.841 | 5700359 |
-| hw_quit3 | 388668 | 40710 | 40710 | 0.207 | 0.140 | 0.032 | 0.774 | 16623477 |
+| model | fz | stay_job | median_attempt | p25 | p_ge_1m | p_ge_10m | p_ge_100m | p_below_stay | mean_attempt |
+|---|---|---|---|---|---|---|---|---|---|
+| hw | 0.303 | 641346 | 311632 | 311632 | 0.209 | 0.134 | 0.030 | 0.779 | 16044859 |
+| adj | 0.310 | 641346 | 311632 | 170653 | 0.142 | 0.070 | 0.010 | 0.849 | 5216304 |
+| hw_perfect | 0.000 | 641346 | 311632 | 311632 | 0.211 | 0.141 | 0.032 | 0.777 | 16983725 |
+| adj_perfect | 0.000 | 641346 | 311632 | 311632 | 0.145 | 0.075 | 0.011 | 0.847 | 5889688 |
+| hw_stay_always | 0.000 | 641346 | 204275 | 108137 | 0.211 | 0.141 | 0.032 | 0.778 | 16897963 |
+| hw_quit3 | 0.296 | 641346 | 204275 | 204275 | 0.210 | 0.137 | 0.031 | 0.778 | 16097182 |
+| hw_noisy | 0.495 | 641346 | 311632 | 204275 | 0.206 | 0.128 | 0.027 | 0.781 | 14809600 |
+| hw_clean | 0.131 | 641346 | 311632 | 311632 | 0.209 | 0.138 | 0.031 | 0.779 | 16322247 |
+| hw_v0 | 0.304 | 641346 | 311632 | 311632 | 0.186 | 0.124 | 0.029 | 0.804 | 15200208 |
+| hw_h0 | 0.304 | 641346 | 311632 | 311632 | 0.209 | 0.136 | 0.030 | 0.778 | 16224395 |
 
 ### `attempt_ccdf.csv`
 
-| net_worth | p_hw | p_adj | p_hw_quit3 |
-|---|---|---|---|
-| 10000 | 0.976 | 0.919 | 0.976 |
-| 13308 | 0.976 | 0.919 | 0.976 |
-| 17710 | 0.976 | 0.919 | 0.976 |
-| 23567 | 0.976 | 0.919 | 0.976 |
-| 31363 | 0.976 | 0.919 | 0.976 |
-| 41737 | 0.976 | 0.919 | 0.417 |
-| 55543 | 0.976 | 0.919 | 0.417 |
-| 73915 | 0.976 | 0.919 | 0.417 |
-| 98364 | 0.976 | 0.919 | 0.417 |
-| 130900 | 0.976 | 0.919 | 0.417 |
-| 174198 | 0.290 | 0.207 | 0.289 |
-| 231819 | 0.290 | 0.204 | 0.289 |
-| 308498 | 0.227 | 0.163 | 0.226 |
-| 410541 | 0.227 | 0.158 | 0.226 |
-| 546338 | 0.223 | 0.154 | 0.221 |
-| 727052 | 0.216 | 0.149 | 0.214 |
-| 967543 | 0.209 | 0.144 | 0.208 |
-| 1287581 | 0.202 | 0.140 | 0.201 |
-| 1713479 | 0.196 | 0.135 | 0.194 |
-| 2280254 | 0.189 | 0.128 | 0.188 |
-| 3034503 | 0.183 | 0.119 | 0.182 |
-| 4038239 | 0.176 | 0.110 | 0.175 |
-| 5373984 | 0.168 | 0.099 | 0.167 |
-| 7151560 | 0.155 | 0.088 | 0.155 |
-| 9517111 | 0.142 | 0.077 | 0.142 |
-| 12665126 | 0.128 | 0.066 | 0.128 |
-| 16854424 | 0.112 | 0.056 | 0.112 |
-| 22429433 | 0.096 | 0.045 | 0.096 |
-| 29848511 | 0.080 | 0.035 | 0.080 |
-| 39721629 | 0.067 | 0.028 | 0.067 |
-| 52860520 | 0.054 | 0.021 | 0.054 |
-| 70345418 | 0.043 | 0.016 | 0.042 |
-| 93613870 | 0.034 | 0.012 | 0.033 |
-| 124578925 | 0.026 | 0.009 | 0.025 |
-| 165786422 | 0.019 | 0.007 | 0.019 |
-| 220624298 | 0.015 | 0.005 | 0.014 |
-| 293601130 | 0.010 | 0.003 | 0.010 |
-| 390716816 | 0.008 | 0.003 | 0.008 |
-| 519955869 | 0.006 | 0.002 | 0.006 |
-| 691943869 | 0.004 | 0.001 | 0.004 |
-| 920821067 | 0.003 | 0.000 | 0.003 |
-| 1225404943 | 0.002 | 0.000 | 0.002 |
-| 1630737316 | 0.001 | 0.000 | 0.001 |
+| net_worth | p_hw | p_adj | p_hw_perfect | p_adj_perfect |
+|---|---|---|---|---|
+| 10000 | 0.980 | 0.932 | 0.976 | 0.920 |
+| 13308 | 0.980 | 0.932 | 0.976 | 0.920 |
+| 17710 | 0.980 | 0.932 | 0.976 | 0.920 |
+| 23567 | 0.980 | 0.932 | 0.976 | 0.920 |
+| 31363 | 0.980 | 0.932 | 0.976 | 0.920 |
+| 41737 | 0.980 | 0.932 | 0.976 | 0.920 |
+| 55543 | 0.980 | 0.932 | 0.976 | 0.920 |
+| 73915 | 0.980 | 0.932 | 0.976 | 0.920 |
+| 98364 | 0.980 | 0.932 | 0.976 | 0.920 |
+| 130900 | 0.980 | 0.932 | 0.976 | 0.920 |
+| 174198 | 0.846 | 0.748 | 0.976 | 0.919 |
+| 231819 | 0.810 | 0.724 | 0.976 | 0.918 |
+| 308498 | 0.810 | 0.721 | 0.976 | 0.915 |
+| 410541 | 0.290 | 0.197 | 0.290 | 0.198 |
+| 546338 | 0.225 | 0.154 | 0.226 | 0.156 |
+| 727052 | 0.218 | 0.148 | 0.220 | 0.151 |
+| 967543 | 0.210 | 0.142 | 0.212 | 0.145 |
+| 1287581 | 0.202 | 0.136 | 0.205 | 0.140 |
+| 1713479 | 0.195 | 0.131 | 0.198 | 0.135 |
+| 2280254 | 0.187 | 0.124 | 0.191 | 0.129 |
+| 3034503 | 0.180 | 0.114 | 0.184 | 0.120 |
+| 4038239 | 0.172 | 0.104 | 0.177 | 0.110 |
+| 5373984 | 0.163 | 0.094 | 0.169 | 0.099 |
+| 7151560 | 0.150 | 0.083 | 0.156 | 0.088 |
+| 9517111 | 0.136 | 0.072 | 0.143 | 0.077 |
+| 12665126 | 0.122 | 0.062 | 0.129 | 0.066 |
+| 16854424 | 0.107 | 0.052 | 0.113 | 0.055 |
+| 22429433 | 0.090 | 0.041 | 0.097 | 0.044 |
+| 29848511 | 0.075 | 0.032 | 0.081 | 0.035 |
+| 39721629 | 0.063 | 0.025 | 0.068 | 0.028 |
+| 52860520 | 0.051 | 0.019 | 0.055 | 0.021 |
+| 70345418 | 0.040 | 0.014 | 0.043 | 0.016 |
+| 93613870 | 0.032 | 0.011 | 0.034 | 0.012 |
+| 124578925 | 0.024 | 0.008 | 0.025 | 0.009 |
+| 165786422 | 0.018 | 0.006 | 0.019 | 0.007 |
+| 220624298 | 0.014 | 0.004 | 0.014 | 0.005 |
+| 293601130 | 0.010 | 0.003 | 0.010 | 0.004 |
+| 390716816 | 0.008 | 0.002 | 0.008 | 0.003 |
+| 519955869 | 0.006 | 0.001 | 0.006 | 0.002 |
+| 691943869 | 0.004 | 0.001 | 0.004 | 0.001 |
+| 920821067 | 0.003 | 0.000 | 0.003 | 0.000 |
+| 1225404943 | 0.002 | 0.000 | 0.002 | 0.000 |
+| 1630737316 | 0.001 | 0.000 | 0.001 | 0.000 |
 
 _Every 7th row of 300 shown; full file: [attempt_ccdf.csv](attempt_ccdf.csv)._
 
@@ -1170,7 +1177,11 @@ N = 400_000
 YEARS = 10
 R = 0.05
 CPI = 1.65
-JOB_NET, FOUNDER_NET, SPEND, A0 = 187_000, 102_000, 182_000, 200_000
+JOB_CASH, JOB_401K = 170_339, 36_750      # paycheck after tax, 401(k) and health premium; 401(k) $24.5k + 50% match
+FOUNDER_CASH = 98_229                      # $150k, health premium, no 401(k)
+SPEND, A0 = 182_000, 200_000
+JOB_SAVE = JOB_CASH + JOB_401K - SPEND     # net worth added per job year (~$25k, mostly 401(k))
+FOUNDER_SAVE = FOUNDER_CASH - SPEND        # ~ -$84k per founder year
 QUIT_YEARS = 2
 LIFE_BOUNDS = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 9), (10, None)]
 
@@ -1206,20 +1217,41 @@ def after_tax(gain, held):
 def stay():
     w = A0
     for _ in range(YEARS):
-        w = w * (1 + R) + JOB_NET - SPEND
+        w = w * (1 + R) + JOB_SAVE
     return w
 
 
-def attempt(scale=1.0, stretch=1.0, quit_years=QUIT_YEARS):
+def attempt(scale=1.0, stretch=1.0, quit_years=QUIT_YEARS, tw=1.0, signal_rate=None, v=0.5, h=0.3, zombie_cap=4.0):
+    """Try a startup; at quit_years judge traction from an imperfect signal.
+
+    Companies resolved before quit_years (died or exited) resolve as in H&W. For the rest, a traction signal
+    (e.g. a follow-on round raised within ~2 years) fires with prob tw for eventual winners and fz for eventual
+    zeros; fz is set so the signal fires for `signal_rate` of companies still alive at quit_years
+    (tw=1, signal_rate=None means perfect foresight: zeros always quit, winners always stay).
+    - signal: stay. Winners stay to exit. Zeros (false positives) linger until they die or zombie_cap years.
+    - no signal: quit at quit_years, back to the job, keep vested share v of the stake; if the company still
+      wins, the payout is v * (1 - h) * X, h = damage from losing a founder.
+    """
     x, t = draw(scale, stretch)
-    fail = x == 0
-    end = np.where(fail, np.minimum(t, quit_years), t)        # years on the startup salary
+    win = x > 0
+    alive = t >= quit_years
+    if signal_rate is None:
+        fz = 0.0
+    else:
+        pw_, pz_ = (win & alive).mean(), (~win & alive).mean()
+        fz = float(np.clip((signal_rate * (pw_ + pz_) - tw * pw_) / pz_, 0, 1))
+    sig = np.where(win, RNG.random(N) < tw, RNG.random(N) < fz)
+    stays = ~alive | sig
+    end = np.where(win, np.where(stays, t, quit_years), np.where(stays, np.minimum(t, zombie_cap), quit_years))
+    end = np.where(~alive, t, end)
+    cash_amt = np.where(win, after_tax(np.where(stays, x, v * (1 - h) * x), t), 0.0)
     end_year = np.ceil(np.maximum(end, 1e-9)).astype(int)
-    cash = np.where(fail, 0.0, after_tax(x, t))
+    exit_year = np.ceil(np.maximum(t, 1e-9)).astype(int)
     W = np.full(N, float(A0))
     for y in range(1, YEARS + 1):
-        flow = np.where(end_year >= y, FOUNDER_NET, JOB_NET) - SPEND
-        W = np.maximum(W * (1 + R) + flow, 0) + np.where(end_year == y, cash, 0)
+        flow = np.where(end_year >= y, FOUNDER_SAVE, JOB_SAVE)
+        W = np.maximum(W * (1 + R) + flow, 0) + np.where(exit_year == y, cash_amt, 0)
+    attempt.fz = fz
     return W
 
 
@@ -1228,11 +1260,15 @@ if __name__ == "__main__":
     print(f"stay in job, year {YEARS}: ${s/1e3:.0f}k")
     rows, curves = [], {}
     grid = np.geomspace(1e4, 2e9, 300)
-    for name, kw in [("hw", {}), ("adj", dict(scale=0.4, stretch=1.75)), ("hw_quit3", dict(quit_years=3))]:
+    SPECS = [("hw", dict(tw=0.85, signal_rate=0.45)), ("adj", dict(scale=0.4, stretch=1.75, tw=0.85, signal_rate=0.45)),
+             ("hw_perfect", dict()), ("adj_perfect", dict(scale=0.4, stretch=1.75)),
+             ("hw_stay_always", dict(quit_years=99)), ("hw_quit3", dict(quit_years=3, tw=0.85, signal_rate=0.45)),
+             ("hw_noisy", dict(tw=0.7, signal_rate=0.55)), ("hw_clean", dict(tw=0.95, signal_rate=0.35)),
+             ("hw_v0", dict(tw=0.85, signal_rate=0.45, v=0.0)), ("hw_h0", dict(tw=0.85, signal_rate=0.45, h=0.0))]
+    for name, kw in SPECS:
         W = attempt(**kw)
-        failed_med = np.median(W[W < 1e6])
-        rows.append(dict(model=name, stay_job=round(s), median_attempt=round(np.median(W)),
-                         median_if_no_win=round(failed_med), p_ge_1m=round((W >= 1e6).mean(), 4),
+        rows.append(dict(model=name, fz=round(attempt.fz, 3), stay_job=round(s), median_attempt=round(np.median(W)),
+                         p25=round(np.quantile(W, 0.25)), p_ge_1m=round((W >= 1e6).mean(), 4),
                          p_ge_10m=round((W >= 10e6).mean(), 4), p_ge_100m=round((W >= 100e6).mean(), 4),
                          p_below_stay=round((W < s).mean(), 4), mean_attempt=round(W.mean())))
         Ws = np.sort(W)
@@ -1241,9 +1277,10 @@ if __name__ == "__main__":
     with open("attempt_summary.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     with open("attempt_ccdf.csv", "w", newline="") as fh:
-        w = csv.writer(fh); w.writerow(["net_worth", "p_hw", "p_adj", "p_hw_quit3"])
-        for g, a, b, c in zip(grid, curves["hw"], curves["adj"], curves["hw_quit3"]):
-            w.writerow([round(g), round(a, 5), round(b, 5), round(c, 5)])
+        w = csv.writer(fh); keys = ["hw", "adj", "hw_perfect", "adj_perfect"]
+        w.writerow(["net_worth"] + [f"p_{k_}" for k_ in keys])
+        for i, g in enumerate(grid):
+            w.writerow([round(g)] + [round(curves[k_][i], 5) for k_ in keys])
 ```
 
 ### `convexity_chart.py`
@@ -1279,7 +1316,6 @@ C = list(csv.DictReader(open(HERE / "attempt_ccdf.csv")))
 g = np.array([float(r["net_worth"]) for r in C])
 hw, adj = S["hw"], S["adj"]
 stay = float(hw["stay_job"])
-fail = float(hw["median_if_no_win"])
 p10, p10a = float(hw["p_ge_10m"]), float(adj["p_ge_10m"])
 
 
@@ -1289,12 +1325,12 @@ def k(v):
 
 fig, ax = plt.subplots(figsize=(11.5, 8.4))
 fig.patch.set_facecolor(pb.SURFACE)
-fig.subplots_adjust(left=0.10, right=0.95, top=0.70, bottom=0.20)
-fig.text(0.04, 0.955, "Two years on a startup buys a 1-in-7 to 1-in-13 shot", fontsize=21, fontweight=700, color=pb.INK)
+fig.subplots_adjust(left=0.10, right=0.95, top=0.70, bottom=0.23)
+fig.text(0.04, 0.955, "Two years on a startup buys a 1-in-7 to 1-in-14 shot", fontsize=21, fontweight=700, color=pb.INK)
 fig.text(0.04, 0.913, "at never needing a salary again", fontsize=21, fontweight=700, color=pb.INK)
-fig.text(0.04, 0.868, f"A $300k FAANG job in SF or NYC leaves a family about {k(stay)} after 10 years, mostly the savings they started "
-         f"with.\nTry a VC-backed startup for 2 years instead: if it fails (3 in 4 do), go back to the job and end with "
-         f"$130k–$250k.\nIf it works, {p10:.0%} of founders ({p10a:.0%} at today's slower, smaller exits) end with $10M+, "
+fig.text(0.04, 0.868, f"A $300k FAANG job in SF or NYC leaves a family about {k(stay)} after 10 years, mostly its 401(k).\n"
+         f"Try a VC-backed startup for 2 years instead: if there's no traction, go back to the job and end with "
+         f"$170k–$310k.\nIf it works, {p10:.0%} of founders ({p10a:.0%} at today's slower, smaller exits) end with $10M+, "
          "enough to out-earn the salary.", fontsize=12.5, color=pb.INK2, va="top", linespacing=1.4)
 
 ax.set_xscale("log"); ax.set_yscale("log")
@@ -1307,7 +1343,7 @@ for p, dy in [(p10, 1.13), (p10a, 0.82)]:
     ax.text(12.5e6, p * dy, f"{p:.0%}", fontsize=13, fontweight=700, color=pb.INK, va="center")
 
 ax.text(stay * 1.12, 0.55, f"Stay in the job:\nalways about {k(stay)}", fontsize=11.5, fontweight=700, color=pb.INK, va="center")
-ax.text(1.15e4, 0.06, "Try a startup, it dies, go back:\nabout $130k–$250k (3 in 4 founders)", fontsize=11, color=pb.INK, va="center")
+ax.text(1.15e4, 0.06, "Try a startup, no traction, go back:\nabout $170k–$310k (3 in 4 founders)", fontsize=11, color=pb.INK, va="center")
 ax.text(4.0e7, 0.15, "Try a startup,\nHall & Woodward payouts", fontsize=11, color=pb.INK, va="center")
 ax.text(1.35e7, 0.0042, "Try a startup,\n2020s-adjusted", fontsize=11, color=pb.INK, va="center")
 ax.text(10e6 * 0.88, 0.0016, "Post-economic: $10M\nat 4% = $400k/yr passive,\nabove the $300k salary",
@@ -1329,11 +1365,12 @@ ax.set_ylabel("Share of people", fontsize=11.5, color=pb.INK2)
 fig.text(0.04, 0.735, "Chance of ending year 10 worth at least $X (log-log: a power-law tail is a straight line)",
          fontsize=13, fontweight=700, color=pb.INK)
 
-fig.text(0.04, 0.025, "Simulation on Hall & Woodward (2010, AER) founder payouts, 22,004 US VC-backed companies 1987–2008, in 2026 dollars. "
-         "Family of four: $300k job (~$187k after\n2026 federal + CA tax), ~$182k/yr spending (rent $85k, two kids $50k, "
-         "rest $47k), $200k start, 5% real return. Founder salary $150k; failed founders quit at 2 years\n"
-         "(3 years: ~$40k). Exit cash after tax with QSBS. 2020s-adjusted: payouts x0.4, exits 1.75x slower. Counts only founders "
-         "who raise a VC round.", fontsize=9.2, color=pb.MUTED, va="bottom", linespacing=1.45)
+fig.text(0.04, 0.025, "Simulation on Hall & Woodward (2010, AER) founder payouts, 22,004 US VC-backed companies 1987–2008, 2026 dollars, 5% real return. "
+         "Family of four, fully loaded:\n$300k job pays ~$170k cash after tax, 401(k) and health premium, plus $37k/yr into the 401(k) with match; "
+         "~$182k/yr spending; $200k start. Founder: $150k salary.\nAt year 2, a traction signal (e.g. a follow-on round) "
+         "decides stay or quit; it catches 85% of eventual winners and 30% of eventual zeros, which linger to year 4.\n"
+         "Quitters keep half their stake (vested). Exit cash after tax with QSBS. 2020s-adjusted: payouts x0.4, exits 1.75x slower. "
+         "Only founders who raise VC.", fontsize=9.2, color=pb.MUTED, va="bottom", linespacing=1.45)
 
 RAW.parent.mkdir(parents=True, exist_ok=True)
 fig.savefig(RAW, dpi=150, facecolor=pb.SURFACE)

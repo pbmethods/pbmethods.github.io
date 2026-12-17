@@ -1211,9 +1211,10 @@ payouts x0.4, exits 1.75x slower). Last step: house watermark (style 7), which r
 <thead>
 <tr>
 <th>model</th>
+<th>fz</th>
 <th>stay_job</th>
 <th>median_attempt</th>
-<th>median_if_no_win</th>
+<th>p25</th>
 <th>p_ge_1m</th>
 <th>p_ge_10m</th>
 <th>p_ge_100m</th>
@@ -1224,36 +1225,123 @@ payouts x0.4, exits 1.75x slower). Last step: house watermark (style 7), which r
 <tbody>
 <tr>
 <td>hw</td>
-<td>388668</td>
-<td>131222</td>
-<td>131222</td>
-<td>0.208</td>
-<td>0.140</td>
-<td>0.032</td>
-<td>0.773</td>
-<td>17014841</td>
+<td>0.303</td>
+<td>641346</td>
+<td>311632</td>
+<td>311632</td>
+<td>0.209</td>
+<td>0.134</td>
+<td>0.030</td>
+<td>0.779</td>
+<td>16044859</td>
 </tr>
 <tr>
 <td>adj</td>
-<td>388668</td>
-<td>131222</td>
-<td>131222</td>
-<td>0.144</td>
+<td>0.310</td>
+<td>641346</td>
+<td>311632</td>
+<td>170653</td>
+<td>0.142</td>
+<td>0.070</td>
+<td>0.010</td>
+<td>0.849</td>
+<td>5216304</td>
+</tr>
+<tr>
+<td>hw_perfect</td>
+<td>0.000</td>
+<td>641346</td>
+<td>311632</td>
+<td>311632</td>
+<td>0.211</td>
+<td>0.141</td>
+<td>0.032</td>
+<td>0.777</td>
+<td>16983725</td>
+</tr>
+<tr>
+<td>adj_perfect</td>
+<td>0.000</td>
+<td>641346</td>
+<td>311632</td>
+<td>311632</td>
+<td>0.145</td>
 <td>0.075</td>
 <td>0.011</td>
-<td>0.841</td>
-<td>5700359</td>
+<td>0.847</td>
+<td>5889688</td>
+</tr>
+<tr>
+<td>hw_stay_always</td>
+<td>0.000</td>
+<td>641346</td>
+<td>204275</td>
+<td>108137</td>
+<td>0.211</td>
+<td>0.141</td>
+<td>0.032</td>
+<td>0.778</td>
+<td>16897963</td>
 </tr>
 <tr>
 <td>hw_quit3</td>
-<td>388668</td>
-<td>40710</td>
-<td>40710</td>
-<td>0.207</td>
-<td>0.140</td>
-<td>0.032</td>
-<td>0.774</td>
-<td>16623477</td>
+<td>0.296</td>
+<td>641346</td>
+<td>204275</td>
+<td>204275</td>
+<td>0.210</td>
+<td>0.137</td>
+<td>0.031</td>
+<td>0.778</td>
+<td>16097182</td>
+</tr>
+<tr>
+<td>hw_noisy</td>
+<td>0.495</td>
+<td>641346</td>
+<td>311632</td>
+<td>204275</td>
+<td>0.206</td>
+<td>0.128</td>
+<td>0.027</td>
+<td>0.781</td>
+<td>14809600</td>
+</tr>
+<tr>
+<td>hw_clean</td>
+<td>0.131</td>
+<td>641346</td>
+<td>311632</td>
+<td>311632</td>
+<td>0.209</td>
+<td>0.138</td>
+<td>0.031</td>
+<td>0.779</td>
+<td>16322247</td>
+</tr>
+<tr>
+<td>hw_v0</td>
+<td>0.304</td>
+<td>641346</td>
+<td>311632</td>
+<td>311632</td>
+<td>0.186</td>
+<td>0.124</td>
+<td>0.029</td>
+<td>0.804</td>
+<td>15200208</td>
+</tr>
+<tr>
+<td>hw_h0</td>
+<td>0.304</td>
+<td>641346</td>
+<td>311632</td>
+<td>311632</td>
+<td>0.209</td>
+<td>0.136</td>
+<td>0.030</td>
+<td>0.778</td>
+<td>16224395</td>
 </tr>
 </tbody>
 </table>
@@ -1264,267 +1352,311 @@ payouts x0.4, exits 1.75x slower). Last step: house watermark (style 7), which r
 <th>net_worth</th>
 <th>p_hw</th>
 <th>p_adj</th>
-<th>p_hw_quit3</th>
+<th>p_hw_perfect</th>
+<th>p_adj_perfect</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>10000</td>
+<td>0.980</td>
+<td>0.932</td>
 <td>0.976</td>
-<td>0.919</td>
-<td>0.976</td>
+<td>0.920</td>
 </tr>
 <tr>
 <td>13308</td>
+<td>0.980</td>
+<td>0.932</td>
 <td>0.976</td>
-<td>0.919</td>
-<td>0.976</td>
+<td>0.920</td>
 </tr>
 <tr>
 <td>17710</td>
+<td>0.980</td>
+<td>0.932</td>
 <td>0.976</td>
-<td>0.919</td>
-<td>0.976</td>
+<td>0.920</td>
 </tr>
 <tr>
 <td>23567</td>
+<td>0.980</td>
+<td>0.932</td>
 <td>0.976</td>
-<td>0.919</td>
-<td>0.976</td>
+<td>0.920</td>
 </tr>
 <tr>
 <td>31363</td>
+<td>0.980</td>
+<td>0.932</td>
 <td>0.976</td>
-<td>0.919</td>
-<td>0.976</td>
+<td>0.920</td>
 </tr>
 <tr>
 <td>41737</td>
+<td>0.980</td>
+<td>0.932</td>
 <td>0.976</td>
-<td>0.919</td>
-<td>0.417</td>
+<td>0.920</td>
 </tr>
 <tr>
 <td>55543</td>
+<td>0.980</td>
+<td>0.932</td>
 <td>0.976</td>
-<td>0.919</td>
-<td>0.417</td>
+<td>0.920</td>
 </tr>
 <tr>
 <td>73915</td>
+<td>0.980</td>
+<td>0.932</td>
 <td>0.976</td>
-<td>0.919</td>
-<td>0.417</td>
+<td>0.920</td>
 </tr>
 <tr>
 <td>98364</td>
+<td>0.980</td>
+<td>0.932</td>
 <td>0.976</td>
-<td>0.919</td>
-<td>0.417</td>
+<td>0.920</td>
 </tr>
 <tr>
 <td>130900</td>
+<td>0.980</td>
+<td>0.932</td>
 <td>0.976</td>
-<td>0.919</td>
-<td>0.417</td>
+<td>0.920</td>
 </tr>
 <tr>
 <td>174198</td>
-<td>0.290</td>
-<td>0.207</td>
-<td>0.289</td>
+<td>0.846</td>
+<td>0.748</td>
+<td>0.976</td>
+<td>0.919</td>
 </tr>
 <tr>
 <td>231819</td>
-<td>0.290</td>
-<td>0.204</td>
-<td>0.289</td>
+<td>0.810</td>
+<td>0.724</td>
+<td>0.976</td>
+<td>0.918</td>
 </tr>
 <tr>
 <td>308498</td>
-<td>0.227</td>
-<td>0.163</td>
-<td>0.226</td>
+<td>0.810</td>
+<td>0.721</td>
+<td>0.976</td>
+<td>0.915</td>
 </tr>
 <tr>
 <td>410541</td>
-<td>0.227</td>
-<td>0.158</td>
-<td>0.226</td>
+<td>0.290</td>
+<td>0.197</td>
+<td>0.290</td>
+<td>0.198</td>
 </tr>
 <tr>
 <td>546338</td>
-<td>0.223</td>
+<td>0.225</td>
 <td>0.154</td>
-<td>0.221</td>
+<td>0.226</td>
+<td>0.156</td>
 </tr>
 <tr>
 <td>727052</td>
-<td>0.216</td>
-<td>0.149</td>
-<td>0.214</td>
+<td>0.218</td>
+<td>0.148</td>
+<td>0.220</td>
+<td>0.151</td>
 </tr>
 <tr>
 <td>967543</td>
-<td>0.209</td>
-<td>0.144</td>
-<td>0.208</td>
+<td>0.210</td>
+<td>0.142</td>
+<td>0.212</td>
+<td>0.145</td>
 </tr>
 <tr>
 <td>1287581</td>
 <td>0.202</td>
+<td>0.136</td>
+<td>0.205</td>
 <td>0.140</td>
-<td>0.201</td>
 </tr>
 <tr>
 <td>1713479</td>
-<td>0.196</td>
+<td>0.195</td>
+<td>0.131</td>
+<td>0.198</td>
 <td>0.135</td>
-<td>0.194</td>
 </tr>
 <tr>
 <td>2280254</td>
-<td>0.189</td>
-<td>0.128</td>
-<td>0.188</td>
+<td>0.187</td>
+<td>0.124</td>
+<td>0.191</td>
+<td>0.129</td>
 </tr>
 <tr>
 <td>3034503</td>
-<td>0.183</td>
-<td>0.119</td>
-<td>0.182</td>
+<td>0.180</td>
+<td>0.114</td>
+<td>0.184</td>
+<td>0.120</td>
 </tr>
 <tr>
 <td>4038239</td>
-<td>0.176</td>
+<td>0.172</td>
+<td>0.104</td>
+<td>0.177</td>
 <td>0.110</td>
-<td>0.175</td>
 </tr>
 <tr>
 <td>5373984</td>
-<td>0.168</td>
+<td>0.163</td>
+<td>0.094</td>
+<td>0.169</td>
 <td>0.099</td>
-<td>0.167</td>
 </tr>
 <tr>
 <td>7151560</td>
-<td>0.155</td>
+<td>0.150</td>
+<td>0.083</td>
+<td>0.156</td>
 <td>0.088</td>
-<td>0.155</td>
 </tr>
 <tr>
 <td>9517111</td>
-<td>0.142</td>
+<td>0.136</td>
+<td>0.072</td>
+<td>0.143</td>
 <td>0.077</td>
-<td>0.142</td>
 </tr>
 <tr>
 <td>12665126</td>
-<td>0.128</td>
+<td>0.122</td>
+<td>0.062</td>
+<td>0.129</td>
 <td>0.066</td>
-<td>0.128</td>
 </tr>
 <tr>
 <td>16854424</td>
-<td>0.112</td>
-<td>0.056</td>
-<td>0.112</td>
+<td>0.107</td>
+<td>0.052</td>
+<td>0.113</td>
+<td>0.055</td>
 </tr>
 <tr>
 <td>22429433</td>
-<td>0.096</td>
-<td>0.045</td>
-<td>0.096</td>
+<td>0.090</td>
+<td>0.041</td>
+<td>0.097</td>
+<td>0.044</td>
 </tr>
 <tr>
 <td>29848511</td>
-<td>0.080</td>
+<td>0.075</td>
+<td>0.032</td>
+<td>0.081</td>
 <td>0.035</td>
-<td>0.080</td>
 </tr>
 <tr>
 <td>39721629</td>
-<td>0.067</td>
+<td>0.063</td>
+<td>0.025</td>
+<td>0.068</td>
 <td>0.028</td>
-<td>0.067</td>
 </tr>
 <tr>
 <td>52860520</td>
-<td>0.054</td>
+<td>0.051</td>
+<td>0.019</td>
+<td>0.055</td>
 <td>0.021</td>
-<td>0.054</td>
 </tr>
 <tr>
 <td>70345418</td>
+<td>0.040</td>
+<td>0.014</td>
 <td>0.043</td>
 <td>0.016</td>
-<td>0.042</td>
 </tr>
 <tr>
 <td>93613870</td>
+<td>0.032</td>
+<td>0.011</td>
 <td>0.034</td>
 <td>0.012</td>
-<td>0.033</td>
 </tr>
 <tr>
 <td>124578925</td>
-<td>0.026</td>
-<td>0.009</td>
+<td>0.024</td>
+<td>0.008</td>
 <td>0.025</td>
+<td>0.009</td>
 </tr>
 <tr>
 <td>165786422</td>
+<td>0.018</td>
+<td>0.006</td>
 <td>0.019</td>
 <td>0.007</td>
-<td>0.019</td>
 </tr>
 <tr>
 <td>220624298</td>
-<td>0.015</td>
-<td>0.005</td>
 <td>0.014</td>
+<td>0.004</td>
+<td>0.014</td>
+<td>0.005</td>
 </tr>
 <tr>
 <td>293601130</td>
 <td>0.010</td>
 <td>0.003</td>
 <td>0.010</td>
+<td>0.004</td>
 </tr>
 <tr>
 <td>390716816</td>
 <td>0.008</td>
-<td>0.003</td>
+<td>0.002</td>
 <td>0.008</td>
+<td>0.003</td>
 </tr>
 <tr>
 <td>519955869</td>
 <td>0.006</td>
-<td>0.002</td>
+<td>0.001</td>
 <td>0.006</td>
+<td>0.002</td>
 </tr>
 <tr>
 <td>691943869</td>
 <td>0.004</td>
 <td>0.001</td>
 <td>0.004</td>
+<td>0.001</td>
 </tr>
 <tr>
 <td>920821067</td>
 <td>0.003</td>
 <td>0.000</td>
 <td>0.003</td>
+<td>0.000</td>
 </tr>
 <tr>
 <td>1225404943</td>
 <td>0.002</td>
 <td>0.000</td>
 <td>0.002</td>
+<td>0.000</td>
 </tr>
 <tr>
 <td>1630737316</td>
 <td>0.001</td>
 <td>0.000</td>
 <td>0.001</td>
+<td>0.000</td>
 </tr>
 </tbody>
 </table>
@@ -2336,7 +2468,11 @@ N = 400_000
 YEARS = 10
 R = 0.05
 CPI = 1.65
-JOB_NET, FOUNDER_NET, SPEND, A0 = 187_000, 102_000, 182_000, 200_000
+JOB_CASH, JOB_401K = 170_339, 36_750      # paycheck after tax, 401(k) and health premium; 401(k) $24.5k + 50% match
+FOUNDER_CASH = 98_229                      # $150k, health premium, no 401(k)
+SPEND, A0 = 182_000, 200_000
+JOB_SAVE = JOB_CASH + JOB_401K - SPEND     # net worth added per job year (~$25k, mostly 401(k))
+FOUNDER_SAVE = FOUNDER_CASH - SPEND        # ~ -$84k per founder year
 QUIT_YEARS = 2
 LIFE_BOUNDS = [(0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7), (7, 9), (10, None)]
 
@@ -2372,20 +2508,41 @@ def after_tax(gain, held):
 def stay():
     w = A0
     for _ in range(YEARS):
-        w = w * (1 + R) + JOB_NET - SPEND
+        w = w * (1 + R) + JOB_SAVE
     return w
 
 
-def attempt(scale=1.0, stretch=1.0, quit_years=QUIT_YEARS):
+def attempt(scale=1.0, stretch=1.0, quit_years=QUIT_YEARS, tw=1.0, signal_rate=None, v=0.5, h=0.3, zombie_cap=4.0):
+    &quot;&quot;&quot;Try a startup; at quit_years judge traction from an imperfect signal.
+
+    Companies resolved before quit_years (died or exited) resolve as in H&amp;W. For the rest, a traction signal
+    (e.g. a follow-on round raised within ~2 years) fires with prob tw for eventual winners and fz for eventual
+    zeros; fz is set so the signal fires for `signal_rate` of companies still alive at quit_years
+    (tw=1, signal_rate=None means perfect foresight: zeros always quit, winners always stay).
+    - signal: stay. Winners stay to exit. Zeros (false positives) linger until they die or zombie_cap years.
+    - no signal: quit at quit_years, back to the job, keep vested share v of the stake; if the company still
+      wins, the payout is v * (1 - h) * X, h = damage from losing a founder.
+    &quot;&quot;&quot;
     x, t = draw(scale, stretch)
-    fail = x == 0
-    end = np.where(fail, np.minimum(t, quit_years), t)        # years on the startup salary
+    win = x &gt; 0
+    alive = t &gt;= quit_years
+    if signal_rate is None:
+        fz = 0.0
+    else:
+        pw_, pz_ = (win &amp; alive).mean(), (~win &amp; alive).mean()
+        fz = float(np.clip((signal_rate * (pw_ + pz_) - tw * pw_) / pz_, 0, 1))
+    sig = np.where(win, RNG.random(N) &lt; tw, RNG.random(N) &lt; fz)
+    stays = ~alive | sig
+    end = np.where(win, np.where(stays, t, quit_years), np.where(stays, np.minimum(t, zombie_cap), quit_years))
+    end = np.where(~alive, t, end)
+    cash_amt = np.where(win, after_tax(np.where(stays, x, v * (1 - h) * x), t), 0.0)
     end_year = np.ceil(np.maximum(end, 1e-9)).astype(int)
-    cash = np.where(fail, 0.0, after_tax(x, t))
+    exit_year = np.ceil(np.maximum(t, 1e-9)).astype(int)
     W = np.full(N, float(A0))
     for y in range(1, YEARS + 1):
-        flow = np.where(end_year &gt;= y, FOUNDER_NET, JOB_NET) - SPEND
-        W = np.maximum(W * (1 + R) + flow, 0) + np.where(end_year == y, cash, 0)
+        flow = np.where(end_year &gt;= y, FOUNDER_SAVE, JOB_SAVE)
+        W = np.maximum(W * (1 + R) + flow, 0) + np.where(exit_year == y, cash_amt, 0)
+    attempt.fz = fz
     return W
 
 
@@ -2394,11 +2551,15 @@ if __name__ == &quot;__main__&quot;:
     print(f&quot;stay in job, year {YEARS}: ${s/1e3:.0f}k&quot;)
     rows, curves = [], {}
     grid = np.geomspace(1e4, 2e9, 300)
-    for name, kw in [(&quot;hw&quot;, {}), (&quot;adj&quot;, dict(scale=0.4, stretch=1.75)), (&quot;hw_quit3&quot;, dict(quit_years=3))]:
+    SPECS = [(&quot;hw&quot;, dict(tw=0.85, signal_rate=0.45)), (&quot;adj&quot;, dict(scale=0.4, stretch=1.75, tw=0.85, signal_rate=0.45)),
+             (&quot;hw_perfect&quot;, dict()), (&quot;adj_perfect&quot;, dict(scale=0.4, stretch=1.75)),
+             (&quot;hw_stay_always&quot;, dict(quit_years=99)), (&quot;hw_quit3&quot;, dict(quit_years=3, tw=0.85, signal_rate=0.45)),
+             (&quot;hw_noisy&quot;, dict(tw=0.7, signal_rate=0.55)), (&quot;hw_clean&quot;, dict(tw=0.95, signal_rate=0.35)),
+             (&quot;hw_v0&quot;, dict(tw=0.85, signal_rate=0.45, v=0.0)), (&quot;hw_h0&quot;, dict(tw=0.85, signal_rate=0.45, h=0.0))]
+    for name, kw in SPECS:
         W = attempt(**kw)
-        failed_med = np.median(W[W &lt; 1e6])
-        rows.append(dict(model=name, stay_job=round(s), median_attempt=round(np.median(W)),
-                         median_if_no_win=round(failed_med), p_ge_1m=round((W &gt;= 1e6).mean(), 4),
+        rows.append(dict(model=name, fz=round(attempt.fz, 3), stay_job=round(s), median_attempt=round(np.median(W)),
+                         p25=round(np.quantile(W, 0.25)), p_ge_1m=round((W &gt;= 1e6).mean(), 4),
                          p_ge_10m=round((W &gt;= 10e6).mean(), 4), p_ge_100m=round((W &gt;= 100e6).mean(), 4),
                          p_below_stay=round((W &lt; s).mean(), 4), mean_attempt=round(W.mean())))
         Ws = np.sort(W)
@@ -2407,9 +2568,10 @@ if __name__ == &quot;__main__&quot;:
     with open(&quot;attempt_summary.csv&quot;, &quot;w&quot;, newline=&quot;&quot;) as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     with open(&quot;attempt_ccdf.csv&quot;, &quot;w&quot;, newline=&quot;&quot;) as fh:
-        w = csv.writer(fh); w.writerow([&quot;net_worth&quot;, &quot;p_hw&quot;, &quot;p_adj&quot;, &quot;p_hw_quit3&quot;])
-        for g, a, b, c in zip(grid, curves[&quot;hw&quot;], curves[&quot;adj&quot;], curves[&quot;hw_quit3&quot;]):
-            w.writerow([round(g), round(a, 5), round(b, 5), round(c, 5)])
+        w = csv.writer(fh); keys = [&quot;hw&quot;, &quot;adj&quot;, &quot;hw_perfect&quot;, &quot;adj_perfect&quot;]
+        w.writerow([&quot;net_worth&quot;] + [f&quot;p_{k_}&quot; for k_ in keys])
+        for i, g in enumerate(grid):
+            w.writerow([round(g)] + [round(curves[k_][i], 5) for k_ in keys])
 </code></pre>
 <h3><code>convexity_chart.py</code></h3>
 <pre><code class="language-python">&quot;&quot;&quot;Chart: ten-year net worth, stay in a $300k FAANG job vs try a VC-backed startup for 2 years then go back.
@@ -2442,7 +2604,6 @@ C = list(csv.DictReader(open(HERE / &quot;attempt_ccdf.csv&quot;)))
 g = np.array([float(r[&quot;net_worth&quot;]) for r in C])
 hw, adj = S[&quot;hw&quot;], S[&quot;adj&quot;]
 stay = float(hw[&quot;stay_job&quot;])
-fail = float(hw[&quot;median_if_no_win&quot;])
 p10, p10a = float(hw[&quot;p_ge_10m&quot;]), float(adj[&quot;p_ge_10m&quot;])
 
 
@@ -2452,12 +2613,12 @@ def k(v):
 
 fig, ax = plt.subplots(figsize=(11.5, 8.4))
 fig.patch.set_facecolor(pb.SURFACE)
-fig.subplots_adjust(left=0.10, right=0.95, top=0.70, bottom=0.20)
-fig.text(0.04, 0.955, &quot;Two years on a startup buys a 1-in-7 to 1-in-13 shot&quot;, fontsize=21, fontweight=700, color=pb.INK)
+fig.subplots_adjust(left=0.10, right=0.95, top=0.70, bottom=0.23)
+fig.text(0.04, 0.955, &quot;Two years on a startup buys a 1-in-7 to 1-in-14 shot&quot;, fontsize=21, fontweight=700, color=pb.INK)
 fig.text(0.04, 0.913, &quot;at never needing a salary again&quot;, fontsize=21, fontweight=700, color=pb.INK)
-fig.text(0.04, 0.868, f&quot;A $300k FAANG job in SF or NYC leaves a family about {k(stay)} after 10 years, mostly the savings they started &quot;
-         f&quot;with.\nTry a VC-backed startup for 2 years instead: if it fails (3 in 4 do), go back to the job and end with &quot;
-         f&quot;$130k–$250k.\nIf it works, {p10:.0%} of founders ({p10a:.0%} at today's slower, smaller exits) end with $10M+, &quot;
+fig.text(0.04, 0.868, f&quot;A $300k FAANG job in SF or NYC leaves a family about {k(stay)} after 10 years, mostly its 401(k).\n&quot;
+         f&quot;Try a VC-backed startup for 2 years instead: if there's no traction, go back to the job and end with &quot;
+         f&quot;$170k–$310k.\nIf it works, {p10:.0%} of founders ({p10a:.0%} at today's slower, smaller exits) end with $10M+, &quot;
          &quot;enough to out-earn the salary.&quot;, fontsize=12.5, color=pb.INK2, va=&quot;top&quot;, linespacing=1.4)
 
 ax.set_xscale(&quot;log&quot;); ax.set_yscale(&quot;log&quot;)
@@ -2470,7 +2631,7 @@ for p, dy in [(p10, 1.13), (p10a, 0.82)]:
     ax.text(12.5e6, p * dy, f&quot;{p:.0%}&quot;, fontsize=13, fontweight=700, color=pb.INK, va=&quot;center&quot;)
 
 ax.text(stay * 1.12, 0.55, f&quot;Stay in the job:\nalways about {k(stay)}&quot;, fontsize=11.5, fontweight=700, color=pb.INK, va=&quot;center&quot;)
-ax.text(1.15e4, 0.06, &quot;Try a startup, it dies, go back:\nabout $130k–$250k (3 in 4 founders)&quot;, fontsize=11, color=pb.INK, va=&quot;center&quot;)
+ax.text(1.15e4, 0.06, &quot;Try a startup, no traction, go back:\nabout $170k–$310k (3 in 4 founders)&quot;, fontsize=11, color=pb.INK, va=&quot;center&quot;)
 ax.text(4.0e7, 0.15, &quot;Try a startup,\nHall &amp; Woodward payouts&quot;, fontsize=11, color=pb.INK, va=&quot;center&quot;)
 ax.text(1.35e7, 0.0042, &quot;Try a startup,\n2020s-adjusted&quot;, fontsize=11, color=pb.INK, va=&quot;center&quot;)
 ax.text(10e6 * 0.88, 0.0016, &quot;Post-economic: $10M\nat 4% = $400k/yr passive,\nabove the $300k salary&quot;,
@@ -2492,11 +2653,12 @@ ax.set_ylabel(&quot;Share of people&quot;, fontsize=11.5, color=pb.INK2)
 fig.text(0.04, 0.735, &quot;Chance of ending year 10 worth at least $X (log-log: a power-law tail is a straight line)&quot;,
          fontsize=13, fontweight=700, color=pb.INK)
 
-fig.text(0.04, 0.025, &quot;Simulation on Hall &amp; Woodward (2010, AER) founder payouts, 22,004 US VC-backed companies 1987–2008, in 2026 dollars. &quot;
-         &quot;Family of four: $300k job (~$187k after\n2026 federal + CA tax), ~$182k/yr spending (rent $85k, two kids $50k, &quot;
-         &quot;rest $47k), $200k start, 5% real return. Founder salary $150k; failed founders quit at 2 years\n&quot;
-         &quot;(3 years: ~$40k). Exit cash after tax with QSBS. 2020s-adjusted: payouts x0.4, exits 1.75x slower. Counts only founders &quot;
-         &quot;who raise a VC round.&quot;, fontsize=9.2, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.45)
+fig.text(0.04, 0.025, &quot;Simulation on Hall &amp; Woodward (2010, AER) founder payouts, 22,004 US VC-backed companies 1987–2008, 2026 dollars, 5% real return. &quot;
+         &quot;Family of four, fully loaded:\n$300k job pays ~$170k cash after tax, 401(k) and health premium, plus $37k/yr into the 401(k) with match; &quot;
+         &quot;~$182k/yr spending; $200k start. Founder: $150k salary.\nAt year 2, a traction signal (e.g. a follow-on round) &quot;
+         &quot;decides stay or quit; it catches 85% of eventual winners and 30% of eventual zeros, which linger to year 4.\n&quot;
+         &quot;Quitters keep half their stake (vested). Exit cash after tax with QSBS. 2020s-adjusted: payouts x0.4, exits 1.75x slower. &quot;
+         &quot;Only founders who raise VC.&quot;, fontsize=9.2, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.45)
 
 RAW.parent.mkdir(parents=True, exist_ok=True)
 fig.savefig(RAW, dpi=150, facecolor=pb.SURFACE)
