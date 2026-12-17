@@ -71,6 +71,24 @@ chart's whiskers span gamma = 1 to 3.
 Two routes to mean pre-tax, undiscounted exit cash per VC-backed founder.
 ```
 
+### `founder_bands.py`
+
+```text
+Share of VC-backed founders ending in each exit-cash band (pre-tax, per individual founder).
+
+H&W era: Hall & Woodward (2010) Table 2 marginal (hw_data.py), 2006 dollars. Within each published bin the
+value is log-uniform (the 0-3 bin from $0.25M); the $1B+ bin is Pareto from $1B (all cuts here sit below it,
+so its shape doesn't matter). Cuts at $1M, $5M, $10M fall inside published bins and rely on the log-uniform
+assumption; $100M is a published bin edge, so the $100M+ share is exact from Table 2.
+
+"Today's dollars": thresholds deflated by CPI-U 2006->2026 (x1.65), i.e. $10M today = $6.1M in 2006.
+2020s-adjusted: every positive payout scaled by 0.4 (range 0.2-0.6), the midpoint of the top-down
+triangulation in triangulate.py (2010s exit dollars per newly funded company x founder share), read in
+today's dollars. The share getting nothing is held at 75%: the haircut lowers payout sizes, not the odds of
+a zero (an assumption; the true 2020s zero share is not measured here).
+Writes founder_bands.csv.
+```
+
 ### `founder_risk_chart.py`
 
 ```text
@@ -205,6 +223,16 @@ _Every 1th row of 72 shown; full file: [replication.csv](replication.csv)._
 | pool share alpha (30 founders) | 0.100 | 0.300 | 0.598 | 1.329 | 0.091 |
 | pool size (alpha .2) | 10 | 100 | 0.804 | 1.134 | 0.091 |
 
+### `founder_bands.csv`
+
+| model | Nothing | Under $1M | $1M–$5M | $5M–$10M | $10M–$100M | $100M or more | >=$1M | >=$5M | >=$10M | >=$100M |
+|---|---|---|---|---|---|---|---|---|---|---|
+| hw_2006usd | 0.749 | 0.035 | 0.053 | 0.038 | 0.102 | 0.023 | 0.215 | 0.162 | 0.125 | 0.023 |
+| hw_today_usd | 0.749 | 0.023 | 0.041 | 0.034 | 0.115 | 0.038 | 0.228 | 0.187 | 0.153 | 0.038 |
+| adj_0.6 | 0.749 | 0.036 | 0.053 | 0.038 | 0.101 | 0.023 | 0.215 | 0.162 | 0.124 | 0.023 |
+| adj_0.4 | 0.749 | 0.046 | 0.065 | 0.039 | 0.086 | 0.016 | 0.205 | 0.140 | 0.101 | 0.016 |
+| adj_0.2 | 0.749 | 0.064 | 0.086 | 0.034 | 0.059 | 0.008 | 0.187 | 0.101 | 0.067 | 0.008 |
+
 ## Notes and caveats
 
 # Caveats: what a VC-backed startup is worth to its founder
@@ -271,6 +299,15 @@ VC round.
   diversified investors don't, and they are not paid much for bearing it.
 - It does not apply to founders who are rich already, or who are nearly risk-neutral: for them the same bet is
   worth millions.
+
+## Panel A: founder exit-cash bands
+- Bands are pre-tax exit cash per founder from the startup alone (not net worth), converted from 2006 to 2026
+  dollars with CPI-U (x1.65). $100M (2006) is a published bin edge, but the $1M, $5M, $10M and 2026-dollar
+  cuts fall inside H&W's bins, so they rely on our log-uniform within-bin assumption.
+- H&W era, 2026 dollars: 23% get $1M+, 15% get $10M+, 3.8% get $100M+. In 2006 dollars as published: 22%, 12%, 2.3%.
+- 2020s-adjusted: every positive payout x0.4 (range 0.2-0.6): 20% get $1M+, 10% (7-12%) get $10M+, 1.6% (0.8-2.3%)
+  get $100M+. The 75% share getting nothing is held fixed; the adjustment changes payout sizes, not the odds of a
+  zero, and the true 2020s zero share is not measured here (founder_bands.py, founder_bands.csv).
 
 ## Code
 
@@ -748,6 +785,68 @@ print(f"Route B (2010s top-down): ${lo:.1f}M - ${hi:.1f}M per founder; ratio to 
 tot = 1049 + 290 + 750 + 70 + 60 + 150
 lo2 = tot / 15 * 1e3 / 4500 * 0.10 / 2.5; hi2 = tot / 15 * 1e3 / 3000 * 0.20 / 1.8
 print(f"Route B' (2010-2024, approx): ${lo2:.1f}M - ${hi2:.1f}M per founder")
+```
+
+### `founder_bands.py`
+
+```python
+"""Share of VC-backed founders ending in each exit-cash band (pre-tax, per individual founder).
+
+H&W era: Hall & Woodward (2010) Table 2 marginal (hw_data.py), 2006 dollars. Within each published bin the
+value is log-uniform (the 0-3 bin from $0.25M); the $1B+ bin is Pareto from $1B (all cuts here sit below it,
+so its shape doesn't matter). Cuts at $1M, $5M, $10M fall inside published bins and rely on the log-uniform
+assumption; $100M is a published bin edge, so the $100M+ share is exact from Table 2.
+
+"Today's dollars": thresholds deflated by CPI-U 2006->2026 (x1.65), i.e. $10M today = $6.1M in 2006.
+2020s-adjusted: every positive payout scaled by 0.4 (range 0.2-0.6), the midpoint of the top-down
+triangulation in triangulate.py (2010s exit dollars per newly funded company x founder share), read in
+today's dollars. The share getting nothing is held at 75%: the haircut lowers payout sizes, not the odds of
+a zero (an assumption; the true 2020s zero share is not measured here).
+Writes founder_bands.csv.
+"""
+import csv
+import numpy as np
+from hw_data import TABLE2, VALUE_BINS
+
+CPI = 1.65
+marg = TABLE2.sum(1) / TABLE2.sum()
+
+def share_above(c):
+    """P(exit cash >= c), c in H&W 2006 $M."""
+    tot = 0.0
+    for p, (lo, hi) in zip(marg, VALUE_BINS):
+        if hi == 0:
+            continue
+        if hi is None:
+            tot += p * (1.0 if c <= lo else (lo / c) ** 3)  # Pareto alpha=3 (mean $1.5B)
+            continue
+        lo_ = max(lo, 0.25)
+        if c <= lo_:
+            tot += p
+        elif c < hi:
+            tot += p * (np.log(hi) - np.log(c)) / (np.log(hi) - np.log(lo_))
+    return tot
+
+CUTS = [1, 5, 10, 100]
+LABELS = ["Nothing", "Under $1M", "$1M–$5M", "$5M–$10M", "$10M–$100M", "$100M or more"]
+
+def bands(scale, deflate):
+    """scale: payout multiplier; deflate: divide today's-dollar thresholds by CPI to get 2006 $."""
+    above = [share_above(c / (deflate * scale)) for c in CUTS]
+    pos = 1 - marg[0]
+    out = [marg[0], pos - above[0], above[0] - above[1], above[1] - above[2], above[2] - above[3], above[3]]
+    return out, above
+
+rows = []
+for name, scale, defl in [("hw_2006usd", 1, 1), ("hw_today_usd", 1, CPI), ("adj_0.6", 0.6, CPI),
+                          ("adj_0.4", 0.4, CPI), ("adj_0.2", 0.2, CPI)]:
+    b, above = bands(scale, defl)
+    rows.append(dict(model=name, **{l: round(v, 4) for l, v in zip(LABELS, b)},
+                     **{f">=${c}M": round(a, 4) for c, a in zip(CUTS, above)}))
+with open("founder_bands.csv", "w", newline="") as fh:
+    w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+for r in rows:
+    print(r)
 ```
 
 ### `founder_risk_chart.py`

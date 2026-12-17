@@ -73,6 +73,21 @@ chart's whiskers span gamma = 1 to 3.
 <h3><code>triangulate.py</code></h3>
 <pre><code class="language-text">Two routes to mean pre-tax, undiscounted exit cash per VC-backed founder.
 </code></pre>
+<h3><code>founder_bands.py</code></h3>
+<pre><code class="language-text">Share of VC-backed founders ending in each exit-cash band (pre-tax, per individual founder).
+
+H&amp;W era: Hall &amp; Woodward (2010) Table 2 marginal (hw_data.py), 2006 dollars. Within each published bin the
+value is log-uniform (the 0-3 bin from $0.25M); the $1B+ bin is Pareto from $1B (all cuts here sit below it,
+so its shape doesn't matter). Cuts at $1M, $5M, $10M fall inside published bins and rely on the log-uniform
+assumption; $100M is a published bin edge, so the $100M+ share is exact from Table 2.
+
+&quot;Today's dollars&quot;: thresholds deflated by CPI-U 2006-&gt;2026 (x1.65), i.e. $10M today = $6.1M in 2006.
+2020s-adjusted: every positive payout scaled by 0.4 (range 0.2-0.6), the midpoint of the top-down
+triangulation in triangulate.py (2010s exit dollars per newly funded company x founder share), read in
+today's dollars. The share getting nothing is held at 75%: the haircut lowers payout sizes, not the odds of
+a zero (an assumption; the true 2020s zero share is not measured here).
+Writes founder_bands.csv.
+</code></pre>
 <h3><code>founder_risk_chart.py</code></h3>
 <pre><code class="language-text">Chart: what a VC-backed startup is worth to its founder, and what changes that (Hall &amp; Woodward 2010 replication).
 
@@ -1066,6 +1081,91 @@ CAVEATS.md. Last step: house watermark (style 7), which also rebuilds the method
 </tr>
 </tbody>
 </table>
+<h3><code>founder_bands.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>model</th>
+<th>Nothing</th>
+<th>Under $1M</th>
+<th>$1M–$5M</th>
+<th>$5M–$10M</th>
+<th>$10M–$100M</th>
+<th>$100M or more</th>
+<th>&gt;=$1M</th>
+<th>&gt;=$5M</th>
+<th>&gt;=$10M</th>
+<th>&gt;=$100M</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hw_2006usd</td>
+<td>0.749</td>
+<td>0.035</td>
+<td>0.053</td>
+<td>0.038</td>
+<td>0.102</td>
+<td>0.023</td>
+<td>0.215</td>
+<td>0.162</td>
+<td>0.125</td>
+<td>0.023</td>
+</tr>
+<tr>
+<td>hw_today_usd</td>
+<td>0.749</td>
+<td>0.023</td>
+<td>0.041</td>
+<td>0.034</td>
+<td>0.115</td>
+<td>0.038</td>
+<td>0.228</td>
+<td>0.187</td>
+<td>0.153</td>
+<td>0.038</td>
+</tr>
+<tr>
+<td>adj_0.6</td>
+<td>0.749</td>
+<td>0.036</td>
+<td>0.053</td>
+<td>0.038</td>
+<td>0.101</td>
+<td>0.023</td>
+<td>0.215</td>
+<td>0.162</td>
+<td>0.124</td>
+<td>0.023</td>
+</tr>
+<tr>
+<td>adj_0.4</td>
+<td>0.749</td>
+<td>0.046</td>
+<td>0.065</td>
+<td>0.039</td>
+<td>0.086</td>
+<td>0.016</td>
+<td>0.205</td>
+<td>0.140</td>
+<td>0.101</td>
+<td>0.016</td>
+</tr>
+<tr>
+<td>adj_0.2</td>
+<td>0.749</td>
+<td>0.064</td>
+<td>0.086</td>
+<td>0.034</td>
+<td>0.059</td>
+<td>0.008</td>
+<td>0.187</td>
+<td>0.101</td>
+<td>0.067</td>
+<td>0.008</td>
+</tr>
+</tbody>
+</table>
 <h2>Notes and caveats</h2>
 <h1>Caveats: what a VC-backed startup is worth to its founder</h1>
 <h2>What this is</h2>
@@ -1133,6 +1233,16 @@ VC round.</p>
   diversified investors don't, and they are not paid much for bearing it.</li>
 <li>It does not apply to founders who are rich already, or who are nearly risk-neutral: for them the same bet is
   worth millions.</li>
+</ul>
+<h2>Panel A: founder exit-cash bands</h2>
+<ul>
+<li>Bands are pre-tax exit cash per founder from the startup alone (not net worth), converted from 2006 to 2026
+  dollars with CPI-U (x1.65). $100M (2006) is a published bin edge, but the $1M, $5M, $10M and 2026-dollar
+  cuts fall inside H&amp;W's bins, so they rely on our log-uniform within-bin assumption.</li>
+<li>H&amp;W era, 2026 dollars: 23% get $1M+, 15% get $10M+, 3.8% get $100M+. In 2006 dollars as published: 22%, 12%, 2.3%.</li>
+<li>2020s-adjusted: every positive payout x0.4 (range 0.2-0.6): 20% get $1M+, 10% (7-12%) get $10M+, 1.6% (0.8-2.3%)
+  get $100M+. The 75% share getting nothing is held fixed; the adjustment changes payout sizes, not the odds of a
+  zero, and the true 2020s zero share is not measured here (founder_bands.py, founder_bands.csv).</li>
 </ul>
 <h2>Code</h2>
 <p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
@@ -1591,6 +1701,65 @@ print(f&quot;Route B (2010s top-down): ${lo:.1f}M - ${hi:.1f}M per founder; rati
 tot = 1049 + 290 + 750 + 70 + 60 + 150
 lo2 = tot / 15 * 1e3 / 4500 * 0.10 / 2.5; hi2 = tot / 15 * 1e3 / 3000 * 0.20 / 1.8
 print(f&quot;Route B' (2010-2024, approx): ${lo2:.1f}M - ${hi2:.1f}M per founder&quot;)
+</code></pre>
+<h3><code>founder_bands.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Share of VC-backed founders ending in each exit-cash band (pre-tax, per individual founder).
+
+H&amp;W era: Hall &amp; Woodward (2010) Table 2 marginal (hw_data.py), 2006 dollars. Within each published bin the
+value is log-uniform (the 0-3 bin from $0.25M); the $1B+ bin is Pareto from $1B (all cuts here sit below it,
+so its shape doesn't matter). Cuts at $1M, $5M, $10M fall inside published bins and rely on the log-uniform
+assumption; $100M is a published bin edge, so the $100M+ share is exact from Table 2.
+
+&quot;Today's dollars&quot;: thresholds deflated by CPI-U 2006-&gt;2026 (x1.65), i.e. $10M today = $6.1M in 2006.
+2020s-adjusted: every positive payout scaled by 0.4 (range 0.2-0.6), the midpoint of the top-down
+triangulation in triangulate.py (2010s exit dollars per newly funded company x founder share), read in
+today's dollars. The share getting nothing is held at 75%: the haircut lowers payout sizes, not the odds of
+a zero (an assumption; the true 2020s zero share is not measured here).
+Writes founder_bands.csv.
+&quot;&quot;&quot;
+import csv
+import numpy as np
+from hw_data import TABLE2, VALUE_BINS
+
+CPI = 1.65
+marg = TABLE2.sum(1) / TABLE2.sum()
+
+def share_above(c):
+    &quot;&quot;&quot;P(exit cash &gt;= c), c in H&amp;W 2006 $M.&quot;&quot;&quot;
+    tot = 0.0
+    for p, (lo, hi) in zip(marg, VALUE_BINS):
+        if hi == 0:
+            continue
+        if hi is None:
+            tot += p * (1.0 if c &lt;= lo else (lo / c) ** 3)  # Pareto alpha=3 (mean $1.5B)
+            continue
+        lo_ = max(lo, 0.25)
+        if c &lt;= lo_:
+            tot += p
+        elif c &lt; hi:
+            tot += p * (np.log(hi) - np.log(c)) / (np.log(hi) - np.log(lo_))
+    return tot
+
+CUTS = [1, 5, 10, 100]
+LABELS = [&quot;Nothing&quot;, &quot;Under $1M&quot;, &quot;$1M–$5M&quot;, &quot;$5M–$10M&quot;, &quot;$10M–$100M&quot;, &quot;$100M or more&quot;]
+
+def bands(scale, deflate):
+    &quot;&quot;&quot;scale: payout multiplier; deflate: divide today's-dollar thresholds by CPI to get 2006 $.&quot;&quot;&quot;
+    above = [share_above(c / (deflate * scale)) for c in CUTS]
+    pos = 1 - marg[0]
+    out = [marg[0], pos - above[0], above[0] - above[1], above[1] - above[2], above[2] - above[3], above[3]]
+    return out, above
+
+rows = []
+for name, scale, defl in [(&quot;hw_2006usd&quot;, 1, 1), (&quot;hw_today_usd&quot;, 1, CPI), (&quot;adj_0.6&quot;, 0.6, CPI),
+                          (&quot;adj_0.4&quot;, 0.4, CPI), (&quot;adj_0.2&quot;, 0.2, CPI)]:
+    b, above = bands(scale, defl)
+    rows.append(dict(model=name, **{l: round(v, 4) for l, v in zip(LABELS, b)},
+                     **{f&quot;&gt;=${c}M&quot;: round(a, 4) for c, a in zip(CUTS, above)}))
+with open(&quot;founder_bands.csv&quot;, &quot;w&quot;, newline=&quot;&quot;) as fh:
+    w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+for r in rows:
+    print(r)
 </code></pre>
 <h3><code>founder_risk_chart.py</code></h3>
 <pre><code class="language-python">&quot;&quot;&quot;Chart: what a VC-backed startup is worth to its founder, and what changes that (Hall &amp; Woodward 2010 replication).
