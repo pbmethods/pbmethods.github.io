@@ -1257,7 +1257,7 @@ def money(v):
 
 fig = plt.figure(figsize=(13.5, 8.0))
 fig.patch.set_facecolor(pb.SURFACE)
-gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.0], left=0.075, right=0.93, top=0.75, bottom=0.16, wspace=0.55)
+gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.0], left=0.075, right=0.93, top=0.72, bottom=0.16, wspace=0.55)
 p10_hw, p10_adj = S[("hw", 10, 10_000_000)], S[("adj", 10, 10_000_000)]
 p5_hw, p5_adj = S[("hw", 5, 10_000_000)], S[("adj", 5, 10_000_000)]
 fig.text(0.035, 0.955, "A $300k job can't make you rich in 10 years. Founding gives a 1-in-7 to 1-in-13 shot",
@@ -1271,8 +1271,7 @@ fig.text(0.035, 0.91, f"After tax and big-city living costs, the job tops out ne
 ax = fig.add_subplot(gs[0])
 ax.set_yscale("log")
 ax.axhline(10e6, color=pb.RED, lw=1.4, ls=(0, (5, 3)), zorder=1)
-ax.text(9.9, 10e6 * 0.78, "$10M: post-economic", color=pb.INK, fontsize=11, fontweight=700, va="top", ha="right",
-        bbox=dict(facecolor=pb.SURFACE, edgecolor="none", pad=1.5), zorder=4)
+ax.text(0.08, 10e6 * 1.15, "$10M:\npost-economic", color=pb.INK, fontsize=11, fontweight=700, va="bottom", ha="left", linespacing=1.15)
 lines = [("p99", "Top 1% of founders", pb.GRAYS[2]), ("p95", "Top 5%", pb.GRAYS[2]), ("p90", "Top 10%", pb.GRAYS[1]),
          ("p85", "Top 15%", pb.GRAYS[1]), ("p50", "Median founder", pb.GRAYS[0])]
 for key, lbl, col in lines:
