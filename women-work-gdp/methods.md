@@ -265,7 +265,48 @@ _Every 1th row of 79 shown; full file: [fred_annual.csv](fred_annual.csv)._
 
 ## Notes and caveats
 
-# Caveats (draft)
+# Caveats: women's paid work and US output
+
+**Pay is a proxy for output.** Both charts value work at what employers pay for it. In competitive labor
+markets pay tracks the value of what a worker adds, but not exactly (bargaining power, discrimination,
+monopsony). Wages and salaries are also only labor's share of output; the capital that works alongside
+women's labor earns more on top.
+
+**Market GDP overstates the true gain.** Part of women's market work replaced unpaid home production
+(childcare, cooking, cleaning) that GDP never counted. BEA's household production satellite account
+(Bridgman et al., *Survey of Current Business*, 2012) puts unpaid home production at roughly 39% of GDP in
+1965 and about 26% by 2010. So the net gain in total output, counting home production, is smaller than the
+$4.6 trillion wage bill, though still large and positive.
+
+**Panel B of the first chart is correlation.** States differ in more than women's work. Booming states may
+raise men's pay and draw women into jobs at the same time, which pushes the actual slope up. Men losing jobs
+pushes their wives into work (the added-worker effect), which pushes it down. Decade fixed effects remove
+national shocks but not state-specific ones. A single long 1969->2019 comparison across 51 states is
+noisier: about -0.4% per point (95% CI -1.2% to +0.5%, weighted by workers) or 0.0% unweighted, against
+-0.9% needed for "net neutral". That version alone does not rule the claim out.
+
+**What "net neutral" is held to.** The required slope counts only the extra women's pay from a higher
+employment rate within each decade, at women's pay per worker. It leaves out the shift from part-time to
+full-time work and the growth in women's pay per worker, so it is a conservative (easy to meet) bar for the
+claim.
+
+**Natural-experiment evidence.** Acemoglu, Autor & Lyle (*JPE*, 2004) use states' WWII mobilization rates as
+a shock to women's labor supply. They find that more female labor supply lowered women's wages and, to a
+lesser degree, men's (mainly men with a high-school education) at midcentury. That is ordinary diminishing
+returns in the short run. It lowers men's pay, which is a different thing from lowering total output.
+
+**Degree premiums.** The second chart's dollar figures assume degree pay premiums reflect output. Part of the
+premium is selection (abler people get degrees) and signalling, so the figures are upper bounds on what
+degrees *caused*. The degree piece is about 15% of women's pay growth at 1959 pay weights and about 24% at
+2024 weights.
+
+**Measurement.**
+- Wage and salary income only. Self-employment is excluded because the 1960-1990 extract has no business
+  income, and it was a larger share of men's pay, so women's early share is slightly overstated.
+- Census incomes are top-coded, which understates high earners (mostly men) a little.
+- 1999->2005 is a gap between the census and the full ACS; the lines interpolate across it.
+- Survey wage totals run at 93-102% of BEA wages and salaries in every year shown.
+- The 1970 census uses Form 1 state sample only. ACS 2020 is excluded (experimental weights).
 
 ## Code
 
@@ -724,7 +765,7 @@ def main():
     axA.set_xlim(1959, 2024)
     axA.set_ylim(0, 70)
     axA.set_yticks(range(0, 71, 10))
-    axA.set_yticklabels([f"{v}%" for v in range(0, 71, 10)])
+    axA.set_yticklabels([f"{v}%" if v else "" for v in range(0, 71, 10)])
     axA.set_xticks([1959, 1979, 1999, 2024])
     axA.set_title("A  Share of all US wage and salary pay", loc="left", fontweight=700, fontsize=12.5, pad=12)
 
@@ -747,8 +788,8 @@ def main():
                   loc="left", fontweight=700, fontsize=12.5, pad=12, x=-0.62)
     fig.text(0.585, 0.31,
              f"At 2024 pay rates, women's shift to degrees is worth ${fe['added']:.1f}T a year.\n"
-             f"Their move into professional and managerial"
-             f"\njobs ({prof0:.0%} → {prof1:.0%} of working women) is worth ${fo['added']:.1f}T.\nThe two overlap; don't add them.",
+             f"Their move into professional and managerial jobs"
+             f"\n({prof0:.0%} → {prof1:.0%} of working women) is worth ${fo['added']:.1f}T.\nThe two overlap; don't add them.",
              fontsize=10.5, color=pb.INK2, va="top", linespacing=1.4)
     axB.set_ylim(-0.5, 3.5)
 

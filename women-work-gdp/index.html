@@ -1263,7 +1263,41 @@ Outputs: Substack Notes/women_degrees_pay_wm.png (and the unwatermarked copy).
 </table>
 <p><em>Every 1th row of 79 shown; full file: <a href="fred_annual.csv">fred_annual.csv</a>.</em></p>
 <h2>Notes and caveats</h2>
-<h1>Caveats (draft)</h1>
+<h1>Caveats: women's paid work and US output</h1>
+<p><strong>Pay is a proxy for output.</strong> Both charts value work at what employers pay for it. In competitive labor
+markets pay tracks the value of what a worker adds, but not exactly (bargaining power, discrimination,
+monopsony). Wages and salaries are also only labor's share of output; the capital that works alongside
+women's labor earns more on top.</p>
+<p><strong>Market GDP overstates the true gain.</strong> Part of women's market work replaced unpaid home production
+(childcare, cooking, cleaning) that GDP never counted. BEA's household production satellite account
+(Bridgman et al., <em>Survey of Current Business</em>, 2012) puts unpaid home production at roughly 39% of GDP in
+1965 and about 26% by 2010. So the net gain in total output, counting home production, is smaller than the
+$4.6 trillion wage bill, though still large and positive.</p>
+<p><strong>Panel B of the first chart is correlation.</strong> States differ in more than women's work. Booming states may
+raise men's pay and draw women into jobs at the same time, which pushes the actual slope up. Men losing jobs
+pushes their wives into work (the added-worker effect), which pushes it down. Decade fixed effects remove
+national shocks but not state-specific ones. A single long 1969-&gt;2019 comparison across 51 states is
+noisier: about -0.4% per point (95% CI -1.2% to +0.5%, weighted by workers) or 0.0% unweighted, against
+-0.9% needed for "net neutral". That version alone does not rule the claim out.</p>
+<p><strong>What "net neutral" is held to.</strong> The required slope counts only the extra women's pay from a higher
+employment rate within each decade, at women's pay per worker. It leaves out the shift from part-time to
+full-time work and the growth in women's pay per worker, so it is a conservative (easy to meet) bar for the
+claim.</p>
+<p><strong>Natural-experiment evidence.</strong> Acemoglu, Autor &amp; Lyle (<em>JPE</em>, 2004) use states' WWII mobilization rates as
+a shock to women's labor supply. They find that more female labor supply lowered women's wages and, to a
+lesser degree, men's (mainly men with a high-school education) at midcentury. That is ordinary diminishing
+returns in the short run. It lowers men's pay, which is a different thing from lowering total output.</p>
+<p><strong>Degree premiums.</strong> The second chart's dollar figures assume degree pay premiums reflect output. Part of the
+premium is selection (abler people get degrees) and signalling, so the figures are upper bounds on what
+degrees <em>caused</em>. The degree piece is about 15% of women's pay growth at 1959 pay weights and about 24% at
+2024 weights.</p>
+<p><strong>Measurement.</strong>
+- Wage and salary income only. Self-employment is excluded because the 1960-1990 extract has no business
+  income, and it was a larger share of men's pay, so women's early share is slightly overstated.
+- Census incomes are top-coded, which understates high earners (mostly men) a little.
+- 1999-&gt;2005 is a gap between the census and the full ACS; the lines interpolate across it.
+- Survey wage totals run at 93-102% of BEA wages and salaries in every year shown.
+- The 1970 census uses Form 1 state sample only. ACS 2020 is excluded (experimental weights).</p>
 <h2>Code</h2>
 <p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
 <h3><code>build_women_work.py</code></h3>
@@ -1711,7 +1745,7 @@ def main():
     axA.set_xlim(1959, 2024)
     axA.set_ylim(0, 70)
     axA.set_yticks(range(0, 71, 10))
-    axA.set_yticklabels([f&quot;{v}%&quot; for v in range(0, 71, 10)])
+    axA.set_yticklabels([f&quot;{v}%&quot; if v else &quot;&quot; for v in range(0, 71, 10)])
     axA.set_xticks([1959, 1979, 1999, 2024])
     axA.set_title(&quot;A  Share of all US wage and salary pay&quot;, loc=&quot;left&quot;, fontweight=700, fontsize=12.5, pad=12)
 
@@ -1734,8 +1768,8 @@ def main():
                   loc=&quot;left&quot;, fontweight=700, fontsize=12.5, pad=12, x=-0.62)
     fig.text(0.585, 0.31,
              f&quot;At 2024 pay rates, women's shift to degrees is worth ${fe['added']:.1f}T a year.\n&quot;
-             f&quot;Their move into professional and managerial&quot;
-             f&quot;\njobs ({prof0:.0%} → {prof1:.0%} of working women) is worth ${fo['added']:.1f}T.\nThe two overlap; don't add them.&quot;,
+             f&quot;Their move into professional and managerial jobs&quot;
+             f&quot;\n({prof0:.0%} → {prof1:.0%} of working women) is worth ${fo['added']:.1f}T.\nThe two overlap; don't add them.&quot;,
              fontsize=10.5, color=pb.INK2, va=&quot;top&quot;, linespacing=1.4)
     axB.set_ylim(-0.5, 3.5)
 
