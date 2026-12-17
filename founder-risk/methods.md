@@ -1257,7 +1257,7 @@ def money(v):
 
 fig = plt.figure(figsize=(13.5, 8.0))
 fig.patch.set_facecolor(pb.SURFACE)
-gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.0], left=0.075, right=0.93, top=0.75, bottom=0.16, wspace=0.42)
+gs = fig.add_gridspec(1, 2, width_ratios=[1.0, 1.0], left=0.075, right=0.93, top=0.75, bottom=0.16, wspace=0.55)
 p10_hw, p10_adj = S[("hw", 10, 10_000_000)], S[("adj", 10, 10_000_000)]
 p5_hw, p5_adj = S[("hw", 5, 10_000_000)], S[("adj", 5, 10_000_000)]
 fig.text(0.035, 0.955, "A $300k job can't make you rich in 10 years. Founding gives a 1-in-7 to 1-in-13 shot",
@@ -1271,7 +1271,8 @@ fig.text(0.035, 0.91, f"After tax and big-city living costs, the job tops out ne
 ax = fig.add_subplot(gs[0])
 ax.set_yscale("log")
 ax.axhline(10e6, color=pb.RED, lw=1.4, ls=(0, (5, 3)), zorder=1)
-ax.text(0.15, 10e6 * 1.18, "$10M: post-economic", color=pb.INK, fontsize=11, fontweight=700, va="bottom")
+ax.text(9.9, 10e6 * 0.78, "$10M: post-economic", color=pb.INK, fontsize=11, fontweight=700, va="top", ha="right",
+        bbox=dict(facecolor=pb.SURFACE, edgecolor="none", pad=1.5), zorder=4)
 lines = [("p99", "Top 1% of founders", pb.GRAYS[2]), ("p95", "Top 5%", pb.GRAYS[2]), ("p90", "Top 10%", pb.GRAYS[1]),
          ("p85", "Top 15%", pb.GRAYS[1]), ("p50", "Median founder", pb.GRAYS[0])]
 for key, lbl, col in lines:
@@ -1290,9 +1291,8 @@ ax.grid(axis="y", color=pb.GRID, lw=0.8)
 for s_ in ax.spines.values():
     s_.set_visible(False)
 ax.tick_params(length=0)
-fig.text(ax.get_position().x0 - 0.04, ax.get_position().y1 + 0.05, "A  Net worth over time (log scale)", fontsize=13.5, fontweight=700, color=pb.INK)
-fig.text(ax.get_position().x0 - 0.04, ax.get_position().y1 + 0.018, "Founders by percentile, Hall & Woodward payouts. Founders who exit "
-         "with nothing go back to the job.", fontsize=10.5, color=pb.INK2)
+fig.text(ax.get_position().x0 - 0.04, ax.get_position().y1 + 0.062, "A  Net worth over time (log scale)", fontsize=13.5, fontweight=700, color=pb.INK)
+fig.text(ax.get_position().x0 - 0.04, ax.get_position().y1 + 0.004, "Founder percentiles each year (H&W payouts).\nFounders who exit with nothing go back to the job.", fontsize=10.5, color=pb.INK2)
 
 # ---- Panel B: chance of at least $X at year 10 (survival curve, log-log)
 bx = fig.add_subplot(gs[1])
@@ -1302,8 +1302,8 @@ for name, col, lbl in [("hw", pb.GRAYS[2], "Founder, Hall & Woodward era"), ("ad
     w = np.load(HERE / f"ccdf_{name}.npy")
     surv = 1 - np.searchsorted(w, grid, side="left") / w.size
     bx.plot(grid, np.maximum(surv, 1e-4), color=col, lw=2.4, zorder=2)
-    yl = surv[np.searchsorted(grid, 3e8)]
-    bx.text(3.2e8, yl * 1.5, lbl.replace(", ", ",\n"), fontsize=10.5, color=pb.INK, va="bottom", ha="left")
+    pos = (4e7, 0.13) if name == "hw" else (1.4e7, 0.0042)
+    bx.text(*pos, lbl, fontsize=10.5, color=pb.INK, va="center", ha="left")
 bx.plot([1e5, job[-1], job[-1]], [1, 1, 1e-4], color=pb.NAVY, lw=3.0, zorder=3)
 bx.text(job[-1] * 0.85, 0.0016, f"$300k job:\nnever above\n{money(job[-1])}", fontsize=10.5, fontweight=700, color=pb.INK, ha="right")
 bx.axvline(10e6, color=pb.RED, lw=1.4, ls=(0, (5, 3)), zorder=1)
@@ -1321,9 +1321,8 @@ for s_ in bx.spines.values():
     s_.set_visible(False)
 bx.tick_params(length=0)
 bx.set_xlabel("Net worth after 10 years, at least…", fontsize=11, color=pb.INK2)
-fig.text(bx.get_position().x0 - 0.04, bx.get_position().y1 + 0.05, "B  Chance of being worth at least $X after 10 years", fontsize=13.5, fontweight=700, color=pb.INK)
-fig.text(bx.get_position().x0 - 0.04, bx.get_position().y1 + 0.018, f"Log-log, so a power-law tail is a straight line. By year 5: "
-         f"{p5_hw:.0%} (H&W) / {p5_adj:.0%} (2020s) hold $10M+.", fontsize=10.5, color=pb.INK2)
+fig.text(bx.get_position().x0 - 0.04, bx.get_position().y1 + 0.062, "B  Chance of being worth at least $X after 10 years", fontsize=13.5, fontweight=700, color=pb.INK)
+fig.text(bx.get_position().x0 - 0.04, bx.get_position().y1 + 0.004, f"Log-log: a power-law tail is a straight line.\nBy year 5, {p5_hw:.0%} (H&W) or {p5_adj:.0%} (2020s) hold $10M+.", fontsize=10.5, color=pb.INK2)
 
 fig.text(0.035, 0.02, "Simulation on Hall & Woodward (2010, AER) founder payouts from 22,004 US VC-backed companies, 1987–2008, in 2026 dollars. "
          "Job: $300k pretax (~$186k after tax), $130k/yr SF/NYC spending,\n5% real return, $200k start. Founder: $150k salary until exit, "
