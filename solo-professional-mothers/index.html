@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Solo professional mothers: never-married, unpartnered, college-educated, high-earning mothers 2005-2024 (ACS)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Solo professional mothers: never-married, unpartnered, college-educated, high-earning mothers 2005-2024 (ACS)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-17.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/solo-professional-mothers/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>build_solo_professional.py</code></h3>
+<pre><code class="language-text">Solo professional mothers: high-earning, college-educated, never-married mothers with no partner at home.
+
+The &quot;single mother by choice&quot; route (donor sperm, IVF or adoption by a woman who never married) is not
+recorded in any federal survey, so this is a proxy built from the American Community Survey 1-year PUMS,
+2005-2024 (no 2020: experimental weights), person weight PWGTP.
+
+Proxy definition (&quot;solo professional mother&quot;, SPM)
+--------------------------------------------------
+* woman aged 30-54, living with at least one own child under 18 (PAOC 1-3; own = birth, adopted or step);
+* never married (MSP = 6);
+* no unmarried partner in the household: she is not coded as the householder's unmarried partner, and if
+  she is the householder no one in the household is coded as her unmarried partner
+  (REL 10 in 2005-07, REL 13 in 2008-09, RELP 13 in 2010-18, RELSHIPP 22/24 from 2019);
+* bachelor's degree or higher (SCHL; graduate = master's, professional or doctorate);
+* personal earnings (PERNP, wages + self-employment) &gt;= $100,000 in 2024 dollars. PERNP is put into
+  survey-year dollars with ADJUST (2005-07) / ADJINC (2008+) and into 2024 dollars with the CPI-U annual
+  average. A $75k line is computed too for sensitivity.
+
+Two lenses
+----------
+* Stock: SPMs as a share of all mothers 30-54 with a child under 18, and as a share of mothers 30-54 with a
+  bachelor's+ earning $100k+ (i.e. among high-earning educated mothers, how many are solo).
+  Also each group's graduate-degree share and median age.
+* Flow: births in the last 12 months (FER = 1, asked of women 15-50) to women aged 35-50 with a
+  bachelor's+: the share going to never-married, unpartnered women. Earnings are not used here because
+  they dip around a birth. Pooled into 3-year windows to tame sampling noise.
+
+What it cannot see: how the child was conceived. The group also contains women whose child came from a
+past relationship that never became a marriage, and it misses divorced or widowed women who later had a
+child alone. Women who have never married and live with their child but whose partner lives elsewhere
+(&quot;living apart together&quot;) count as solo.
+
+Outputs: solo_professional_stock.csv, solo_professional_births.csv (this folder).
+</code></pre>
+<h3><code>solo_professional_chart.py</code></h3>
+<pre><code class="language-text">Chart: solo professional mothers (never married, no partner at home, bachelor's+, earning $100k+), 2005-2024.
+
+Reads the CSVs from build_solo_professional.py, whose docstring is the full method (ACS 1-year PUMS
+2005-2024 without 2020; proxy definition; earnings in 2024 dollars via ADJUST/ADJINC and CPI-U).
+
+Panels
+  A  Number of solo professional mothers (women 30-54 with own child under 18), $100k and $75k lines.
+  B  Share of mothers 30-54 who are never married with no partner at home: no degree, bachelor's+,
+     and bachelor's+ earning $100k+.
+  C  Births in the last 12 months to women 35-50 with a bachelor's+: share to never-married, unpartnered
+     women, 3-year pooled windows; all bachelor's+ vs graduate degree.
+
+Outputs: Substack Notes/Unwatermarked graphs/solo_professional_mothers.png and the watermarked
+Substack Notes/solo_professional_mothers_wm.png.
+</code></pre>
+<h2>Results</h2>
+<h3><code>solo_professional_stock.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>year</th>
+<th>spm_n</th>
+<th>spm_share_all_mothers</th>
+<th>spm_share_of_hi_ba_mothers</th>
+<th>spm_grad_share</th>
+<th>other_hi_ba_grad_share</th>
+<th>solo_share_all_mothers</th>
+<th>solo_share_ba_mothers</th>
+<th>solo_share_nonba_mothers</th>
+<th>spm_records</th>
+<th>earn_threshold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2005</td>
+<td>70026.000</td>
+<td>0.003</td>
+<td>0.026</td>
+<td>0.390</td>
+<td>0.453</td>
+<td>0.063</td>
+<td>0.024</td>
+<td>0.081</td>
+<td>627</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2006</td>
+<td>75313.000</td>
+<td>0.003</td>
+<td>0.027</td>
+<td>0.436</td>
+<td>0.451</td>
+<td>0.068</td>
+<td>0.026</td>
+<td>0.088</td>
+<td>665</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2007</td>
+<td>82372.000</td>
+<td>0.003</td>
+<td>0.027</td>
+<td>0.398</td>
+<td>0.458</td>
+<td>0.070</td>
+<td>0.027</td>
+<td>0.092</td>
+<td>743</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>78657.000</td>
+<td>0.003</td>
+<td>0.028</td>
+<td>0.435</td>
+<td>0.476</td>
+<td>0.072</td>
+<td>0.028</td>
+<td>0.094</td>
+<td>707</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2009</td>
+<td>91074.000</td>
+<td>0.003</td>
+<td>0.030</td>
+<td>0.445</td>
+<td>0.484</td>
+<td>0.080</td>
+<td>0.030</td>
+<td>0.106</td>
+<td>819</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>87485.000</td>
+<td>0.003</td>
+<td>0.028</td>
+<td>0.390</td>
+<td>0.485</td>
+<td>0.082</td>
+<td>0.031</td>
+<td>0.109</td>
+<td>791</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2011</td>
+<td>99974.000</td>
+<td>0.004</td>
+<td>0.031</td>
+<td>0.399</td>
+<td>0.492</td>
+<td>0.088</td>
+<td>0.035</td>
+<td>0.118</td>
+<td>803</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2012</td>
+<td>91699.000</td>
+<td>0.003</td>
+<td>0.028</td>
+<td>0.440</td>
+<td>0.498</td>
+<td>0.089</td>
+<td>0.034</td>
+<td>0.121</td>
+<td>775</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>93806.000</td>
+<td>0.003</td>
+<td>0.029</td>
+<td>0.430</td>
+<td>0.505</td>
+<td>0.091</td>
+<td>0.036</td>
+<td>0.124</td>
+<td>784</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2014</td>
+<td>100734.000</td>
+<td>0.004</td>
+<td>0.029</td>
+<td>0.412</td>
+<td>0.511</td>
+<td>0.095</td>
+<td>0.036</td>
+<td>0.131</td>
+<td>825</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>105892.000</td>
+<td>0.004</td>
+<td>0.029</td>
+<td>0.470</td>
+<td>0.517</td>
+<td>0.097</td>
+<td>0.038</td>
+<td>0.135</td>
+<td>869</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2016</td>
+<td>111583.000</td>
+<td>0.004</td>
+<td>0.028</td>
+<td>0.416</td>
+<td>0.519</td>
+<td>0.099</td>
+<td>0.037</td>
+<td>0.139</td>
+<td>940</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>131501.000</td>
+<td>0.005</td>
+<td>0.031</td>
+<td>0.439</td>
+<td>0.530</td>
+<td>0.099</td>
+<td>0.039</td>
+<td>0.141</td>
+<td>1057</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>132107.000</td>
+<td>0.005</td>
+<td>0.030</td>
+<td>0.444</td>
+<td>0.534</td>
+<td>0.099</td>
+<td>0.038</td>
+<td>0.144</td>
+<td>1076</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>129998.000</td>
+<td>0.005</td>
+<td>0.029</td>
+<td>0.435</td>
+<td>0.537</td>
+<td>0.102</td>
+<td>0.039</td>
+<td>0.149</td>
+<td>1021</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>151211.000</td>
+<td>0.005</td>
+<td>0.030</td>
+<td>0.417</td>
+<td>0.548</td>
+<td>0.101</td>
+<td>0.040</td>
+<td>0.151</td>
+<td>1209</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2022</td>
+<td>142619.000</td>
+<td>0.005</td>
+<td>0.028</td>
+<td>0.478</td>
+<td>0.545</td>
+<td>0.103</td>
+<td>0.041</td>
+<td>0.154</td>
+<td>1201</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>166162.000</td>
+<td>0.006</td>
+<td>0.033</td>
+<td>0.445</td>
+<td>0.550</td>
+<td>0.106</td>
+<td>0.043</td>
+<td>0.159</td>
+<td>1266</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>181277.000</td>
+<td>0.006</td>
+<td>0.034</td>
+<td>0.461</td>
+<td>0.551</td>
+<td>0.107</td>
+<td>0.044</td>
+<td>0.162</td>
+<td>1392</td>
+<td>75000</td>
+</tr>
+<tr>
+<td>2005</td>
+<td>34797.000</td>
+<td>0.001</td>
+<td>0.022</td>
+<td>0.363</td>
+<td>0.481</td>
+<td>0.063</td>
+<td>0.024</td>
+<td>0.081</td>
+<td>313</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2006</td>
+<td>38863.000</td>
+<td>0.001</td>
+<td>0.024</td>
+<td>0.497</td>
+<td>0.477</td>
+<td>0.068</td>
+<td>0.026</td>
+<td>0.088</td>
+<td>348</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2007</td>
+<td>40563.000</td>
+<td>0.002</td>
+<td>0.024</td>
+<td>0.442</td>
+<td>0.481</td>
+<td>0.070</td>
+<td>0.027</td>
+<td>0.092</td>
+<td>372</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>42517.000</td>
+<td>0.002</td>
+<td>0.024</td>
+<td>0.486</td>
+<td>0.495</td>
+<td>0.072</td>
+<td>0.028</td>
+<td>0.094</td>
+<td>384</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2009</td>
+<td>48144.000</td>
+<td>0.002</td>
+<td>0.025</td>
+<td>0.531</td>
+<td>0.506</td>
+<td>0.080</td>
+<td>0.030</td>
+<td>0.106</td>
+<td>441</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>46756.000</td>
+<td>0.002</td>
+<td>0.024</td>
+<td>0.445</td>
+<td>0.503</td>
+<td>0.082</td>
+<td>0.031</td>
+<td>0.109</td>
+<td>431</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2011</td>
+<td>46405.000</td>
+<td>0.002</td>
+<td>0.025</td>
+<td>0.469</td>
+<td>0.516</td>
+<td>0.088</td>
+<td>0.035</td>
+<td>0.118</td>
+<td>391</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2012</td>
+<td>45033.000</td>
+<td>0.002</td>
+<td>0.023</td>
+<td>0.466</td>
+<td>0.521</td>
+<td>0.089</td>
+<td>0.034</td>
+<td>0.121</td>
+<td>388</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>48384.000</td>
+<td>0.002</td>
+<td>0.024</td>
+<td>0.473</td>
+<td>0.527</td>
+<td>0.091</td>
+<td>0.036</td>
+<td>0.124</td>
+<td>424</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2014</td>
+<td>54178.000</td>
+<td>0.002</td>
+<td>0.025</td>
+<td>0.453</td>
+<td>0.532</td>
+<td>0.095</td>
+<td>0.036</td>
+<td>0.131</td>
+<td>455</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>55388.000</td>
+<td>0.002</td>
+<td>0.025</td>
+<td>0.486</td>
+<td>0.544</td>
+<td>0.097</td>
+<td>0.038</td>
+<td>0.135</td>
+<td>447</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2016</td>
+<td>60658.000</td>
+<td>0.002</td>
+<td>0.024</td>
+<td>0.469</td>
+<td>0.544</td>
+<td>0.099</td>
+<td>0.037</td>
+<td>0.139</td>
+<td>523</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>72372.000</td>
+<td>0.003</td>
+<td>0.027</td>
+<td>0.458</td>
+<td>0.557</td>
+<td>0.099</td>
+<td>0.039</td>
+<td>0.141</td>
+<td>593</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>71758.000</td>
+<td>0.003</td>
+<td>0.025</td>
+<td>0.506</td>
+<td>0.563</td>
+<td>0.099</td>
+<td>0.038</td>
+<td>0.144</td>
+<td>587</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>64893.000</td>
+<td>0.002</td>
+<td>0.023</td>
+<td>0.532</td>
+<td>0.565</td>
+<td>0.102</td>
+<td>0.039</td>
+<td>0.149</td>
+<td>544</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>80514.000</td>
+<td>0.003</td>
+<td>0.025</td>
+<td>0.452</td>
+<td>0.576</td>
+<td>0.101</td>
+<td>0.040</td>
+<td>0.151</td>
+<td>669</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2022</td>
+<td>79073.000</td>
+<td>0.003</td>
+<td>0.024</td>
+<td>0.481</td>
+<td>0.560</td>
+<td>0.103</td>
+<td>0.041</td>
+<td>0.154</td>
+<td>688</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>83649.000</td>
+<td>0.003</td>
+<td>0.025</td>
+<td>0.522</td>
+<td>0.575</td>
+<td>0.106</td>
+<td>0.043</td>
+<td>0.159</td>
+<td>669</td>
+<td>100000</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>96729.000</td>
+<td>0.003</td>
+<td>0.027</td>
+<td>0.516</td>
+<td>0.572</td>
+<td>0.107</td>
+<td>0.044</td>
+<td>0.162</td>
+<td>758</td>
+<td>100000</td>
+</tr>
+</tbody>
+</table>
+<h3><code>solo_professional_births.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>window</th>
+<th>solo_share_births_ba_35plus</th>
+<th>solo_share_births_grad_35plus</th>
+<th>solo_births_per_year</th>
+<th>solo_records</th>
+<th>records</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2005-07</td>
+<td>0.023</td>
+<td>0.018</td>
+<td>8275.333</td>
+<td>222</td>
+<td>11589</td>
+</tr>
+<tr>
+<td>2008-10</td>
+<td>0.024</td>
+<td>0.018</td>
+<td>9398.000</td>
+<td>251</td>
+<td>12139</td>
+</tr>
+<tr>
+<td>2011-13</td>
+<td>0.030</td>
+<td>0.025</td>
+<td>11240.000</td>
+<td>273</td>
+<td>11127</td>
+</tr>
+<tr>
+<td>2014-16</td>
+<td>0.033</td>
+<td>0.030</td>
+<td>13391.667</td>
+<td>336</td>
+<td>12035</td>
+</tr>
+<tr>
+<td>2017-19</td>
+<td>0.035</td>
+<td>0.029</td>
+<td>17073.333</td>
+<td>398</td>
+<td>14725</td>
+</tr>
+<tr>
+<td>2021-22</td>
+<td>0.039</td>
+<td>0.029</td>
+<td>22463.500</td>
+<td>337</td>
+<td>11301</td>
+</tr>
+<tr>
+<td>2023-24</td>
+<td>0.036</td>
+<td>0.036</td>
+<td>22607.500</td>
+<td>375</td>
+<td>12372</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: solo professional mothers</h1>
+<ul>
+<li><strong>A proxy, not single mothers by choice.</strong> No federal survey records donor conception, IVF or how a child
+  came to be. The group is never-married, unpartnered, bachelor's+, $100k+ mothers aged 30-54. It includes
+  adoptive mothers and women whose child came from a past relationship that never became a marriage, and
+  misses divorced or widowed women who later had a child alone.</li>
+<li><strong>"No partner at home" is not "no partner".</strong> Couples living apart, and co-parents in separate homes,
+  count as solo.</li>
+<li><strong>Small samples.</strong> 300-750 ACS records a year for the $100k group, so year-to-year wiggles of a few
+  thousand are noise. Births (panel C) are pooled into 3-year windows (2021-22 is two years).</li>
+<li><strong>Earnings dip around a birth</strong>, so the births lens uses education and age only, not income.</li>
+<li><strong>Most of the growth in the count is composition:</strong> there are far more college-educated mothers earning
+  $100k+ (in 2024 dollars) than in 2005, while the solo share among them moved only from ~2.2% to ~2.7%.
+  Growth among births to degree-holders aged 35+ (2.3% to ~3.7% solo) is the clearer sign of a trend.</li>
+<li><strong>Rival explanation for panel C:</strong> a rising share of degree-holders' births happen at 35+ for everyone,
+  and couples who later marry may still be unmarried and living apart at the birth.</li>
+<li>Income is put in 2024 dollars with ACS ADJUST/ADJINC and CPI-U annual averages; ACS 2005-2007 used a
+  different education coding, mapped to the same categories.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>build_solo_professional.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Solo professional mothers: high-earning, college-educated, never-married mothers with no partner at home.
+
+The &quot;single mother by choice&quot; route (donor sperm, IVF or adoption by a woman who never married) is not
+recorded in any federal survey, so this is a proxy built from the American Community Survey 1-year PUMS,
+2005-2024 (no 2020: experimental weights), person weight PWGTP.
+
+Proxy definition (&quot;solo professional mother&quot;, SPM)
+--------------------------------------------------
+* woman aged 30-54, living with at least one own child under 18 (PAOC 1-3; own = birth, adopted or step);
+* never married (MSP = 6);
+* no unmarried partner in the household: she is not coded as the householder's unmarried partner, and if
+  she is the householder no one in the household is coded as her unmarried partner
+  (REL 10 in 2005-07, REL 13 in 2008-09, RELP 13 in 2010-18, RELSHIPP 22/24 from 2019);
+* bachelor's degree or higher (SCHL; graduate = master's, professional or doctorate);
+* personal earnings (PERNP, wages + self-employment) &gt;= $100,000 in 2024 dollars. PERNP is put into
+  survey-year dollars with ADJUST (2005-07) / ADJINC (2008+) and into 2024 dollars with the CPI-U annual
+  average. A $75k line is computed too for sensitivity.
+
+Two lenses
+----------
+* Stock: SPMs as a share of all mothers 30-54 with a child under 18, and as a share of mothers 30-54 with a
+  bachelor's+ earning $100k+ (i.e. among high-earning educated mothers, how many are solo).
+  Also each group's graduate-degree share and median age.
+* Flow: births in the last 12 months (FER = 1, asked of women 15-50) to women aged 35-50 with a
+  bachelor's+: the share going to never-married, unpartnered women. Earnings are not used here because
+  they dip around a birth. Pooled into 3-year windows to tame sampling noise.
+
+What it cannot see: how the child was conceived. The group also contains women whose child came from a
+past relationship that never became a marriage, and it misses divorced or widowed women who later had a
+child alone. Women who have never married and live with their child but whose partner lives elsewhere
+(&quot;living apart together&quot;) count as solo.
+
+Outputs: solo_professional_stock.csv, solo_professional_births.csv (this folder).
+&quot;&quot;&quot;
+from pathlib import Path
+
+import polars as pl
+
+DATA = Path(__file__).resolve().parents[1] / &quot;us_public_data&quot; / &quot;acs_full&quot; / &quot;persons&quot;
+OUT = Path(__file__).resolve().parent
+YEARS = [y for y in range(2005, 2025) if y != 2020]
+CPI = {2005: 195.3, 2006: 201.6, 2007: 207.342, 2008: 215.303, 2009: 214.537, 2010: 218.056,
+       2011: 224.939, 2012: 229.594, 2013: 232.957, 2014: 236.736, 2015: 237.017, 2016: 240.007,
+       2017: 245.120, 2018: 251.107, 2019: 255.657, 2021: 270.970, 2022: 292.655, 2023: 304.702,
+       2024: 313.689}
+
+
+def rel_spec(y):
+    if y &lt;= 2007:
+        return &quot;REL&quot;, 0.0, [10.0]
+    if y &lt;= 2009:
+        return &quot;REL&quot;, 0.0, [13.0]
+    if y &lt;= 2018:
+        return &quot;RELP&quot;, 0.0, [13.0]
+    return &quot;RELSHIPP&quot;, 20.0, [22.0, 24.0]
+
+
+def year(y):
+    rel, head, partner = rel_spec(y)
+    adj = &quot;ADJUST&quot; if y &lt;= 2007 else &quot;ADJINC&quot;
+    num = [&quot;PWGTP&quot;, &quot;SEX&quot;, &quot;AGEP&quot;, &quot;MSP&quot;, &quot;PAOC&quot;, &quot;SCHL&quot;, &quot;PERNP&quot;, &quot;FER&quot;, &quot;r&quot;, adj]
+    d = (pl.scan_parquet(DATA / f&quot;year={y}/*.parquet&quot;)
+         .select(&quot;SERIALNO&quot;, &quot;PWGTP&quot;, &quot;SEX&quot;, &quot;AGEP&quot;, &quot;MSP&quot;, &quot;PAOC&quot;, &quot;SCHL&quot;, &quot;PERNP&quot;, &quot;FER&quot;, adj,
+                 pl.col(rel).alias(&quot;r&quot;))
+         .with_columns(pl.col(c).cast(pl.Float64, strict=False) for c in num)
+         .collect())
+    hh_partner = d.filter(pl.col(&quot;r&quot;).is_in(partner)).select(&quot;SERIALNO&quot;).unique() \
+                  .with_columns(pl.lit(True).alias(&quot;hp&quot;))
+    ba_code, grad_code = (13, 14) if y &lt;= 2007 else (21, 22)
+    w = (d.filter((pl.col(&quot;SEX&quot;) == 2) &amp; pl.col(&quot;AGEP&quot;).is_between(30, 54))
+         .join(hh_partner, on=&quot;SERIALNO&quot;, how=&quot;left&quot;)
+         .with_columns(
+             partnered=pl.col(&quot;r&quot;).is_in(partner) | ((pl.col(&quot;r&quot;) == head) &amp; pl.col(&quot;hp&quot;).fill_null(False)),
+             mother=pl.col(&quot;PAOC&quot;).is_between(1, 3),
+             ba=pl.col(&quot;SCHL&quot;) &gt;= ba_code,
+             grad=pl.col(&quot;SCHL&quot;) &gt;= grad_code,
+             earn24=pl.col(&quot;PERNP&quot;).fill_null(0) * pl.col(adj) / 1e6 * CPI[2024] / CPI[y],
+             birth=pl.col(&quot;FER&quot;) == 1,
+         )
+         .with_columns(solo=(pl.col(&quot;MSP&quot;) == 6) &amp; ~pl.col(&quot;partnered&quot;)))
+    return w.select(&quot;PWGTP&quot;, &quot;AGEP&quot;, &quot;mother&quot;, &quot;ba&quot;, &quot;grad&quot;, &quot;earn24&quot;, &quot;birth&quot;, &quot;solo&quot;, &quot;MSP&quot;) \
+            .with_columns(pl.lit(y).alias(&quot;year&quot;))
+
+
+def main():
+    m = pl.concat([year(y) for y in YEARS])
+    W = pl.col(&quot;PWGTP&quot;)
+    stock = []
+    for thr in (100_000, 75_000):
+        hi = (pl.col(&quot;earn24&quot;) &gt;= thr)
+        moms = m.filter(pl.col(&quot;mother&quot;))
+        s = (moms.group_by(&quot;year&quot;).agg(
+                (W * (pl.col(&quot;solo&quot;) &amp; pl.col(&quot;ba&quot;) &amp; hi)).sum().alias(&quot;spm_n&quot;),
+                ((W * (pl.col(&quot;solo&quot;) &amp; pl.col(&quot;ba&quot;) &amp; hi)).sum() / W.sum()).alias(&quot;spm_share_all_mothers&quot;),
+                ((W * (pl.col(&quot;solo&quot;) &amp; pl.col(&quot;ba&quot;) &amp; hi)).sum()
+                 / (W * (pl.col(&quot;ba&quot;) &amp; hi)).sum()).alias(&quot;spm_share_of_hi_ba_mothers&quot;),
+                ((W * (pl.col(&quot;solo&quot;) &amp; pl.col(&quot;ba&quot;) &amp; hi &amp; pl.col(&quot;grad&quot;))).sum()
+                 / (W * (pl.col(&quot;solo&quot;) &amp; pl.col(&quot;ba&quot;) &amp; hi)).sum()).alias(&quot;spm_grad_share&quot;),
+                ((W * (~pl.col(&quot;solo&quot;) &amp; pl.col(&quot;ba&quot;) &amp; hi &amp; pl.col(&quot;grad&quot;))).sum()
+                 / (W * (~pl.col(&quot;solo&quot;) &amp; pl.col(&quot;ba&quot;) &amp; hi)).sum()).alias(&quot;other_hi_ba_grad_share&quot;),
+                ((W * pl.col(&quot;solo&quot;)).sum() / W.sum()).alias(&quot;solo_share_all_mothers&quot;),
+                ((W * (pl.col(&quot;solo&quot;) &amp; pl.col(&quot;ba&quot;))).sum() / (W * pl.col(&quot;ba&quot;)).sum())
+                .alias(&quot;solo_share_ba_mothers&quot;),
+                ((W * (pl.col(&quot;solo&quot;) &amp; ~pl.col(&quot;ba&quot;))).sum() / (W * ~pl.col(&quot;ba&quot;)).sum())
+                .alias(&quot;solo_share_nonba_mothers&quot;),
+                (pl.col(&quot;solo&quot;) &amp; pl.col(&quot;ba&quot;) &amp; hi).sum().alias(&quot;spm_records&quot;))
+             .with_columns(pl.lit(thr).alias(&quot;earn_threshold&quot;)))
+        stock.append(s)
+    stock = pl.concat(stock).sort(&quot;earn_threshold&quot;, &quot;year&quot;)
+    stock.write_csv(OUT / &quot;solo_professional_stock.csv&quot;, float_precision=5)
+
+    # flow: births in the last year to women 35-50 with BA+, pooled 3-year windows
+    b = (m.filter(pl.col(&quot;birth&quot;) &amp; pl.col(&quot;ba&quot;) &amp; pl.col(&quot;AGEP&quot;).is_between(35, 50))
+         .with_columns(window=pl.col(&quot;year&quot;).map_elements(
+             lambda y: {2005: &quot;2005-07&quot;, 2006: &quot;2005-07&quot;, 2007: &quot;2005-07&quot;, 2008: &quot;2008-10&quot;, 2009: &quot;2008-10&quot;,
+                        2010: &quot;2008-10&quot;, 2011: &quot;2011-13&quot;, 2012: &quot;2011-13&quot;, 2013: &quot;2011-13&quot;, 2014: &quot;2014-16&quot;,
+                        2015: &quot;2014-16&quot;, 2016: &quot;2014-16&quot;, 2017: &quot;2017-19&quot;, 2018: &quot;2017-19&quot;, 2019: &quot;2017-19&quot;,
+                        2021: &quot;2021-22&quot;, 2022: &quot;2021-22&quot;, 2023: &quot;2023-24&quot;, 2024: &quot;2023-24&quot;}[y],
+             return_dtype=pl.Utf8)))
+    births = (b.group_by(&quot;window&quot;).agg(
+                ((W * pl.col(&quot;solo&quot;)).sum() / W.sum()).alias(&quot;solo_share_births_ba_35plus&quot;),
+                ((W * (pl.col(&quot;solo&quot;) &amp; pl.col(&quot;grad&quot;))).sum() / (W * pl.col(&quot;grad&quot;)).sum())
+                .alias(&quot;solo_share_births_grad_35plus&quot;),
+                ((W * pl.col(&quot;solo&quot;)).sum() / pl.col(&quot;year&quot;).n_unique()).alias(&quot;solo_births_per_year&quot;),
+                pl.col(&quot;solo&quot;).sum().alias(&quot;solo_records&quot;), pl.len().alias(&quot;records&quot;))
+              .sort(&quot;window&quot;))
+    births.write_csv(OUT / &quot;solo_professional_births.csv&quot;, float_precision=5)
+    with pl.Config(tbl_rows=50, tbl_cols=12, tbl_width_chars=220):
+        print(stock)
+        print(births)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<h3><code>solo_professional_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart: solo professional mothers (never married, no partner at home, bachelor's+, earning $100k+), 2005-2024.
+
+Reads the CSVs from build_solo_professional.py, whose docstring is the full method (ACS 1-year PUMS
+2005-2024 without 2020; proxy definition; earnings in 2024 dollars via ADJUST/ADJINC and CPI-U).
+
+Panels
+  A  Number of solo professional mothers (women 30-54 with own child under 18), $100k and $75k lines.
+  B  Share of mothers 30-54 who are never married with no partner at home: no degree, bachelor's+,
+     and bachelor's+ earning $100k+.
+  C  Births in the last 12 months to women 35-50 with a bachelor's+: share to never-married, unpartnered
+     women, 3-year pooled windows; all bachelor's+ vs graduate degree.
+
+Outputs: Substack Notes/Unwatermarked graphs/solo_professional_mothers.png and the watermarked
+Substack Notes/solo_professional_mothers_wm.png.
+&quot;&quot;&quot;
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import polars as pl
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+RAW = NOTES / &quot;Unwatermarked graphs/solo_professional_mothers.png&quot;
+WM = NOTES / &quot;solo_professional_mothers_wm.png&quot;
+
+
+def main():
+    pb.apply()
+    st = pl.read_csv(HERE / &quot;solo_professional_stock.csv&quot;)
+    bi = pl.read_csv(HERE / &quot;solo_professional_births.csv&quot;).sort(&quot;window&quot;)
+    s100 = st.filter(pl.col(&quot;earn_threshold&quot;) == 100_000).sort(&quot;year&quot;)
+    s75 = st.filter(pl.col(&quot;earn_threshold&quot;) == 75_000).sort(&quot;year&quot;)
+
+    fig, axs = plt.subplots(1, 3, figsize=(15, 6.6), gridspec_kw=dict(width_ratios=[1, 1, 1.05]))
+    fig.subplots_adjust(left=0.05, right=0.97, top=0.74, bottom=0.2, wspace=0.42)
+
+    # A: counts
+    ax = axs[0]
+    for d, col, lab, lw in ((s75, pb.GRAYS[0], &quot;Earning $75k+&quot;, 2), (s100, pb.RED, &quot;Earning $100k+&quot;, 2.6)):
+        y = d[&quot;spm_n&quot;].to_numpy() / 1000
+        ax.plot(d[&quot;year&quot;], y, color=col, lw=lw)
+        ax.text(2024.4, y[-1], f&quot;{y[-1]:.0f}k&quot;, fontsize=11, va=&quot;center&quot;, fontweight=700, color=pb.INK)
+        ax.annotate(f&quot;{y[0]:.0f}k&quot;, (2005, y[0]), xytext=(0, 8), textcoords=&quot;offset points&quot;, ha=&quot;center&quot;,
+                    fontsize=10.5, color=pb.INK)
+        ax.text(2012.5, y[7] + (16 if col != pb.RED else -16), lab, fontsize=10.5, color=pb.INK, ha=&quot;center&quot;,
+                fontweight=700 if col == pb.RED else 400)
+    ax.set_ylim(0, 200)
+    ax.yaxis.set_major_formatter(lambda v, _: f&quot;{v:.0f}k&quot;)
+    g = s100[&quot;spm_grad_share&quot;].to_numpy()[-3:].mean() * 100
+    o = s100[&quot;other_hi_ba_grad_share&quot;].to_numpy()[-3:].mean() * 100
+    ax.text(0.0, -0.17, f&quot;{g:.0f}% hold a graduate degree (2022–24), vs {o:.0f}% of\n&quot;
+            &quot;married or partnered mothers with the same degree and pay.&quot;, transform=ax.transAxes,
+            fontsize=9.5, color=pb.INK2, va=&quot;top&quot;, linespacing=1.4)
+    ax.set_title(&quot;A  Solo professional mothers, number&quot;, loc=&quot;left&quot;, fontweight=700, fontsize=12.5)
+
+    # B: solo share by group
+    ax = axs[1]
+    lines = ((s100[&quot;solo_share_nonba_mothers&quot;], pb.GRAYS[1], &quot;No degree&quot;, 2),
+             (s100[&quot;solo_share_ba_mothers&quot;], pb.NAVY, &quot;Bachelor's+&quot;, 2),
+             (s100[&quot;spm_share_of_hi_ba_mothers&quot;], pb.RED, &quot;Bachelor's+,\n$100k+&quot;, 2.6))
+    for v, col, lab, lw in lines:
+        y = v.to_numpy() * 100
+        ax.plot(s100[&quot;year&quot;], y, color=col, lw=lw)
+        ax.text(2024.4, y[-1] + (0.9 if col == pb.NAVY else -0.6 if col == pb.RED else 0), f&quot;{lab}  {y[-1]:.1f}%&quot;,
+                fontsize=10.5, va=&quot;center&quot;, color=pb.INK, fontweight=700 if col == pb.RED else 400,
+                linespacing=1.1)
+        ax.annotate(f&quot;{y[0]:.1f}%&quot;, (2005, y[0]), xytext=(0, 7), textcoords=&quot;offset points&quot;, ha=&quot;center&quot;,
+                    fontsize=10, color=pb.INK)
+    ax.set_ylim(0, 18)
+    ax.yaxis.set_major_formatter(lambda v, _: f&quot;{v:.0f}%&quot;)
+    ax.set_title(&quot;B  Share never married, no partner at home&quot;, loc=&quot;left&quot;, fontweight=700, fontsize=12.5)
+
+    # C: births
+    ax = axs[2]
+    x = np.arange(len(bi))
+    ba = bi[&quot;solo_share_births_ba_35plus&quot;].to_numpy() * 100
+    gr = bi[&quot;solo_share_births_grad_35plus&quot;].to_numpy() * 100
+    ax.bar(x - 0.2, ba, width=0.38, color=pb.RED, label=&quot;Bachelor's+&quot;)
+    ax.bar(x + 0.2, gr, width=0.38, color=pb.GRAYS[1], label=&quot;Graduate degree&quot;)
+    for i, (a, b) in enumerate(zip(ba, gr)):
+        ax.text(i - 0.2, a + 0.08, f&quot;{a:.1f}&quot;, ha=&quot;center&quot;, fontsize=9, fontweight=700, color=pb.INK)
+        ax.text(i + 0.2, b + 0.08, f&quot;{b:.1f}&quot;, ha=&quot;center&quot;, fontsize=9, color=pb.INK)
+    ax.set_xticks(x, bi[&quot;window&quot;].to_list(), fontsize=9.5)
+    ax.set_ylim(0, 5)
+    ax.yaxis.set_major_formatter(lambda v, _: f&quot;{v:.0f}%&quot;)
+    ax.legend(frameon=False, loc=&quot;upper left&quot;, fontsize=10)
+    n0, n1 = bi[&quot;solo_births_per_year&quot;][0] / 1000, bi[&quot;solo_births_per_year&quot;][-1] / 1000
+    ax.text(0.0, -0.17, f&quot;About {n1:.0f}k such births a year in 2023–24, up from {n0:.0f}k in 2005–07.&quot;,
+            transform=ax.transAxes, fontsize=9.5, color=pb.INK2, va=&quot;top&quot;)
+    ax.set_title(&quot;C  Births to degree-holders 35+ that are solo&quot;, loc=&quot;left&quot;, fontweight=700, fontsize=12.5)
+
+    for ax in axs[:2]:
+        ax.set_xlim(2004, 2024)
+        ax.set_xticks([2005, 2010, 2015, 2024])
+        ax.tick_params(labelsize=10)
+
+    r = s100[&quot;spm_share_all_mothers&quot;][-1]
+    fig.text(0.05, 0.94, f&quot;Solo professional mothers nearly tripled since 2005, but they are still about 1 in &quot;
+             f&quot;{1 / r:.0f} mothers&quot;, fontsize=18, fontweight=700, color=pb.INK)
+    fig.text(0.05, 0.895,
+             &quot;Women aged 30–54 living with their own child under 18 who have never married, have no partner &quot;
+             &quot;living with them, hold a bachelor's degree or\nhigher and earn at least $100,000 (2024 dollars). &quot;
+             &quot;A proxy for single mothers by choice: surveys do not record donor conception or IVF.&quot;,
+             fontsize=11.5, color=pb.INK2, va=&quot;top&quot;, linespacing=1.4)
+    fig.text(0.05, 0.02,
+             &quot;Includes adoptive mothers, and mothers whose child came from a past unmarried relationship; misses &quot;
+             &quot;divorced or widowed women who later had a child alone. Earnings = wages + self-employment.\n&quot;
+             &quot;C: births in the past 12 months, mothers aged 35–50, pooled 3-year windows (2021–22 is two years; &quot;
+             &quot;no 2020). Source: Census Bureau American Community Survey 1-year PUMS 2005–2024. Own tabulation.&quot;,
+             fontsize=9, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.45)
+
+    fig.savefig(RAW, dpi=200)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(RAW), str(WM)],
+                   check=True, env=os.environ)
+    print(WM)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>

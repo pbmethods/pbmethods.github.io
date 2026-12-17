@@ -3,6 +3,7 @@
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
 - [US single motherhood 1940-2024: by route, mother's education and poverty (IPUMS census + ACS)](single-motherhood/) (2026-12-17)
+- [Solo professional mothers: never-married, unpartnered, college-educated, high-earning mothers 2005-2024 (ACS)](solo-professional-mothers/) (2026-12-17)
 - [Men who cheat, by occupation and status: China 1999-2000 (CHFLS) vs United States 1991-2022 (GSS)](boss-cheating/) (2026-12-16)
 - [What a US green card is worth to a Chinese professional](china-green-card/) (2026-12-16)
 - [Non-monogamy among high-body-count men: HCMST 2020 and Aella's Big Kink Survey](cnm-body-count/) (2026-12-16)
