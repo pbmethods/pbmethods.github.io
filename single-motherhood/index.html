@@ -730,10 +730,10 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>census</td>
 <td>0</td>
 <td>Less than high school</td>
-<td>0.102</td>
-<td>0.743</td>
-<td>0.804</td>
-<td>112227</td>
+<td>0.100</td>
+<td>0.737</td>
+<td>0.796</td>
+<td>108430</td>
 </tr>
 <tr>
 <td>1940</td>
@@ -741,8 +741,8 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>3</td>
 <td>Bachelor's+</td>
 <td>0.072</td>
-<td>0.029</td>
-<td>0.022</td>
+<td>0.030</td>
+<td>0.023</td>
 <td>4260</td>
 </tr>
 <tr>
@@ -751,8 +751,8 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>2</td>
 <td>Some college</td>
 <td>0.077</td>
-<td>0.022</td>
-<td>0.020</td>
+<td>0.092</td>
+<td>0.075</td>
 <td>4601</td>
 </tr>
 <tr>
@@ -761,8 +761,8 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>1</td>
 <td>High school</td>
 <td>0.068</td>
-<td>0.382</td>
-<td>0.286</td>
+<td>0.383</td>
+<td>0.289</td>
 <td>425205</td>
 </tr>
 <tr>
@@ -770,10 +770,10 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>census</td>
 <td>0</td>
 <td>Less than high school</td>
-<td>0.176</td>
-<td>0.352</td>
-<td>0.487</td>
-<td>267358</td>
+<td>0.175</td>
+<td>0.349</td>
+<td>0.483</td>
+<td>264444</td>
 </tr>
 <tr>
 <td>1970</td>
@@ -781,7 +781,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>3</td>
 <td>Bachelor's+</td>
 <td>0.085</td>
-<td>0.085</td>
+<td>0.086</td>
 <td>0.057</td>
 <td>64874</td>
 </tr>
@@ -792,7 +792,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>Some college</td>
 <td>0.173</td>
 <td>0.185</td>
-<td>0.178</td>
+<td>0.179</td>
 <td>245261</td>
 </tr>
 <tr>
@@ -801,8 +801,8 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>1</td>
 <td>High school</td>
 <td>0.222</td>
-<td>0.330</td>
-<td>0.331</td>
+<td>0.333</td>
+<td>0.334</td>
 <td>501160</td>
 </tr>
 <tr>
@@ -810,10 +810,10 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>census</td>
 <td>0</td>
 <td>Less than high school</td>
-<td>0.351</td>
-<td>0.143</td>
-<td>0.197</td>
-<td>230928</td>
+<td>0.358</td>
+<td>0.134</td>
+<td>0.189</td>
+<td>215515</td>
 </tr>
 <tr>
 <td>2000</td>
@@ -821,8 +821,8 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>3</td>
 <td>Bachelor's+</td>
 <td>0.142</td>
-<td>0.252</td>
-<td>0.141</td>
+<td>0.255</td>
+<td>0.142</td>
 <td>394111</td>
 </tr>
 </tbody>
@@ -1354,7 +1354,8 @@ def census_year(y: int) -&gt; pl.DataFrame:
                 .otherwise(None))
     minor = pl.when(youngest.is_not_null()).then(youngest &lt; 18).otherwise(pl.col(&quot;ELDCH&quot;) &lt; 18)
     w = w.filter(minor)
-    edu = (pl.when((pl.col(&quot;EDUC&quot;) &lt; 6) | (pl.col(&quot;EDUCD&quot;) == 61)).then(0)
+    edu = (pl.when(pl.col(&quot;EDUC&quot;) == 0).then(None)  # N/A (1950: asked of sample-line persons only)
+           .when((pl.col(&quot;EDUC&quot;) &lt; 6) | (pl.col(&quot;EDUCD&quot;) == 61)).then(0)
            .when(pl.col(&quot;EDUC&quot;) == 6).then(1)
            .when(pl.col(&quot;EDUC&quot;).is_between(7, 9)).then(2)
            .when(pl.col(&quot;EDUC&quot;) &gt;= 10).then(3))
@@ -1492,8 +1493,8 @@ def main():
     e = keep(pl.read_csv(HERE / &quot;single_mothers_by_educ.csv&quot;))
     p = keep(pl.read_csv(HERE / &quot;single_mothers_poverty.csv&quot;))
 
-    fig, axs = plt.subplots(2, 2, figsize=(13, 10.6))
-    fig.subplots_adjust(left=0.06, right=0.93, top=0.835, bottom=0.115, hspace=0.42, wspace=0.26)
+    fig, axs = plt.subplots(2, 2, figsize=(14.5, 10.6))
+    fig.subplots_adjust(left=0.055, right=0.875, top=0.835, bottom=0.115, hspace=0.36, wspace=0.40)
     yrs = s[&quot;year&quot;].to_list()
     xt = [1940, 1960, 1980, 2000, 2024]
 

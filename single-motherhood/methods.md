@@ -154,16 +154,16 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 | 2022 | acs | 3 | Bachelor's+ | 0.160 | 0.430 | 0.239 | 134191 |
 | 2023 | acs | 2 | Some college | 0.365 | 0.288 | 0.363 | 78998 |
 | 2024 | acs | 1 | High school | 0.414 | 0.191 | 0.276 | 48768 |
-| 1940 | census | 0 | Less than high school | 0.102 | 0.743 | 0.804 | 112227 |
-| 1940 | census | 3 | Bachelor's+ | 0.072 | 0.029 | 0.022 | 4260 |
-| 1950 | census | 2 | Some college | 0.077 | 0.022 | 0.020 | 4601 |
-| 1960 | census | 1 | High school | 0.068 | 0.382 | 0.286 | 425205 |
-| 1970 | census | 0 | Less than high school | 0.176 | 0.352 | 0.487 | 267358 |
-| 1970 | census | 3 | Bachelor's+ | 0.085 | 0.085 | 0.057 | 64874 |
-| 1980 | census | 2 | Some college | 0.173 | 0.185 | 0.178 | 245261 |
-| 1990 | census | 1 | High school | 0.222 | 0.330 | 0.331 | 501160 |
-| 2000 | census | 0 | Less than high school | 0.351 | 0.143 | 0.197 | 230928 |
-| 2000 | census | 3 | Bachelor's+ | 0.142 | 0.252 | 0.141 | 394111 |
+| 1940 | census | 0 | Less than high school | 0.100 | 0.737 | 0.796 | 108430 |
+| 1940 | census | 3 | Bachelor's+ | 0.072 | 0.030 | 0.023 | 4260 |
+| 1950 | census | 2 | Some college | 0.077 | 0.092 | 0.075 | 4601 |
+| 1960 | census | 1 | High school | 0.068 | 0.383 | 0.289 | 425205 |
+| 1970 | census | 0 | Less than high school | 0.175 | 0.349 | 0.483 | 264444 |
+| 1970 | census | 3 | Bachelor's+ | 0.085 | 0.086 | 0.057 | 64874 |
+| 1980 | census | 2 | Some college | 0.173 | 0.185 | 0.179 | 245261 |
+| 1990 | census | 1 | High school | 0.222 | 0.333 | 0.334 | 501160 |
+| 2000 | census | 0 | Less than high school | 0.358 | 0.134 | 0.189 | 215515 |
+| 2000 | census | 3 | Bachelor's+ | 0.142 | 0.255 | 0.142 | 394111 |
 
 _Every 3th row of 124 shown; full file: [single_mothers_by_educ.csv](single_mothers_by_educ.csv)._
 
@@ -330,7 +330,8 @@ def census_year(y: int) -> pl.DataFrame:
                 .otherwise(None))
     minor = pl.when(youngest.is_not_null()).then(youngest < 18).otherwise(pl.col("ELDCH") < 18)
     w = w.filter(minor)
-    edu = (pl.when((pl.col("EDUC") < 6) | (pl.col("EDUCD") == 61)).then(0)
+    edu = (pl.when(pl.col("EDUC") == 0).then(None)  # N/A (1950: asked of sample-line persons only)
+           .when((pl.col("EDUC") < 6) | (pl.col("EDUCD") == 61)).then(0)
            .when(pl.col("EDUC") == 6).then(1)
            .when(pl.col("EDUC").is_between(7, 9)).then(2)
            .when(pl.col("EDUC") >= 10).then(3))
@@ -471,8 +472,8 @@ def main():
     e = keep(pl.read_csv(HERE / "single_mothers_by_educ.csv"))
     p = keep(pl.read_csv(HERE / "single_mothers_poverty.csv"))
 
-    fig, axs = plt.subplots(2, 2, figsize=(13, 10.6))
-    fig.subplots_adjust(left=0.06, right=0.93, top=0.835, bottom=0.115, hspace=0.42, wspace=0.26)
+    fig, axs = plt.subplots(2, 2, figsize=(14.5, 10.6))
+    fig.subplots_adjust(left=0.055, right=0.875, top=0.835, bottom=0.115, hspace=0.36, wspace=0.40)
     yrs = s["year"].to_list()
     xt = [1940, 1960, 1980, 2000, 2024]
 
