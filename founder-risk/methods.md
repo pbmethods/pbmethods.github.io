@@ -808,7 +808,7 @@ gs = fig.add_gridspec(1, 2, width_ratios=[0.50, 1.0], left=0.035, right=0.975, t
 
 fig.text(0.035, 0.955, "A VC-backed startup is worth almost nothing extra to a typical founder",
          fontsize=21, fontweight=700, color=pb.INK, ha="left")
-fig.text(0.035, 0.91, "3 in 4 founders get nothing and only 1 in 7 clears $10M, so for anyone who can't diversify the bet "
+fig.text(0.035, 0.91, "3 in 4 founders get nothing and only 1 in 7 to 1 in 10 clears $10M, so for anyone who can't diversify the bet "
          "is worth about as much as a\n$300k job. Insuring the downside by pooling equity with other founders adds more "
          "value than saving an extra $4M first.", fontsize=12.5, color=pb.INK2, ha="left", va="top", linespacing=1.4)
 
@@ -827,16 +827,16 @@ for yi, f, v in zip(y, share_hw, share_adj):
 ax.set_yticks([])
 for yi, lbl in zip(y, BAND_LABELS):
     ax.text(0, yi + h + 0.06, lbl, fontsize=11.5, fontweight=700, color=pb.INK, va="bottom", ha="left")
-ax.text(0.30, y[-1] - 0.02, f"← they collect {top_val_share:.0%} of\n    all founder payout dollars", fontsize=10.5,
+ax.text(0.30, y[-1] - 0.02, f"← in H&W's data they collect\n    {top_val_share:.0%} of all founder payout $", fontsize=10.5,
         color=pb.INK2, va="center", ha="left")
-ax.set_ylim(y[-1] - 0.7, y[0] + 0.75)
+ax.set_ylim(y[-1] - 0.7, y[0] + 1.0)
 ax.set_xlim(0, 1.0)
 ax.xaxis.set_visible(False)
 for s_ in ax.spines.values():
     s_.set_visible(False)
 ax.tick_params(axis="y", length=0)
 fig.text(ax.get_position().x0, ax.get_position().y1 + 0.056, "A  The lottery: exit cash per founder", fontsize=13.5, fontweight=700, color=pb.INK, va="bottom")
-fig.text(ax.get_position().x0, ax.get_position().y1 + 0.004, "■", color=pb.NAVY, fontsize=11, va="bottom")
+fig.text(ax.get_position().x0, ax.get_position().y1 + 0.004, "■\n", color=pb.NAVY, fontsize=11, va="bottom")
 fig.text(ax.get_position().x0 + 0.012, ax.get_position().y1 + 0.004, "Hall & Woodward, 1987–2008\n", color=pb.INK2, fontsize=10.5, va="bottom")
 fig.text(ax.get_position().x0, ax.get_position().y1 + 0.004, "\n■", color=pb.MUTED, fontsize=11, va="bottom")
 fig.text(ax.get_position().x0 + 0.012, ax.get_position().y1 + 0.004, "\n2020s-adjusted (payouts x0.4).  Pre-tax, 2026 $", color=pb.INK2, fontsize=10.5, va="bottom")
@@ -894,10 +894,11 @@ fig.text(bx.get_position().x0 - 0.215, bx.get_position().y1 + 0.004, "Cash you'd
 bx.text(2.3, ypos[0] - 0.05, "Expected value if you could diversify: +$5.8M →", fontsize=10.5, color=pb.INK2, ha="right", va="center")
 bx.set_xlabel("← take the job is better          founding is better →", fontsize=10.5, color=pb.MUTED, labelpad=8)
 
-fig.text(0.035, 0.025, "Source: Hall & Woodward (2010), \"The Burden of the Nondiversifiable Risk of Entrepreneurship,\" AER 100(3), "
+fig.text(0.035, 0.018, "Source: Hall & Woodward (2010), \"The Burden of the Nondiversifiable Risk of Entrepreneurship,\" AER 100(3), "
          "22,004 US VC-backed companies first funded 1987–2008; replication of their dynamic program\n"
          "(their base case: $150k venture salary, $300k outside job, 5% discounting, no borrowing, 25% exit tax). Scenarios and pooling "
-         "are our extensions. Pooling assumes other founders' outcomes are mostly independent.",
+         "are our extensions. Pooling assumes other founders' outcomes are mostly independent.\n"
+         "Panel A, 2020s-adjusted: H&W payouts x0.4 (from a top-down check of 2010s exit dollars per funded company), share getting nothing held at 75%.",
          fontsize=9.2, color=pb.MUTED, ha="left", va="bottom", linespacing=1.45)
 
 RAW.parent.mkdir(parents=True, exist_ok=True)

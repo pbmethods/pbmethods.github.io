@@ -1648,7 +1648,7 @@ gs = fig.add_gridspec(1, 2, width_ratios=[0.50, 1.0], left=0.035, right=0.975, t
 
 fig.text(0.035, 0.955, &quot;A VC-backed startup is worth almost nothing extra to a typical founder&quot;,
          fontsize=21, fontweight=700, color=pb.INK, ha=&quot;left&quot;)
-fig.text(0.035, 0.91, &quot;3 in 4 founders get nothing and only 1 in 7 clears $10M, so for anyone who can't diversify the bet &quot;
+fig.text(0.035, 0.91, &quot;3 in 4 founders get nothing and only 1 in 7 to 1 in 10 clears $10M, so for anyone who can't diversify the bet &quot;
          &quot;is worth about as much as a\n$300k job. Insuring the downside by pooling equity with other founders adds more &quot;
          &quot;value than saving an extra $4M first.&quot;, fontsize=12.5, color=pb.INK2, ha=&quot;left&quot;, va=&quot;top&quot;, linespacing=1.4)
 
@@ -1667,16 +1667,16 @@ for yi, f, v in zip(y, share_hw, share_adj):
 ax.set_yticks([])
 for yi, lbl in zip(y, BAND_LABELS):
     ax.text(0, yi + h + 0.06, lbl, fontsize=11.5, fontweight=700, color=pb.INK, va=&quot;bottom&quot;, ha=&quot;left&quot;)
-ax.text(0.30, y[-1] - 0.02, f&quot;← they collect {top_val_share:.0%} of\n    all founder payout dollars&quot;, fontsize=10.5,
+ax.text(0.30, y[-1] - 0.02, f&quot;← in H&amp;W's data they collect\n    {top_val_share:.0%} of all founder payout $&quot;, fontsize=10.5,
         color=pb.INK2, va=&quot;center&quot;, ha=&quot;left&quot;)
-ax.set_ylim(y[-1] - 0.7, y[0] + 0.75)
+ax.set_ylim(y[-1] - 0.7, y[0] + 1.0)
 ax.set_xlim(0, 1.0)
 ax.xaxis.set_visible(False)
 for s_ in ax.spines.values():
     s_.set_visible(False)
 ax.tick_params(axis=&quot;y&quot;, length=0)
 fig.text(ax.get_position().x0, ax.get_position().y1 + 0.056, &quot;A  The lottery: exit cash per founder&quot;, fontsize=13.5, fontweight=700, color=pb.INK, va=&quot;bottom&quot;)
-fig.text(ax.get_position().x0, ax.get_position().y1 + 0.004, &quot;■&quot;, color=pb.NAVY, fontsize=11, va=&quot;bottom&quot;)
+fig.text(ax.get_position().x0, ax.get_position().y1 + 0.004, &quot;■\n&quot;, color=pb.NAVY, fontsize=11, va=&quot;bottom&quot;)
 fig.text(ax.get_position().x0 + 0.012, ax.get_position().y1 + 0.004, &quot;Hall &amp; Woodward, 1987–2008\n&quot;, color=pb.INK2, fontsize=10.5, va=&quot;bottom&quot;)
 fig.text(ax.get_position().x0, ax.get_position().y1 + 0.004, &quot;\n■&quot;, color=pb.MUTED, fontsize=11, va=&quot;bottom&quot;)
 fig.text(ax.get_position().x0 + 0.012, ax.get_position().y1 + 0.004, &quot;\n2020s-adjusted (payouts x0.4).  Pre-tax, 2026 $&quot;, color=pb.INK2, fontsize=10.5, va=&quot;bottom&quot;)
@@ -1734,10 +1734,11 @@ fig.text(bx.get_position().x0 - 0.215, bx.get_position().y1 + 0.004, &quot;Cash 
 bx.text(2.3, ypos[0] - 0.05, &quot;Expected value if you could diversify: +$5.8M →&quot;, fontsize=10.5, color=pb.INK2, ha=&quot;right&quot;, va=&quot;center&quot;)
 bx.set_xlabel(&quot;← take the job is better          founding is better →&quot;, fontsize=10.5, color=pb.MUTED, labelpad=8)
 
-fig.text(0.035, 0.025, &quot;Source: Hall &amp; Woodward (2010), \&quot;The Burden of the Nondiversifiable Risk of Entrepreneurship,\&quot; AER 100(3), &quot;
+fig.text(0.035, 0.018, &quot;Source: Hall &amp; Woodward (2010), \&quot;The Burden of the Nondiversifiable Risk of Entrepreneurship,\&quot; AER 100(3), &quot;
          &quot;22,004 US VC-backed companies first funded 1987–2008; replication of their dynamic program\n&quot;
          &quot;(their base case: $150k venture salary, $300k outside job, 5% discounting, no borrowing, 25% exit tax). Scenarios and pooling &quot;
-         &quot;are our extensions. Pooling assumes other founders' outcomes are mostly independent.&quot;,
+         &quot;are our extensions. Pooling assumes other founders' outcomes are mostly independent.\n&quot;
+         &quot;Panel A, 2020s-adjusted: H&amp;W payouts x0.4 (from a top-down check of 2010s exit dollars per funded company), share getting nothing held at 75%.&quot;,
          fontsize=9.2, color=pb.MUTED, ha=&quot;left&quot;, va=&quot;bottom&quot;, linespacing=1.45)
 
 RAW.parent.mkdir(parents=True, exist_ok=True)
