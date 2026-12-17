@@ -864,8 +864,8 @@ def main():
     s100 = st.filter(pl.col(&quot;earn_threshold&quot;) == 100_000).sort(&quot;year&quot;)
     s75 = st.filter(pl.col(&quot;earn_threshold&quot;) == 75_000).sort(&quot;year&quot;)
 
-    fig, axs = plt.subplots(1, 3, figsize=(15, 6.6), gridspec_kw=dict(width_ratios=[1, 1, 1.05]))
-    fig.subplots_adjust(left=0.05, right=0.97, top=0.74, bottom=0.2, wspace=0.42)
+    fig, axs = plt.subplots(1, 3, figsize=(15, 7.4), gridspec_kw=dict(width_ratios=[1, 1, 1.05]))
+    fig.subplots_adjust(left=0.05, right=0.97, top=0.76, bottom=0.25, wspace=0.42)
 
     # A: counts
     ax = axs[0]
@@ -881,7 +881,7 @@ def main():
     ax.yaxis.set_major_formatter(lambda v, _: f&quot;{v:.0f}k&quot;)
     g = s100[&quot;spm_grad_share&quot;].to_numpy()[-3:].mean() * 100
     o = s100[&quot;other_hi_ba_grad_share&quot;].to_numpy()[-3:].mean() * 100
-    ax.text(0.0, -0.17, f&quot;{g:.0f}% hold a graduate degree (2022–24), vs {o:.0f}% of\n&quot;
+    ax.text(0.0, -0.1, f&quot;{g:.0f}% hold a graduate degree (2022–24), vs {o:.0f}% of\n&quot;
             &quot;married or partnered mothers with the same degree and pay.&quot;, transform=ax.transAxes,
             fontsize=9.5, color=pb.INK2, va=&quot;top&quot;, linespacing=1.4)
     ax.set_title(&quot;A  Solo professional mothers, number&quot;, loc=&quot;left&quot;, fontweight=700, fontsize=12.5)
@@ -894,10 +894,11 @@ def main():
     for v, col, lab, lw in lines:
         y = v.to_numpy() * 100
         ax.plot(s100[&quot;year&quot;], y, color=col, lw=lw)
-        ax.text(2024.4, y[-1] + (0.9 if col == pb.NAVY else -0.6 if col == pb.RED else 0), f&quot;{lab}  {y[-1]:.1f}%&quot;,
+        ax.text(2024.4, y[-1] + (0.45 if col == pb.NAVY else -0.55 if col == pb.RED else 0), f&quot;{lab}  {y[-1]:.1f}%&quot;,
                 fontsize=10.5, va=&quot;center&quot;, color=pb.INK, fontweight=700 if col == pb.RED else 400,
                 linespacing=1.1)
-        ax.annotate(f&quot;{y[0]:.1f}%&quot;, (2005, y[0]), xytext=(0, 7), textcoords=&quot;offset points&quot;, ha=&quot;center&quot;,
+        off = {pb.GRAYS[1]: 7, pb.NAVY: 7, pb.RED: -14}[col]
+        ax.annotate(f&quot;{y[0]:.1f}%&quot;, (2005, y[0]), xytext=(0, off), textcoords=&quot;offset points&quot;, ha=&quot;center&quot;,
                     fontsize=10, color=pb.INK)
     ax.set_ylim(0, 18)
     ax.yaxis.set_major_formatter(lambda v, _: f&quot;{v:.0f}%&quot;)
@@ -913,12 +914,12 @@ def main():
     for i, (a, b) in enumerate(zip(ba, gr)):
         ax.text(i - 0.2, a + 0.08, f&quot;{a:.1f}&quot;, ha=&quot;center&quot;, fontsize=9, fontweight=700, color=pb.INK)
         ax.text(i + 0.2, b + 0.08, f&quot;{b:.1f}&quot;, ha=&quot;center&quot;, fontsize=9, color=pb.INK)
-    ax.set_xticks(x, bi[&quot;window&quot;].to_list(), fontsize=9.5)
+    ax.set_xticks(x, [w.replace(&quot;-&quot;, &quot;–\n&quot;) for w in bi[&quot;window&quot;].to_list()], fontsize=9.5)
     ax.set_ylim(0, 5)
     ax.yaxis.set_major_formatter(lambda v, _: f&quot;{v:.0f}%&quot;)
     ax.legend(frameon=False, loc=&quot;upper left&quot;, fontsize=10)
     n0, n1 = bi[&quot;solo_births_per_year&quot;][0] / 1000, bi[&quot;solo_births_per_year&quot;][-1] / 1000
-    ax.text(0.0, -0.17, f&quot;About {n1:.0f}k such births a year in 2023–24, up from {n0:.0f}k in 2005–07.&quot;,
+    ax.text(0.0, -0.14, f&quot;About {n1:.0f}k such births a year in 2023–24, up from {n0:.0f}k in 2005–07.&quot;,
             transform=ax.transAxes, fontsize=9.5, color=pb.INK2, va=&quot;top&quot;)
     ax.set_title(&quot;C  Births to degree-holders 35+ that are solo&quot;, loc=&quot;left&quot;, fontweight=700, fontsize=12.5)
 
@@ -929,7 +930,7 @@ def main():
 
     r = s100[&quot;spm_share_all_mothers&quot;][-1]
     fig.text(0.05, 0.94, f&quot;Solo professional mothers nearly tripled since 2005, but they are still about 1 in &quot;
-             f&quot;{1 / r:.0f} mothers&quot;, fontsize=18, fontweight=700, color=pb.INK)
+             f&quot;{round(1 / r, -2):.0f} mothers&quot;, fontsize=18, fontweight=700, color=pb.INK)
     fig.text(0.05, 0.895,
              &quot;Women aged 30–54 living with their own child under 18 who have never married, have no partner &quot;
              &quot;living with them, hold a bachelor's degree or\nhigher and earn at least $100,000 (2024 dollars). &quot;

@@ -329,8 +329,8 @@ def main():
     s100 = st.filter(pl.col("earn_threshold") == 100_000).sort("year")
     s75 = st.filter(pl.col("earn_threshold") == 75_000).sort("year")
 
-    fig, axs = plt.subplots(1, 3, figsize=(15, 6.6), gridspec_kw=dict(width_ratios=[1, 1, 1.05]))
-    fig.subplots_adjust(left=0.05, right=0.97, top=0.74, bottom=0.2, wspace=0.42)
+    fig, axs = plt.subplots(1, 3, figsize=(15, 7.4), gridspec_kw=dict(width_ratios=[1, 1, 1.05]))
+    fig.subplots_adjust(left=0.05, right=0.97, top=0.76, bottom=0.25, wspace=0.42)
 
     # A: counts
     ax = axs[0]
@@ -346,7 +346,7 @@ def main():
     ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}k")
     g = s100["spm_grad_share"].to_numpy()[-3:].mean() * 100
     o = s100["other_hi_ba_grad_share"].to_numpy()[-3:].mean() * 100
-    ax.text(0.0, -0.17, f"{g:.0f}% hold a graduate degree (2022–24), vs {o:.0f}% of\n"
+    ax.text(0.0, -0.1, f"{g:.0f}% hold a graduate degree (2022–24), vs {o:.0f}% of\n"
             "married or partnered mothers with the same degree and pay.", transform=ax.transAxes,
             fontsize=9.5, color=pb.INK2, va="top", linespacing=1.4)
     ax.set_title("A  Solo professional mothers, number", loc="left", fontweight=700, fontsize=12.5)
@@ -359,10 +359,11 @@ def main():
     for v, col, lab, lw in lines:
         y = v.to_numpy() * 100
         ax.plot(s100["year"], y, color=col, lw=lw)
-        ax.text(2024.4, y[-1] + (0.9 if col == pb.NAVY else -0.6 if col == pb.RED else 0), f"{lab}  {y[-1]:.1f}%",
+        ax.text(2024.4, y[-1] + (0.45 if col == pb.NAVY else -0.55 if col == pb.RED else 0), f"{lab}  {y[-1]:.1f}%",
                 fontsize=10.5, va="center", color=pb.INK, fontweight=700 if col == pb.RED else 400,
                 linespacing=1.1)
-        ax.annotate(f"{y[0]:.1f}%", (2005, y[0]), xytext=(0, 7), textcoords="offset points", ha="center",
+        off = {pb.GRAYS[1]: 7, pb.NAVY: 7, pb.RED: -14}[col]
+        ax.annotate(f"{y[0]:.1f}%", (2005, y[0]), xytext=(0, off), textcoords="offset points", ha="center",
                     fontsize=10, color=pb.INK)
     ax.set_ylim(0, 18)
     ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
@@ -378,12 +379,12 @@ def main():
     for i, (a, b) in enumerate(zip(ba, gr)):
         ax.text(i - 0.2, a + 0.08, f"{a:.1f}", ha="center", fontsize=9, fontweight=700, color=pb.INK)
         ax.text(i + 0.2, b + 0.08, f"{b:.1f}", ha="center", fontsize=9, color=pb.INK)
-    ax.set_xticks(x, bi["window"].to_list(), fontsize=9.5)
+    ax.set_xticks(x, [w.replace("-", "–\n") for w in bi["window"].to_list()], fontsize=9.5)
     ax.set_ylim(0, 5)
     ax.yaxis.set_major_formatter(lambda v, _: f"{v:.0f}%")
     ax.legend(frameon=False, loc="upper left", fontsize=10)
     n0, n1 = bi["solo_births_per_year"][0] / 1000, bi["solo_births_per_year"][-1] / 1000
-    ax.text(0.0, -0.17, f"About {n1:.0f}k such births a year in 2023–24, up from {n0:.0f}k in 2005–07.",
+    ax.text(0.0, -0.14, f"About {n1:.0f}k such births a year in 2023–24, up from {n0:.0f}k in 2005–07.",
             transform=ax.transAxes, fontsize=9.5, color=pb.INK2, va="top")
     ax.set_title("C  Births to degree-holders 35+ that are solo", loc="left", fontweight=700, fontsize=12.5)
 
@@ -394,7 +395,7 @@ def main():
 
     r = s100["spm_share_all_mothers"][-1]
     fig.text(0.05, 0.94, f"Solo professional mothers nearly tripled since 2005, but they are still about 1 in "
-             f"{1 / r:.0f} mothers", fontsize=18, fontweight=700, color=pb.INK)
+             f"{round(1 / r, -2):.0f} mothers", fontsize=18, fontweight=700, color=pb.INK)
     fig.text(0.05, 0.895,
              "Women aged 30–54 living with their own child under 18 who have never married, have no partner "
              "living with them, hold a bachelor's degree or\nhigher and earn at least $100,000 (2024 dollars). "
