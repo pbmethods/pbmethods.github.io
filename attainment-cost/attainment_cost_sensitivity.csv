@@ -1,0 +1,25 @@
+scenario,input,low,high,out_at_low,out_at_high,central
+es_ivf3,beta_w,0.154,0.222,1.137e+04,7940,9754
+es_ivf3,g_accuracy,0.9,1.0,1.029e+04,9274,9754
+es_ivf3,p0,0.4,0.8,9505,1.387e+04,9754
+es_ivf3,fee,25000,50000,7187,1.36e+04,9754
+es_ivf3,pgta,0,5000,8984,1.027e+04,9754
+es_ivf3,ivf_cycle,15000,25000,9754,9754,9754
+es_ivf3,pgta_cycle,3000,6000,9754,9754,9754
+es_ivf3,fet,3000,6400,9754,9754,9754
+es_ivf3,n_fet,1.0,2.0,9754,9754,9754
+es_ivf3,n_embryos,2,2,1.455e+04,1.455e+04,9754
+es_ivf3,n_embryos,10,10,5443,5443,9754
+es_ivf3,structural: linear probability,,,7580,7580,9754
+es_fertile3,beta_w,0.154,0.222,1.968e+04,1.374e+04,1.688e+04
+es_fertile3,g_accuracy,0.9,1.0,1.78e+04,1.605e+04,1.688e+04
+es_fertile3,p0,0.4,0.8,1.645e+04,2.399e+04,1.688e+04
+es_fertile3,fee,25000,50000,1.431e+04,2.073e+04,1.688e+04
+es_fertile3,pgta,0,5000,1.688e+04,1.688e+04,1.688e+04
+es_fertile3,ivf_cycle,15000,25000,1.559e+04,1.816e+04,1.688e+04
+es_fertile3,pgta_cycle,3000,6000,1.662e+04,1.739e+04,1.688e+04
+es_fertile3,fet,3000,6400,1.63e+04,1.761e+04,1.688e+04
+es_fertile3,n_fet,1.0,2.0,1.63e+04,1.745e+04,1.688e+04
+es_fertile3,n_embryos,2,2,2.518e+04,2.518e+04,1.688e+04
+es_fertile3,n_embryos,10,10,9418,9418,1.688e+04
+es_fertile3,structural: linear probability,,,1.312e+04,1.312e+04,1.688e+04

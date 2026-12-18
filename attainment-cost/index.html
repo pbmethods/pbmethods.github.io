@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What a point of college-degree odds costs: embryo selection vs schooling, aid and enrichment</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>What a point of college-degree odds costs: embryo selection vs schooling, aid and enrichment</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-18.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/attainment-cost/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>attainment_cost_model.py</code></h3>
+<pre><code class="language-text">Dollars per child per percentage point (pp) of added probability of a bachelor's degree (BA).
+
+Hereditarian side: embryo selection on a polygenic score (PGS), priced as Herasight's fee, with and without the
+cost of IVF. Environmental side: every intervention we could find with (a) a measured causal effect on BA
+completion, (b) a measured effect on test scores only (BA imputed, labeled), or (c) a measured null on
+cognition/achievement (parent-level enrichment: music, chess, brain training, paying for books, baby videos,
+baby sign, bilingualism).
+
+Metric. cost per treated child (USD 2025, CPI-U annual mean, FRED CPIAUCSL) / effect on P(BA) in pp.
+Each row gets three values:
+  optimistic  = low cost  / upper 95% bound of the effect
+  central     = mid cost  / point estimate
+  pessimistic = high cost / lower 95% bound of the effect (unbounded if that bound is &lt;= 0)
+Embryo-selection rows are Monte Carlo (20,000 draws, seed 20261218) over the inputs in EMBRYO, reporting the
+5th / 50th / 95th percentiles of $/pp.
+
+Embryo selection model.
+  gain in PGS (population-SD units) = sqrt(1/2) * E[max of N iid N(0,1)] * g
+    (sibling/embryo PGS variance is half the population variance; g = embryo-genotyping accuracy factor)
+  gain in education liability (SD) = beta_w * gain in PGS
+    beta_w = within-family (sibling) effect of 1 population-SD of PGS on educational attainment, in SD:
+      0.154  Herasight CogPGT, 4,642 UK Biobank sibling pairs (Wolfram et al., Herasight validation paper)
+      0.193-0.222  EA4 PGI: sqrt(population R2 0.12-0.16) * direct/population ratio 0.556 (Okbay et al. 2022)
+  dP(BA) = Phi(Phi^-1(p0) + gain) - p0   (liability-threshold; p0 = the child's baseline chance of a BA)
+  Structural alternative (sensitivity): linear, dP = gain * sqrt(p0 (1 - p0)).
+
+Imputing BA from test-score gains (rows marked &quot;imputed&quot;): pp of BA per 1 SD of test-score gain, range
+3 (assumed; allows fade-out) / 5.3 (Project STAR: 0.9 pp BA from a 0.17 SD K-3 gain, Dynarski et al. 2013) /
+10.4 (CNLSY observational 16 pp college attendance per SD x 0.65 BA-per-attendance ratio, Boston pre-K).
+Attendance-only results (MTO) are converted to BA with the BA/attendance ratio 0.33 (STAR) to 0.65 (Boston).
+
+All sources, page/table locations and quotes: runs/2026-12-18-attainment-cost-duel/ (citations.txt,
+evidence-table.md, claims.md); local full texts in papers/attainment_duel/.
+</code></pre>
+<h3><code>test_attainment_cost_model.py</code></h3>
+<pre><code class="language-text">Verification and limiting cases for model.py. Run: uv run --with pandas,scipy,numpy,pytest pytest -q test_attainment_cost_model.py
+</code></pre>
+<h3><code>attainment_cost_chart.py</code></h3>
+<pre><code class="language-text">Chart: dollars per child per percentage point of added chance of a bachelor's degree, embryo selection vs
+environmental interventions. Reads attainment_cost_per_point.csv written by attainment_cost_model.py (run that
+first); the method, sources and assumptions are in that script's docstring and in CAVEATS.md.
+
+Each row: dot = central estimate (embryo rows: Monte Carlo median; other rows: mid cost / point estimate of the
+effect). Line = optimistic to pessimistic (embryo rows: 5th-95th percentile of the Monte Carlo; other rows: low
+cost / top of the effect's 95% CI to high cost / bottom of the CI). An arrow to the right edge means the bottom of
+the 95% CI is zero or below, so the cost per point is unbounded. Parent-level enrichment rows show only the best
+case (top of the CI), because their point estimates are about zero.
+
+Writes the original to ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/attainment_cost_per_point.png
+and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_cost_per_point_wm.png.
+</code></pre>
+<h2>Results</h2>
+<h3><code>attainment_cost_per_point.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>key</th>
+<th>group</th>
+<th>label</th>
+<th>who</th>
+<th>source</th>
+<th>effect_kind</th>
+<th>cost_lo</th>
+<th>cost_mid</th>
+<th>cost_hi</th>
+<th>eff_lo</th>
+<th>eff_mid</th>
+<th>eff_hi</th>
+<th>cpp_opt</th>
+<th>cpp_mid</th>
+<th>cpp_pess</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>es_ivf3</td>
+<td>genes</td>
+<td>Embryo selection, couple already doing IVF (3 embryos)</td>
+<td>children of IVF patients / fertile couples</td>
+<td>Wolfram et al. (Herasight) 2025; Okbay et al. 2022</td>
+<td>ba_model</td>
+<td>31100.000</td>
+<td>39010.000</td>
+<td>48420.000</td>
+<td>3.220</td>
+<td>3.927</td>
+<td>4.597</td>
+<td>7559</td>
+<td>9985</td>
+<td>13300.000</td>
+</tr>
+<tr>
+<td>es_ivf5</td>
+<td>genes</td>
+<td>Embryo selection, couple already doing IVF (5 embryos)</td>
+<td>children of IVF patients / fertile couples</td>
+<td>Wolfram et al. (Herasight) 2025; Okbay et al. 2022</td>
+<td>ba_model</td>
+<td>31100.000</td>
+<td>39010.000</td>
+<td>48420.000</td>
+<td>4.372</td>
+<td>5.364</td>
+<td>6.294</td>
+<td>5528</td>
+<td>7315</td>
+<td>9775</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>genes</td>
+<td>Embryo selection incl. IVF, fertile couple (1 cycle, 3 embryos)</td>
+<td>children of IVF patients / fertile couples</td>
+<td>Wolfram et al. (Herasight) 2025; Okbay et al. 2022</td>
+<td>ba_model</td>
+<td>58900.000</td>
+<td>67680.000</td>
+<td>77780.000</td>
+<td>3.220</td>
+<td>3.927</td>
+<td>4.597</td>
+<td>13990.000</td>
+<td>17270.000</td>
+<td>21930.000</td>
+</tr>
+<tr>
+<td>es_fertile6</td>
+<td>genes</td>
+<td>Embryo selection incl. IVF, fertile couple (2 cycles, 6 embryos)</td>
+<td>children of IVF patients / fertile couples</td>
+<td>Wolfram et al. (Herasight) 2025; Okbay et al. 2022</td>
+<td>ba_model</td>
+<td>81270.000</td>
+<td>92150.000</td>
+<td>103600.000</td>
+<td>4.746</td>
+<td>5.833</td>
+<td>6.848</td>
+<td>12900.000</td>
+<td>15810.000</td>
+<td>19960.000</td>
+</tr>
+<tr>
+<td>fsag</td>
+<td>aid</td>
+<td>Need-based grant, $1,300/yr (Florida FSAG)</td>
+<td>low-income FAFSA filers near the cutoff</td>
+<td>Castleman &amp; Long 2016</td>
+<td>ba</td>
+<td>2431</td>
+<td>4861</td>
+<td>9723</td>
+<td>0.680</td>
+<td>4.600</td>
+<td>8.520</td>
+<td>285.300</td>
+<td>1057</td>
+<td>14300.000</td>
+</tr>
+<tr>
+<td>kzoo</td>
+<td>aid</td>
+<td>Free college tuition (Kalamazoo Promise)</td>
+<td>all graduates of one urban district</td>
+<td>Bartik, Hershbein &amp; Lachowska 2021</td>
+<td>ba</td>
+<td>24710.000</td>
+<td>24710.000</td>
+<td>24710.000</td>
+<td>-2.292</td>
+<td>7.900</td>
+<td>18.090</td>
+<td>1366</td>
+<td>3128</td>
+<td>inf</td>
+</tr>
+<tr>
+<td>abc</td>
+<td>early</td>
+<td>Full-time care and preschool, ages 0-5 (Abecedarian)</td>
+<td>poor Black families, N=101</td>
+<td>Campbell et al. 2012; Garcia et al. 2020</td>
+<td>ba</td>
+<td>122400.000</td>
+<td>125900.000</td>
+<td>125900.000</td>
+<td>3.672</td>
+<td>17</td>
+<td>30.330</td>
+<td>4036</td>
+<td>7406</td>
+<td>34290.000</td>
+</tr>
+<tr>
+<td>bostonpk</td>
+<td>early</td>
+<td>One year of public pre-K (Boston)</td>
+<td>Boston lottery applicants</td>
+<td>Gray-Lobe, Pathak &amp; Walters 2023</td>
+<td>ba</td>
+<td>8085</td>
+<td>16170.000</td>
+<td>16170.000</td>
+<td>-2.968</td>
+<td>3.500</td>
+<td>9.968</td>
+<td>811.100</td>
+<td>4620</td>
+<td>inf</td>
+</tr>
+<tr>
+<td>star</td>
+<td>school</td>
+<td>Small classes, K-3 (Project STAR)</td>
+<td>Tennessee pupils</td>
+<td>Dynarski, Hyman &amp; Schanzenbach 2013</td>
+<td>ba</td>
+<td>17720.000</td>
+<td>17720.000</td>
+<td>17720.000</td>
+<td>-0.668</td>
+<td>0.900</td>
+<td>2.468</td>
+<td>7178</td>
+<td>19690.000</td>
+<td>inf</td>
+</tr>
+<tr>
+<td>mto</td>
+<td>school</td>
+<td>Voucher + counseling to leave public housing (MTO)</td>
+<td>public-housing families, kids &lt;13</td>
+<td>Chetty, Hendren &amp; Katz 2016</td>
+<td>attend</td>
+<td>1255</td>
+<td>2509</td>
+<td>5305</td>
+<td>0.089</td>
+<td>1.229</td>
+<td>3.087</td>
+<td>406.600</td>
+<td>2041</td>
+<td>59820.000</td>
+</tr>
+<tr>
+<td>saga</td>
+<td>school</td>
+<td>High-dosage math tutoring, 1 year (Saga) [imputed]</td>
+<td>Chicago 9th-10th graders</td>
+<td>Guryan et al. 2023</td>
+<td>sd</td>
+<td>4030</td>
+<td>4408</td>
+<td>6045</td>
+<td>0.540</td>
+<td>1.484</td>
+<td>4.160</td>
+<td>968.700</td>
+<td>2970</td>
+<td>11190.000</td>
+</tr>
+<tr>
+<td>satprep</td>
+<td>school</td>
+<td>Commercial SAT coaching [imputed]</td>
+<td>SAT takers</td>
+<td>Briggs 2009 (NACAC)</td>
+<td>sd</td>
+<td>1200</td>
+<td>1801</td>
+<td>3001</td>
+<td>0.180</td>
+<td>0.742</td>
+<td>2.392</td>
+<td>501.900</td>
+<td>2427</td>
+<td>16670.000</td>
+</tr>
+<tr>
+<td>music</td>
+<td>parent</td>
+<td>Music lessons</td>
+<td>children, active-control RCTs</td>
+<td>Sala &amp; Gobet 2020</td>
+<td>sd</td>
+<td>2000</td>
+<td>4000</td>
+<td>8000</td>
+<td>-0.718</td>
+<td>0.297</td>
+<td>1.893</td>
+<td>1057</td>
+<td>13480.000</td>
+<td>inf</td>
+</tr>
+<tr>
+<td>chess</td>
+<td>parent</td>
+<td>Chess instruction</td>
+<td>English primary pupils, 100 schools</td>
+<td>Jerrim et al. 2017</td>
+<td>sd</td>
+<td>100</td>
+<td>300</td>
+<td>1000</td>
+<td>-1.872</td>
+<td>0.053</td>
+<td>1.976</td>
+<td>50.610</td>
+<td>5660</td>
+<td>inf</td>
+</tr>
+<tr>
+<td>brain</td>
+<td>parent</td>
+<td>Working-memory / brain training</td>
+<td>typically developing children</td>
+<td>Sala &amp; Gobet 2020 (PBR)</td>
+<td>sd</td>
+<td>300</td>
+<td>1000</td>
+<td>1500</td>
+<td>-1.113</td>
+<td>0.005</td>
+<td>1.134</td>
+<td>264.600</td>
+<td>188700.000</td>
+<td>inf</td>
+</tr>
+<tr>
+<td>books</td>
+<td>parent</td>
+<td>Paying kids $2 per book read</td>
+<td>Dallas 2nd graders</td>
+<td>Fryer 2011</td>
+<td>sd</td>
+<td>145.100</td>
+<td>145.100</td>
+<td>145.100</td>
+<td>-1.279</td>
+<td>0.064</td>
+<td>1.529</td>
+<td>94.900</td>
+<td>2281</td>
+<td>inf</td>
+</tr>
+<tr>
+<td>babyvideo</td>
+<td>parent</td>
+<td>Baby videos (Baby Einstein-type DVDs)</td>
+<td>12-18 month olds, N=72</td>
+<td>DeLoache et al. 2010</td>
+<td>none</td>
+<td>15</td>
+<td>30</td>
+<td>100</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>babysign</td>
+<td>parent</td>
+<td>Baby sign language</td>
+<td>infants, N=40</td>
+<td>Kirk et al. 2013</td>
+<td>none</td>
+<td>0</td>
+<td>100</td>
+<td>300</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>bilingual</td>
+<td>parent</td>
+<td>Raising a child bilingual</td>
+<td>children (executive function only)</td>
+<td>Gunnerud et al. 2020; Lehtonen et al. 2018</td>
+<td>none</td>
+<td>0</td>
+<td>5000</td>
+<td>3e+04</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3><code>attainment_cost_sensitivity.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>scenario</th>
+<th>input</th>
+<th>low</th>
+<th>high</th>
+<th>out_at_low</th>
+<th>out_at_high</th>
+<th>central</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>es_ivf3</td>
+<td>beta_w</td>
+<td>0.154</td>
+<td>0.222</td>
+<td>11370.000</td>
+<td>7940</td>
+<td>9754</td>
+</tr>
+<tr>
+<td>es_ivf3</td>
+<td>g_accuracy</td>
+<td>0.900</td>
+<td>1.000</td>
+<td>10290.000</td>
+<td>9274</td>
+<td>9754</td>
+</tr>
+<tr>
+<td>es_ivf3</td>
+<td>p0</td>
+<td>0.400</td>
+<td>0.800</td>
+<td>9505</td>
+<td>13870.000</td>
+<td>9754</td>
+</tr>
+<tr>
+<td>es_ivf3</td>
+<td>fee</td>
+<td>25000</td>
+<td>50000</td>
+<td>7187</td>
+<td>13600.000</td>
+<td>9754</td>
+</tr>
+<tr>
+<td>es_ivf3</td>
+<td>pgta</td>
+<td>0</td>
+<td>5000</td>
+<td>8984</td>
+<td>10270.000</td>
+<td>9754</td>
+</tr>
+<tr>
+<td>es_ivf3</td>
+<td>ivf_cycle</td>
+<td>15000</td>
+<td>25000</td>
+<td>9754</td>
+<td>9754</td>
+<td>9754</td>
+</tr>
+<tr>
+<td>es_ivf3</td>
+<td>pgta_cycle</td>
+<td>3000</td>
+<td>6000</td>
+<td>9754</td>
+<td>9754</td>
+<td>9754</td>
+</tr>
+<tr>
+<td>es_ivf3</td>
+<td>fet</td>
+<td>3000</td>
+<td>6400</td>
+<td>9754</td>
+<td>9754</td>
+<td>9754</td>
+</tr>
+<tr>
+<td>es_ivf3</td>
+<td>n_fet</td>
+<td>1.000</td>
+<td>2.000</td>
+<td>9754</td>
+<td>9754</td>
+<td>9754</td>
+</tr>
+<tr>
+<td>es_ivf3</td>
+<td>n_embryos</td>
+<td>2</td>
+<td>2</td>
+<td>14550.000</td>
+<td>14550.000</td>
+<td>9754</td>
+</tr>
+<tr>
+<td>es_ivf3</td>
+<td>n_embryos</td>
+<td>10</td>
+<td>10</td>
+<td>5443</td>
+<td>5443</td>
+<td>9754</td>
+</tr>
+<tr>
+<td>es_ivf3</td>
+<td>structural: linear probability</td>
+<td></td>
+<td></td>
+<td>7580</td>
+<td>7580</td>
+<td>9754</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>beta_w</td>
+<td>0.154</td>
+<td>0.222</td>
+<td>19680.000</td>
+<td>13740.000</td>
+<td>16880.000</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>g_accuracy</td>
+<td>0.900</td>
+<td>1.000</td>
+<td>17800.000</td>
+<td>16050.000</td>
+<td>16880.000</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>p0</td>
+<td>0.400</td>
+<td>0.800</td>
+<td>16450.000</td>
+<td>23990.000</td>
+<td>16880.000</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>fee</td>
+<td>25000</td>
+<td>50000</td>
+<td>14310.000</td>
+<td>20730.000</td>
+<td>16880.000</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>pgta</td>
+<td>0</td>
+<td>5000</td>
+<td>16880.000</td>
+<td>16880.000</td>
+<td>16880.000</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>ivf_cycle</td>
+<td>15000</td>
+<td>25000</td>
+<td>15590.000</td>
+<td>18160.000</td>
+<td>16880.000</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>pgta_cycle</td>
+<td>3000</td>
+<td>6000</td>
+<td>16620.000</td>
+<td>17390.000</td>
+<td>16880.000</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>fet</td>
+<td>3000</td>
+<td>6400</td>
+<td>16300.000</td>
+<td>17610.000</td>
+<td>16880.000</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>n_fet</td>
+<td>1.000</td>
+<td>2.000</td>
+<td>16300.000</td>
+<td>17450.000</td>
+<td>16880.000</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>n_embryos</td>
+<td>2</td>
+<td>2</td>
+<td>25180.000</td>
+<td>25180.000</td>
+<td>16880.000</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>n_embryos</td>
+<td>10</td>
+<td>10</td>
+<td>9418</td>
+<td>9418</td>
+<td>16880.000</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>structural: linear probability</td>
+<td></td>
+<td></td>
+<td>13120.000</td>
+<td>13120.000</td>
+<td>16880.000</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: what a point of college-degree odds costs</h1>
+<ul>
+<li><strong>The populations differ, and that drives much of the comparison.</strong> Every program with a measured effect on
+  degrees was tested on students whose odds of a degree were low (6–33% in the control groups): low-income
+  Florida aid applicants, one urban district, Boston lottery applicants, 101 poor Black children (Abecedarian),
+  public-housing families. Effects at that margin do not carry over to a child whose odds are already 60%, and
+  most of these programs (need-based aid, housing vouchers, public pre-K) cannot be bought by a family for its own
+  child. The embryo-selection effect is estimated in UK Biobank siblings of European ancestry and applies across
+  the income range (Herasight reports no interaction with family income in ABCD), but its accuracy falls in other
+  ancestries (about 64% of the correlation in African American children in ABCD).</li>
+<li><strong>Most environmental intervals include zero.</strong> Only the Florida grant (4.6 points, SE 2.0), Abecedarian (17
+  points, N = 101) and the housing voucher's college-going effect at ages 18–20 (2.5 points, SE 1.1) exclude zero.
+  The voucher's effect is gone by age 21 (0.4 points, SE 1.5) and was never measured as degrees, so its degree
+  effect may be zero. Kalamazoo (7.9, significant only at 13%), Boston pre-K (3.5, SE 3.3) and STAR (0.9, SE 0.8)
+  cannot rule out zero.</li>
+<li><strong>The embryo-selection effect comes mostly from the company selling it.</strong> The 0.154 SD within-family effect on
+  education is from Herasight's own validation paper and has not been independently replicated. The upper end of
+  the range (0.19–0.22) is a second, independent route: the EA4 polygenic index's population R² (12–16%) times
+  its direct-to-population ratio (0.556), from Okbay et al. (2022). Both are within-family estimates, so they are
+  not inflated by family environment, population structure or parental genetic nurture.</li>
+<li><strong>UK Biobank's education measure is coarse.</strong> It maps qualifications to years (a degree counts as 20), so the
+  effect on degree attainment is approximated by a liability-threshold model on that scale. A linear-probability
+  version of the same effect gives a 22–25% lower cost per point (sensitivity table).</li>
+<li><strong>Herasight does not publish a price.</strong> The fee range ($25,000–50,000) comes from press reports (MIT Technology
+  Review, October 2025: pricing "can reach $50,000"; other reports: $25,000 for one batch, $50,000 for several
+  batches over five years). IVF costs are typical US figures, not quotes. Embryos left over after the first child
+  go to later children; the model charges everything to one child, which overstates the cost per child.</li>
+<li><strong>The embryo count is the biggest lever.</strong> Women under 35 need about 15 mature eggs (roughly one retrieval) to
+  bank 3 euploid embryos, and far more at 38+. Two embryos instead of three raises the cost per point by about
+  half; ten embryos nearly halves it.</li>
+<li><strong>Dollars are not all real resources.</strong> Tuition aid and Promise scholarships are mostly transfers to students
+  who would have gone to college anyway; the cost per point here is the payer's cost, which is the metric agreed
+  in the debate, not the social cost. Housing-voucher cost is the extra counseling cost relative to public housing,
+  not what a family would pay to move.</li>
+<li><strong>Imputed rows are not measured degree effects.</strong> Tutoring, SAT coaching and the home-enrichment rows convert a
+  test-score effect into degree odds at 3–10 points per SD of test score: 5.3 from Project STAR (0.9 points of BA
+  from a 0.17 SD early test gain), 10.4 from the observational CNLSY gradient (16 points of college-going per SD,
+  times 0.65 degrees per entrant), and 3 as an assumed low end that allows fade-out. This is generous to these
+  rows: it assumes the gains last.</li>
+<li><strong>The home-enrichment "best case" is the top of a confidence interval, not an estimate.</strong> Their point
+  estimates are about zero (music g = 0.06 with active controls; chess 0.00; brain training 0.00; paying for books
+  0.01 SD). The best case shows what each would cost per point if the most favorable value the data allow were
+  true and test gains turned into degrees at the generous observational rate. Baby videos, baby sign and
+  bilingualism have no usable interval on cognition or achievement, so they are not priced.</li>
+<li><strong>Not included:</strong> Head Start and charter or choice schools (no degree estimate on a comparable footing), teacher
+  quality (no price for a better teacher), and donor-gamete selection (a different intervention). Selection on a
+  composite of several scores, or on future predictors, could raise the genetic gain; this uses published
+  validated effects only.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>attainment_cost_model.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Dollars per child per percentage point (pp) of added probability of a bachelor's degree (BA).
+
+Hereditarian side: embryo selection on a polygenic score (PGS), priced as Herasight's fee, with and without the
+cost of IVF. Environmental side: every intervention we could find with (a) a measured causal effect on BA
+completion, (b) a measured effect on test scores only (BA imputed, labeled), or (c) a measured null on
+cognition/achievement (parent-level enrichment: music, chess, brain training, paying for books, baby videos,
+baby sign, bilingualism).
+
+Metric. cost per treated child (USD 2025, CPI-U annual mean, FRED CPIAUCSL) / effect on P(BA) in pp.
+Each row gets three values:
+  optimistic  = low cost  / upper 95% bound of the effect
+  central     = mid cost  / point estimate
+  pessimistic = high cost / lower 95% bound of the effect (unbounded if that bound is &lt;= 0)
+Embryo-selection rows are Monte Carlo (20,000 draws, seed 20261218) over the inputs in EMBRYO, reporting the
+5th / 50th / 95th percentiles of $/pp.
+
+Embryo selection model.
+  gain in PGS (population-SD units) = sqrt(1/2) * E[max of N iid N(0,1)] * g
+    (sibling/embryo PGS variance is half the population variance; g = embryo-genotyping accuracy factor)
+  gain in education liability (SD) = beta_w * gain in PGS
+    beta_w = within-family (sibling) effect of 1 population-SD of PGS on educational attainment, in SD:
+      0.154  Herasight CogPGT, 4,642 UK Biobank sibling pairs (Wolfram et al., Herasight validation paper)
+      0.193-0.222  EA4 PGI: sqrt(population R2 0.12-0.16) * direct/population ratio 0.556 (Okbay et al. 2022)
+  dP(BA) = Phi(Phi^-1(p0) + gain) - p0   (liability-threshold; p0 = the child's baseline chance of a BA)
+  Structural alternative (sensitivity): linear, dP = gain * sqrt(p0 (1 - p0)).
+
+Imputing BA from test-score gains (rows marked &quot;imputed&quot;): pp of BA per 1 SD of test-score gain, range
+3 (assumed; allows fade-out) / 5.3 (Project STAR: 0.9 pp BA from a 0.17 SD K-3 gain, Dynarski et al. 2013) /
+10.4 (CNLSY observational 16 pp college attendance per SD x 0.65 BA-per-attendance ratio, Boston pre-K).
+Attendance-only results (MTO) are converted to BA with the BA/attendance ratio 0.33 (STAR) to 0.65 (Boston).
+
+All sources, page/table locations and quotes: runs/2026-12-18-attainment-cost-duel/ (citations.txt,
+evidence-table.md, claims.md); local full texts in papers/attainment_duel/.
+&quot;&quot;&quot;
+import json
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+from scipy import integrate, stats
+
+HERE = Path(__file__).parent
+SEED = 20261218
+
+# CPI-U annual means, FRED CPIAUCSL (notebooks/us_public_data/fred/CPIAUCSL.csv); 2025 = 11-month mean
+CPI = {1998: 163.008, 2000: 172.192, 2008: 215.254, 2009: 214.565, 2010: 218.076, 2012: 229.586, 2014: 236.715,
+       2019: 255.653, 2020: 258.856, 2024: 313.698, 2025: 321.962}
+
+
+def usd2025(x, year):
+    return x * CPI[2025] / CPI[year]
+
+
+def e_max_normal(n):
+    &quot;&quot;&quot;Expected maximum of n iid standard normals (exact numerical integral).&quot;&quot;&quot;
+    if n == 1:
+        return 0.0
+    f = lambda x: x * n * stats.norm.pdf(x) * stats.norm.cdf(x) ** (n - 1)
+    return integrate.quad(f, -10, 10)[0]
+
+
+def d_pba(gain_sd, p0, form=&quot;liability&quot;):
+    if form == &quot;liability&quot;:
+        return stats.norm.cdf(stats.norm.ppf(p0) + gain_sd) - p0
+    return gain_sd * math.sqrt(p0 * (1 - p0))
+
+
+# ---------------------------------------------------------------- embryo selection
+# (low, central, high); Monte Carlo draws triangular(low, central, high) unless noted
+EMBRYO = {
+    &quot;beta_w&quot;: (0.154, 0.18, 0.222),          # SD of education per population-SD PGS, within family
+    &quot;g_accuracy&quot;: (0.90, 0.95, 1.00),        # embryo genotype/PGS accuracy factor (assumed)
+    &quot;p0&quot;: (0.40, 0.60, 0.80),                # baseline P(BA) of a child of IVF-using parents (assumed)
+    &quot;fee&quot;: (25_000, 35_000, 50_000),         # Herasight fee, 2025-26 USD (MIT Tech Review 2025: &quot;can reach $50,000&quot;;
+                                             # secondary reports: $25k one batch, $50k several batches)
+    &quot;pgta&quot;: (0, 3_000, 5_000),               # biopsy + PGT-A if not already part of the patient's IVF
+    &quot;ivf_cycle&quot;: (15_000, 20_000, 25_000),   # one retrieval incl. medication (ASRM/KFF/FertilityIQ ranges)
+    &quot;pgta_cycle&quot;: (3_000, 4_000, 6_000),     # PGT-A + biopsy per retrieval for a fertile couple
+    &quot;fet&quot;: (3_000, 4_500, 6_400),            # one frozen embryo transfer
+    &quot;n_fet&quot;: (1.0, 1.5, 2.0),                # transfers needed per live birth (euploid ~50-65% live birth)
+}
+EMBRYO_SCENARIOS = [
+    # key, label, euploid embryos N, IVF retrievals paid for selection (0 = couple already doing IVF)
+    (&quot;es_ivf3&quot;, &quot;Embryo selection, couple already doing IVF (3 embryos)&quot;, 3, 0),
+    (&quot;es_ivf5&quot;, &quot;Embryo selection, couple already doing IVF (5 embryos)&quot;, 5, 0),
+    (&quot;es_fertile3&quot;, &quot;Embryo selection incl. IVF, fertile couple (1 cycle, 3 embryos)&quot;, 3, 1),
+    (&quot;es_fertile6&quot;, &quot;Embryo selection incl. IVF, fertile couple (2 cycles, 6 embryos)&quot;, 6, 2),
+]
+
+
+def tri(rng, lo, mid, hi, n):
+    if lo == hi:
+        return np.full(n, lo)
+    return rng.triangular(lo, mid, hi, n)
+
+
+def embryo_cost(p, cycles):
+    if cycles == 0:
+        return p[&quot;fee&quot;] + p[&quot;pgta&quot;]
+    return p[&quot;fee&quot;] + cycles * (p[&quot;ivf_cycle&quot;] + p[&quot;pgta_cycle&quot;]) + p[&quot;n_fet&quot;] * p[&quot;fet&quot;]
+
+
+def embryo_point(n_embryos, cycles, form=&quot;liability&quot;, override=None):
+    p = {k: v[1] for k, v in EMBRYO.items()}
+    if override:
+        p.update(override)
+    gain = p[&quot;beta_w&quot;] * p[&quot;g_accuracy&quot;] * math.sqrt(0.5) * e_max_normal(n_embryos)
+    dp = 100 * d_pba(gain, p[&quot;p0&quot;], form)
+    return embryo_cost(p, cycles), dp, gain
+
+
+def embryo_mc(n_embryos, cycles, n=20_000, form=&quot;liability&quot;):
+    rng = np.random.default_rng(SEED)
+    d = {k: tri(rng, *v, n) for k, v in EMBRYO.items()}
+    gain = d[&quot;beta_w&quot;] * d[&quot;g_accuracy&quot;] * math.sqrt(0.5) * e_max_normal(n_embryos)
+    if form == &quot;liability&quot;:
+        dp = 100 * (stats.norm.cdf(stats.norm.ppf(d[&quot;p0&quot;]) + gain) - d[&quot;p0&quot;])
+    else:
+        dp = 100 * gain * np.sqrt(d[&quot;p0&quot;] * (1 - d[&quot;p0&quot;]))
+    cost = embryo_cost(d, cycles)
+    cpp = cost / dp
+    return {&quot;cost&quot;: np.percentile(cost, [5, 50, 95]), &quot;dp&quot;: np.percentile(dp, [5, 50, 95]),
+            &quot;cpp&quot;: np.percentile(cpp, [5, 50, 95]), &quot;gain_sd&quot;: np.percentile(gain, [5, 50, 95])}
+
+
+# ---------------------------------------------------------------- environmental interventions
+# effect: (&quot;ba&quot;, est_pp, se_pp)                       measured effect on BA, pp
+#         (&quot;attend&quot;, est_pp, se_pp)                   measured effect on college attendance -&gt; BA via ratio
+#         (&quot;sd&quot;, est_sd, lo95_sd, hi95_sd)            measured test-score / cognitive effect -&gt; BA via mapping
+#         (&quot;none&quot;,)                                   null with no usable interval
+# cost: (low, mid, high, dollar_year) per treated child
+BA_PER_SD = (3.0, 5.3, 10.4)
+BA_PER_ATTEND = (0.33, 0.49, 0.65)
+
+ENV = [
+    # key, group, label, effect, cost, who, source
+    (&quot;fsag&quot;, &quot;aid&quot;, &quot;Need-based grant, $1,300/yr (Florida FSAG)&quot;, (&quot;ba&quot;, 4.6, 2.0), (1_300, 2_600, 5_200, 2000),
+     &quot;low-income FAFSA filers near the cutoff&quot;, &quot;Castleman &amp; Long 2016&quot;),
+    (&quot;kzoo&quot;, &quot;aid&quot;, &quot;Free college tuition (Kalamazoo Promise)&quot;, (&quot;ba&quot;, 7.9, 5.2), (17_620, 17_620, 17_620, 2012),
+     &quot;all graduates of one urban district&quot;, &quot;Bartik, Hershbein &amp; Lachowska 2021&quot;),
+    (&quot;abc&quot;, &quot;early&quot;, &quot;Full-time care and preschool, ages 0-5 (Abecedarian)&quot;, (&quot;ba&quot;, 17.0, 6.8),
+     (90_000, 92_570, 92_570, 2014), &quot;poor Black families, N=101&quot;, &quot;Campbell et al. 2012; Garcia et al. 2020&quot;),
+    (&quot;bostonpk&quot;, &quot;early&quot;, &quot;One year of public pre-K (Boston)&quot;, (&quot;ba&quot;, 3.5, 3.3), (6_500, 13_000, 13_000, 2020),
+     &quot;Boston lottery applicants&quot;, &quot;Gray-Lobe, Pathak &amp; Walters 2023&quot;),
+    (&quot;star&quot;, &quot;school&quot;, &quot;Small classes, K-3 (Project STAR)&quot;, (&quot;ba&quot;, 0.9, 0.8), (12_000, 12_000, 12_000, 2010),
+     &quot;Tennessee pupils&quot;, &quot;Dynarski, Hyman &amp; Schanzenbach 2013&quot;),
+    (&quot;mto&quot;, &quot;school&quot;, &quot;Voucher + counseling to leave public housing (MTO)&quot;, (&quot;attend&quot;, 2.509, 1.143),
+     (895, 1_789, 3_783, 2012), &quot;public-housing families, kids &lt;13&quot;, &quot;Chetty, Hendren &amp; Katz 2016&quot;),
+    (&quot;saga&quot;, &quot;school&quot;, &quot;High-dosage math tutoring, 1 year (Saga) [imputed]&quot;, (&quot;sd&quot;, 0.28, 0.18, 0.40),
+     (3_200, 3_500, 4_800, 2019), &quot;Chicago 9th-10th graders&quot;, &quot;Guryan et al. 2023&quot;),
+    (&quot;satprep&quot;, &quot;school&quot;, &quot;Commercial SAT coaching [imputed]&quot;, (&quot;sd&quot;, 0.14, 0.06, 0.23), (800, 1_200, 2_000, 2009),
+     &quot;SAT takers&quot;, &quot;Briggs 2009 (NACAC)&quot;),
+    (&quot;music&quot;, &quot;parent&quot;, &quot;Music lessons&quot;, (&quot;sd&quot;, 0.056, -0.069, 0.182), (2_000, 4_000, 8_000, 2025),
+     &quot;children, active-control RCTs&quot;, &quot;Sala &amp; Gobet 2020&quot;),
+    (&quot;chess&quot;, &quot;parent&quot;, &quot;Chess instruction&quot;, (&quot;sd&quot;, 0.01, -0.18, 0.19), (100, 300, 1_000, 2025),
+     &quot;English primary pupils, 100 schools&quot;, &quot;Jerrim et al. 2017&quot;),
+    (&quot;brain&quot;, &quot;parent&quot;, &quot;Working-memory / brain training&quot;, (&quot;sd&quot;, 0.001, -0.107, 0.109), (300, 1_000, 1_500, 2025),
+     &quot;typically developing children&quot;, &quot;Sala &amp; Gobet 2020 (PBR)&quot;),
+    (&quot;books&quot;, &quot;parent&quot;, &quot;Paying kids $2 per book read&quot;, (&quot;sd&quot;, 0.012, -0.123, 0.147), (97, 97, 97, 2008),
+     &quot;Dallas 2nd graders&quot;, &quot;Fryer 2011&quot;),
+    (&quot;babyvideo&quot;, &quot;parent&quot;, &quot;Baby videos (Baby Einstein-type DVDs)&quot;, (&quot;none&quot;,), (15, 30, 100, 2025),
+     &quot;12-18 month olds, N=72&quot;, &quot;DeLoache et al. 2010&quot;),
+    (&quot;babysign&quot;, &quot;parent&quot;, &quot;Baby sign language&quot;, (&quot;none&quot;,), (0, 100, 300, 2025),
+     &quot;infants, N=40&quot;, &quot;Kirk et al. 2013&quot;),
+    (&quot;bilingual&quot;, &quot;parent&quot;, &quot;Raising a child bilingual&quot;, (&quot;none&quot;,), (0, 5_000, 30_000, 2025),
+     &quot;children (executive function only)&quot;, &quot;Gunnerud et al. 2020; Lehtonen et al. 2018&quot;),
+]
+
+
+def env_row(r):
+    key, group, label, eff, cost, who, src = r
+    c_lo, c_mid, c_hi = (usd2025(x, cost[3]) for x in cost[:3])
+    kind = eff[0]
+    if kind == &quot;ba&quot;:
+        est, se = eff[1], eff[2]
+        e_lo, e_mid, e_hi = est - 1.96 * se, est, est + 1.96 * se
+    elif kind == &quot;attend&quot;:
+        est, se = eff[1], eff[2]
+        e_lo = (est - 1.96 * se) * BA_PER_ATTEND[0]
+        e_mid = est * BA_PER_ATTEND[1]
+        e_hi = (est + 1.96 * se) * BA_PER_ATTEND[2]
+    elif kind == &quot;sd&quot;:
+        est, lo, hi = eff[1], eff[2], eff[3]
+        e_lo = lo * (BA_PER_SD[0] if lo &gt; 0 else BA_PER_SD[2])
+        e_mid = est * BA_PER_SD[1]
+        e_hi = hi * BA_PER_SD[2]
+    else:
+        e_lo = e_mid = e_hi = float(&quot;nan&quot;)
+
+    def cpp(c, e):
+        if e != e:  # nan
+            return float(&quot;nan&quot;)
+        return c / e if e &gt; 0 else float(&quot;inf&quot;)
+
+    return dict(key=key, group=group, label=label, who=who, source=src, effect_kind=kind,
+                cost_lo=c_lo, cost_mid=c_mid, cost_hi=c_hi, eff_lo=e_lo, eff_mid=e_mid, eff_hi=e_hi,
+                cpp_opt=cpp(c_lo, e_hi), cpp_mid=cpp(c_mid, e_mid), cpp_pess=cpp(c_hi, e_lo))
+
+
+def run():
+    rows = []
+    for key, label, n_emb, cycles in EMBRYO_SCENARIOS:
+        mc = embryo_mc(n_emb, cycles)
+        rows.append(dict(key=key, group=&quot;genes&quot;, label=label, who=&quot;children of IVF patients / fertile couples&quot;,
+                         source=&quot;Wolfram et al. (Herasight) 2025; Okbay et al. 2022&quot;, effect_kind=&quot;ba_model&quot;,
+                         cost_lo=mc[&quot;cost&quot;][0], cost_mid=mc[&quot;cost&quot;][1], cost_hi=mc[&quot;cost&quot;][2],
+                         eff_lo=mc[&quot;dp&quot;][0], eff_mid=mc[&quot;dp&quot;][1], eff_hi=mc[&quot;dp&quot;][2],
+                         cpp_opt=mc[&quot;cpp&quot;][0], cpp_mid=mc[&quot;cpp&quot;][1], cpp_pess=mc[&quot;cpp&quot;][2]))
+    rows += [env_row(r) for r in ENV]
+    return rows
+
+
+def sensitivity():
+    &quot;&quot;&quot;One-at-a-time sensitivity of the central $/pp for two embryo scenarios.&quot;&quot;&quot;
+    out = []
+    for key, label, n_emb, cycles in [EMBRYO_SCENARIOS[0], EMBRYO_SCENARIOS[2]]:
+        base_c, base_dp, _ = embryo_point(n_emb, cycles)
+        base = base_c / base_dp
+        for k, (lo, mid, hi) in EMBRYO.items():
+            vals = []
+            for v in (lo, hi):
+                c, dp, _ = embryo_point(n_emb, cycles, override={k: v})
+                vals.append(c / dp)
+            out.append(dict(scenario=key, input=k, low=lo, high=hi, out_at_low=vals[0], out_at_high=vals[1],
+                            central=base))
+        for nn in (2, 10):
+            c, dp, _ = embryo_point(nn, cycles)
+            out.append(dict(scenario=key, input=&quot;n_embryos&quot;, low=nn, high=nn, out_at_low=c / dp, out_at_high=c / dp,
+                            central=base))
+        c, dp, _ = embryo_point(n_emb, cycles, form=&quot;linear&quot;)
+        out.append(dict(scenario=key, input=&quot;structural: linear probability&quot;, low=&quot;&quot;, high=&quot;&quot;,
+                        out_at_low=c / dp, out_at_high=c / dp, central=base))
+    return out
+
+
+if __name__ == &quot;__main__&quot;:
+    import pandas as pd
+    rows = run()
+    df = pd.DataFrame(rows)
+    df.to_csv(HERE / &quot;attainment_cost_per_point.csv&quot;, index=False, float_format=&quot;%.4g&quot;)
+    pd.DataFrame(sensitivity()).to_csv(HERE / &quot;attainment_cost_sensitivity.csv&quot;, index=False, float_format=&quot;%.4g&quot;)
+    pd.set_option(&quot;display.width&quot;, 250)
+    print(df[[&quot;label&quot;, &quot;cost_mid&quot;, &quot;eff_lo&quot;, &quot;eff_mid&quot;, &quot;eff_hi&quot;, &quot;cpp_opt&quot;, &quot;cpp_mid&quot;, &quot;cpp_pess&quot;]]
+          .round(1).to_string())
+    print(pd.DataFrame(sensitivity()).round(0).to_string())
+</code></pre>
+<h3><code>test_attainment_cost_model.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Verification and limiting cases for model.py. Run: uv run --with pandas,scipy,numpy,pytest pytest -q test_attainment_cost_model.py&quot;&quot;&quot;
+import math
+import numpy as np
+from scipy import stats
+import attainment_cost_model as m
+
+
+def test_emax_known_values():
+    assert abs(m.e_max_normal(2) - 1 / math.sqrt(math.pi)) &lt; 1e-6      # analytic: 1/sqrt(pi)
+    assert m.e_max_normal(1) == 0.0
+    assert abs(m.e_max_normal(5) - 1.16296) &lt; 1e-4                      # tabulated order statistic
+    assert abs(m.e_max_normal(10) - 1.53875) &lt; 1e-4
+
+
+def test_one_embryo_means_no_gain():
+    c, dp, gain = m.embryo_point(1, 0)
+    assert gain == 0 and abs(dp) &lt; 1e-12
+
+
+def test_zero_beta_means_no_gain():
+    c, dp, gain = m.embryo_point(5, 0, override={&quot;beta_w&quot;: 0.0})
+    assert dp == 0
+
+
+def test_liability_small_gain_matches_density():
+    p0, g = 0.6, 1e-4
+    assert abs(m.d_pba(g, p0) - stats.norm.pdf(stats.norm.ppf(p0)) * g) &lt; 1e-8
+
+
+def test_cpi_identity():
+    assert m.usd2025(100, 2025) == 100
+    assert m.usd2025(100, 2000) &gt; 180
+
+
+def test_null_rows_unbounded_pessimistic():
+    rows = {r[&quot;key&quot;]: r for r in m.run()}
+    for k in (&quot;music&quot;, &quot;chess&quot;, &quot;brain&quot;, &quot;books&quot;, &quot;kzoo&quot;, &quot;bostonpk&quot;, &quot;star&quot;):
+        assert rows[k][&quot;cpp_pess&quot;] == float(&quot;inf&quot;)
+    assert rows[&quot;fsag&quot;][&quot;cpp_pess&quot;] &lt; float(&quot;inf&quot;)
+
+
+def test_brute_force_embryo_simulation_matches_closed_form():
+    &quot;&quot;&quot;Second route: simulate parents' PGS, embryos = midparent + Mendelian segregation noise (var 1/2),
+    pick the top PGS embryo, regress realized education liability on sibling PGS differences.&quot;&quot;&quot;
+    rng = np.random.default_rng(1)
+    fam, n_emb, beta = 200_000, 5, 0.18
+    mid = rng.normal(0, math.sqrt(0.5), fam)                           # midparent PGS (var 1/2)
+    emb = mid[:, None] + rng.normal(0, math.sqrt(0.5), (fam, n_emb))   # embryo PGS (population var 1)
+    gain_pgs = (emb.max(1) - emb[:, 0]).mean()                         # best vs a random embryo
+    closed = math.sqrt(0.5) * m.e_max_normal(n_emb)
+    assert abs(gain_pgs - closed) / closed &lt; 0.01
+    # realized liability: direct effect beta per PGS SD + everything else
+    liab_best = beta * emb.max(1) + rng.normal(0, 1, fam)
+    liab_rand = beta * emb[:, 0] + rng.normal(0, 1, fam)
+    p0 = 0.6
+    thr = np.quantile(liab_rand, 1 - p0)
+    dp_sim = (liab_best &gt; thr).mean() - (liab_rand &gt; thr).mean()
+    # closed form uses liability SD 1; simulated liability SD = sqrt(1 + beta^2) -&gt; scale gain
+    dp_closed = m.d_pba(beta * closed / math.sqrt(1 + beta ** 2), p0)
+    assert abs(dp_sim - dp_closed) &lt; 0.004
+</code></pre>
+<h3><code>attainment_cost_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart: dollars per child per percentage point of added chance of a bachelor's degree, embryo selection vs
+environmental interventions. Reads attainment_cost_per_point.csv written by attainment_cost_model.py (run that
+first); the method, sources and assumptions are in that script's docstring and in CAVEATS.md.
+
+Each row: dot = central estimate (embryo rows: Monte Carlo median; other rows: mid cost / point estimate of the
+effect). Line = optimistic to pessimistic (embryo rows: 5th-95th percentile of the Monte Carlo; other rows: low
+cost / top of the effect's 95% CI to high cost / bottom of the CI). An arrow to the right edge means the bottom of
+the 95% CI is zero or below, so the cost per point is unbounded. Parent-level enrichment rows show only the best
+case (top of the CI), because their point estimates are about zero.
+
+Writes the original to ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/attainment_cost_per_point.png
+and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_cost_per_point_wm.png.
+&quot;&quot;&quot;
+import math
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import matplotlib.ticker as mt
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).parent
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+XMIN, XMAX = 30, 300_000
+
+GROUPS = [
+    (&quot;genes&quot;, &quot;Genes: choosing among IVF embryos by polygenic score (Herasight)&quot;, pb.RED),
+    (&quot;measured&quot;, &quot;Programs with a measured effect on degrees&quot;, pb.NAVY),
+    (&quot;imputed&quot;, &quot;Degree effect inferred from college-going or test scores&quot;, pb.GRAYS[1]),
+    (&quot;parent&quot;, &quot;What parents buy at home: no effect found on cognition or achievement&quot;, pb.GRAYS[0]),
+]
+ROWS = {  # key -&gt; (group, short label, tested on)
+    &quot;es_ivf5&quot;: (&quot;genes&quot;, &quot;Already doing IVF, 5 embryos&quot;, &quot;UK Biobank siblings&quot;),
+    &quot;es_ivf3&quot;: (&quot;genes&quot;, &quot;Already doing IVF, 3 embryos&quot;, &quot;UK Biobank siblings&quot;),
+    &quot;es_fertile6&quot;: (&quot;genes&quot;, &quot;Fertile couple pays for IVF, 2 cycles&quot;, &quot;UK Biobank siblings&quot;),
+    &quot;es_fertile3&quot;: (&quot;genes&quot;, &quot;Fertile couple pays for IVF, 1 cycle&quot;, &quot;UK Biobank siblings&quot;),
+    &quot;fsag&quot;: (&quot;measured&quot;, &quot;Need-based college grant ($1,300 a year)&quot;, &quot;Low-income Florida students&quot;),
+    &quot;kzoo&quot;: (&quot;measured&quot;, &quot;Free college tuition (Kalamazoo Promise)&quot;, &quot;One urban school district&quot;),
+    &quot;bostonpk&quot;: (&quot;measured&quot;, &quot;One year of public pre-K (Boston)&quot;, &quot;Boston lottery applicants&quot;),
+    &quot;abc&quot;: (&quot;measured&quot;, &quot;Full-time care and preschool, ages 0-5&quot;, &quot;101 poor Black children&quot;),
+    &quot;star&quot;: (&quot;measured&quot;, &quot;Small classes, K-3 (Project STAR)&quot;, &quot;Tennessee pupils&quot;),
+    &quot;mto&quot;: (&quot;imputed&quot;, &quot;Housing voucher to leave public housing&quot;, &quot;Public-housing families&quot;),
+    &quot;saga&quot;: (&quot;imputed&quot;, &quot;High-dosage math tutoring, 1 year&quot;, &quot;Chicago 9th-10th graders&quot;),
+    &quot;satprep&quot;: (&quot;imputed&quot;, &quot;Commercial SAT coaching&quot;, &quot;SAT takers&quot;),
+    &quot;books&quot;: (&quot;parent&quot;, &quot;Paying kids $2 per book read&quot;, &quot;Dallas 2nd graders&quot;),
+    &quot;chess&quot;: (&quot;parent&quot;, &quot;Chess lessons&quot;, &quot;English primary schools&quot;),
+    &quot;brain&quot;: (&quot;parent&quot;, &quot;Brain / working-memory training&quot;, &quot;Meta-analysis, children&quot;),
+    &quot;music&quot;: (&quot;parent&quot;, &quot;Music lessons&quot;, &quot;Meta-analysis, children&quot;),
+    &quot;babyvideo&quot;: (&quot;parent&quot;, &quot;Baby videos&quot;, &quot;Toddlers, randomized&quot;),
+    &quot;babysign&quot;: (&quot;parent&quot;, &quot;Baby sign language&quot;, &quot;Infants, randomized&quot;),
+    &quot;bilingual&quot;: (&quot;parent&quot;, &quot;Raising a child bilingual&quot;, &quot;Meta-analysis, children&quot;),
+}
+NOTE_NAN = {
+    &quot;babyvideo&quot;: &quot;no words learned from the videos: nothing to price&quot;,
+    &quot;babysign&quot;: &quot;no faster language development: nothing to price&quot;,
+    &quot;bilingual&quot;: &quot;no reliable cognitive advantage: nothing to price&quot;,
+}
+
+
+def money(x):
+    if x &gt;= 1000:
+        return f&quot;${x / 1000:,.0f}k&quot; if x &gt;= 9500 else f&quot;${x / 1000:,.1f}k&quot;
+    return f&quot;${x:,.0f}&quot;
+
+
+def main():
+    pb.apply()
+    df = pd.read_csv(HERE / &quot;attainment_cost_per_point.csv&quot;).set_index(&quot;key&quot;)
+    fig = plt.figure(figsize=(10, 8.6), dpi=200)
+    ax = fig.add_axes([0.335, 0.115, 0.47, 0.705])
+    ax.set_xscale(&quot;log&quot;)
+    ax.set_xlim(XMIN, XMAX)
+
+    y, ticks = 0, []
+    layout = []
+    for gkey, gtitle, color in GROUPS:
+        layout.append((&quot;header&quot;, y, gtitle, color))
+        y += 1
+        for key, (g, label, who) in ROWS.items():
+            if g == gkey:
+                layout.append((&quot;row&quot;, y, key, color))
+                y += 1
+        y += 0.45
+    n = y
+    ax.set_ylim(n - 0.2, -0.8)
+
+    for kind, yy, a, color in layout:
+        if kind == &quot;header&quot;:
+            fig.text(0.02, 0, &quot;&quot;)  # placeholder keeps layout deterministic
+            ax.text(-0.69, yy, a, transform=ax.get_yaxis_transform(), ha=&quot;left&quot;, va=&quot;center&quot;,
+                    fontsize=8.6, fontweight=&quot;bold&quot;, color=pb.INK)
+            continue
+        key = a
+        r = df.loc[key]
+        g, label, who = ROWS[key]
+        ax.text(-0.67, yy, label, transform=ax.get_yaxis_transform(), ha=&quot;left&quot;, va=&quot;center&quot;, fontsize=7.6,
+                color=pb.INK)
+        ax.text(1.02, yy, who, transform=ax.get_yaxis_transform(), ha=&quot;left&quot;, va=&quot;center&quot;, fontsize=6.9,
+                color=pb.INK2)
+        if key in NOTE_NAN:
+            ax.text(XMIN * 1.15, yy, NOTE_NAN[key], ha=&quot;left&quot;, va=&quot;center&quot;, fontsize=7, color=pb.MUTED,
+                    style=&quot;italic&quot;)
+            continue
+        lo, mid, hi = r.cpp_opt, r.cpp_mid, r.cpp_pess
+        unbounded = not math.isfinite(hi) or hi &gt; XMAX
+        right = XMAX if unbounded else hi
+        if g == &quot;parent&quot;:
+            ax.plot([lo, right], [yy, yy], color=color, lw=1.6, solid_capstyle=&quot;butt&quot;, alpha=0.55)
+            ax.annotate(&quot;&quot;, xy=(XMAX, yy), xytext=(XMAX * 0.72, yy),
+                        arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=color, lw=1.2, alpha=0.7))
+            ax.plot([lo], [yy], marker=&quot;|&quot;, ms=7, mew=1.6, color=color)
+            ax.text(lo / 1.12, yy, f&quot;best case {money(lo)}&quot;, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=6.6, color=pb.INK2)
+            continue
+        ax.plot([lo, right], [yy, yy], color=color, lw=2.4 if g == &quot;genes&quot; else 1.8, solid_capstyle=&quot;butt&quot;,
+                alpha=0.85)
+        if unbounded:
+            ax.annotate(&quot;&quot;, xy=(XMAX, yy), xytext=(XMAX * 0.72, yy),
+                        arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=color, lw=1.4))
+        ax.plot([mid], [yy], &quot;o&quot;, ms=6.2 if g == &quot;genes&quot; else 5.4, color=color, mec=pb.SURFACE, mew=0.8, zorder=5)
+        ax.text(mid, yy - 0.36, money(mid), ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=7.2, fontweight=&quot;bold&quot;,
+                color=pb.INK)
+
+    ax.xaxis.set_major_locator(mt.FixedLocator([100, 1_000, 10_000, 100_000]))
+    ax.xaxis.set_major_formatter(mt.FuncFormatter(lambda v, _: {100: &quot;$100&quot;, 1_000: &quot;$1,000&quot;, 10_000: &quot;$10,000&quot;,
+                                                                100_000: &quot;$100,000&quot;}.get(int(v), &quot;&quot;)))
+    ax.xaxis.set_minor_locator(mt.NullLocator())
+    ax.set_yticks([])
+    ax.tick_params(axis=&quot;x&quot;, labelsize=7.6, colors=pb.INK2, length=0, pad=4)
+    ax.grid(axis=&quot;x&quot;, color=pb.GRID, lw=0.6)
+    ax.grid(axis=&quot;y&quot;, visible=False)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.set_xlabel(&quot;Cost per child for each 1-point rise in the chance of a bachelor's degree (2025 dollars, log scale)&quot;,
+                  fontsize=7.6, color=pb.INK2, labelpad=6)
+    ax.text(1.02, -0.62, &quot;Tested on&quot;, transform=ax.get_yaxis_transform(), ha=&quot;left&quot;, va=&quot;center&quot;, fontsize=7,
+            fontweight=&quot;bold&quot;, color=pb.INK2)
+    ax.text(XMAX, -0.62, &quot;arrow = 95% interval\nincludes zero effect &quot;, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=6.4,
+            color=pb.MUTED)
+
+    fig.text(0.02, 0.955, &quot;Embryo selection buys degree odds at about $7,000–17,000 a point. Nothing parents buy at &quot;
+             &quot;home has a measurable effect&quot;, fontsize=10.6, fontweight=&quot;bold&quot;, color=pb.INK, ha=&quot;left&quot;)
+    fig.text(0.02, 0.918, &quot;Cost per child for each 1-point rise in the chance of earning a bachelor's degree. Aid, &quot;
+             &quot;pre-K and tutoring for low-income students can be cheaper per point,\nbut they were measured on &quot;
+             &quot;students with low odds of a degree, and most of their intervals include zero. Dot = central &quot;
+             &quot;estimate, line = plausible range&quot;, fontsize=7.6, color=pb.INK2, ha=&quot;left&quot;, va=&quot;top&quot;, linespacing=1.45)
+    foot = (&quot;Embryo rows: within-family effect of the polygenic score on education 0.15–0.22 SD per SD (Herasight &quot;
+            &quot;sibling validation; EA4, Okbay 2022), embryo scores vary half as much as\nthe population's, best of N &quot;
+            &quot;embryos, liability-threshold model at a 60% baseline chance of a degree (40–80%); Herasight fee &quot;
+            &quot;$25–50k, IVF cycle $15–25k plus PGT-A and transfers.\nProgram rows: published causal estimates (RCTs, &quot;
+            &quot;lotteries, regression discontinuity, difference-in-differences). Housing vouchers: college-going at &quot;
+            &quot;18–20 times 0.33–0.65 degrees per entrant.\nTutoring, SAT coaching and the home rows: test-score &quot;
+            &quot;effect times 3–10 points of degree chance per SD. Costs in 2025 dollars (CPI-U). Sources and &quot;
+            &quot;conversions: methods page.&quot;)
+    fig.text(0.02, 0.012, foot, fontsize=5.7, color=pb.MUTED, ha=&quot;left&quot;, va=&quot;bottom&quot;, linespacing=1.5)
+
+    out = NOTES / &quot;Unwatermarked graphs&quot; / &quot;attainment_cost_per_point.png&quot;
+    wm = NOTES / &quot;attainment_cost_per_point_wm.png&quot;
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
+    plt.close(fig)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(out), str(wm)],
+                   check=True)
+    print(out, wm)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>
