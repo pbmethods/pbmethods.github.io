@@ -770,11 +770,10 @@ def main():
 
     fig.text(0.02, 0.955, "Embryo selection buys degree odds at \\$13,000–42,000 a point. Aid for poor students is "
              "cheaper; music and chess show no effect", fontsize=10.6, fontweight="bold", color=pb.INK, ha="left")
-    fig.text(0.02, 0.918, "Cost per child for each 1-point rise in the chance of earning a bachelor's degree. Only two "
-             "environmental programs have measured degree effects that clearly exceed zero, both for poor children (a "
-             "\\$1,300 grant,\nAbecedarian day care); the rest were measured on students with low odds of a degree "
-             "and their intervals include zero (hollow dots). Dot = central estimate, line = plausible range",
-             fontsize=7.6, color=pb.INK2, ha="left", va="top", linespacing=1.45)
+    fig.text(0.02, 0.918, "Cost per child for each 1-point rise in the chance of earning a bachelor's degree. Of the "
+             "programs with measured degree effects, only a \\$1,300 college grant and\nAbecedarian day care, both for "
+             "poor children, clearly exceed zero (hollow dot = 95% interval includes zero). Dot = central estimate, "
+             "line = plausible range", fontsize=7.6, color=pb.INK2, ha="left", va="top", linespacing=1.45)
     foot = ("Embryo rows: within-family effect of the polygenic score on education 0.15–0.22 SD per SD (Herasight "
             "sibling validation; EA4, Okbay 2022); embryos transferred best-first until a birth (50% per transfer, "
             "45–65%),\nso the child born is not always the top-ranked embryo; embryo scores vary 41–50% as much as the "
