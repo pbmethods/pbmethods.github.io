@@ -45,15 +45,27 @@ Each row gets three values:
 Embryo-selection rows are Monte Carlo (20,000 draws, seed 20261218) over the inputs in EMBRYO, reporting the
 5th / 50th / 95th percentiles of $/pp.
 
-Embryo selection model.
-  gain in PGS (population-SD units) = sqrt(1/2) * E[max of N iid N(0,1)] * g
-    (sibling/embryo PGS variance is half the population variance; g = embryo-genotyping accuracy factor)
-  gain in education liability (SD) = beta_w * gain in PGS
+Embryo selection model (revised after review round 1, 2026-12-18).
+  Embryos are transferred one at a time in descending PGS order until a live birth; each transfer of a euploid
+  embryo gives a live birth with probability q, independent of the score. So the child born is the k-th ranked of
+  N embryos with probability q (1-q)^(k-1) / (1 - (1-q)^N), and
+    expected PGS gain of the child born (population-SD units)
+      = sqrt(w) * g * sum_k q (1-q)^(k-1) E[Z_(k:N)] / (1 - (1-q)^N)
+    w = within-family (segregation) share of PGS variance = (1 - r_m)/2, r_m = mate-pair PGS correlation
+        (0 under random mating; 0.175 for the EA PGI, Okbay et al. 2022), so w in [0.41, 0.50]
+    g = embryo-genotyping accuracy factor; E[Z_(k:N)] = expected k-th largest of N iid N(0,1).
+  If all N fail (probability (1-q)^N) the couple starts a new batch, so expected batches = 1 / (1 - (1-q)^N) and
+  expected transfers per birth = 1/q. Gain per birth is the same in every batch.
+  gain in education liability (SD) = beta_w * expected PGS gain
     beta_w = within-family (sibling) effect of 1 population-SD of PGS on educational attainment, in SD:
       0.154  Herasight CogPGT, 4,642 UK Biobank sibling pairs (Wolfram et al., Herasight validation paper)
       0.193-0.222  EA4 PGI: sqrt(population R2 0.12-0.16) * direct/population ratio 0.556 (Okbay et al. 2022)
   dP(BA) = Phi(Phi^-1(p0) + gain) - p0   (liability-threshold; p0 = the child's baseline chance of a BA)
   Structural alternative (sensitivity): linear, dP = gain * sqrt(p0 (1 - p0)).
+  Cost, couple already doing IVF: fee + PGT-A x batches (retrievals and transfers would happen anyway).
+  Cost, fertile couple: fee + batches x (retrievals per batch x (IVF cycle + PGT-A)) + (1/q) x frozen transfer.
+  Joint least-favorable scenario: every input at its least favorable bound, with and without a 0.64 portability
+  factor for non-European ancestry (Herasight ABCD African American subset).
 
 Imputing BA from test-score gains (rows marked &quot;imputed&quot;): pp of BA per 1 SD of test-score gain, range
 3 (assumed; allows fade-out) / 5.3 (Project STAR: 0.9 pp BA from a 0.17 SD K-3 gain, Dynarski et al. 2013) /
@@ -91,6 +103,7 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <th>who</th>
 <th>source</th>
 <th>effect_kind</th>
+<th>ci_includes_zero</th>
 <th>cost_lo</th>
 <th>cost_mid</th>
 <th>cost_hi</th>
@@ -110,15 +123,16 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>children of IVF patients / fertile couples</td>
 <td>Wolfram et al. (Herasight) 2025; Okbay et al. 2022</td>
 <td>ba_model</td>
-<td>31100.000</td>
-<td>39010.000</td>
-<td>48420.000</td>
-<td>3.220</td>
-<td>3.927</td>
-<td>4.597</td>
-<td>7559</td>
-<td>9985</td>
-<td>13300.000</td>
+<td>False</td>
+<td>31290.000</td>
+<td>39330.000</td>
+<td>48790.000</td>
+<td>1.375</td>
+<td>1.742</td>
+<td>2.207</td>
+<td>16240.000</td>
+<td>22580.000</td>
+<td>31200.000</td>
 </tr>
 <tr>
 <td>es_ivf5</td>
@@ -127,15 +141,16 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>children of IVF patients / fertile couples</td>
 <td>Wolfram et al. (Herasight) 2025; Okbay et al. 2022</td>
 <td>ba_model</td>
-<td>31100.000</td>
-<td>39010.000</td>
-<td>48420.000</td>
-<td>4.372</td>
-<td>5.364</td>
-<td>6.294</td>
-<td>5528</td>
-<td>7315</td>
-<td>9775</td>
+<td>False</td>
+<td>31070.000</td>
+<td>39070.000</td>
+<td>48500.000</td>
+<td>2.473</td>
+<td>3.107</td>
+<td>3.829</td>
+<td>9230</td>
+<td>12610.000</td>
+<td>17240.000</td>
 </tr>
 <tr>
 <td>es_fertile3</td>
@@ -144,15 +159,16 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>children of IVF patients / fertile couples</td>
 <td>Wolfram et al. (Herasight) 2025; Okbay et al. 2022</td>
 <td>ba_model</td>
-<td>58900.000</td>
-<td>67680.000</td>
-<td>77780.000</td>
-<td>3.220</td>
-<td>3.927</td>
-<td>4.597</td>
-<td>13990.000</td>
-<td>17270.000</td>
-<td>21930.000</td>
+<td>False</td>
+<td>63060.000</td>
+<td>72360.000</td>
+<td>82690.000</td>
+<td>1.375</td>
+<td>1.742</td>
+<td>2.207</td>
+<td>30880.000</td>
+<td>41540.000</td>
+<td>55450.000</td>
 </tr>
 <tr>
 <td>es_fertile6</td>
@@ -161,15 +177,16 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>children of IVF patients / fertile couples</td>
 <td>Wolfram et al. (Herasight) 2025; Okbay et al. 2022</td>
 <td>ba_model</td>
-<td>81270.000</td>
-<td>92150.000</td>
-<td>103600.000</td>
-<td>4.746</td>
-<td>5.833</td>
-<td>6.848</td>
-<td>12900.000</td>
-<td>15810.000</td>
-<td>19960.000</td>
+<td>False</td>
+<td>83540.000</td>
+<td>94520.000</td>
+<td>106100.000</td>
+<td>2.914</td>
+<td>3.645</td>
+<td>4.446</td>
+<td>20350.000</td>
+<td>25970.000</td>
+<td>33540.000</td>
 </tr>
 <tr>
 <td>fsag</td>
@@ -178,6 +195,7 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>low-income FAFSA filers near the cutoff</td>
 <td>Castleman &amp; Long 2016</td>
 <td>ba</td>
+<td>False</td>
 <td>2431</td>
 <td>4861</td>
 <td>9723</td>
@@ -195,6 +213,7 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>all graduates of one urban district</td>
 <td>Bartik, Hershbein &amp; Lachowska 2021</td>
 <td>ba</td>
+<td>True</td>
 <td>24710.000</td>
 <td>24710.000</td>
 <td>24710.000</td>
@@ -212,6 +231,7 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>poor Black families, N=101</td>
 <td>Campbell et al. 2012; Garcia et al. 2020</td>
 <td>ba</td>
+<td>False</td>
 <td>122400.000</td>
 <td>125900.000</td>
 <td>125900.000</td>
@@ -229,6 +249,7 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>Boston lottery applicants</td>
 <td>Gray-Lobe, Pathak &amp; Walters 2023</td>
 <td>ba</td>
+<td>True</td>
 <td>8085</td>
 <td>16170.000</td>
 <td>16170.000</td>
@@ -246,6 +267,7 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>Tennessee pupils</td>
 <td>Dynarski, Hyman &amp; Schanzenbach 2013</td>
 <td>ba</td>
+<td>True</td>
 <td>17720.000</td>
 <td>17720.000</td>
 <td>17720.000</td>
@@ -259,19 +281,20 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <tr>
 <td>mto</td>
 <td>school</td>
-<td>Voucher + counseling to leave public housing (MTO)</td>
+<td>Voucher + counseling to leave public housing (MTO) [imputed]</td>
 <td>public-housing families, kids &lt;13</td>
 <td>Chetty, Hendren &amp; Katz 2016</td>
 <td>attend</td>
+<td>False</td>
+<td>835.800</td>
 <td>1255</td>
-<td>2509</td>
-<td>5305</td>
+<td>1673</td>
 <td>0.089</td>
 <td>1.229</td>
 <td>3.087</td>
-<td>406.600</td>
-<td>2041</td>
-<td>59820.000</td>
+<td>270.700</td>
+<td>1021</td>
+<td>18870.000</td>
 </tr>
 <tr>
 <td>saga</td>
@@ -280,15 +303,16 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>Chicago 9th-10th graders</td>
 <td>Guryan et al. 2023</td>
 <td>sd</td>
+<td>False</td>
 <td>4030</td>
 <td>4408</td>
 <td>6045</td>
-<td>0.540</td>
-<td>1.484</td>
-<td>4.160</td>
-<td>968.700</td>
-<td>2970</td>
-<td>11190.000</td>
+<td>0.498</td>
+<td>1.495</td>
+<td>4.139</td>
+<td>973.600</td>
+<td>2949</td>
+<td>12140.000</td>
 </tr>
 <tr>
 <td>satprep</td>
@@ -297,15 +321,16 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>SAT takers</td>
 <td>Briggs 2009 (NACAC)</td>
 <td>sd</td>
+<td>False</td>
 <td>1200</td>
 <td>1801</td>
 <td>3001</td>
-<td>0.180</td>
+<td>0.090</td>
 <td>0.742</td>
-<td>2.392</td>
-<td>501.900</td>
+<td>2.600</td>
+<td>461.700</td>
 <td>2427</td>
-<td>16670.000</td>
+<td>33350.000</td>
 </tr>
 <tr>
 <td>music</td>
@@ -314,6 +339,7 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>children, active-control RCTs</td>
 <td>Sala &amp; Gobet 2020</td>
 <td>sd</td>
+<td>True</td>
 <td>2000</td>
 <td>4000</td>
 <td>8000</td>
@@ -331,6 +357,7 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>English primary pupils, 100 schools</td>
 <td>Jerrim et al. 2017</td>
 <td>sd</td>
+<td>True</td>
 <td>100</td>
 <td>300</td>
 <td>1000</td>
@@ -348,6 +375,7 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>typically developing children</td>
 <td>Sala &amp; Gobet 2020 (PBR)</td>
 <td>sd</td>
+<td>True</td>
 <td>300</td>
 <td>1000</td>
 <td>1500</td>
@@ -365,6 +393,7 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>Dallas 2nd graders</td>
 <td>Fryer 2011</td>
 <td>sd</td>
+<td>True</td>
 <td>145.100</td>
 <td>145.100</td>
 <td>145.100</td>
@@ -382,6 +411,7 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>12-18 month olds, N=72</td>
 <td>DeLoache et al. 2010</td>
 <td>none</td>
+<td></td>
 <td>15</td>
 <td>30</td>
 <td>100</td>
@@ -399,6 +429,7 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>infants, N=40</td>
 <td>Kirk et al. 2013</td>
 <td>none</td>
+<td></td>
 <td>0</td>
 <td>100</td>
 <td>300</td>
@@ -416,6 +447,7 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>children (executive function only)</td>
 <td>Gunnerud et al. 2020; Lehtonen et al. 2018</td>
 <td>none</td>
+<td></td>
 <td>0</td>
 <td>5000</td>
 <td>3e+04</td>
@@ -447,219 +479,544 @@ and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_
 <td>beta_w</td>
 <td>0.154</td>
 <td>0.222</td>
-<td>11370.000</td>
-<td>7940</td>
-<td>9754</td>
+<td>27770.000</td>
+<td>19310.000</td>
+<td>23780.000</td>
 </tr>
 <tr>
 <td>es_ivf3</td>
 <td>g_accuracy</td>
 <td>0.900</td>
 <td>1.000</td>
-<td>10290.000</td>
-<td>9274</td>
-<td>9754</td>
+<td>25090.000</td>
+<td>22600.000</td>
+<td>23780.000</td>
+</tr>
+<tr>
+<td>es_ivf3</td>
+<td>w_within</td>
+<td>0.412</td>
+<td>0.500</td>
+<td>25100.000</td>
+<td>22810.000</td>
+<td>23780.000</td>
+</tr>
+<tr>
+<td>es_ivf3</td>
+<td>q_birth</td>
+<td>0.450</td>
+<td>0.650</td>
+<td>27170.000</td>
+<td>17010.000</td>
+<td>23780.000</td>
 </tr>
 <tr>
 <td>es_ivf3</td>
 <td>p0</td>
 <td>0.400</td>
 <td>0.800</td>
-<td>9505</td>
-<td>13870.000</td>
-<td>9754</td>
+<td>23530.000</td>
+<td>33220.000</td>
+<td>23780.000</td>
 </tr>
 <tr>
 <td>es_ivf3</td>
 <td>fee</td>
 <td>25000</td>
 <td>50000</td>
-<td>7187</td>
-<td>13600.000</td>
-<td>9754</td>
+<td>17590.000</td>
+<td>33060.000</td>
+<td>23780.000</td>
 </tr>
 <tr>
 <td>es_ivf3</td>
 <td>pgta</td>
 <td>0</td>
 <td>5000</td>
-<td>8984</td>
-<td>10270.000</td>
-<td>9754</td>
+<td>21660.000</td>
+<td>25190.000</td>
+<td>23780.000</td>
 </tr>
 <tr>
 <td>es_ivf3</td>
 <td>ivf_cycle</td>
 <td>15000</td>
 <td>25000</td>
-<td>9754</td>
-<td>9754</td>
-<td>9754</td>
+<td>23780.000</td>
+<td>23780.000</td>
+<td>23780.000</td>
 </tr>
 <tr>
 <td>es_ivf3</td>
 <td>pgta_cycle</td>
 <td>3000</td>
 <td>6000</td>
-<td>9754</td>
-<td>9754</td>
-<td>9754</td>
+<td>23780.000</td>
+<td>23780.000</td>
+<td>23780.000</td>
 </tr>
 <tr>
 <td>es_ivf3</td>
 <td>fet</td>
 <td>3000</td>
 <td>6400</td>
-<td>9754</td>
-<td>9754</td>
-<td>9754</td>
+<td>23780.000</td>
+<td>23780.000</td>
+<td>23780.000</td>
 </tr>
 <tr>
 <td>es_ivf3</td>
-<td>n_fet</td>
-<td>1.000</td>
-<td>2.000</td>
-<td>9754</td>
-<td>9754</td>
-<td>9754</td>
-</tr>
-<tr>
-<td>es_ivf3</td>
-<td>n_embryos</td>
+<td>n_embryos=2</td>
 <td>2</td>
 <td>2</td>
-<td>14550.000</td>
-<td>14550.000</td>
-<td>9754</td>
+<td>46410.000</td>
+<td>46410.000</td>
+<td>23780.000</td>
 </tr>
 <tr>
 <td>es_ivf3</td>
-<td>n_embryos</td>
+<td>n_embryos=10</td>
 <td>10</td>
 <td>10</td>
-<td>5443</td>
-<td>5443</td>
-<td>9754</td>
+<td>7724</td>
+<td>7724</td>
+<td>23780.000</td>
 </tr>
 <tr>
 <td>es_ivf3</td>
 <td>structural: linear probability</td>
 <td></td>
 <td></td>
-<td>7580</td>
-<td>7580</td>
-<td>9754</td>
+<td>18650.000</td>
+<td>18650.000</td>
+<td>23780.000</td>
+</tr>
+<tr>
+<td>es_ivf3</td>
+<td>joint least favorable</td>
+<td></td>
+<td></td>
+<td>71370.000</td>
+<td>71370.000</td>
+<td>23780.000</td>
+</tr>
+<tr>
+<td>es_ivf3</td>
+<td>joint least favorable + non-European (x0.64)</td>
+<td></td>
+<td></td>
+<td>111000.000</td>
+<td>111000.000</td>
+<td>23780.000</td>
+</tr>
+<tr>
+<td>es_ivf5</td>
+<td>beta_w</td>
+<td>0.154</td>
+<td>0.222</td>
+<td>15230.000</td>
+<td>10610.000</td>
+<td>13050.000</td>
+</tr>
+<tr>
+<td>es_ivf5</td>
+<td>g_accuracy</td>
+<td>0.900</td>
+<td>1.000</td>
+<td>13770.000</td>
+<td>12400.000</td>
+<td>13050.000</td>
+</tr>
+<tr>
+<td>es_ivf5</td>
+<td>w_within</td>
+<td>0.412</td>
+<td>0.500</td>
+<td>13770.000</td>
+<td>12520.000</td>
+<td>13050.000</td>
+</tr>
+<tr>
+<td>es_ivf5</td>
+<td>q_birth</td>
+<td>0.450</td>
+<td>0.650</td>
+<td>14560.000</td>
+<td>10150.000</td>
+<td>13050.000</td>
+</tr>
+<tr>
+<td>es_ivf5</td>
+<td>p0</td>
+<td>0.400</td>
+<td>0.800</td>
+<td>12800.000</td>
+<td>18410.000</td>
+<td>13050.000</td>
+</tr>
+<tr>
+<td>es_ivf5</td>
+<td>fee</td>
+<td>25000</td>
+<td>50000</td>
+<td>9624</td>
+<td>18190.000</td>
+<td>13050.000</td>
+</tr>
+<tr>
+<td>es_ivf5</td>
+<td>pgta</td>
+<td>0</td>
+<td>5000</td>
+<td>11990.000</td>
+<td>13760.000</td>
+<td>13050.000</td>
+</tr>
+<tr>
+<td>es_ivf5</td>
+<td>ivf_cycle</td>
+<td>15000</td>
+<td>25000</td>
+<td>13050.000</td>
+<td>13050.000</td>
+<td>13050.000</td>
+</tr>
+<tr>
+<td>es_ivf5</td>
+<td>pgta_cycle</td>
+<td>3000</td>
+<td>6000</td>
+<td>13050.000</td>
+<td>13050.000</td>
+<td>13050.000</td>
+</tr>
+<tr>
+<td>es_ivf5</td>
+<td>fet</td>
+<td>3000</td>
+<td>6400</td>
+<td>13050.000</td>
+<td>13050.000</td>
+<td>13050.000</td>
+</tr>
+<tr>
+<td>es_ivf5</td>
+<td>n_embryos=2</td>
+<td>2</td>
+<td>2</td>
+<td>46410.000</td>
+<td>46410.000</td>
+<td>13050.000</td>
+</tr>
+<tr>
+<td>es_ivf5</td>
+<td>n_embryos=10</td>
+<td>10</td>
+<td>10</td>
+<td>7724</td>
+<td>7724</td>
+<td>13050.000</td>
+</tr>
+<tr>
+<td>es_ivf5</td>
+<td>structural: linear probability</td>
+<td></td>
+<td></td>
+<td>10180.000</td>
+<td>10180.000</td>
+<td>13050.000</td>
+</tr>
+<tr>
+<td>es_ivf5</td>
+<td>joint least favorable</td>
+<td></td>
+<td></td>
+<td>38400.000</td>
+<td>38400.000</td>
+<td>13050.000</td>
+</tr>
+<tr>
+<td>es_ivf5</td>
+<td>joint least favorable + non-European (x0.64)</td>
+<td></td>
+<td></td>
+<td>59510.000</td>
+<td>59510.000</td>
+<td>13050.000</td>
 </tr>
 <tr>
 <td>es_fertile3</td>
 <td>beta_w</td>
 <td>0.154</td>
 <td>0.222</td>
-<td>19680.000</td>
-<td>13740.000</td>
-<td>16880.000</td>
+<td>51620.000</td>
+<td>35890.000</td>
+<td>44200.000</td>
 </tr>
 <tr>
 <td>es_fertile3</td>
 <td>g_accuracy</td>
 <td>0.900</td>
 <td>1.000</td>
-<td>17800.000</td>
-<td>16050.000</td>
-<td>16880.000</td>
+<td>46640.000</td>
+<td>42000.000</td>
+<td>44200.000</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>w_within</td>
+<td>0.412</td>
+<td>0.500</td>
+<td>46660.000</td>
+<td>42410.000</td>
+<td>44200.000</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>q_birth</td>
+<td>0.450</td>
+<td>0.650</td>
+<td>51940.000</td>
+<td>29890.000</td>
+<td>44200.000</td>
 </tr>
 <tr>
 <td>es_fertile3</td>
 <td>p0</td>
 <td>0.400</td>
 <td>0.800</td>
-<td>16450.000</td>
-<td>23990.000</td>
-<td>16880.000</td>
+<td>43730.000</td>
+<td>61750.000</td>
+<td>44200.000</td>
 </tr>
 <tr>
 <td>es_fertile3</td>
 <td>fee</td>
 <td>25000</td>
 <td>50000</td>
-<td>14310.000</td>
-<td>20730.000</td>
-<td>16880.000</td>
+<td>38010.000</td>
+<td>53480.000</td>
+<td>44200.000</td>
 </tr>
 <tr>
 <td>es_fertile3</td>
 <td>pgta</td>
 <td>0</td>
 <td>5000</td>
-<td>16880.000</td>
-<td>16880.000</td>
-<td>16880.000</td>
+<td>44200.000</td>
+<td>44200.000</td>
+<td>44200.000</td>
 </tr>
 <tr>
 <td>es_fertile3</td>
 <td>ivf_cycle</td>
 <td>15000</td>
 <td>25000</td>
-<td>15590.000</td>
-<td>18160.000</td>
-<td>16880.000</td>
+<td>40660.000</td>
+<td>47740.000</td>
+<td>44200.000</td>
 </tr>
 <tr>
 <td>es_fertile3</td>
 <td>pgta_cycle</td>
 <td>3000</td>
 <td>6000</td>
-<td>16620.000</td>
-<td>17390.000</td>
-<td>16880.000</td>
+<td>43490.000</td>
+<td>45610.000</td>
+<td>44200.000</td>
 </tr>
 <tr>
 <td>es_fertile3</td>
 <td>fet</td>
 <td>3000</td>
 <td>6400</td>
-<td>16300.000</td>
-<td>17610.000</td>
-<td>16880.000</td>
+<td>42340.000</td>
+<td>46550.000</td>
+<td>44200.000</td>
 </tr>
 <tr>
 <td>es_fertile3</td>
-<td>n_fet</td>
-<td>1.000</td>
-<td>2.000</td>
-<td>16300.000</td>
-<td>17450.000</td>
-<td>16880.000</td>
-</tr>
-<tr>
-<td>es_fertile3</td>
-<td>n_embryos</td>
+<td>n_embryos=2</td>
 <td>2</td>
 <td>2</td>
-<td>25180.000</td>
-<td>25180.000</td>
-<td>16880.000</td>
+<td>90450.000</td>
+<td>90450.000</td>
+<td>44200.000</td>
 </tr>
 <tr>
 <td>es_fertile3</td>
-<td>n_embryos</td>
+<td>n_embryos=10</td>
 <td>10</td>
 <td>10</td>
-<td>9418</td>
-<td>9418</td>
-<td>16880.000</td>
+<td>13830.000</td>
+<td>13830.000</td>
+<td>44200.000</td>
 </tr>
 <tr>
 <td>es_fertile3</td>
 <td>structural: linear probability</td>
 <td></td>
 <td></td>
-<td>13120.000</td>
-<td>13120.000</td>
-<td>16880.000</td>
+<td>34660.000</td>
+<td>34660.000</td>
+<td>44200.000</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>joint least favorable</td>
+<td></td>
+<td></td>
+<td>129300.000</td>
+<td>129300.000</td>
+<td>44200.000</td>
+</tr>
+<tr>
+<td>es_fertile3</td>
+<td>joint least favorable + non-European (x0.64)</td>
+<td></td>
+<td></td>
+<td>201100.000</td>
+<td>201100.000</td>
+<td>44200.000</td>
+</tr>
+<tr>
+<td>es_fertile6</td>
+<td>beta_w</td>
+<td>0.154</td>
+<td>0.222</td>
+<td>31400.000</td>
+<td>21900.000</td>
+<td>26920.000</td>
+</tr>
+<tr>
+<td>es_fertile6</td>
+<td>g_accuracy</td>
+<td>0.900</td>
+<td>1.000</td>
+<td>28390.000</td>
+<td>25590.000</td>
+<td>26920.000</td>
+</tr>
+<tr>
+<td>es_fertile6</td>
+<td>w_within</td>
+<td>0.412</td>
+<td>0.500</td>
+<td>28410.000</td>
+<td>25840.000</td>
+<td>26920.000</td>
+</tr>
+<tr>
+<td>es_fertile6</td>
+<td>q_birth</td>
+<td>0.450</td>
+<td>0.650</td>
+<td>30180.000</td>
+<td>21020.000</td>
+<td>26920.000</td>
+</tr>
+<tr>
+<td>es_fertile6</td>
+<td>p0</td>
+<td>0.400</td>
+<td>0.800</td>
+<td>26310.000</td>
+<td>38140.000</td>
+<td>26920.000</td>
+</tr>
+<tr>
+<td>es_fertile6</td>
+<td>fee</td>
+<td>25000</td>
+<td>50000</td>
+<td>24020.000</td>
+<td>31270.000</td>
+<td>26920.000</td>
+</tr>
+<tr>
+<td>es_fertile6</td>
+<td>pgta</td>
+<td>0</td>
+<td>5000</td>
+<td>26920.000</td>
+<td>26920.000</td>
+<td>26920.000</td>
+</tr>
+<tr>
+<td>es_fertile6</td>
+<td>ivf_cycle</td>
+<td>15000</td>
+<td>25000</td>
+<td>23970.000</td>
+<td>29870.000</td>
+<td>26920.000</td>
+</tr>
+<tr>
+<td>es_fertile6</td>
+<td>pgta_cycle</td>
+<td>3000</td>
+<td>6000</td>
+<td>26330.000</td>
+<td>28100.000</td>
+<td>26920.000</td>
+</tr>
+<tr>
+<td>es_fertile6</td>
+<td>fet</td>
+<td>3000</td>
+<td>6400</td>
+<td>26050.000</td>
+<td>28020.000</td>
+<td>26920.000</td>
+</tr>
+<tr>
+<td>es_fertile6</td>
+<td>n_embryos=2</td>
+<td>2</td>
+<td>2</td>
+<td>128500.000</td>
+<td>128500.000</td>
+<td>26920.000</td>
+</tr>
+<tr>
+<td>es_fertile6</td>
+<td>n_embryos=10</td>
+<td>10</td>
+<td>10</td>
+<td>18710.000</td>
+<td>18710.000</td>
+<td>26920.000</td>
+</tr>
+<tr>
+<td>es_fertile6</td>
+<td>structural: linear probability</td>
+<td></td>
+<td></td>
+<td>20960.000</td>
+<td>20960.000</td>
+<td>26920.000</td>
+</tr>
+<tr>
+<td>es_fertile6</td>
+<td>joint least favorable</td>
+<td></td>
+<td></td>
+<td>74750.000</td>
+<td>74750.000</td>
+<td>26920.000</td>
+</tr>
+<tr>
+<td>es_fertile6</td>
+<td>joint least favorable + non-European (x0.64)</td>
+<td></td>
+<td></td>
+<td>115700.000</td>
+<td>115700.000</td>
+<td>26920.000</td>
 </tr>
 </tbody>
 </table>
+<p><em>Every 1th row of 60 shown; full file: <a href="attainment_cost_sensitivity.csv">attainment_cost_sensitivity.csv</a>.</em></p>
 <h2>Notes and caveats</h2>
 <h1>Caveats: what a point of college-degree odds costs</h1>
 <ul>
@@ -729,15 +1086,27 @@ Each row gets three values:
 Embryo-selection rows are Monte Carlo (20,000 draws, seed 20261218) over the inputs in EMBRYO, reporting the
 5th / 50th / 95th percentiles of $/pp.
 
-Embryo selection model.
-  gain in PGS (population-SD units) = sqrt(1/2) * E[max of N iid N(0,1)] * g
-    (sibling/embryo PGS variance is half the population variance; g = embryo-genotyping accuracy factor)
-  gain in education liability (SD) = beta_w * gain in PGS
+Embryo selection model (revised after review round 1, 2026-12-18).
+  Embryos are transferred one at a time in descending PGS order until a live birth; each transfer of a euploid
+  embryo gives a live birth with probability q, independent of the score. So the child born is the k-th ranked of
+  N embryos with probability q (1-q)^(k-1) / (1 - (1-q)^N), and
+    expected PGS gain of the child born (population-SD units)
+      = sqrt(w) * g * sum_k q (1-q)^(k-1) E[Z_(k:N)] / (1 - (1-q)^N)
+    w = within-family (segregation) share of PGS variance = (1 - r_m)/2, r_m = mate-pair PGS correlation
+        (0 under random mating; 0.175 for the EA PGI, Okbay et al. 2022), so w in [0.41, 0.50]
+    g = embryo-genotyping accuracy factor; E[Z_(k:N)] = expected k-th largest of N iid N(0,1).
+  If all N fail (probability (1-q)^N) the couple starts a new batch, so expected batches = 1 / (1 - (1-q)^N) and
+  expected transfers per birth = 1/q. Gain per birth is the same in every batch.
+  gain in education liability (SD) = beta_w * expected PGS gain
     beta_w = within-family (sibling) effect of 1 population-SD of PGS on educational attainment, in SD:
       0.154  Herasight CogPGT, 4,642 UK Biobank sibling pairs (Wolfram et al., Herasight validation paper)
       0.193-0.222  EA4 PGI: sqrt(population R2 0.12-0.16) * direct/population ratio 0.556 (Okbay et al. 2022)
   dP(BA) = Phi(Phi^-1(p0) + gain) - p0   (liability-threshold; p0 = the child's baseline chance of a BA)
   Structural alternative (sensitivity): linear, dP = gain * sqrt(p0 (1 - p0)).
+  Cost, couple already doing IVF: fee + PGT-A x batches (retrievals and transfers would happen anyway).
+  Cost, fertile couple: fee + batches x (retrievals per batch x (IVF cycle + PGT-A)) + (1/q) x frozen transfer.
+  Joint least-favorable scenario: every input at its least favorable bound, with and without a 0.64 portability
+  factor for non-European ancestry (Herasight ABCD African American subset).
 
 Imputing BA from test-score gains (rows marked &quot;imputed&quot;): pp of BA per 1 SD of test-score gain, range
 3 (assumed; allows fade-out) / 5.3 (Project STAR: 0.9 pp BA from a 0.17 SD K-3 gain, Dynarski et al. 2013) /
@@ -782,26 +1151,46 @@ def d_pba(gain_sd, p0, form=&quot;liability&quot;):
 
 
 # ---------------------------------------------------------------- embryo selection
-# (low, central, high); Monte Carlo draws triangular(low, central, high) unless noted
+# (low, central, high); Monte Carlo draws triangular(low, central, high)
 EMBRYO = {
     &quot;beta_w&quot;: (0.154, 0.18, 0.222),          # SD of education per population-SD PGS, within family
     &quot;g_accuracy&quot;: (0.90, 0.95, 1.00),        # embryo genotype/PGS accuracy factor (assumed)
+    &quot;w_within&quot;: (0.4125, 0.46, 0.50),        # within-family share of PGS variance, (1 - r_m)/2, r_m 0-0.175
+    &quot;q_birth&quot;: (0.45, 0.50, 0.65),           # live birth per euploid transfer (STAR trial: 50% ongoing preg.)
     &quot;p0&quot;: (0.40, 0.60, 0.80),                # baseline P(BA) of a child of IVF-using parents (assumed)
     &quot;fee&quot;: (25_000, 35_000, 50_000),         # Herasight fee, 2025-26 USD (MIT Tech Review 2025: &quot;can reach $50,000&quot;;
                                              # secondary reports: $25k one batch, $50k several batches)
-    &quot;pgta&quot;: (0, 3_000, 5_000),               # biopsy + PGT-A if not already part of the patient's IVF
+    &quot;pgta&quot;: (0, 3_000, 5_000),               # biopsy + PGT-A per batch if not already part of the patient's IVF
     &quot;ivf_cycle&quot;: (15_000, 20_000, 25_000),   # one retrieval incl. medication (ASRM/KFF/FertilityIQ ranges)
     &quot;pgta_cycle&quot;: (3_000, 4_000, 6_000),     # PGT-A + biopsy per retrieval for a fertile couple
     &quot;fet&quot;: (3_000, 4_500, 6_400),            # one frozen embryo transfer
-    &quot;n_fet&quot;: (1.0, 1.5, 2.0),                # transfers needed per live birth (euploid ~50-65% live birth)
 }
+# direction in which each input is least favorable to embryo selection (higher $/pp)
+LEAST_FAVORABLE = {&quot;beta_w&quot;: 0, &quot;g_accuracy&quot;: 0, &quot;w_within&quot;: 0, &quot;q_birth&quot;: 0, &quot;p0&quot;: 2, &quot;fee&quot;: 2, &quot;pgta&quot;: 2,
+                   &quot;ivf_cycle&quot;: 2, &quot;pgta_cycle&quot;: 2, &quot;fet&quot;: 2}
 EMBRYO_SCENARIOS = [
-    # key, label, euploid embryos N, IVF retrievals paid for selection (0 = couple already doing IVF)
+    # key, label, euploid embryos N per batch, IVF retrievals per batch paid for selection (0 = already doing IVF)
     (&quot;es_ivf3&quot;, &quot;Embryo selection, couple already doing IVF (3 embryos)&quot;, 3, 0),
     (&quot;es_ivf5&quot;, &quot;Embryo selection, couple already doing IVF (5 embryos)&quot;, 5, 0),
     (&quot;es_fertile3&quot;, &quot;Embryo selection incl. IVF, fertile couple (1 cycle, 3 embryos)&quot;, 3, 1),
     (&quot;es_fertile6&quot;, &quot;Embryo selection incl. IVF, fertile couple (2 cycles, 6 embryos)&quot;, 6, 2),
 ]
+
+
+def e_order_normal(k, n):
+    &quot;&quot;&quot;Expected k-th largest of n iid standard normals (k = 1 is the maximum).&quot;&quot;&quot;
+    if n == 1:
+        return 0.0
+    c = math.factorial(n) / (math.factorial(k - 1) * math.factorial(n - k))
+    f = lambda x: x * c * stats.norm.pdf(x) * stats.norm.sf(x) ** (k - 1) * stats.norm.cdf(x) ** (n - k)
+    return integrate.quad(f, -10, 10)[0]
+
+
+def e_born(n, q):
+    &quot;&quot;&quot;Expected standardized score of the child born under rank-ordered transfer with live-birth prob q.&quot;&quot;&quot;
+    q = np.asarray(q, dtype=float)
+    num = sum(q * (1 - q) ** (k - 1) * e_order_normal(k, n) for k in range(1, n + 1))
+    return num / (1 - (1 - q) ** n)
 
 
 def tri(rng, lo, mid, hi, n):
@@ -810,30 +1199,37 @@ def tri(rng, lo, mid, hi, n):
     return rng.triangular(lo, mid, hi, n)
 
 
-def embryo_cost(p, cycles):
+def embryo_cost(p, n_emb, cycles):
+    batches = 1 / (1 - (1 - p[&quot;q_birth&quot;]) ** n_emb)
     if cycles == 0:
-        return p[&quot;fee&quot;] + p[&quot;pgta&quot;]
-    return p[&quot;fee&quot;] + cycles * (p[&quot;ivf_cycle&quot;] + p[&quot;pgta_cycle&quot;]) + p[&quot;n_fet&quot;] * p[&quot;fet&quot;]
+        return p[&quot;fee&quot;] + batches * p[&quot;pgta&quot;]
+    return p[&quot;fee&quot;] + batches * cycles * (p[&quot;ivf_cycle&quot;] + p[&quot;pgta_cycle&quot;]) + p[&quot;fet&quot;] / p[&quot;q_birth&quot;]
 
 
-def embryo_point(n_embryos, cycles, form=&quot;liability&quot;, override=None):
+def embryo_gain(p, n_emb):
+    return p[&quot;beta_w&quot;] * p[&quot;g_accuracy&quot;] * np.sqrt(p[&quot;w_within&quot;]) * e_born(n_emb, p[&quot;q_birth&quot;])
+
+
+def embryo_point(n_embryos, cycles, form=&quot;liability&quot;, override=None, base=&quot;central&quot;, portability=1.0):
     p = {k: v[1] for k, v in EMBRYO.items()}
+    if base == &quot;least_favorable&quot;:
+        p = {k: EMBRYO[k][LEAST_FAVORABLE[k]] for k in EMBRYO}
     if override:
         p.update(override)
-    gain = p[&quot;beta_w&quot;] * p[&quot;g_accuracy&quot;] * math.sqrt(0.5) * e_max_normal(n_embryos)
+    gain = float(embryo_gain(p, n_embryos)) * portability
     dp = 100 * d_pba(gain, p[&quot;p0&quot;], form)
-    return embryo_cost(p, cycles), dp, gain
+    return float(embryo_cost(p, n_embryos, cycles)), dp, gain
 
 
 def embryo_mc(n_embryos, cycles, n=20_000, form=&quot;liability&quot;):
     rng = np.random.default_rng(SEED)
     d = {k: tri(rng, *v, n) for k, v in EMBRYO.items()}
-    gain = d[&quot;beta_w&quot;] * d[&quot;g_accuracy&quot;] * math.sqrt(0.5) * e_max_normal(n_embryos)
+    gain = embryo_gain(d, n_embryos)
     if form == &quot;liability&quot;:
         dp = 100 * (stats.norm.cdf(stats.norm.ppf(d[&quot;p0&quot;]) + gain) - d[&quot;p0&quot;])
     else:
         dp = 100 * gain * np.sqrt(d[&quot;p0&quot;] * (1 - d[&quot;p0&quot;]))
-    cost = embryo_cost(d, cycles)
+    cost = embryo_cost(d, n_embryos, cycles)
     cpp = cost / dp
     return {&quot;cost&quot;: np.percentile(cost, [5, 50, 95]), &quot;dp&quot;: np.percentile(dp, [5, 50, 95]),
             &quot;cpp&quot;: np.percentile(cpp, [5, 50, 95]), &quot;gain_sd&quot;: np.percentile(gain, [5, 50, 95])}
@@ -845,6 +1241,10 @@ def embryo_mc(n_embryos, cycles, n=20_000, form=&quot;liability&quot;):
 #         (&quot;sd&quot;, est_sd, lo95_sd, hi95_sd)            measured test-score / cognitive effect -&gt; BA via mapping
 #         (&quot;none&quot;,)                                   null with no usable interval
 # cost: (low, mid, high, dollar_year) per treated child
+# Notes on bases: MTO = ITT attendance effect per child assigned; cost = counseling $1,789 per family assigned
+#   (2012$, CHK 2016) / 1.5-3 children per family (CHK assume 2). Saga = TOT effect per participant, pooled
+#   studies 1-2 (0.282, SE 0.059 -&gt; 95% CI 0.166-0.398), cost per participant. SAT coaching = Briggs (2009)
+#   cross-study range of coaching effects (13-48 combined points, SD ~210), widened to 0.03-0.25 SD; not a CI.
 BA_PER_SD = (3.0, 5.3, 10.4)
 BA_PER_ATTEND = (0.33, 0.49, 0.65)
 
@@ -860,11 +1260,11 @@ ENV = [
      &quot;Boston lottery applicants&quot;, &quot;Gray-Lobe, Pathak &amp; Walters 2023&quot;),
     (&quot;star&quot;, &quot;school&quot;, &quot;Small classes, K-3 (Project STAR)&quot;, (&quot;ba&quot;, 0.9, 0.8), (12_000, 12_000, 12_000, 2010),
      &quot;Tennessee pupils&quot;, &quot;Dynarski, Hyman &amp; Schanzenbach 2013&quot;),
-    (&quot;mto&quot;, &quot;school&quot;, &quot;Voucher + counseling to leave public housing (MTO)&quot;, (&quot;attend&quot;, 2.509, 1.143),
-     (895, 1_789, 3_783, 2012), &quot;public-housing families, kids &lt;13&quot;, &quot;Chetty, Hendren &amp; Katz 2016&quot;),
-    (&quot;saga&quot;, &quot;school&quot;, &quot;High-dosage math tutoring, 1 year (Saga) [imputed]&quot;, (&quot;sd&quot;, 0.28, 0.18, 0.40),
+    (&quot;mto&quot;, &quot;school&quot;, &quot;Voucher + counseling to leave public housing (MTO) [imputed]&quot;, (&quot;attend&quot;, 2.509, 1.143),
+     (596, 895, 1_193, 2012), &quot;public-housing families, kids &lt;13&quot;, &quot;Chetty, Hendren &amp; Katz 2016&quot;),
+    (&quot;saga&quot;, &quot;school&quot;, &quot;High-dosage math tutoring, 1 year (Saga) [imputed]&quot;, (&quot;sd&quot;, 0.282, 0.166, 0.398),
      (3_200, 3_500, 4_800, 2019), &quot;Chicago 9th-10th graders&quot;, &quot;Guryan et al. 2023&quot;),
-    (&quot;satprep&quot;, &quot;school&quot;, &quot;Commercial SAT coaching [imputed]&quot;, (&quot;sd&quot;, 0.14, 0.06, 0.23), (800, 1_200, 2_000, 2009),
+    (&quot;satprep&quot;, &quot;school&quot;, &quot;Commercial SAT coaching [imputed]&quot;, (&quot;sd&quot;, 0.14, 0.03, 0.25), (800, 1_200, 2_000, 2009),
      &quot;SAT takers&quot;, &quot;Briggs 2009 (NACAC)&quot;),
     (&quot;music&quot;, &quot;parent&quot;, &quot;Music lessons&quot;, (&quot;sd&quot;, 0.056, -0.069, 0.182), (2_000, 4_000, 8_000, 2025),
      &quot;children, active-control RCTs&quot;, &quot;Sala &amp; Gobet 2020&quot;),
@@ -909,6 +1309,7 @@ def env_row(r):
         return c / e if e &gt; 0 else float(&quot;inf&quot;)
 
     return dict(key=key, group=group, label=label, who=who, source=src, effect_kind=kind,
+                ci_includes_zero=bool(e_lo &lt;= 0) if e_lo == e_lo else None,
                 cost_lo=c_lo, cost_mid=c_mid, cost_hi=c_hi, eff_lo=e_lo, eff_mid=e_mid, eff_hi=e_hi,
                 cpp_opt=cpp(c_lo, e_hi), cpp_mid=cpp(c_mid, e_mid), cpp_pess=cpp(c_hi, e_lo))
 
@@ -919,6 +1320,7 @@ def run():
         mc = embryo_mc(n_emb, cycles)
         rows.append(dict(key=key, group=&quot;genes&quot;, label=label, who=&quot;children of IVF patients / fertile couples&quot;,
                          source=&quot;Wolfram et al. (Herasight) 2025; Okbay et al. 2022&quot;, effect_kind=&quot;ba_model&quot;,
+                         ci_includes_zero=False,
                          cost_lo=mc[&quot;cost&quot;][0], cost_mid=mc[&quot;cost&quot;][1], cost_hi=mc[&quot;cost&quot;][2],
                          eff_lo=mc[&quot;dp&quot;][0], eff_mid=mc[&quot;dp&quot;][1], eff_hi=mc[&quot;dp&quot;][2],
                          cpp_opt=mc[&quot;cpp&quot;][0], cpp_mid=mc[&quot;cpp&quot;][1], cpp_pess=mc[&quot;cpp&quot;][2]))
@@ -927,9 +1329,9 @@ def run():
 
 
 def sensitivity():
-    &quot;&quot;&quot;One-at-a-time sensitivity of the central $/pp for two embryo scenarios.&quot;&quot;&quot;
+    &quot;&quot;&quot;One-at-a-time sensitivity of the central $/pp, plus structural and joint least-favorable runs.&quot;&quot;&quot;
     out = []
-    for key, label, n_emb, cycles in [EMBRYO_SCENARIOS[0], EMBRYO_SCENARIOS[2]]:
+    for key, label, n_emb, cycles in EMBRYO_SCENARIOS:
         base_c, base_dp, _ = embryo_point(n_emb, cycles)
         base = base_c / base_dp
         for k, (lo, mid, hi) in EMBRYO.items():
@@ -941,11 +1343,15 @@ def sensitivity():
                             central=base))
         for nn in (2, 10):
             c, dp, _ = embryo_point(nn, cycles)
-            out.append(dict(scenario=key, input=&quot;n_embryos&quot;, low=nn, high=nn, out_at_low=c / dp, out_at_high=c / dp,
-                            central=base))
+            out.append(dict(scenario=key, input=f&quot;n_embryos={nn}&quot;, low=nn, high=nn, out_at_low=c / dp,
+                            out_at_high=c / dp, central=base))
         c, dp, _ = embryo_point(n_emb, cycles, form=&quot;linear&quot;)
         out.append(dict(scenario=key, input=&quot;structural: linear probability&quot;, low=&quot;&quot;, high=&quot;&quot;,
                         out_at_low=c / dp, out_at_high=c / dp, central=base))
+        for port, lab in ((1.0, &quot;joint least favorable&quot;), (0.64, &quot;joint least favorable + non-European (x0.64)&quot;)):
+            c, dp, _ = embryo_point(n_emb, cycles, base=&quot;least_favorable&quot;, portability=port)
+            out.append(dict(scenario=key, input=lab, low=&quot;&quot;, high=&quot;&quot;, out_at_low=c / dp, out_at_high=c / dp,
+                            central=base))
     return out
 
 
@@ -978,6 +1384,40 @@ def test_emax_known_values():
 def test_one_embryo_means_no_gain():
     c, dp, gain = m.embryo_point(1, 0)
     assert gain == 0 and abs(dp) &lt; 1e-12
+
+
+def test_order_statistics():
+    for n in (2, 3, 5):
+        assert abs(sum(m.e_order_normal(k, n) for k in range(1, n + 1))) &lt; 1e-6   # ranks sum to n * mean = 0
+        assert abs(m.e_order_normal(1, n) - m.e_max_normal(n)) &lt; 1e-6
+        assert abs(m.e_order_normal(n, n) + m.e_max_normal(n)) &lt; 1e-6           # symmetry
+
+
+def test_e_born_limits():
+    assert abs(float(m.e_born(5, 1.0)) - m.e_max_normal(5)) &lt; 1e-6              # every transfer succeeds
+    assert abs(float(m.e_born(5, 1e-6))) &lt; 1e-3                                  # ~random embryo
+    assert abs(float(m.e_born(3, 0.5)) - (0.5 * 0.846284 - 0.125 * 0.846284) / 0.875) &lt; 1e-4
+
+
+def test_sequential_transfer_simulation():
+    &quot;&quot;&quot;Brute force: rank embryos, transfer in order, each succeeds with prob q; restart a batch if all fail.&quot;&quot;&quot;
+    rng = np.random.default_rng(7)
+    n, q, fam = 3, 0.5, 200_000
+    z = np.sort(rng.normal(size=(fam, n)), axis=1)[:, ::-1]
+    born = np.full(fam, np.nan)
+    batches = np.ones(fam)
+    todo = np.ones(fam, bool)
+    while todo.any():
+        idx = np.where(todo)[0]
+        zz = np.sort(rng.normal(size=(idx.size, n)), axis=1)[:, ::-1] if batches[idx[0]] &gt; 1 else z[idx]
+        succ = rng.random((idx.size, n)) &lt; q
+        first = np.where(succ.any(1), succ.argmax(1), -1)
+        ok = first &gt;= 0
+        born[idx[ok]] = zz[ok, first[ok]]
+        todo[idx[ok]] = False
+        batches[idx[~ok]] += 1
+    assert abs(born.mean() - float(m.e_born(n, q))) &lt; 0.01
+    assert abs(batches.mean() - 1 / (1 - (1 - q) ** n)) &lt; 0.01
 
 
 def test_zero_beta_means_no_gain():
@@ -1056,13 +1496,13 @@ GROUPS = [
     (&quot;genes&quot;, &quot;Genes: choosing among IVF embryos by polygenic score (Herasight)&quot;, pb.RED),
     (&quot;measured&quot;, &quot;Programs whose effect on degrees was measured&quot;, pb.NAVY),
     (&quot;imputed&quot;, &quot;Degree effect inferred from college-going or test scores&quot;, pb.GRAYS[1]),
-    (&quot;parent&quot;, &quot;What parents buy at home: no effect found on cognition or achievement&quot;, pb.GRAYS[0]),
+    (&quot;parent&quot;, &quot;What parents buy at home: effects on test scores indistinguishable from zero&quot;, pb.GRAYS[0]),
 ]
 ROWS = {  # key -&gt; (group, short label, tested on)
     &quot;es_ivf5&quot;: (&quot;genes&quot;, &quot;Already doing IVF, 5 embryos&quot;, &quot;UK Biobank siblings&quot;),
     &quot;es_ivf3&quot;: (&quot;genes&quot;, &quot;Already doing IVF, 3 embryos&quot;, &quot;UK Biobank siblings&quot;),
-    &quot;es_fertile6&quot;: (&quot;genes&quot;, &quot;Fertile couple pays for IVF, 2 cycles&quot;, &quot;UK Biobank siblings&quot;),
-    &quot;es_fertile3&quot;: (&quot;genes&quot;, &quot;Fertile couple pays for IVF, 1 cycle&quot;, &quot;UK Biobank siblings&quot;),
+    &quot;es_fertile6&quot;: (&quot;genes&quot;, &quot;Fertile couple pays for IVF, 2 cycles, 6 embryos&quot;, &quot;UK Biobank siblings&quot;),
+    &quot;es_fertile3&quot;: (&quot;genes&quot;, &quot;Fertile couple pays for IVF, 1 cycle, 3 embryos&quot;, &quot;UK Biobank siblings&quot;),
     &quot;fsag&quot;: (&quot;measured&quot;, &quot;Need-based college grant ($1,300 a year)&quot;, &quot;Low-income Florida students&quot;),
     &quot;kzoo&quot;: (&quot;measured&quot;, &quot;Free college tuition (Kalamazoo Promise)&quot;, &quot;One urban school district&quot;),
     &quot;bostonpk&quot;: (&quot;measured&quot;, &quot;One year of public pre-K (Boston)&quot;, &quot;Boston lottery applicants&quot;),
@@ -1132,19 +1572,14 @@ def main():
         lo, mid, hi = r.cpp_opt, r.cpp_mid, r.cpp_pess
         unbounded = not math.isfinite(hi) or hi &gt; XMAX
         right = XMAX if unbounded else hi
-        if g == &quot;parent&quot;:
-            ax.plot([lo, right], [yy, yy], color=color, lw=1.6, solid_capstyle=&quot;butt&quot;, alpha=0.55)
-            ax.annotate(&quot;&quot;, xy=(XMAX, yy), xytext=(XMAX * 0.72, yy),
-                        arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=color, lw=1.2, alpha=0.7))
-            ax.plot([lo], [yy], marker=&quot;|&quot;, ms=7, mew=1.6, color=color)
-            ax.text(lo / 1.12, yy, f&quot;best case {money(lo)}&quot;, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=6.6, color=pb.INK2)
-            continue
         ax.plot([lo, right], [yy, yy], color=color, lw=2.4 if g == &quot;genes&quot; else 1.8, solid_capstyle=&quot;butt&quot;,
                 alpha=0.85)
         if unbounded:
             ax.annotate(&quot;&quot;, xy=(XMAX, yy), xytext=(XMAX * 0.72, yy),
                         arrowprops=dict(arrowstyle=&quot;-|&gt;&quot;, color=color, lw=1.4))
-        ax.plot([mid], [yy], &quot;o&quot;, ms=6.2 if g == &quot;genes&quot; else 5.4, color=color, mec=pb.SURFACE, mew=0.8, zorder=5)
+        hollow = bool(r.ci_includes_zero)
+        ax.plot([mid], [yy], &quot;o&quot;, ms=6.2 if g == &quot;genes&quot; else 5.4, color=pb.SURFACE if hollow else color,
+                mec=color if hollow else pb.SURFACE, mew=1.3 if hollow else 0.8, zorder=5)
         ax.text(mid, yy - 0.36, money(mid), ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=7.2, fontweight=&quot;bold&quot;,
                 color=pb.INK)
 
@@ -1165,21 +1600,22 @@ def main():
     ax.text(XMAX, -0.62, &quot;arrow = 95% interval\nincludes zero effect &quot;, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=6.4,
             color=pb.MUTED)
 
-    fig.text(0.02, 0.955, &quot;Embryo selection buys degree odds at about \\$7,000–17,000 a point. Music, chess, brain &quot;
-             &quot;training and baby videos buy none&quot;, fontsize=10.6, fontweight=&quot;bold&quot;, color=pb.INK, ha=&quot;left&quot;)
-    fig.text(0.02, 0.918, &quot;Cost per child for each 1-point rise in the chance of earning a bachelor's degree. Aid, &quot;
-             &quot;pre-K and tutoring for low-income students can be cheaper per point,\nbut they were measured on &quot;
-             &quot;students with low odds of a degree, and most of their intervals include zero. Dot = central &quot;
-             &quot;estimate, line = plausible range&quot;, fontsize=7.6, color=pb.INK2, ha=&quot;left&quot;, va=&quot;top&quot;, linespacing=1.45)
+    fig.text(0.02, 0.955, &quot;Embryo selection buys degree odds at \\$13,000–42,000 a point. Aid for poor students is &quot;
+             &quot;cheaper; music and chess show no effect&quot;, fontsize=10.6, fontweight=&quot;bold&quot;, color=pb.INK, ha=&quot;left&quot;)
+    fig.text(0.02, 0.918, &quot;Cost per child for each 1-point rise in the chance of earning a bachelor's degree. Only two &quot;
+             &quot;environmental programs have degree effects that clearly exceed zero, both for poor children (a &quot;
+             &quot;\\$1,300 grant,\nAbecedarian day care); the rest were measured on students with low odds of a degree &quot;
+             &quot;and their intervals include zero (hollow dots). Dot = central estimate, line = plausible range&quot;,
+             fontsize=7.6, color=pb.INK2, ha=&quot;left&quot;, va=&quot;top&quot;, linespacing=1.45)
     foot = (&quot;Embryo rows: within-family effect of the polygenic score on education 0.15–0.22 SD per SD (Herasight &quot;
-            &quot;sibling validation; EA4, Okbay 2022), embryo scores vary half as much as\nthe population's, best of N &quot;
-            &quot;embryos, liability-threshold model at a 60% baseline chance of a degree (40–80%); Herasight fee &quot;
-            &quot;\\$25–50k, IVF cycle \\$15–25k plus PGT-A and transfers.\nProgram rows: published causal estimates (RCTs, &quot;
-            &quot;lotteries, regression discontinuity, difference-in-differences). Housing vouchers: college-going at &quot;
-            &quot;18–20 times 0.33–0.65 degrees per entrant.\nTutoring, SAT coaching and the home rows: test-score &quot;
-            &quot;effect times 3–10 points of degree chance per SD; home rows show only the best case (top of the 95% &quot;
-            &quot;interval), as their point estimates are about zero.\nCosts in 2025 dollars (CPI-U). Sources and &quot;
-            &quot;conversions: methods page.&quot;)
+            &quot;sibling validation; EA4, Okbay 2022); embryos transferred best-first until a birth (50% per transfer, &quot;
+            &quot;45–65%),\nso the child born is not always the top-ranked embryo; embryo scores vary 41–50% as much as the &quot;
+            &quot;population's; liability-threshold model at a 60% baseline chance of a degree (40–80%); Herasight fee &quot;
+            &quot;\\$25–50k, IVF cycle \\$15–25k.\nProgram rows: published causal estimates (RCTs, lotteries, regression &quot;
+            &quot;discontinuity, difference-in-differences). Housing vouchers: college-going at 18–20 times 0.33–0.65 &quot;
+            &quot;degrees per entrant, counseling cost per child.\nTutoring, SAT coaching and home rows: test-score effect &quot;
+            &quot;times 3–10 points of degree chance per SD. Arrow = bottom of the 95% interval is zero or less. Costs in &quot;
+            &quot;2025 dollars (CPI-U). Sources and conversions: methods page.&quot;)
     fig.text(0.02, 0.012, foot, fontsize=5.7, color=pb.MUTED, ha=&quot;left&quot;, va=&quot;bottom&quot;, linespacing=1.5)
 
     out = NOTES / &quot;Unwatermarked graphs&quot; / &quot;attainment_cost_per_point.png&quot;

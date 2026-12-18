@@ -1,20 +1,20 @@
-key,group,label,who,source,effect_kind,cost_lo,cost_mid,cost_hi,eff_lo,eff_mid,eff_hi,cpp_opt,cpp_mid,cpp_pess
-es_ivf3,genes,"Embryo selection, couple already doing IVF (3 embryos)",children of IVF patients / fertile couples,Wolfram et al. (Herasight) 2025; Okbay et al. 2022,ba_model,3.11e+04,3.901e+04,4.842e+04,3.22,3.927,4.597,7559,9985,1.33e+04
-es_ivf5,genes,"Embryo selection, couple already doing IVF (5 embryos)",children of IVF patients / fertile couples,Wolfram et al. (Herasight) 2025; Okbay et al. 2022,ba_model,3.11e+04,3.901e+04,4.842e+04,4.372,5.364,6.294,5528,7315,9775
-es_fertile3,genes,"Embryo selection incl. IVF, fertile couple (1 cycle, 3 embryos)",children of IVF patients / fertile couples,Wolfram et al. (Herasight) 2025; Okbay et al. 2022,ba_model,5.89e+04,6.768e+04,7.778e+04,3.22,3.927,4.597,1.399e+04,1.727e+04,2.193e+04
-es_fertile6,genes,"Embryo selection incl. IVF, fertile couple (2 cycles, 6 embryos)",children of IVF patients / fertile couples,Wolfram et al. (Herasight) 2025; Okbay et al. 2022,ba_model,8.127e+04,9.215e+04,1.036e+05,4.746,5.833,6.848,1.29e+04,1.581e+04,1.996e+04
-fsag,aid,"Need-based grant, $1,300/yr (Florida FSAG)",low-income FAFSA filers near the cutoff,Castleman & Long 2016,ba,2431,4861,9723,0.68,4.6,8.52,285.3,1057,1.43e+04
-kzoo,aid,Free college tuition (Kalamazoo Promise),all graduates of one urban district,"Bartik, Hershbein & Lachowska 2021",ba,2.471e+04,2.471e+04,2.471e+04,-2.292,7.9,18.09,1366,3128,inf
-abc,early,"Full-time care and preschool, ages 0-5 (Abecedarian)","poor Black families, N=101",Campbell et al. 2012; Garcia et al. 2020,ba,1.224e+05,1.259e+05,1.259e+05,3.672,17,30.33,4036,7406,3.429e+04
-bostonpk,early,One year of public pre-K (Boston),Boston lottery applicants,"Gray-Lobe, Pathak & Walters 2023",ba,8085,1.617e+04,1.617e+04,-2.968,3.5,9.968,811.1,4620,inf
-star,school,"Small classes, K-3 (Project STAR)",Tennessee pupils,"Dynarski, Hyman & Schanzenbach 2013",ba,1.772e+04,1.772e+04,1.772e+04,-0.668,0.9,2.468,7178,1.969e+04,inf
-mto,school,Voucher + counseling to leave public housing (MTO),"public-housing families, kids <13","Chetty, Hendren & Katz 2016",attend,1255,2509,5305,0.08868,1.229,3.087,406.6,2041,5.982e+04
-saga,school,"High-dosage math tutoring, 1 year (Saga) [imputed]",Chicago 9th-10th graders,Guryan et al. 2023,sd,4030,4408,6045,0.54,1.484,4.16,968.7,2970,1.119e+04
-satprep,school,Commercial SAT coaching [imputed],SAT takers,Briggs 2009 (NACAC),sd,1200,1801,3001,0.18,0.742,2.392,501.9,2427,1.667e+04
-music,parent,Music lessons,"children, active-control RCTs",Sala & Gobet 2020,sd,2000,4000,8000,-0.7176,0.2968,1.893,1057,1.348e+04,inf
-chess,parent,Chess instruction,"English primary pupils, 100 schools",Jerrim et al. 2017,sd,100,300,1000,-1.872,0.053,1.976,50.61,5660,inf
-brain,parent,Working-memory / brain training,typically developing children,Sala & Gobet 2020 (PBR),sd,300,1000,1500,-1.113,0.0053,1.134,264.6,1.887e+05,inf
-books,parent,Paying kids $2 per book read,Dallas 2nd graders,Fryer 2011,sd,145.1,145.1,145.1,-1.279,0.0636,1.529,94.9,2281,inf
-babyvideo,parent,Baby videos (Baby Einstein-type DVDs),"12-18 month olds, N=72",DeLoache et al. 2010,none,15,30,100,,,,,,
-babysign,parent,Baby sign language,"infants, N=40",Kirk et al. 2013,none,0,100,300,,,,,,
-bilingual,parent,Raising a child bilingual,children (executive function only),Gunnerud et al. 2020; Lehtonen et al. 2018,none,0,5000,3e+04,,,,,,
+key,group,label,who,source,effect_kind,ci_includes_zero,cost_lo,cost_mid,cost_hi,eff_lo,eff_mid,eff_hi,cpp_opt,cpp_mid,cpp_pess
+es_ivf3,genes,"Embryo selection, couple already doing IVF (3 embryos)",children of IVF patients / fertile couples,Wolfram et al. (Herasight) 2025; Okbay et al. 2022,ba_model,False,3.129e+04,3.933e+04,4.879e+04,1.375,1.742,2.207,1.624e+04,2.258e+04,3.12e+04
+es_ivf5,genes,"Embryo selection, couple already doing IVF (5 embryos)",children of IVF patients / fertile couples,Wolfram et al. (Herasight) 2025; Okbay et al. 2022,ba_model,False,3.107e+04,3.907e+04,4.85e+04,2.473,3.107,3.829,9230,1.261e+04,1.724e+04
+es_fertile3,genes,"Embryo selection incl. IVF, fertile couple (1 cycle, 3 embryos)",children of IVF patients / fertile couples,Wolfram et al. (Herasight) 2025; Okbay et al. 2022,ba_model,False,6.306e+04,7.236e+04,8.269e+04,1.375,1.742,2.207,3.088e+04,4.154e+04,5.545e+04
+es_fertile6,genes,"Embryo selection incl. IVF, fertile couple (2 cycles, 6 embryos)",children of IVF patients / fertile couples,Wolfram et al. (Herasight) 2025; Okbay et al. 2022,ba_model,False,8.354e+04,9.452e+04,1.061e+05,2.914,3.645,4.446,2.035e+04,2.597e+04,3.354e+04
+fsag,aid,"Need-based grant, $1,300/yr (Florida FSAG)",low-income FAFSA filers near the cutoff,Castleman & Long 2016,ba,False,2431,4861,9723,0.68,4.6,8.52,285.3,1057,1.43e+04
+kzoo,aid,Free college tuition (Kalamazoo Promise),all graduates of one urban district,"Bartik, Hershbein & Lachowska 2021",ba,True,2.471e+04,2.471e+04,2.471e+04,-2.292,7.9,18.09,1366,3128,inf
+abc,early,"Full-time care and preschool, ages 0-5 (Abecedarian)","poor Black families, N=101",Campbell et al. 2012; Garcia et al. 2020,ba,False,1.224e+05,1.259e+05,1.259e+05,3.672,17,30.33,4036,7406,3.429e+04
+bostonpk,early,One year of public pre-K (Boston),Boston lottery applicants,"Gray-Lobe, Pathak & Walters 2023",ba,True,8085,1.617e+04,1.617e+04,-2.968,3.5,9.968,811.1,4620,inf
+star,school,"Small classes, K-3 (Project STAR)",Tennessee pupils,"Dynarski, Hyman & Schanzenbach 2013",ba,True,1.772e+04,1.772e+04,1.772e+04,-0.668,0.9,2.468,7178,1.969e+04,inf
+mto,school,Voucher + counseling to leave public housing (MTO) [imputed],"public-housing families, kids <13","Chetty, Hendren & Katz 2016",attend,False,835.8,1255,1673,0.08868,1.229,3.087,270.7,1021,1.887e+04
+saga,school,"High-dosage math tutoring, 1 year (Saga) [imputed]",Chicago 9th-10th graders,Guryan et al. 2023,sd,False,4030,4408,6045,0.498,1.495,4.139,973.6,2949,1.214e+04
+satprep,school,Commercial SAT coaching [imputed],SAT takers,Briggs 2009 (NACAC),sd,False,1200,1801,3001,0.09,0.742,2.6,461.7,2427,3.335e+04
+music,parent,Music lessons,"children, active-control RCTs",Sala & Gobet 2020,sd,True,2000,4000,8000,-0.7176,0.2968,1.893,1057,1.348e+04,inf
+chess,parent,Chess instruction,"English primary pupils, 100 schools",Jerrim et al. 2017,sd,True,100,300,1000,-1.872,0.053,1.976,50.61,5660,inf
+brain,parent,Working-memory / brain training,typically developing children,Sala & Gobet 2020 (PBR),sd,True,300,1000,1500,-1.113,0.0053,1.134,264.6,1.887e+05,inf
+books,parent,Paying kids $2 per book read,Dallas 2nd graders,Fryer 2011,sd,True,145.1,145.1,145.1,-1.279,0.0636,1.529,94.9,2281,inf
+babyvideo,parent,Baby videos (Baby Einstein-type DVDs),"12-18 month olds, N=72",DeLoache et al. 2010,none,,15,30,100,,,,,,
+babysign,parent,Baby sign language,"infants, N=40",Kirk et al. 2013,none,,0,100,300,,,,,,
+bilingual,parent,Raising a child bilingual,children (executive function only),Gunnerud et al. 2020; Lehtonen et al. 2018,none,,0,5000,3e+04,,,,,,
