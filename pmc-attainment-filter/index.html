@@ -1184,7 +1184,7 @@ def price_text(r):
         return &quot;free; no effect&quot; if r.eff_lo &lt;= 0 else &quot;free&quot;
     if r.ci_excludes_zero:
         return &quot;not priced&quot;
-    return &quot;no detectable effect&quot;
+    return &quot;none detected&quot;
 
 
 def main():
@@ -1192,7 +1192,7 @@ def main():
     df = pd.read_csv(HERE / &quot;pmc_filter_results.csv&quot;).set_index(&quot;key&quot;)
     n_rows = sum(len(g[1]) for g in GROUPS)
     fig = plt.figure(figsize=(12, 9.2))
-    ax = fig.add_axes([0.385, 0.215, 0.36, 0.60])
+    ax = fig.add_axes([0.385, 0.215, 0.335, 0.60])
     y = 0
     yticks, ylabels = [], []
     for title, rows in GROUPS:
@@ -1212,9 +1212,9 @@ def main():
             star = &quot;*&quot; if key in IMPUTED_NOTE else &quot;&quot;
             ax.annotate(label + star, xy=(0, yy), xycoords=(&quot;figure fraction&quot;, &quot;data&quot;), xytext=(0.045, yy),
                         textcoords=(&quot;figure fraction&quot;, &quot;data&quot;), fontsize=9.6, color=pb.INK, va=&quot;center&quot;)
-            ax.annotate(tested, xy=(0, yy), xycoords=(&quot;figure fraction&quot;, &quot;data&quot;), xytext=(0.762, yy),
+            ax.annotate(tested, xy=(0, yy), xycoords=(&quot;figure fraction&quot;, &quot;data&quot;), xytext=(0.738, yy),
                         textcoords=(&quot;figure fraction&quot;, &quot;data&quot;), fontsize=8.6, color=pb.INK2, va=&quot;center&quot;)
-            ax.annotate(price_text(r), xy=(0, yy), xycoords=(&quot;figure fraction&quot;, &quot;data&quot;), xytext=(0.905, yy),
+            ax.annotate(price_text(r), xy=(0, yy), xycoords=(&quot;figure fraction&quot;, &quot;data&quot;), xytext=(0.878, yy),
                         textcoords=(&quot;figure fraction&quot;, &quot;data&quot;), fontsize=9.4, color=pb.INK, va=&quot;center&quot;,
                         fontweight=&quot;bold&quot; if r.price_kind == &quot;central&quot; else &quot;normal&quot;)
             y += 1
@@ -1231,11 +1231,11 @@ def main():
     ax.set_xlabel(&quot;Change in chance of a bachelor's degree, percentage points (95% interval)&quot;, fontsize=9.6,
                   color=pb.INK2)
     top = 0.835
-    fig.text(0.762, top, &quot;Evidence&quot;, fontsize=9, color=pb.INK2, fontweight=&quot;bold&quot;)
-    fig.text(0.905, top, &quot;Price per point&quot;, fontsize=9, color=pb.INK2, fontweight=&quot;bold&quot;)
+    fig.text(0.738, top, &quot;Evidence&quot;, fontsize=9, color=pb.INK2, fontweight=&quot;bold&quot;)
+    fig.text(0.878, top, &quot;Price per point&quot;, fontsize=9, color=pb.INK2, fontweight=&quot;bold&quot;)
 
-    fig.text(0.03, 0.955, &quot;Hold the studies to a strict standard, and embryo selection is the only proven way for &quot;
-             &quot;PMC parents to raise degree odds&quot;, fontsize=15.5, fontweight=&quot;bold&quot;, color=pb.INK)
+    fig.text(0.03, 0.955, &quot;Under a strict study filter, embryo selection is the only lever that passes and moves &quot;
+             &quot;PMC kids' degree odds&quot;, fontsize=14.5, fontweight=&quot;bold&quot;, color=pb.INK)
     fig.text(0.03, 0.905,
              &quot;Effect on a child's chance of a bachelor's degree. Counted only: randomized, lottery, discontinuity or &quot;
              &quot;sibling designs; pre-registered or\nindependently replicated; 500+ children; degrees or tests 2+ years &quot;

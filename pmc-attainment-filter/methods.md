@@ -848,7 +848,7 @@ def price_text(r):
         return "free; no effect" if r.eff_lo <= 0 else "free"
     if r.ci_excludes_zero:
         return "not priced"
-    return "no detectable effect"
+    return "none detected"
 
 
 def main():
@@ -856,7 +856,7 @@ def main():
     df = pd.read_csv(HERE / "pmc_filter_results.csv").set_index("key")
     n_rows = sum(len(g[1]) for g in GROUPS)
     fig = plt.figure(figsize=(12, 9.2))
-    ax = fig.add_axes([0.385, 0.215, 0.36, 0.60])
+    ax = fig.add_axes([0.385, 0.215, 0.335, 0.60])
     y = 0
     yticks, ylabels = [], []
     for title, rows in GROUPS:
@@ -876,9 +876,9 @@ def main():
             star = "*" if key in IMPUTED_NOTE else ""
             ax.annotate(label + star, xy=(0, yy), xycoords=("figure fraction", "data"), xytext=(0.045, yy),
                         textcoords=("figure fraction", "data"), fontsize=9.6, color=pb.INK, va="center")
-            ax.annotate(tested, xy=(0, yy), xycoords=("figure fraction", "data"), xytext=(0.762, yy),
+            ax.annotate(tested, xy=(0, yy), xycoords=("figure fraction", "data"), xytext=(0.738, yy),
                         textcoords=("figure fraction", "data"), fontsize=8.6, color=pb.INK2, va="center")
-            ax.annotate(price_text(r), xy=(0, yy), xycoords=("figure fraction", "data"), xytext=(0.905, yy),
+            ax.annotate(price_text(r), xy=(0, yy), xycoords=("figure fraction", "data"), xytext=(0.878, yy),
                         textcoords=("figure fraction", "data"), fontsize=9.4, color=pb.INK, va="center",
                         fontweight="bold" if r.price_kind == "central" else "normal")
             y += 1
@@ -895,11 +895,11 @@ def main():
     ax.set_xlabel("Change in chance of a bachelor's degree, percentage points (95% interval)", fontsize=9.6,
                   color=pb.INK2)
     top = 0.835
-    fig.text(0.762, top, "Evidence", fontsize=9, color=pb.INK2, fontweight="bold")
-    fig.text(0.905, top, "Price per point", fontsize=9, color=pb.INK2, fontweight="bold")
+    fig.text(0.738, top, "Evidence", fontsize=9, color=pb.INK2, fontweight="bold")
+    fig.text(0.878, top, "Price per point", fontsize=9, color=pb.INK2, fontweight="bold")
 
-    fig.text(0.03, 0.955, "Hold the studies to a strict standard, and embryo selection is the only proven way for "
-             "PMC parents to raise degree odds", fontsize=15.5, fontweight="bold", color=pb.INK)
+    fig.text(0.03, 0.955, "Under a strict study filter, embryo selection is the only lever that passes and moves "
+             "PMC kids' degree odds", fontsize=14.5, fontweight="bold", color=pb.INK)
     fig.text(0.03, 0.905,
              "Effect on a child's chance of a bachelor's degree. Counted only: randomized, lottery, discontinuity or "
              "sibling designs; pre-registered or\nindependently replicated; 500+ children; degrees or tests 2+ years "
