@@ -771,7 +771,7 @@ def main():
     fig.text(0.02, 0.955, "Embryo selection buys degree odds at \\$13,000–42,000 a point. Aid for poor students is "
              "cheaper; music and chess show no effect", fontsize=10.6, fontweight="bold", color=pb.INK, ha="left")
     fig.text(0.02, 0.918, "Cost per child for each 1-point rise in the chance of earning a bachelor's degree. Only two "
-             "environmental programs have degree effects that clearly exceed zero, both for poor children (a "
+             "environmental programs have measured degree effects that clearly exceed zero, both for poor children (a "
              "\\$1,300 grant,\nAbecedarian day care); the rest were measured on students with low odds of a degree "
              "and their intervals include zero (hollow dots). Dot = central estimate, line = plausible range",
              fontsize=7.6, color=pb.INK2, ha="left", va="top", linespacing=1.45)
