@@ -103,8 +103,10 @@ Rows (effect, 95% CI, gate status):
       university bachelor's by 35 +3.6 pp (1.6), polytechnic degree -1.1 (1.7), income n.s. Oslo merit reform
       (Dalla-Zuanna, Liu & Salvanes 2025, rule x cutoff IV): high-GPA students pulled into competitive schools,
       university completion -7.3 pp (12.9). Two independent positives and three independent nulls: each passes
-      G2 by its own replication, so the selective-school evidence is mixed, not absent. Admission is earned by
+      G2 by its own replication, so the selective-school evidence is mixed, not absent (Oslo is positive for
+      crowded-out students; see below). Admission is earned by
       grades or tests and the schools are public, so nothing is priced.
+    US school-entry age and class size (scope extension; re-graded to pass at review round 5, details below).
   Fails one or more gates (named on the chart)
     US school-entry age (scope extension): census RD (Dobkin & Ferreira 2010, Table 6A, California, reduced form of
       being assigned to start older): college degree 0.0000 (SE 0.0036); Florida NSC-linked births (Dhuey et al.
@@ -113,8 +115,11 @@ Rows (effect, 95% CI, gate status):
       (Dhuey overall +1.1, SE 0.7, CI includes zero), so both pass G2 as replicated nulls and sit in panel A.
     Class size (re-graded round 5): Sweden P(BA) per extra pupil -0.005 (0.004) and Norway years of schooling
       -0.0077 (0.0079) are independent nulls, so both pass G2. Charted as Sweden's effect of one fewer pupil.
-    Oslo also reports crowded-out compliers (students who lost a competitive seat): university completion +27.7 pp
-      (13.1), i.e. the competitive school lowered completion for them. Oslo is null-to-negative.
+    Oslo also reports crowded-out compliers (lower-GPA students who lost a competitive seat under the reform): the
+      effect of attending a competitive school on their university completion is +27.7 pp (13.1). The authors:
+      "being crowded out from the competitive schools has a large and significant negative impact". So Oslo is
+      positive for crowded-out, lower-SES students and null for the high-GPA, higher-SES students pulled in
+      (corrected at review round 6; an earlier draft had this sign reversed).
     Starting school a year later (Fredriksson & Ockert 2005, IZA DP 1659, Table 7, Sweden 1960-69 cohorts,
       children of academic parents, IV on birth-month-assigned starting age): P(university degree >= 2 years)
       +2.58 pp (SE 0.40). G2 fails: neither country's estimate replicates the other (Sweden positive, Norway about zero), so both fail
@@ -193,7 +198,7 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 | aberdeen_m | pass | Elite secondary school, Aberdeen 1950s cohort (men) | passes all five | B | Clark & Del Bono 2016 | 6.243 | 16.200 | 26.160 | True | False | 0 | free |  |  |  |
 | aberdeen_f | pass | Elite secondary school, Aberdeen 1950s cohort (women) | passes all five | B | Clark & Del Bono 2016 | -4.696 | 3.320 | 11.340 | False | False | 0 | free |  |  |  |
 | finland_sel | pass | Selective upper-secondary school, Finland | passes all five | B | Kanninen, Kortelainen & Tervonen 2023 | 0.464 | 3.600 | 6.736 | True | False | 0 | free |  |  |  |
-| oslo_sel | pass | Competitive high school, Oslo (high-GPA pulled in) | passes all five | B | Dalla-Zuanna, Liu & Salvanes 2025 | -32.580 | -7.300 | 17.980 | False | False | 0 | free |  |  |  |
+| oslo_sel | pass | Competitive high school, Oslo (high-GPA, higher-SES pulled in) | passes all five | B | Dalla-Zuanna, Liu & Salvanes 2025 | -32.580 | -7.300 | 17.980 | False | False | 0 | free |  |  |  |
 | classsize_se | pass | One fewer pupil per class, grades 4-6 (Sweden registers) | passes all five | B | Fredriksson, Oeckert & Oosterbeek 2013; Leuven & Lokken 2020 | -0.284 | 0.500 | 1.284 | False | False |  | not priced |  |  |  |
 | entry_us | pass | Assigned to start school older (US census: CA) | passes all five | B | Dobkin & Ferreira 2010 | -0.706 | 0 | 0.706 | False | False |  | not priced |  |  |  |
 | entry_fl_hi | pass | September vs August birth, Florida, high-SES tercile | passes all five | A | Dhuey, Figlio, Karbownik & Roth 2017 | -2.448 | 0.100 | 2.648 | False | False |  | not priced |  |  |  |
@@ -248,9 +253,11 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 - **Selective schools are mixed, not null.** Register and whole-cohort discontinuity studies with measured
   degrees find positives in Aberdeen in the 1950s (men +16 points, self-reported by 64% of the cohort at ages
   45-51) and in Finland (+3.6 points on university bachelor's degrees, a working paper, with polytechnic degrees
-  -1.1 and no income gain, so partly a switch of degree type). They find nulls in NYC and Boston. In Oslo, high-GPA
-  students pulled into competitive schools show -7.3 (SE 12.9), and students who lost a competitive seat
-  completed university more often, +27.7 (SE 13.1). So the selective school lowered completion for that group. Admission is earned by grades or tests at public
+  -1.1 and no income gain, so partly a switch of degree type). They find nulls in NYC and Boston. In Oslo, high-GPA (and
+  more often high-SES) students pulled into competitive schools show -7.3 (SE 12.9). For lower-GPA students who
+  lost a seat, attending the competitive school raised university completion by +27.7 (SE 13.1). That makes Oslo
+  positive for them and null for the advantaged group. (Corrected at review round 6; an earlier draft had the sign
+  reversed.) Admission is earned by grades or tests at public
   schools, so this is not something parents buy. The title says "buy" for that reason.
 - **Class size in full registers (both pass G2 as replicated nulls):** Sweden shows no significant effect overall per extra pupil (years -0.031,
   SE 0.021; significant for women). Norway shows a precise zero (-0.0077, SE 0.0079), including for children of
@@ -638,8 +645,10 @@ Rows (effect, 95% CI, gate status):
       university bachelor's by 35 +3.6 pp (1.6), polytechnic degree -1.1 (1.7), income n.s. Oslo merit reform
       (Dalla-Zuanna, Liu & Salvanes 2025, rule x cutoff IV): high-GPA students pulled into competitive schools,
       university completion -7.3 pp (12.9). Two independent positives and three independent nulls: each passes
-      G2 by its own replication, so the selective-school evidence is mixed, not absent. Admission is earned by
+      G2 by its own replication, so the selective-school evidence is mixed, not absent (Oslo is positive for
+      crowded-out students; see below). Admission is earned by
       grades or tests and the schools are public, so nothing is priced.
+    US school-entry age and class size (scope extension; re-graded to pass at review round 5, details below).
   Fails one or more gates (named on the chart)
     US school-entry age (scope extension): census RD (Dobkin & Ferreira 2010, Table 6A, California, reduced form of
       being assigned to start older): college degree 0.0000 (SE 0.0036); Florida NSC-linked births (Dhuey et al.
@@ -648,8 +657,11 @@ Rows (effect, 95% CI, gate status):
       (Dhuey overall +1.1, SE 0.7, CI includes zero), so both pass G2 as replicated nulls and sit in panel A.
     Class size (re-graded round 5): Sweden P(BA) per extra pupil -0.005 (0.004) and Norway years of schooling
       -0.0077 (0.0079) are independent nulls, so both pass G2. Charted as Sweden's effect of one fewer pupil.
-    Oslo also reports crowded-out compliers (students who lost a competitive seat): university completion +27.7 pp
-      (13.1), i.e. the competitive school lowered completion for them. Oslo is null-to-negative.
+    Oslo also reports crowded-out compliers (lower-GPA students who lost a competitive seat under the reform): the
+      effect of attending a competitive school on their university completion is +27.7 pp (13.1). The authors:
+      "being crowded out from the competitive schools has a large and significant negative impact". So Oslo is
+      positive for crowded-out, lower-SES students and null for the high-GPA, higher-SES students pulled in
+      (corrected at review round 6; an earlier draft had this sign reversed).
     Starting school a year later (Fredriksson & Ockert 2005, IZA DP 1659, Table 7, Sweden 1960-69 cohorts,
       children of academic parents, IV on birth-month-assigned starting age): P(university degree >= 2 years)
       +2.58 pp (SE 0.40). G2 fails: neither country's estimate replicates the other (Sweden positive, Norway about zero), so both fail
@@ -709,7 +721,7 @@ ROWS = [
      ("ba", 3.32, 4.09), "free", "Clark & Del Bono 2016"),
     ("finland_sel", "pass", "Selective upper-secondary school, Finland", "passes all five", "B",
      ("ba", 3.6, 1.6), "free", "Kanninen, Kortelainen & Tervonen 2023"),
-    ("oslo_sel", "pass", "Competitive high school, Oslo (high-GPA pulled in)", "passes all five", "B",
+    ("oslo_sel", "pass", "Competitive high school, Oslo (high-GPA, higher-SES pulled in)", "passes all five", "B",
      ("ba", -7.3, 12.9), "free", "Dalla-Zuanna, Liu & Salvanes 2025"),
     ("classsize_se", "pass", "One fewer pupil per class, grades 4-6 (Sweden registers)", "passes all five", "B",
      ("ba", 0.5, 0.4), None, "Fredriksson, Oeckert & Oosterbeek 2013; Leuven & Lokken 2020"),
@@ -905,7 +917,7 @@ GROUPS = [
         ("aberdeen_m", "Elite school, Aberdeen 1950s (men)", "measured degrees", pb.NAVY),
         ("aberdeen_f", "Elite school, Aberdeen 1950s (women)", "measured degrees", pb.NAVY),
         ("finland_sel", "Selective high school, Finland", "measured degrees", pb.NAVY),
-        ("oslo_sel", "Competitive high school, Oslo", "measured degrees", pb.NAVY),
+        ("oslo_sel", "Competitive high school, Oslo (high GPA)", "measured degrees", pb.NAVY),
         ("entry_us", "Start school older (US census RD)", "measured degrees", pb.NAVY),
         ("entry_fl_hi", "Start school older (Florida, high SES)", "measured degrees", pb.NAVY),
         ("classsize_se", "One fewer pupil per class (Sweden)", "measured degrees", pb.NAVY),
@@ -991,7 +1003,7 @@ def main():
     fig.text(0.03, 0.905,
              "Effect on a child's chance of a bachelor's degree. Counted only: randomized, lottery, discontinuity or "
              "sibling designs; pre-registered or\nindependently replicated; 500+ children; degrees or tests 2+ years "
-             "later; not run by the seller. Embryo rows are modeled from sibling data (EA4 score).\nSelective schools are mixed (two positives; NYC, Boston and Oslo null or negative), and admission is earned, not bought.",
+             "later; not run by the seller. Embryo rows are modeled from sibling data (EA4 score).\nSelective schools are mixed: positive in Aberdeen, Finland and for lower-GPA Oslo students; null in NYC, Boston and for high-GPA Oslo students. Admission is earned, not bought.",
              fontsize=10, color=pb.INK2, va="top", linespacing=1.35)
     foot = (
         "Solid dot: interval excludes zero and the effect was measured 2+ years later. Hollow: otherwise. * Test-score or IQ effect converted to degree "
@@ -1007,8 +1019,8 @@ def main():
         "Ockert 2005; Black, Devereux & Salvanes 2011; Dynarski 2013;\nLillard 2025; Yang 2018; Sala & Gobet "
         "2020 (x2); Jerrim 2017; Macnamara & Burgoyne 2023; Bui, Craig & Imberman 2014; Angrist, Autor & Pallais "
         "2022; Carlson 2019;\nCastleman & Long 2016; Campbell 2012; Fryer 2011; Clark & Del Bono 2016; Kanninen et al. 2023 (working paper); "
-        "Dalla-Zuanna, Liu & Salvanes 2025;\nDobkin & Ferreira 2010; Dhuey et al. 2017. Oslo (high-GPA pulled in) runs to -33, clipped; "
-        "Oslo students who lost a seat gained +28 (SE 13). Selective-school admission is by grades or test, at public schools.")
+        "Dalla-Zuanna, Liu & Salvanes 2025;\nDobkin & Ferreira 2010; Dhuey et al. 2017; Fredriksson, Oeckert & Oosterbeek 2013; Leuven & Lokken 2020. Oslo row is high-GPA students pulled in (runs to -33, clipped); "
+        "for lower-GPA students who lost a seat, attending raised completion +28 (SE 13). Selective-school admission is by grades or test, at public schools.")
     fig.text(0.03, 0.152, foot, fontsize=7.6, color=pb.MUTED, va="top", linespacing=1.35)
 
     out = NOTES / "Unwatermarked graphs" / "pmc_attainment_filter.png"
