@@ -74,8 +74,9 @@ first); the method, sources and assumptions are in that script's docstring and i
 Each row: dot = central estimate (embryo rows: Monte Carlo median; other rows: mid cost / point estimate of the
 effect). Line = optimistic to pessimistic (embryo rows: 5th-95th percentile of the Monte Carlo; other rows: low
 cost / top of the effect's 95% CI to high cost / bottom of the CI). An arrow to the right edge means the bottom of
-the 95% CI is zero or below, so the cost per point is unbounded. Parent-level enrichment rows show only the best
-case (top of the CI), because their point estimates are about zero.
+the 95% CI is zero or below, so the cost per point is unbounded; those rows get a hollow dot. Every row with an
+interval is drawn the same way. Rows with no interval on cognition or achievement (baby videos, baby sign,
+bilingualism) are labeled, not priced.
 
 Writes the original to ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/attainment_cost_per_point.png
 and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_cost_per_point_wm.png.
@@ -198,27 +199,44 @@ _Every 1th row of 60 shown; full file: [attainment_cost_sensitivity.csv](attainm
   not inflated by family environment, population structure or parental genetic nurture.
 - **UK Biobank's education measure is coarse.** It maps qualifications to years (a degree counts as 20), so the
   effect on degree attainment is approximated by a liability-threshold model on that scale. A linear-probability
-  version of the same effect gives a 22–25% lower cost per point (sensitivity table).
+  version of the same effect gives a 22% lower cost per point (sensitivity table).
 - **Herasight does not publish a price.** The fee range ($25,000–50,000) comes from press reports (MIT Technology
   Review, October 2025: pricing "can reach $50,000"; other reports: $25,000 for one batch, $50,000 for several
   batches over five years). IVF costs are typical US figures, not quotes. Embryos left over after the first child
-  go to later children; the model charges everything to one child, which overstates the cost per child.
+  can go to later children, but they are the lower-ranked ones, so they add little selection gain; the model
+  charges everything to one child.
+- **The child born is often not the top-ranked embryo.** A euploid transfer gives a live birth only about half the
+  time (STAR trial: 50% ongoing pregnancy per transfer), and couples move to the next-ranked embryo after a
+  failure. With 3 embryos the expected gain is 43% of the top embryo's; with 5, 57%. An earlier draft
+  assumed the top embryo was always born, which made embryo selection look 1.6–2.4 times cheaper per point.
+- **Assortative mating shrinks the spread between embryos.** Parents who match on education also match on its
+  polygenic score (mate-pair correlation 0.175 for the EA score, Okbay et al. 2022), which cuts the within-family
+  share of score variance from 50% to about 41%. The model allows 41–50%.
+- **Under the least favorable value of every input at once**, embryo selection costs $38,000 (5 embryos) to
+  $129,000 (fertile couple, 3 embryos) per point, and $60,000–201,000 for non-European ancestry. On that
+  setting it is more expensive per point than every environmental central estimate; brain training's central
+  ($189,000, a near-zero effect) falls inside the non-European range.
 - **The embryo count is the biggest lever.** Women under 35 need about 15 mature eggs (roughly one retrieval) to
-  bank 3 euploid embryos, and far more at 38+. Two embryos instead of three raises the cost per point by about
-  half; ten embryos nearly halves it.
+  bank 3 euploid embryos, and far more at 38+. Two embryos instead of three roughly doubles the cost per point;
+  ten embryos cuts it by about two-thirds.
 - **Dollars are not all real resources.** Tuition aid and Promise scholarships are mostly transfers to students
   who would have gone to college anyway; the cost per point here is the payer's cost, which is the metric agreed
-  in the debate, not the social cost. Housing-voucher cost is the extra counseling cost relative to public housing,
-  not what a family would pay to move.
+  in the debate, not the social cost. Housing-voucher cost is the extra counseling cost relative to public housing
+  ($1,789 per family assigned, divided by 1.5–3 children), not what a family would pay to move, and its degree
+  effect is inferred from college-going at 18–20, which had vanished by age 21.
+- **Saga's interval is the pooled effect on participants** (0.28 SD, SE 0.06, two RCTs); SAT coaching uses
+  Briggs's (2009) cross-study range of coaching effects (widened to 0.03–0.25 SD), which is not a confidence
+  interval.
 - **Imputed rows are not measured degree effects.** Tutoring, SAT coaching and the home-enrichment rows convert a
   test-score effect into degree odds at 3–10 points per SD of test score: 5.3 from Project STAR (0.9 points of BA
   from a 0.17 SD early test gain), 10.4 from the observational CNLSY gradient (16 points of college-going per SD,
   times 0.65 degrees per entrant), and 3 as an assumed low end that allows fade-out. This is generous to these
   rows: it assumes the gains last.
-- **The home-enrichment "best case" is the top of a confidence interval, not an estimate.** Their point
-  estimates are about zero (music g = 0.06 with active controls; chess 0.00; brain training 0.00; paying for books
-  0.01 SD). The best case shows what each would cost per point if the most favorable value the data allow were
-  true and test gains turned into degrees at the generous observational rate. Baby videos, baby sign and
+- **Hollow dots are noise around zero.** Every row with an interval is drawn the same way; a hollow dot means
+  the 95% interval includes zero, so its central cost per point is not a reliable number. For the home rows the
+  point estimates are about zero (music g = 0.06 with active controls; chess 0.01; brain training 0.00; paying
+  for books 0.01 SD), so a "cheap" hollow dot there (e.g. chess, books) reflects a tiny cost divided by a
+  near-zero, possibly negative, effect. Baby videos, baby sign and
   bilingualism have no usable interval on cognition or achievement, so they are not priced.
 - **Not included:** Head Start and charter or choice schools (no degree estimate on a comparable footing), teacher
   quality (no price for a better teacher), and donor-gamete selection (a different intervention). Selection on a
@@ -638,8 +656,9 @@ first); the method, sources and assumptions are in that script's docstring and i
 Each row: dot = central estimate (embryo rows: Monte Carlo median; other rows: mid cost / point estimate of the
 effect). Line = optimistic to pessimistic (embryo rows: 5th-95th percentile of the Monte Carlo; other rows: low
 cost / top of the effect's 95% CI to high cost / bottom of the CI). An arrow to the right edge means the bottom of
-the 95% CI is zero or below, so the cost per point is unbounded. Parent-level enrichment rows show only the best
-case (top of the CI), because their point estimates are about zero.
+the 95% CI is zero or below, so the cost per point is unbounded; those rows get a hollow dot. Every row with an
+interval is drawn the same way. Rows with no interval on cognition or achievement (baby videos, baby sign,
+bilingualism) are labeled, not priced.
 
 Writes the original to ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/attainment_cost_per_point.png
 and the watermarked copy to ~/Desktop/Recent Projects/Substack Notes/attainment_cost_per_point_wm.png.
