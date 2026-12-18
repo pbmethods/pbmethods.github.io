@@ -956,7 +956,7 @@ def main():
     df = pd.read_csv(HERE / "pmc_filter_results.csv").set_index("key")
     n_rows = sum(len(g[1]) for g in GROUPS)
     fig = plt.figure(figsize=(12, 10.4))
-    ax = fig.add_axes([0.385, 0.235, 0.335, 0.58])
+    ax = fig.add_axes([0.385, 0.245, 0.335, 0.57])
     y = 0
     yticks, ylabels = [], []
     for title, rows in GROUPS:
@@ -1019,9 +1019,9 @@ def main():
         "Ockert 2005; Black, Devereux & Salvanes 2011; Dynarski 2013;\nLillard 2025; Yang 2018; Sala & Gobet "
         "2020 (x2); Jerrim 2017; Macnamara & Burgoyne 2023; Bui, Craig & Imberman 2014; Angrist, Autor & Pallais "
         "2022; Carlson 2019;\nCastleman & Long 2016; Campbell 2012; Fryer 2011; Clark & Del Bono 2016; Kanninen et al. 2023 (working paper); "
-        "Dalla-Zuanna, Liu & Salvanes 2025;\nDobkin & Ferreira 2010; Dhuey et al. 2017; Fredriksson, Oeckert & Oosterbeek 2013; Leuven & Lokken 2020. Oslo row is high-GPA students pulled in (runs to -33, clipped); "
+        "Dalla-Zuanna, Liu & Salvanes 2025;\nDobkin & Ferreira 2010; Dhuey et al. 2017; Fredriksson, Oeckert & Oosterbeek 2013; Leuven & Lokken 2020.\nOslo row is high-GPA students pulled in (runs to -33, clipped); "
         "for lower-GPA students who lost a seat, attending raised completion +28 (SE 13). Selective-school admission is by grades or test, at public schools.")
-    fig.text(0.03, 0.152, foot, fontsize=7.6, color=pb.MUTED, va="top", linespacing=1.35)
+    fig.text(0.03, 0.160, foot, fontsize=7.6, color=pb.MUTED, va="top", linespacing=1.35)
 
     out = NOTES / "Unwatermarked graphs" / "pmc_attainment_filter.png"
     wm = NOTES / "pmc_attainment_filter_wm.png"
