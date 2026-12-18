@@ -1096,7 +1096,7 @@ def main():
     pb.apply()
     df = pd.read_csv(HERE / &quot;attainment_cost_per_point.csv&quot;).set_index(&quot;key&quot;)
     fig = plt.figure(figsize=(10, 8.6), dpi=200)
-    ax = fig.add_axes([0.335, 0.115, 0.47, 0.745])
+    ax = fig.add_axes([0.335, 0.145, 0.47, 0.715])
     ax.set_xscale(&quot;log&quot;)
     ax.set_xlim(XMIN, XMAX)
 

@@ -571,7 +571,7 @@ def main():
     pb.apply()
     df = pd.read_csv(HERE / "attainment_cost_per_point.csv").set_index("key")
     fig = plt.figure(figsize=(10, 8.6), dpi=200)
-    ax = fig.add_axes([0.335, 0.115, 0.47, 0.745])
+    ax = fig.add_axes([0.335, 0.145, 0.47, 0.715])
     ax.set_xscale("log")
     ax.set_xlim(XMIN, XMAX)
 
