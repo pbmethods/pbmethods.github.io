@@ -1,20 +1,20 @@
-key,group,label,gate,applicability,source,eff_lo,eff_mid,eff_hi,ci_excludes_zero,cost_mid,price_kind,price,price_lo,price_hi,imputed
-es_ivf5_ea4,pass,"Embryo selection: couple already doing IVF, 5 embryos",passes all five (modeled),A,Okbay et al. 2022; Howe et al. 2022,2.787,3.425,4.099,True,3.907e+04,central,1.144e+04,8553,1.54e+04,
-es_ivf3_ea4,pass,"Embryo selection: couple already doing IVF, 3 embryos",passes all five (modeled),A,Okbay et al. 2022; Howe et al. 2022,1.551,1.919,2.374,True,3.933e+04,central,2.049e+04,1.503e+04,2.784e+04,
-es_fertile6_ea4,pass,"Embryo selection: fertile couple pays for IVF, 2 cycles / 6 embryos",passes all five (modeled),A,Okbay et al. 2022; Howe et al. 2022,3.276,4.021,4.747,True,9.452e+04,central,2.356e+04,1.892e+04,2.988e+04,
-es_fertile3_ea4,pass,"Embryo selection: fertile couple pays for IVF, 1 cycle / 3 embryos",passes all five (modeled),A,Okbay et al. 2022; Howe et al. 2022,1.551,1.919,2.374,True,7.236e+04,central,3.778e+04,2.853e+04,4.938e+04,
-es_ivf5_herasight,exempt,"Embryo selection: couple already doing IVF, 5 embryos",user-exempted vendor estimate (modeled),A,Wolfram et al. 2025 (Herasight),2.127,2.596,3.072,True,3.901e+04,central,1.509e+04,1.142e+04,2.005e+04,
-es_ivf3_herasight,exempt,"Embryo selection: couple already doing IVF, 3 embryos",user-exempted vendor estimate (modeled),A,Wolfram et al. 2025 (Herasight),1.181,1.452,1.782,True,3.926e+04,central,2.705e+04,2.002e+04,3.642e+04,
-es_fertile6_herasight,exempt,"Embryo selection: fertile couple pays for IVF, 2 cycles / 6 embryos",user-exempted vendor estimate (modeled),A,Wolfram et al. 2025 (Herasight),2.503,3.049,3.554,True,9.446e+04,central,3.106e+04,2.519e+04,3.907e+04,
-es_fertile3_herasight,exempt,"Embryo selection: fertile couple pays for IVF, 1 cycle / 3 embryos",user-exempted vendor estimate (modeled),A,Wolfram et al. 2025 (Herasight),1.181,1.452,1.782,True,7.233e+04,central,4.985e+04,3.803e+04,6.47e+04,
-exam_stuy,pass,"Win a seat at Stuyvesant (elite exam school, NYC)",passes all five,B,Dobbie & Fryer 2014,-5.716,-1.6,2.516,False,0,free,,,,False
-exam_bxs,pass,Win a seat at Bronx Science (elite exam school),passes all five,B,Dobbie & Fryer 2014,-4.228,-0.7,2.828,False,0,free,,,,False
-redshirt,fail,"Start school a year later (Sweden, academic parents)",G2: Norway replication ~0,A,Fredriksson & Ockert 2005; Black et al. 2011,1.796,2.58,3.364,True,1.256e+04,central,4866,3616,1.392e+04,False
-star,fail,"Small classes, K-3 (Project STAR)","G2: one trial, not pre-registered",B,Dynarski et al. 2013,-0.668,0.9,2.468,False,1.772e+04,best case,7178,,,False
-mindset,fail,Growth-mindset lessons,G4: no follow-up past the year,B,Macnamara & Burgoyne 2023,-0.312,0.053,0.52,False,5,best case,5.769,,,True
-chess,fail,Chess lessons,G4: tested 1 year after,B,Jerrim et al. 2017,-1.559,0.0053,1.58,False,300,best case,63.29,,,True
-music,fail,Music lessons,G4: immediate post-tests,B,Sala & Gobet 2020,-0.7176,0.2968,1.893,False,4000,best case,1057,,,True
-wm,fail,Working-memory / brain training,G4: immediate post-tests,B,Sala & Gobet 2020,-0.7592,0.1696,1.435,False,1000,best case,209,,,True
-probit,fail,Breastfeeding promotion (IQ at 16),G5: developer-run,B,Yang et al. 2018,-0.6933,0.3533,2.149,False,,not priced,,,,True
-gifted,fail,Gifted and talented program,"G2, G4",B,"Bui, Craig & Imberman 2014",-1.893,-0.1961,1.124,False,0,free,,,,True
-montessori,fail,Public Montessori pre-K,G4: end of kindergarten only,B,Lillard et al. 2025,0.1677,1.574,5.596,True,,not priced,,,,True
+key,group,label,gate,applicability,source,eff_lo,eff_mid,eff_hi,ci_excludes_zero,imputed,cost_mid,price_kind,price,price_lo,price_hi
+es_ivf5_ea4,pass,"Embryo selection: couple already doing IVF, 5 embryos",passes all five (modeled),A,Okbay et al. 2022; Howe et al. 2022,2.787,3.425,4.099,True,modeled,3.907e+04,central,1.144e+04,8553,1.54e+04
+es_ivf3_ea4,pass,"Embryo selection: couple already doing IVF, 3 embryos",passes all five (modeled),A,Okbay et al. 2022; Howe et al. 2022,1.551,1.919,2.374,True,modeled,3.933e+04,central,2.049e+04,1.503e+04,2.784e+04
+es_fertile6_ea4,pass,"Embryo selection: fertile couple pays for IVF, 2 cycles / 6 embryos",passes all five (modeled),A,Okbay et al. 2022; Howe et al. 2022,3.276,4.021,4.747,True,modeled,9.452e+04,central,2.356e+04,1.892e+04,2.988e+04
+es_fertile3_ea4,pass,"Embryo selection: fertile couple pays for IVF, 1 cycle / 3 embryos",passes all five (modeled),A,Okbay et al. 2022; Howe et al. 2022,1.551,1.919,2.374,True,modeled,7.236e+04,central,3.778e+04,2.853e+04,4.938e+04
+es_ivf5_herasight,exempt,"Embryo selection: couple already doing IVF, 5 embryos",user-exempted vendor estimate (modeled),A,Wolfram et al. 2025 (Herasight),2.127,2.596,3.072,True,modeled,3.901e+04,central,1.509e+04,1.142e+04,2.005e+04
+es_ivf3_herasight,exempt,"Embryo selection: couple already doing IVF, 3 embryos",user-exempted vendor estimate (modeled),A,Wolfram et al. 2025 (Herasight),1.181,1.452,1.782,True,modeled,3.926e+04,central,2.705e+04,2.002e+04,3.642e+04
+es_fertile6_herasight,exempt,"Embryo selection: fertile couple pays for IVF, 2 cycles / 6 embryos",user-exempted vendor estimate (modeled),A,Wolfram et al. 2025 (Herasight),2.503,3.049,3.554,True,modeled,9.446e+04,central,3.106e+04,2.519e+04,3.907e+04
+es_fertile3_herasight,exempt,"Embryo selection: fertile couple pays for IVF, 1 cycle / 3 embryos",user-exempted vendor estimate (modeled),A,Wolfram et al. 2025 (Herasight),1.181,1.452,1.782,True,modeled,7.233e+04,central,4.985e+04,3.803e+04,6.47e+04
+exam_stuy,pass,"Win a seat at Stuyvesant (elite exam school, NYC)",passes all five,B,Dobbie & Fryer 2014,-5.716,-1.6,2.516,False,False,0,free,,,
+exam_bxs,pass,Win a seat at Bronx Science (elite exam school),passes all five,B,Dobbie & Fryer 2014,-4.228,-0.7,2.828,False,False,0,free,,,
+redshirt,fail,"Start school a year later (Sweden, academic parents)",G2: Norway replication ~0,A,Fredriksson & Ockert 2005; Black et al. 2011,1.796,2.58,3.364,True,False,1.256e+04,central,4866,3616,1.392e+04
+star,fail,"Small classes, K-3 (Project STAR)","G2: one trial, not pre-registered",B,Dynarski et al. 2013,-0.668,0.9,2.468,False,False,1.772e+04,best case,7178,,
+mindset,fail,Growth-mindset lessons,G4: no follow-up past the year,B,Macnamara & Burgoyne 2023,-0.312,0.053,0.52,False,True,5,best case,5.769,,
+chess,fail,Chess lessons,G4: tested 1 year after,B,Jerrim et al. 2017,-1.559,0.0053,1.58,False,True,300,best case,63.29,,
+music,fail,Music lessons,G4: immediate post-tests,B,Sala & Gobet 2020,-0.7176,0.2968,1.893,False,True,4000,best case,1057,,
+wm,fail,Working-memory / brain training,G4: immediate post-tests,B,Sala & Gobet 2020,-0.7592,0.1696,1.435,False,True,1000,best case,209,,
+probit,pass,Breastfeeding promotion (IQ at 16),passes all five,B,Yang et al. 2018,-0.6933,0.3533,2.149,False,True,,not priced,,,
+gifted,fail,Gifted and talented program,"G2, G4",B,"Bui, Craig & Imberman 2014",-1.893,-0.1961,1.124,False,True,0,free,,,
+montessori,fail,Public Montessori pre-K,G4: end of kindergarten only,B,Lillard et al. 2025,0.1677,1.574,5.596,True,True,,not priced,,,

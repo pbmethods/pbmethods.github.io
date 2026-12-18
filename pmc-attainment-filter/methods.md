@@ -93,10 +93,15 @@ Rows (effect, 95% CI, gate status):
       graduation, Stuyvesant -1.6 pp (SE 2.1), Bronx Science -0.7 pp (SE 1.8). Replicated by an independent team
       (Abdulkadiroglu, Angrist & Pathak 2014, Econometrica: 4-year college attendance +1.3 pp, SE 2.6). Public,
       tuition-free, so there is nothing to price; the interval bounds what it could do.
+    Breastfeeding promotion (PROBIT cluster RCT, 31 sites, registered NCT01561612 before the 16-year follow-up;
+      Yang et al. 2018, PLoS Med, Table 2): global cognitive score at 16, +1.0 (95% CI -1.0, 3.1) on an IQ-like
+      scale (SD 15). G5 graded pass at review round 1: the academic trial team sells nothing; the test vendor's
+      employees supplied the outcome battery, not the intervention. No price (promotion programme).
   Fails one or more gates (named on the chart)
     Starting school a year later (Fredriksson & Ockert 2005, IZA DP 1659, Table 7, Sweden 1960-69 cohorts,
       children of academic parents, IV on birth-month-assigned starting age): P(university degree >= 2 years)
-      +2.58 pp (SE 0.40). G2 fails: the independent Norwegian test (Black, Devereux & Salvanes 2008/2011,
+      +2.58 pp (SE 0.40). G2 fails: neither country's estimate replicates the other (Sweden positive, Norway about zero), so both fail
+      G2. The Norwegian test (Black, Devereux & Salvanes 2008/2011,
       Table 4) finds years of education +0.009 (SE 0.022) men, +0.038 (0.023) women, and -0.062 (0.028) for
       men with family fixed effects; the same Swedish table gives -2.68 pp (0.33) for academic-parent children born
       in the 1970s (authors: schooling not finished). The instrument moves relative age within a class; a
@@ -114,9 +119,6 @@ Rows (effect, 95% CI, gate status):
       bias-adjusted -0.034 to 0.009. G4: mostly immediate post-tests.
     Working-memory training (Sala & Gobet 2020 PBR, active controls, far transfer): g = 0.032 (95% CI -0.073,
       0.138); selection-model -0.002. G4.
-    Breastfeeding promotion (PROBIT cluster RCT, 31 sites; Yang et al. 2018, PLoS Med, Table 2): global cognitive
-      score at 16, +1.0 (95% CI -1.0, 3.1) on an IQ-like scale (SD 15). G5: trial team developed the program and
-      test-vendor employees co-authored. No price (promotion programme).
     Gifted / talented program (Bui, Craig & Imberman 2014, RD arm): 7th-grade math -0.037 SD (SE 0.074). G2, G4.
     Public Montessori pre-K (Lillard et al. 2025, PNAS, pre-registered lottery, N = 588): end-of-kindergarten
       reading g = 0.297 (raw 0.367, SE 0.152). G4: measured while about half still enrolled; effects smaller
@@ -159,27 +161,27 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 
 ### `pmc_filter_results.csv`
 
-| key | group | label | gate | applicability | source | eff_lo | eff_mid | eff_hi | ci_excludes_zero | cost_mid | price_kind | price | price_lo | price_hi | imputed |
+| key | group | label | gate | applicability | source | eff_lo | eff_mid | eff_hi | ci_excludes_zero | imputed | cost_mid | price_kind | price | price_lo | price_hi |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| es_ivf5_ea4 | pass | Embryo selection: couple already doing IVF, 5 embryos | passes all five (modeled) | A | Okbay et al. 2022; Howe et al. 2022 | 2.787 | 3.425 | 4.099 | True | 39070.000 | central | 11440.000 | 8553 | 15400.000 |  |
-| es_ivf3_ea4 | pass | Embryo selection: couple already doing IVF, 3 embryos | passes all five (modeled) | A | Okbay et al. 2022; Howe et al. 2022 | 1.551 | 1.919 | 2.374 | True | 39330.000 | central | 20490.000 | 15030.000 | 27840.000 |  |
-| es_fertile6_ea4 | pass | Embryo selection: fertile couple pays for IVF, 2 cycles / 6 embryos | passes all five (modeled) | A | Okbay et al. 2022; Howe et al. 2022 | 3.276 | 4.021 | 4.747 | True | 94520.000 | central | 23560.000 | 18920.000 | 29880.000 |  |
-| es_fertile3_ea4 | pass | Embryo selection: fertile couple pays for IVF, 1 cycle / 3 embryos | passes all five (modeled) | A | Okbay et al. 2022; Howe et al. 2022 | 1.551 | 1.919 | 2.374 | True | 72360.000 | central | 37780.000 | 28530.000 | 49380.000 |  |
-| es_ivf5_herasight | exempt | Embryo selection: couple already doing IVF, 5 embryos | user-exempted vendor estimate (modeled) | A | Wolfram et al. 2025 (Herasight) | 2.127 | 2.596 | 3.072 | True | 39010.000 | central | 15090.000 | 11420.000 | 20050.000 |  |
-| es_ivf3_herasight | exempt | Embryo selection: couple already doing IVF, 3 embryos | user-exempted vendor estimate (modeled) | A | Wolfram et al. 2025 (Herasight) | 1.181 | 1.452 | 1.782 | True | 39260.000 | central | 27050.000 | 20020.000 | 36420.000 |  |
-| es_fertile6_herasight | exempt | Embryo selection: fertile couple pays for IVF, 2 cycles / 6 embryos | user-exempted vendor estimate (modeled) | A | Wolfram et al. 2025 (Herasight) | 2.503 | 3.049 | 3.554 | True | 94460.000 | central | 31060.000 | 25190.000 | 39070.000 |  |
-| es_fertile3_herasight | exempt | Embryo selection: fertile couple pays for IVF, 1 cycle / 3 embryos | user-exempted vendor estimate (modeled) | A | Wolfram et al. 2025 (Herasight) | 1.181 | 1.452 | 1.782 | True | 72330.000 | central | 49850.000 | 38030.000 | 64700.000 |  |
-| exam_stuy | pass | Win a seat at Stuyvesant (elite exam school, NYC) | passes all five | B | Dobbie & Fryer 2014 | -5.716 | -1.600 | 2.516 | False | 0 | free |  |  |  | False |
-| exam_bxs | pass | Win a seat at Bronx Science (elite exam school) | passes all five | B | Dobbie & Fryer 2014 | -4.228 | -0.700 | 2.828 | False | 0 | free |  |  |  | False |
-| redshirt | fail | Start school a year later (Sweden, academic parents) | G2: Norway replication ~0 | A | Fredriksson & Ockert 2005; Black et al. 2011 | 1.796 | 2.580 | 3.364 | True | 12560.000 | central | 4866 | 3616 | 13920.000 | False |
-| star | fail | Small classes, K-3 (Project STAR) | G2: one trial, not pre-registered | B | Dynarski et al. 2013 | -0.668 | 0.900 | 2.468 | False | 17720.000 | best case | 7178 |  |  | False |
-| mindset | fail | Growth-mindset lessons | G4: no follow-up past the year | B | Macnamara & Burgoyne 2023 | -0.312 | 0.053 | 0.520 | False | 5 | best case | 5.769 |  |  | True |
-| chess | fail | Chess lessons | G4: tested 1 year after | B | Jerrim et al. 2017 | -1.559 | 0.005 | 1.580 | False | 300 | best case | 63.290 |  |  | True |
-| music | fail | Music lessons | G4: immediate post-tests | B | Sala & Gobet 2020 | -0.718 | 0.297 | 1.893 | False | 4000 | best case | 1057 |  |  | True |
-| wm | fail | Working-memory / brain training | G4: immediate post-tests | B | Sala & Gobet 2020 | -0.759 | 0.170 | 1.435 | False | 1000 | best case | 209 |  |  | True |
-| probit | fail | Breastfeeding promotion (IQ at 16) | G5: developer-run | B | Yang et al. 2018 | -0.693 | 0.353 | 2.149 | False |  | not priced |  |  |  | True |
-| gifted | fail | Gifted and talented program | G2, G4 | B | Bui, Craig & Imberman 2014 | -1.893 | -0.196 | 1.124 | False | 0 | free |  |  |  | True |
-| montessori | fail | Public Montessori pre-K | G4: end of kindergarten only | B | Lillard et al. 2025 | 0.168 | 1.574 | 5.596 | True |  | not priced |  |  |  | True |
+| es_ivf5_ea4 | pass | Embryo selection: couple already doing IVF, 5 embryos | passes all five (modeled) | A | Okbay et al. 2022; Howe et al. 2022 | 2.787 | 3.425 | 4.099 | True | modeled | 39070.000 | central | 11440.000 | 8553 | 15400.000 |
+| es_ivf3_ea4 | pass | Embryo selection: couple already doing IVF, 3 embryos | passes all five (modeled) | A | Okbay et al. 2022; Howe et al. 2022 | 1.551 | 1.919 | 2.374 | True | modeled | 39330.000 | central | 20490.000 | 15030.000 | 27840.000 |
+| es_fertile6_ea4 | pass | Embryo selection: fertile couple pays for IVF, 2 cycles / 6 embryos | passes all five (modeled) | A | Okbay et al. 2022; Howe et al. 2022 | 3.276 | 4.021 | 4.747 | True | modeled | 94520.000 | central | 23560.000 | 18920.000 | 29880.000 |
+| es_fertile3_ea4 | pass | Embryo selection: fertile couple pays for IVF, 1 cycle / 3 embryos | passes all five (modeled) | A | Okbay et al. 2022; Howe et al. 2022 | 1.551 | 1.919 | 2.374 | True | modeled | 72360.000 | central | 37780.000 | 28530.000 | 49380.000 |
+| es_ivf5_herasight | exempt | Embryo selection: couple already doing IVF, 5 embryos | user-exempted vendor estimate (modeled) | A | Wolfram et al. 2025 (Herasight) | 2.127 | 2.596 | 3.072 | True | modeled | 39010.000 | central | 15090.000 | 11420.000 | 20050.000 |
+| es_ivf3_herasight | exempt | Embryo selection: couple already doing IVF, 3 embryos | user-exempted vendor estimate (modeled) | A | Wolfram et al. 2025 (Herasight) | 1.181 | 1.452 | 1.782 | True | modeled | 39260.000 | central | 27050.000 | 20020.000 | 36420.000 |
+| es_fertile6_herasight | exempt | Embryo selection: fertile couple pays for IVF, 2 cycles / 6 embryos | user-exempted vendor estimate (modeled) | A | Wolfram et al. 2025 (Herasight) | 2.503 | 3.049 | 3.554 | True | modeled | 94460.000 | central | 31060.000 | 25190.000 | 39070.000 |
+| es_fertile3_herasight | exempt | Embryo selection: fertile couple pays for IVF, 1 cycle / 3 embryos | user-exempted vendor estimate (modeled) | A | Wolfram et al. 2025 (Herasight) | 1.181 | 1.452 | 1.782 | True | modeled | 72330.000 | central | 49850.000 | 38030.000 | 64700.000 |
+| exam_stuy | pass | Win a seat at Stuyvesant (elite exam school, NYC) | passes all five | B | Dobbie & Fryer 2014 | -5.716 | -1.600 | 2.516 | False | False | 0 | free |  |  |  |
+| exam_bxs | pass | Win a seat at Bronx Science (elite exam school) | passes all five | B | Dobbie & Fryer 2014 | -4.228 | -0.700 | 2.828 | False | False | 0 | free |  |  |  |
+| redshirt | fail | Start school a year later (Sweden, academic parents) | G2: Norway replication ~0 | A | Fredriksson & Ockert 2005; Black et al. 2011 | 1.796 | 2.580 | 3.364 | True | False | 12560.000 | central | 4866 | 3616 | 13920.000 |
+| star | fail | Small classes, K-3 (Project STAR) | G2: one trial, not pre-registered | B | Dynarski et al. 2013 | -0.668 | 0.900 | 2.468 | False | False | 17720.000 | best case | 7178 |  |  |
+| mindset | fail | Growth-mindset lessons | G4: no follow-up past the year | B | Macnamara & Burgoyne 2023 | -0.312 | 0.053 | 0.520 | False | True | 5 | best case | 5.769 |  |  |
+| chess | fail | Chess lessons | G4: tested 1 year after | B | Jerrim et al. 2017 | -1.559 | 0.005 | 1.580 | False | True | 300 | best case | 63.290 |  |  |
+| music | fail | Music lessons | G4: immediate post-tests | B | Sala & Gobet 2020 | -0.718 | 0.297 | 1.893 | False | True | 4000 | best case | 1057 |  |  |
+| wm | fail | Working-memory / brain training | G4: immediate post-tests | B | Sala & Gobet 2020 | -0.759 | 0.170 | 1.435 | False | True | 1000 | best case | 209 |  |  |
+| probit | pass | Breastfeeding promotion (IQ at 16) | passes all five | B | Yang et al. 2018 | -0.693 | 0.353 | 2.149 | False | True |  | not priced |  |  |  |
+| gifted | fail | Gifted and talented program | G2, G4 | B | Bui, Craig & Imberman 2014 | -1.893 | -0.196 | 1.124 | False | True | 0 | free |  |  |  |
+| montessori | fail | Public Montessori pre-K | G4: end of kindergarten only | B | Lillard et al. 2025 | 0.168 | 1.574 | 5.596 | True | True |  | not priced |  |  |  |
 
 ## Notes and caveats
 
@@ -219,7 +221,8 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
   - They report no degree outcome split by income.
   - Within a metro area, the observed quality of a county barely predicts its causal effect for children of
     75th-percentile parents (correlation 0.044).
-  - The Australian replication finds about zero for richer families who move while their children are young.
+  - The Australian replication (Deutscher 2020, Table 3) splits exposure by age. For richer families it finds
+    0.003 (SE 0.009) per year at ages 2-11 and 0.045 (SE 0.004) per year at ages 12-24.
   - So the effect is real on income but can't be priced in degree points, or reliably bought by choosing a
     county.
 - **Test-score conversions favour the interventions.** Montessori, PROBIT, music, brain training, chess, mindset
@@ -580,10 +583,15 @@ Rows (effect, 95% CI, gate status):
       graduation, Stuyvesant -1.6 pp (SE 2.1), Bronx Science -0.7 pp (SE 1.8). Replicated by an independent team
       (Abdulkadiroglu, Angrist & Pathak 2014, Econometrica: 4-year college attendance +1.3 pp, SE 2.6). Public,
       tuition-free, so there is nothing to price; the interval bounds what it could do.
+    Breastfeeding promotion (PROBIT cluster RCT, 31 sites, registered NCT01561612 before the 16-year follow-up;
+      Yang et al. 2018, PLoS Med, Table 2): global cognitive score at 16, +1.0 (95% CI -1.0, 3.1) on an IQ-like
+      scale (SD 15). G5 graded pass at review round 1: the academic trial team sells nothing; the test vendor's
+      employees supplied the outcome battery, not the intervention. No price (promotion programme).
   Fails one or more gates (named on the chart)
     Starting school a year later (Fredriksson & Ockert 2005, IZA DP 1659, Table 7, Sweden 1960-69 cohorts,
       children of academic parents, IV on birth-month-assigned starting age): P(university degree >= 2 years)
-      +2.58 pp (SE 0.40). G2 fails: the independent Norwegian test (Black, Devereux & Salvanes 2008/2011,
+      +2.58 pp (SE 0.40). G2 fails: neither country's estimate replicates the other (Sweden positive, Norway about zero), so both fail
+      G2. The Norwegian test (Black, Devereux & Salvanes 2008/2011,
       Table 4) finds years of education +0.009 (SE 0.022) men, +0.038 (0.023) women, and -0.062 (0.028) for
       men with family fixed effects; the same Swedish table gives -2.68 pp (0.33) for academic-parent children born
       in the 1970s (authors: schooling not finished). The instrument moves relative age within a class; a
@@ -601,9 +609,6 @@ Rows (effect, 95% CI, gate status):
       bias-adjusted -0.034 to 0.009. G4: mostly immediate post-tests.
     Working-memory training (Sala & Gobet 2020 PBR, active controls, far transfer): g = 0.032 (95% CI -0.073,
       0.138); selection-model -0.002. G4.
-    Breastfeeding promotion (PROBIT cluster RCT, 31 sites; Yang et al. 2018, PLoS Med, Table 2): global cognitive
-      score at 16, +1.0 (95% CI -1.0, 3.1) on an IQ-like scale (SD 15). G5: trial team developed the program and
-      test-vendor employees co-authored. No price (promotion programme).
     Gifted / talented program (Bui, Craig & Imberman 2014, RD arm): 7th-grade math -0.037 SD (SE 0.074). G2, G4.
     Public Montessori pre-K (Lillard et al. 2025, PNAS, pre-registered lottery, N = 588): end-of-kindergarten
       reading g = 0.297 (raw 0.367, SE 0.152). G4: measured while about half still enrolled; effects smaller
@@ -649,7 +654,7 @@ ROWS = [
      ("sd", 0.056, -0.069, 0.182), (2_000, 4_000, 8_000, 2025), "Sala & Gobet 2020"),
     ("wm", "fail", "Working-memory / brain training", "G4: immediate post-tests", "B",
      ("sd", 0.032, -0.073, 0.138), (300, 1_000, 1_500, 2025), "Sala & Gobet 2020"),
-    ("probit", "fail", "Breastfeeding promotion (IQ at 16)", "G5: developer-run", "B",
+    ("probit", "pass", "Breastfeeding promotion (IQ at 16)", "passes all five", "B",
      ("sd", 1.0 / 15, -1.0 / 15, 3.1 / 15), None, "Yang et al. 2018"),
     ("gifted", "fail", "Gifted and talented program", "G2, G4", "B",
      ("sd", -0.037, -0.037 - 1.96 * 0.074, -0.037 + 1.96 * 0.074), "free", "Bui, Craig & Imberman 2014"),
@@ -680,7 +685,7 @@ def embryo_rows(beta, route):
                             applicability="A", source=("Okbay et al. 2022; Howe et al. 2022" if route == "ea4"
                                                        else "Wolfram et al. 2025 (Herasight)"),
                             eff_lo=mc["dp"][0], eff_mid=mc["dp"][1], eff_hi=mc["dp"][2],
-                            ci_excludes_zero=True, cost_mid=mc["cost"][1],
+                            ci_excludes_zero=True, imputed="modeled", cost_mid=mc["cost"][1],
                             price_kind="central", price=mc["cpp"][1], price_lo=mc["cpp"][0],
                             price_hi=mc["cpp"][2]))
         return out
@@ -821,12 +826,12 @@ GROUPS = [
         ("es_fertile3_ea4", "Embryo selection + IVF, 1 cycle, 3 embryos", "modeled, sibling GWAS", pb.RED),
         ("exam_stuy", "Win a seat at Stuyvesant (elite exam school)", "measured degrees", pb.NAVY),
         ("exam_bxs", "Win a seat at Bronx Science (elite exam school)", "measured degrees", pb.NAVY),
+        ("probit", "Breastfeeding promotion (IQ at 16)", "16-year follow-up", pb.NAVY),
     ]),
     ("B  Fails at least one gate (named)", [
         ("redshirt", "Start school a year later (Sweden)", "G2: Norway found ~0", pb.GRAYS[2]),
         ("star", "Small classes, K-3 (Project STAR)", "G2: one trial", pb.GRAYS[2]),
         ("montessori", "Public Montessori pre-K", "G4: end of K only", pb.GRAYS[1]),
-        ("probit", "Breastfeeding promotion (IQ at 16)", "G5: developer-run", pb.GRAYS[1]),
         ("music", "Music lessons", "G4: no follow-up", pb.GRAYS[1]),
         ("wm", "Brain / working-memory training", "G4: no follow-up", pb.GRAYS[1]),
         ("chess", "Chess lessons", "G4: 1-yr follow-up", pb.GRAYS[1]),
@@ -892,7 +897,7 @@ def main():
     ax.grid(axis="y", visible=False)
     for s in ax.spines.values():
         s.set_visible(False)
-    ax.set_xlabel("Change in chance of a bachelor's degree, percentage points (95% interval)", fontsize=9.6,
+    ax.set_xlabel("Change in chance of a bachelor's degree, percentage points (95% interval; embryo rows: 5-95% model range)", fontsize=9.6,
                   color=pb.INK2)
     top = 0.835
     fig.text(0.738, top, "Evidence", fontsize=9, color=pb.INK2, fontweight="bold")
@@ -908,13 +913,13 @@ def main():
     foot = (
         "Solid dot: interval excludes zero. Hollow: includes zero. * Test-score or IQ effect converted to degree "
         "points at 3-10.4 points per SD (generous to the program).\n"
-        "Embryo rows: Monte Carlo medians and 5-95% ranges, PMC baseline 40-80% chance of a degree. Herasight's "
+        "Embryo rows: Monte Carlo medians and 5-95% ranges (not confidence intervals), PMC baseline 40-80% chance of a degree. Herasight's "
         "own score (vendor study, exempted at the user's request)\ngives $15k-50k a point. Starting school later: "
         "+2.6 points for children of academic parents born in the 1960s, but -2.7 for the 1970s cohorts; priced as\n"
         "a year of preschool ($12.2-25k), excluding the year of earnings the child gives up.\n"
         "Low-income programs (different population, not ranked): Nebraska scholarship trial +8.1 points (SE 1.6, "
         "not pre-registered); pre-registered Wisconsin\ngrant trial about +1.5, not significant (abstract only); "
-        "Florida grant discontinuity +4.6 (SE 2.0, not replicated); Abecedarian +17 (101 children).\n"
+        "Florida grant discontinuity +4.6 (SE 2.0, not replicated); Abecedarian +17 (101 children,\nnot replicated). Paying kids per book read (Dallas): no effect, tested the same year.\n"
         "Sources: Okbay 2022; Howe 2022; Dobbie & Fryer 2014; Abdulkadiroglu, Angrist & Pathak 2014; Fredriksson & "
         "Ockert 2005; Black, Devereux & Salvanes 2011; Dynarski 2013;\nLillard 2025; Yang 2018; Sala & Gobet "
         "2020 (x2); Jerrim 2017; Macnamara & Burgoyne 2023; Bui, Craig & Imberman 2014; Angrist, Autor & Pallais "

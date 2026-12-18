@@ -108,10 +108,15 @@ Rows (effect, 95% CI, gate status):
       graduation, Stuyvesant -1.6 pp (SE 2.1), Bronx Science -0.7 pp (SE 1.8). Replicated by an independent team
       (Abdulkadiroglu, Angrist &amp; Pathak 2014, Econometrica: 4-year college attendance +1.3 pp, SE 2.6). Public,
       tuition-free, so there is nothing to price; the interval bounds what it could do.
+    Breastfeeding promotion (PROBIT cluster RCT, 31 sites, registered NCT01561612 before the 16-year follow-up;
+      Yang et al. 2018, PLoS Med, Table 2): global cognitive score at 16, +1.0 (95% CI -1.0, 3.1) on an IQ-like
+      scale (SD 15). G5 graded pass at review round 1: the academic trial team sells nothing; the test vendor's
+      employees supplied the outcome battery, not the intervention. No price (promotion programme).
   Fails one or more gates (named on the chart)
     Starting school a year later (Fredriksson &amp; Ockert 2005, IZA DP 1659, Table 7, Sweden 1960-69 cohorts,
       children of academic parents, IV on birth-month-assigned starting age): P(university degree &gt;= 2 years)
-      +2.58 pp (SE 0.40). G2 fails: the independent Norwegian test (Black, Devereux &amp; Salvanes 2008/2011,
+      +2.58 pp (SE 0.40). G2 fails: neither country's estimate replicates the other (Sweden positive, Norway about zero), so both fail
+      G2. The Norwegian test (Black, Devereux &amp; Salvanes 2008/2011,
       Table 4) finds years of education +0.009 (SE 0.022) men, +0.038 (0.023) women, and -0.062 (0.028) for
       men with family fixed effects; the same Swedish table gives -2.68 pp (0.33) for academic-parent children born
       in the 1970s (authors: schooling not finished). The instrument moves relative age within a class; a
@@ -129,9 +134,6 @@ Rows (effect, 95% CI, gate status):
       bias-adjusted -0.034 to 0.009. G4: mostly immediate post-tests.
     Working-memory training (Sala &amp; Gobet 2020 PBR, active controls, far transfer): g = 0.032 (95% CI -0.073,
       0.138); selection-model -0.002. G4.
-    Breastfeeding promotion (PROBIT cluster RCT, 31 sites; Yang et al. 2018, PLoS Med, Table 2): global cognitive
-      score at 16, +1.0 (95% CI -1.0, 3.1) on an IQ-like scale (SD 15). G5: trial team developed the program and
-      test-vendor employees co-authored. No price (promotion programme).
     Gifted / talented program (Bui, Craig &amp; Imberman 2014, RD arm): 7th-grade math -0.037 SD (SE 0.074). G2, G4.
     Public Montessori pre-K (Lillard et al. 2025, PNAS, pre-registered lottery, N = 588): end-of-kindergarten
       reading g = 0.297 (raw 0.367, SE 0.152). G4: measured while about half still enrolled; effects smaller
@@ -178,12 +180,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <th>eff_mid</th>
 <th>eff_hi</th>
 <th>ci_excludes_zero</th>
+<th>imputed</th>
 <th>cost_mid</th>
 <th>price_kind</th>
 <th>price</th>
 <th>price_lo</th>
 <th>price_hi</th>
-<th>imputed</th>
 </tr>
 </thead>
 <tbody>
@@ -198,12 +200,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>3.425</td>
 <td>4.099</td>
 <td>True</td>
+<td>modeled</td>
 <td>39070.000</td>
 <td>central</td>
 <td>11440.000</td>
 <td>8553</td>
 <td>15400.000</td>
-<td></td>
 </tr>
 <tr>
 <td>es_ivf3_ea4</td>
@@ -216,12 +218,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>1.919</td>
 <td>2.374</td>
 <td>True</td>
+<td>modeled</td>
 <td>39330.000</td>
 <td>central</td>
 <td>20490.000</td>
 <td>15030.000</td>
 <td>27840.000</td>
-<td></td>
 </tr>
 <tr>
 <td>es_fertile6_ea4</td>
@@ -234,12 +236,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>4.021</td>
 <td>4.747</td>
 <td>True</td>
+<td>modeled</td>
 <td>94520.000</td>
 <td>central</td>
 <td>23560.000</td>
 <td>18920.000</td>
 <td>29880.000</td>
-<td></td>
 </tr>
 <tr>
 <td>es_fertile3_ea4</td>
@@ -252,12 +254,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>1.919</td>
 <td>2.374</td>
 <td>True</td>
+<td>modeled</td>
 <td>72360.000</td>
 <td>central</td>
 <td>37780.000</td>
 <td>28530.000</td>
 <td>49380.000</td>
-<td></td>
 </tr>
 <tr>
 <td>es_ivf5_herasight</td>
@@ -270,12 +272,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>2.596</td>
 <td>3.072</td>
 <td>True</td>
+<td>modeled</td>
 <td>39010.000</td>
 <td>central</td>
 <td>15090.000</td>
 <td>11420.000</td>
 <td>20050.000</td>
-<td></td>
 </tr>
 <tr>
 <td>es_ivf3_herasight</td>
@@ -288,12 +290,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>1.452</td>
 <td>1.782</td>
 <td>True</td>
+<td>modeled</td>
 <td>39260.000</td>
 <td>central</td>
 <td>27050.000</td>
 <td>20020.000</td>
 <td>36420.000</td>
-<td></td>
 </tr>
 <tr>
 <td>es_fertile6_herasight</td>
@@ -306,12 +308,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>3.049</td>
 <td>3.554</td>
 <td>True</td>
+<td>modeled</td>
 <td>94460.000</td>
 <td>central</td>
 <td>31060.000</td>
 <td>25190.000</td>
 <td>39070.000</td>
-<td></td>
 </tr>
 <tr>
 <td>es_fertile3_herasight</td>
@@ -324,12 +326,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>1.452</td>
 <td>1.782</td>
 <td>True</td>
+<td>modeled</td>
 <td>72330.000</td>
 <td>central</td>
 <td>49850.000</td>
 <td>38030.000</td>
 <td>64700.000</td>
-<td></td>
 </tr>
 <tr>
 <td>exam_stuy</td>
@@ -342,12 +344,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>-1.600</td>
 <td>2.516</td>
 <td>False</td>
+<td>False</td>
 <td>0</td>
 <td>free</td>
 <td></td>
 <td></td>
 <td></td>
-<td>False</td>
 </tr>
 <tr>
 <td>exam_bxs</td>
@@ -360,12 +362,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>-0.700</td>
 <td>2.828</td>
 <td>False</td>
+<td>False</td>
 <td>0</td>
 <td>free</td>
 <td></td>
 <td></td>
 <td></td>
-<td>False</td>
 </tr>
 <tr>
 <td>redshirt</td>
@@ -378,12 +380,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>2.580</td>
 <td>3.364</td>
 <td>True</td>
+<td>False</td>
 <td>12560.000</td>
 <td>central</td>
 <td>4866</td>
 <td>3616</td>
 <td>13920.000</td>
-<td>False</td>
 </tr>
 <tr>
 <td>star</td>
@@ -396,12 +398,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>0.900</td>
 <td>2.468</td>
 <td>False</td>
+<td>False</td>
 <td>17720.000</td>
 <td>best case</td>
 <td>7178</td>
 <td></td>
 <td></td>
-<td>False</td>
 </tr>
 <tr>
 <td>mindset</td>
@@ -414,12 +416,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>0.053</td>
 <td>0.520</td>
 <td>False</td>
+<td>True</td>
 <td>5</td>
 <td>best case</td>
 <td>5.769</td>
 <td></td>
 <td></td>
-<td>True</td>
 </tr>
 <tr>
 <td>chess</td>
@@ -432,12 +434,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>0.005</td>
 <td>1.580</td>
 <td>False</td>
+<td>True</td>
 <td>300</td>
 <td>best case</td>
 <td>63.290</td>
 <td></td>
 <td></td>
-<td>True</td>
 </tr>
 <tr>
 <td>music</td>
@@ -450,12 +452,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>0.297</td>
 <td>1.893</td>
 <td>False</td>
+<td>True</td>
 <td>4000</td>
 <td>best case</td>
 <td>1057</td>
 <td></td>
 <td></td>
-<td>True</td>
 </tr>
 <tr>
 <td>wm</td>
@@ -468,30 +470,30 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>0.170</td>
 <td>1.435</td>
 <td>False</td>
+<td>True</td>
 <td>1000</td>
 <td>best case</td>
 <td>209</td>
 <td></td>
 <td></td>
-<td>True</td>
 </tr>
 <tr>
 <td>probit</td>
-<td>fail</td>
+<td>pass</td>
 <td>Breastfeeding promotion (IQ at 16)</td>
-<td>G5: developer-run</td>
+<td>passes all five</td>
 <td>B</td>
 <td>Yang et al. 2018</td>
 <td>-0.693</td>
 <td>0.353</td>
 <td>2.149</td>
 <td>False</td>
+<td>True</td>
 <td></td>
 <td>not priced</td>
 <td></td>
 <td></td>
 <td></td>
-<td>True</td>
 </tr>
 <tr>
 <td>gifted</td>
@@ -504,12 +506,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>-0.196</td>
 <td>1.124</td>
 <td>False</td>
+<td>True</td>
 <td>0</td>
 <td>free</td>
 <td></td>
 <td></td>
 <td></td>
-<td>True</td>
 </tr>
 <tr>
 <td>montessori</td>
@@ -522,12 +524,12 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>1.574</td>
 <td>5.596</td>
 <td>True</td>
+<td>True</td>
 <td></td>
 <td>not priced</td>
 <td></td>
 <td></td>
 <td></td>
-<td>True</td>
 </tr>
 </tbody>
 </table>
@@ -568,7 +570,8 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <li>They report no degree outcome split by income.</li>
 <li>Within a metro area, the observed quality of a county barely predicts its causal effect for children of
     75th-percentile parents (correlation 0.044).</li>
-<li>The Australian replication finds about zero for richer families who move while their children are young.</li>
+<li>The Australian replication (Deutscher 2020, Table 3) splits exposure by age. For richer families it finds
+    0.003 (SE 0.009) per year at ages 2-11 and 0.045 (SE 0.004) per year at ages 12-24.</li>
 <li>So the effect is real on income but can't be priced in degree points, or reliably bought by choosing a
     county.</li>
 <li><strong>Test-score conversions favour the interventions.</strong> Montessori, PROBIT, music, brain training, chess, mindset
@@ -922,10 +925,15 @@ Rows (effect, 95% CI, gate status):
       graduation, Stuyvesant -1.6 pp (SE 2.1), Bronx Science -0.7 pp (SE 1.8). Replicated by an independent team
       (Abdulkadiroglu, Angrist &amp; Pathak 2014, Econometrica: 4-year college attendance +1.3 pp, SE 2.6). Public,
       tuition-free, so there is nothing to price; the interval bounds what it could do.
+    Breastfeeding promotion (PROBIT cluster RCT, 31 sites, registered NCT01561612 before the 16-year follow-up;
+      Yang et al. 2018, PLoS Med, Table 2): global cognitive score at 16, +1.0 (95% CI -1.0, 3.1) on an IQ-like
+      scale (SD 15). G5 graded pass at review round 1: the academic trial team sells nothing; the test vendor's
+      employees supplied the outcome battery, not the intervention. No price (promotion programme).
   Fails one or more gates (named on the chart)
     Starting school a year later (Fredriksson &amp; Ockert 2005, IZA DP 1659, Table 7, Sweden 1960-69 cohorts,
       children of academic parents, IV on birth-month-assigned starting age): P(university degree &gt;= 2 years)
-      +2.58 pp (SE 0.40). G2 fails: the independent Norwegian test (Black, Devereux &amp; Salvanes 2008/2011,
+      +2.58 pp (SE 0.40). G2 fails: neither country's estimate replicates the other (Sweden positive, Norway about zero), so both fail
+      G2. The Norwegian test (Black, Devereux &amp; Salvanes 2008/2011,
       Table 4) finds years of education +0.009 (SE 0.022) men, +0.038 (0.023) women, and -0.062 (0.028) for
       men with family fixed effects; the same Swedish table gives -2.68 pp (0.33) for academic-parent children born
       in the 1970s (authors: schooling not finished). The instrument moves relative age within a class; a
@@ -943,9 +951,6 @@ Rows (effect, 95% CI, gate status):
       bias-adjusted -0.034 to 0.009. G4: mostly immediate post-tests.
     Working-memory training (Sala &amp; Gobet 2020 PBR, active controls, far transfer): g = 0.032 (95% CI -0.073,
       0.138); selection-model -0.002. G4.
-    Breastfeeding promotion (PROBIT cluster RCT, 31 sites; Yang et al. 2018, PLoS Med, Table 2): global cognitive
-      score at 16, +1.0 (95% CI -1.0, 3.1) on an IQ-like scale (SD 15). G5: trial team developed the program and
-      test-vendor employees co-authored. No price (promotion programme).
     Gifted / talented program (Bui, Craig &amp; Imberman 2014, RD arm): 7th-grade math -0.037 SD (SE 0.074). G2, G4.
     Public Montessori pre-K (Lillard et al. 2025, PNAS, pre-registered lottery, N = 588): end-of-kindergarten
       reading g = 0.297 (raw 0.367, SE 0.152). G4: measured while about half still enrolled; effects smaller
@@ -991,7 +996,7 @@ ROWS = [
      (&quot;sd&quot;, 0.056, -0.069, 0.182), (2_000, 4_000, 8_000, 2025), &quot;Sala &amp; Gobet 2020&quot;),
     (&quot;wm&quot;, &quot;fail&quot;, &quot;Working-memory / brain training&quot;, &quot;G4: immediate post-tests&quot;, &quot;B&quot;,
      (&quot;sd&quot;, 0.032, -0.073, 0.138), (300, 1_000, 1_500, 2025), &quot;Sala &amp; Gobet 2020&quot;),
-    (&quot;probit&quot;, &quot;fail&quot;, &quot;Breastfeeding promotion (IQ at 16)&quot;, &quot;G5: developer-run&quot;, &quot;B&quot;,
+    (&quot;probit&quot;, &quot;pass&quot;, &quot;Breastfeeding promotion (IQ at 16)&quot;, &quot;passes all five&quot;, &quot;B&quot;,
      (&quot;sd&quot;, 1.0 / 15, -1.0 / 15, 3.1 / 15), None, &quot;Yang et al. 2018&quot;),
     (&quot;gifted&quot;, &quot;fail&quot;, &quot;Gifted and talented program&quot;, &quot;G2, G4&quot;, &quot;B&quot;,
      (&quot;sd&quot;, -0.037, -0.037 - 1.96 * 0.074, -0.037 + 1.96 * 0.074), &quot;free&quot;, &quot;Bui, Craig &amp; Imberman 2014&quot;),
@@ -1022,7 +1027,7 @@ def embryo_rows(beta, route):
                             applicability=&quot;A&quot;, source=(&quot;Okbay et al. 2022; Howe et al. 2022&quot; if route == &quot;ea4&quot;
                                                        else &quot;Wolfram et al. 2025 (Herasight)&quot;),
                             eff_lo=mc[&quot;dp&quot;][0], eff_mid=mc[&quot;dp&quot;][1], eff_hi=mc[&quot;dp&quot;][2],
-                            ci_excludes_zero=True, cost_mid=mc[&quot;cost&quot;][1],
+                            ci_excludes_zero=True, imputed=&quot;modeled&quot;, cost_mid=mc[&quot;cost&quot;][1],
                             price_kind=&quot;central&quot;, price=mc[&quot;cpp&quot;][1], price_lo=mc[&quot;cpp&quot;][0],
                             price_hi=mc[&quot;cpp&quot;][2]))
         return out
@@ -1157,12 +1162,12 @@ GROUPS = [
         (&quot;es_fertile3_ea4&quot;, &quot;Embryo selection + IVF, 1 cycle, 3 embryos&quot;, &quot;modeled, sibling GWAS&quot;, pb.RED),
         (&quot;exam_stuy&quot;, &quot;Win a seat at Stuyvesant (elite exam school)&quot;, &quot;measured degrees&quot;, pb.NAVY),
         (&quot;exam_bxs&quot;, &quot;Win a seat at Bronx Science (elite exam school)&quot;, &quot;measured degrees&quot;, pb.NAVY),
+        (&quot;probit&quot;, &quot;Breastfeeding promotion (IQ at 16)&quot;, &quot;16-year follow-up&quot;, pb.NAVY),
     ]),
     (&quot;B  Fails at least one gate (named)&quot;, [
         (&quot;redshirt&quot;, &quot;Start school a year later (Sweden)&quot;, &quot;G2: Norway found ~0&quot;, pb.GRAYS[2]),
         (&quot;star&quot;, &quot;Small classes, K-3 (Project STAR)&quot;, &quot;G2: one trial&quot;, pb.GRAYS[2]),
         (&quot;montessori&quot;, &quot;Public Montessori pre-K&quot;, &quot;G4: end of K only&quot;, pb.GRAYS[1]),
-        (&quot;probit&quot;, &quot;Breastfeeding promotion (IQ at 16)&quot;, &quot;G5: developer-run&quot;, pb.GRAYS[1]),
         (&quot;music&quot;, &quot;Music lessons&quot;, &quot;G4: no follow-up&quot;, pb.GRAYS[1]),
         (&quot;wm&quot;, &quot;Brain / working-memory training&quot;, &quot;G4: no follow-up&quot;, pb.GRAYS[1]),
         (&quot;chess&quot;, &quot;Chess lessons&quot;, &quot;G4: 1-yr follow-up&quot;, pb.GRAYS[1]),
@@ -1228,7 +1233,7 @@ def main():
     ax.grid(axis=&quot;y&quot;, visible=False)
     for s in ax.spines.values():
         s.set_visible(False)
-    ax.set_xlabel(&quot;Change in chance of a bachelor's degree, percentage points (95% interval)&quot;, fontsize=9.6,
+    ax.set_xlabel(&quot;Change in chance of a bachelor's degree, percentage points (95% interval; embryo rows: 5-95% model range)&quot;, fontsize=9.6,
                   color=pb.INK2)
     top = 0.835
     fig.text(0.738, top, &quot;Evidence&quot;, fontsize=9, color=pb.INK2, fontweight=&quot;bold&quot;)
@@ -1244,13 +1249,13 @@ def main():
     foot = (
         &quot;Solid dot: interval excludes zero. Hollow: includes zero. * Test-score or IQ effect converted to degree &quot;
         &quot;points at 3-10.4 points per SD (generous to the program).\n&quot;
-        &quot;Embryo rows: Monte Carlo medians and 5-95% ranges, PMC baseline 40-80% chance of a degree. Herasight's &quot;
+        &quot;Embryo rows: Monte Carlo medians and 5-95% ranges (not confidence intervals), PMC baseline 40-80% chance of a degree. Herasight's &quot;
         &quot;own score (vendor study, exempted at the user's request)\ngives $15k-50k a point. Starting school later: &quot;
         &quot;+2.6 points for children of academic parents born in the 1960s, but -2.7 for the 1970s cohorts; priced as\n&quot;
         &quot;a year of preschool ($12.2-25k), excluding the year of earnings the child gives up.\n&quot;
         &quot;Low-income programs (different population, not ranked): Nebraska scholarship trial +8.1 points (SE 1.6, &quot;
         &quot;not pre-registered); pre-registered Wisconsin\ngrant trial about +1.5, not significant (abstract only); &quot;
-        &quot;Florida grant discontinuity +4.6 (SE 2.0, not replicated); Abecedarian +17 (101 children).\n&quot;
+        &quot;Florida grant discontinuity +4.6 (SE 2.0, not replicated); Abecedarian +17 (101 children,\nnot replicated). Paying kids per book read (Dallas): no effect, tested the same year.\n&quot;
         &quot;Sources: Okbay 2022; Howe 2022; Dobbie &amp; Fryer 2014; Abdulkadiroglu, Angrist &amp; Pathak 2014; Fredriksson &amp; &quot;
         &quot;Ockert 2005; Black, Devereux &amp; Salvanes 2011; Dynarski 2013;\nLillard 2025; Yang 2018; Sala &amp; Gobet &quot;
         &quot;2020 (x2); Jerrim 2017; Macnamara &amp; Burgoyne 2023; Bui, Craig &amp; Imberman 2014; Angrist, Autor &amp; Pallais &quot;
