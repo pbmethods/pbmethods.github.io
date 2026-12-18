@@ -550,13 +550,18 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
   user's request because it is vendor-authored and unreplicated.</li>
 <li><strong>Assortative mating, transfer failure, embryo counts, IVF prices and the liability mapping</strong> carry over from
   the predecessor model (see CAVEATS.md). They are unchanged here, and the same sensitivity results apply.</li>
+<li><strong>Grading changed at review round 1.</strong> Okbay/Howe were re-labelled general population (no SES split). Norway's
+  school-start study was failed on G2, because Sweden's positive result is not a replicating null. Chetty &amp; Hendren
+  were failed on G4 (income only). PROBIT and DOMInO were passed on G5: the academic teams sell nothing. PROBIT
+  therefore sits in panel A as a null.</li>
 <li><strong>Starting school a year later is the one positive environmental result, and it fails G2.</strong> The Swedish
   estimate (+2.6 points on a 2-year-plus university degree, children of academic parents, 1960s cohorts) is
   precise. But:</li>
 <li>The same table shows -2.7 points for the 1970s cohorts. The authors attribute this to schooling not yet
     being finished.</li>
 <li>The independent Norwegian study found close to zero effect on years of education. With family fixed
-    effects it found a small negative effect for men.</li>
+    effects it found a small negative effect for men. Neither country replicates the other, so both fail G2.</li>
+<li>US evidence on school starting age was not searched.</li>
 <li>The instrument is the starting age assigned by birth month, not a parent's choice to hold a child back.</li>
 <li>Much of the effect may be relative age within the class, which is positional: if every parent delays,
     it vanishes.</li>
@@ -574,6 +579,9 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
     0.003 (SE 0.009) per year at ages 2-11 and 0.045 (SE 0.004) per year at ages 12-24.</li>
 <li>So the effect is real on income but can't be priced in degree points, or reliably bought by choosing a
     county.</li>
+<li><strong>Embryo ranges are model ranges, not confidence intervals:</strong> the 5th-95th percentiles of the Monte Carlo
+  over the model's inputs. Embryo cost and transfer inputs are carried from the predecessor model, whose run was
+  escalated. Its live-birth rate and embryo-yield inputs come from abstracts only.</li>
 <li><strong>Test-score conversions favour the interventions.</strong> Montessori, PROBIT, music, brain training, chess, mindset
   and gifted rows convert test or IQ effects to degree points. The upper bound uses the largest conversion
   (10.4 points per SD), so their intervals are wider than the evidence alone would give.</li>
@@ -1197,7 +1205,7 @@ def main():
     df = pd.read_csv(HERE / &quot;pmc_filter_results.csv&quot;).set_index(&quot;key&quot;)
     n_rows = sum(len(g[1]) for g in GROUPS)
     fig = plt.figure(figsize=(12, 9.2))
-    ax = fig.add_axes([0.385, 0.215, 0.335, 0.60])
+    ax = fig.add_axes([0.385, 0.235, 0.335, 0.58])
     y = 0
     yticks, ylabels = [], []
     for title, rows in GROUPS:
@@ -1259,8 +1267,8 @@ def main():
         &quot;Sources: Okbay 2022; Howe 2022; Dobbie &amp; Fryer 2014; Abdulkadiroglu, Angrist &amp; Pathak 2014; Fredriksson &amp; &quot;
         &quot;Ockert 2005; Black, Devereux &amp; Salvanes 2011; Dynarski 2013;\nLillard 2025; Yang 2018; Sala &amp; Gobet &quot;
         &quot;2020 (x2); Jerrim 2017; Macnamara &amp; Burgoyne 2023; Bui, Craig &amp; Imberman 2014; Angrist, Autor &amp; Pallais &quot;
-        &quot;2022; Carlson 2019.&quot;)
-    fig.text(0.03, 0.135, foot, fontsize=7.7, color=pb.MUTED, va=&quot;top&quot;, linespacing=1.4)
+        &quot;2022; Carlson 2019;\nCastleman &amp; Long 2016; Campbell 2012; Fryer 2011.&quot;)
+    fig.text(0.03, 0.152, foot, fontsize=7.6, color=pb.MUTED, va=&quot;top&quot;, linespacing=1.35)
 
     out = NOTES / &quot;Unwatermarked graphs&quot; / &quot;pmc_attainment_filter.png&quot;
     wm = NOTES / &quot;pmc_attainment_filter_wm.png&quot;

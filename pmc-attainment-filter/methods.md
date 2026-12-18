@@ -201,13 +201,18 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
   user's request because it is vendor-authored and unreplicated.
 - **Assortative mating, transfer failure, embryo counts, IVF prices and the liability mapping** carry over from
   the predecessor model (see CAVEATS.md). They are unchanged here, and the same sensitivity results apply.
+- **Grading changed at review round 1.** Okbay/Howe were re-labelled general population (no SES split). Norway's
+  school-start study was failed on G2, because Sweden's positive result is not a replicating null. Chetty & Hendren
+  were failed on G4 (income only). PROBIT and DOMInO were passed on G5: the academic teams sell nothing. PROBIT
+  therefore sits in panel A as a null.
 - **Starting school a year later is the one positive environmental result, and it fails G2.** The Swedish
   estimate (+2.6 points on a 2-year-plus university degree, children of academic parents, 1960s cohorts) is
   precise. But:
   - The same table shows -2.7 points for the 1970s cohorts. The authors attribute this to schooling not yet
     being finished.
   - The independent Norwegian study found close to zero effect on years of education. With family fixed
-    effects it found a small negative effect for men.
+    effects it found a small negative effect for men. Neither country replicates the other, so both fail G2.
+  - US evidence on school starting age was not searched.
   - The instrument is the starting age assigned by birth month, not a parent's choice to hold a child back.
   - Much of the effect may be relative age within the class, which is positional: if every parent delays,
     it vanishes.
@@ -225,6 +230,9 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
     0.003 (SE 0.009) per year at ages 2-11 and 0.045 (SE 0.004) per year at ages 12-24.
   - So the effect is real on income but can't be priced in degree points, or reliably bought by choosing a
     county.
+- **Embryo ranges are model ranges, not confidence intervals:** the 5th-95th percentiles of the Monte Carlo
+  over the model's inputs. Embryo cost and transfer inputs are carried from the predecessor model, whose run was
+  escalated. Its live-birth rate and embryo-yield inputs come from abstracts only.
 - **Test-score conversions favour the interventions.** Montessori, PROBIT, music, brain training, chess, mindset
   and gifted rows convert test or IQ effects to degree points. The upper bound uses the largest conversion
   (10.4 points per SD), so their intervals are wider than the evidence alone would give.
@@ -861,7 +869,7 @@ def main():
     df = pd.read_csv(HERE / "pmc_filter_results.csv").set_index("key")
     n_rows = sum(len(g[1]) for g in GROUPS)
     fig = plt.figure(figsize=(12, 9.2))
-    ax = fig.add_axes([0.385, 0.215, 0.335, 0.60])
+    ax = fig.add_axes([0.385, 0.235, 0.335, 0.58])
     y = 0
     yticks, ylabels = [], []
     for title, rows in GROUPS:
@@ -923,8 +931,8 @@ def main():
         "Sources: Okbay 2022; Howe 2022; Dobbie & Fryer 2014; Abdulkadiroglu, Angrist & Pathak 2014; Fredriksson & "
         "Ockert 2005; Black, Devereux & Salvanes 2011; Dynarski 2013;\nLillard 2025; Yang 2018; Sala & Gobet "
         "2020 (x2); Jerrim 2017; Macnamara & Burgoyne 2023; Bui, Craig & Imberman 2014; Angrist, Autor & Pallais "
-        "2022; Carlson 2019.")
-    fig.text(0.03, 0.135, foot, fontsize=7.7, color=pb.MUTED, va="top", linespacing=1.4)
+        "2022; Carlson 2019;\nCastleman & Long 2016; Campbell 2012; Fryer 2011.")
+    fig.text(0.03, 0.152, foot, fontsize=7.6, color=pb.MUTED, va="top", linespacing=1.35)
 
     out = NOTES / "Unwatermarked graphs" / "pmc_attainment_filter.png"
     wm = NOTES / "pmc_attainment_filter_wm.png"
