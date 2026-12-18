@@ -230,12 +230,24 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
     being finished.
   - The independent Norwegian study found close to zero effect on years of education. With family fixed
     effects it found a small negative effect for men. Neither country replicates the other, so both fail G2.
-  - US evidence on school starting age was not searched.
+  - The US does not replicate it either. The census regression discontinuity (Dobkin & Ferreira 2010) finds
+    no effect on college degrees (California 0.0000, SE 0.0036). It finds slightly lower high-school completion
+    for children assigned to start older. A Florida study linked to college records (Dhuey et al. 2017) finds
+    +0.1 points (SE 1.3) on degrees for the high-SES tercile.
   - The instrument is the starting age assigned by birth month, not a parent's choice to hold a child back.
   - Much of the effect may be relative age within the class, which is positional: if every parent delays,
     it vanishes.
   - The price ($12.2-25k for a year of preschool) excludes the year of working life the child gives up. The
     Swedish paper finds no significant earnings gain for the 1950s and 1960s cohorts.
+- **Selective schools are mixed, not null.** Register and whole-cohort discontinuity studies with measured
+  degrees find positives in Aberdeen in the 1950s (men +16 points, self-reported by 64% of the cohort at ages
+  45-51) and in Finland (+3.6 points on university bachelor's degrees, a working paper, with polytechnic degrees
+  -1.1 and no income gain, so partly a switch of degree type). They find nulls in NYC and Boston, and a null or
+  negative effect in Oslo for high-GPA students pulled in. Admission is earned by grades or tests at public
+  schools, so this is not something parents buy. The title says "buy" for that reason.
+- **Class size in full registers:** Sweden shows no significant effect overall per extra pupil (years -0.031,
+  SE 0.021; significant for women). Norway shows a precise zero (-0.0077, SE 0.0079), including for children of
+  top-quartile fathers.
 - **Exam schools are the cleanest null.** They pass every gate, and both teams find no effect on college. But the
   marginal students are not all affluent: 39% of Stuyvesant applicants were on free lunch. Results for students
   from private middle schools are also null.
@@ -979,7 +991,9 @@ def main():
         "Sources: Okbay 2022; Howe 2022; Dobbie & Fryer 2014; Abdulkadiroglu, Angrist & Pathak 2014; Fredriksson & "
         "Ockert 2005; Black, Devereux & Salvanes 2011; Dynarski 2013;\nLillard 2025; Yang 2018; Sala & Gobet "
         "2020 (x2); Jerrim 2017; Macnamara & Burgoyne 2023; Bui, Craig & Imberman 2014; Angrist, Autor & Pallais "
-        "2022; Carlson 2019;\nCastleman & Long 2016; Campbell 2012; Fryer 2011.")
+        "2022; Carlson 2019;\nCastleman & Long 2016; Campbell 2012; Fryer 2011; Clark & Del Bono 2016; Kanninen et al. 2023 (working paper); "
+        "Dalla-Zuanna, Liu & Salvanes 2025;\nDobkin & Ferreira 2010; Dhuey et al. 2017. Oslo's interval runs to -33 "
+        "(clipped). Selective-school admission is by grades or test, at public schools.")
     fig.text(0.03, 0.152, foot, fontsize=7.6, color=pb.MUTED, va="top", linespacing=1.35)
 
     out = NOTES / "Unwatermarked graphs" / "pmc_attainment_filter.png"
