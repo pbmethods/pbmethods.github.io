@@ -1054,7 +1054,7 @@ XMIN, XMAX = 30, 300_000
 
 GROUPS = [
     (&quot;genes&quot;, &quot;Genes: choosing among IVF embryos by polygenic score (Herasight)&quot;, pb.RED),
-    (&quot;measured&quot;, &quot;Programs with a measured effect on degrees&quot;, pb.NAVY),
+    (&quot;measured&quot;, &quot;Programs whose effect on degrees was measured&quot;, pb.NAVY),
     (&quot;imputed&quot;, &quot;Degree effect inferred from college-going or test scores&quot;, pb.GRAYS[1]),
     (&quot;parent&quot;, &quot;What parents buy at home: no effect found on cognition or achievement&quot;, pb.GRAYS[0]),
 ]
@@ -1096,7 +1096,7 @@ def main():
     pb.apply()
     df = pd.read_csv(HERE / &quot;attainment_cost_per_point.csv&quot;).set_index(&quot;key&quot;)
     fig = plt.figure(figsize=(10, 8.6), dpi=200)
-    ax = fig.add_axes([0.335, 0.115, 0.47, 0.705])
+    ax = fig.add_axes([0.335, 0.115, 0.47, 0.745])
     ax.set_xscale(&quot;log&quot;)
     ax.set_xlim(XMIN, XMAX)
 
@@ -1115,7 +1115,6 @@ def main():
 
     for kind, yy, a, color in layout:
         if kind == &quot;header&quot;:
-            fig.text(0.02, 0, &quot;&quot;)  # placeholder keeps layout deterministic
             ax.text(-0.69, yy, a, transform=ax.get_yaxis_transform(), ha=&quot;left&quot;, va=&quot;center&quot;,
                     fontsize=8.6, fontweight=&quot;bold&quot;, color=pb.INK)
             continue
@@ -1166,8 +1165,8 @@ def main():
     ax.text(XMAX, -0.62, &quot;arrow = 95% interval\nincludes zero effect &quot;, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=6.4,
             color=pb.MUTED)
 
-    fig.text(0.02, 0.955, &quot;Embryo selection buys degree odds at about $7,000–17,000 a point. Nothing parents buy at &quot;
-             &quot;home has a measurable effect&quot;, fontsize=10.6, fontweight=&quot;bold&quot;, color=pb.INK, ha=&quot;left&quot;)
+    fig.text(0.02, 0.955, &quot;Embryo selection buys degree odds at about \\$7,000–17,000 a point. Music, chess, brain &quot;
+             &quot;training and baby videos buy none&quot;, fontsize=10.6, fontweight=&quot;bold&quot;, color=pb.INK, ha=&quot;left&quot;)
     fig.text(0.02, 0.918, &quot;Cost per child for each 1-point rise in the chance of earning a bachelor's degree. Aid, &quot;
              &quot;pre-K and tutoring for low-income students can be cheaper per point,\nbut they were measured on &quot;
              &quot;students with low odds of a degree, and most of their intervals include zero. Dot = central &quot;
@@ -1175,10 +1174,11 @@ def main():
     foot = (&quot;Embryo rows: within-family effect of the polygenic score on education 0.15–0.22 SD per SD (Herasight &quot;
             &quot;sibling validation; EA4, Okbay 2022), embryo scores vary half as much as\nthe population's, best of N &quot;
             &quot;embryos, liability-threshold model at a 60% baseline chance of a degree (40–80%); Herasight fee &quot;
-            &quot;$25–50k, IVF cycle $15–25k plus PGT-A and transfers.\nProgram rows: published causal estimates (RCTs, &quot;
+            &quot;\\$25–50k, IVF cycle \\$15–25k plus PGT-A and transfers.\nProgram rows: published causal estimates (RCTs, &quot;
             &quot;lotteries, regression discontinuity, difference-in-differences). Housing vouchers: college-going at &quot;
             &quot;18–20 times 0.33–0.65 degrees per entrant.\nTutoring, SAT coaching and the home rows: test-score &quot;
-            &quot;effect times 3–10 points of degree chance per SD. Costs in 2025 dollars (CPI-U). Sources and &quot;
+            &quot;effect times 3–10 points of degree chance per SD; home rows show only the best case (top of the 95% &quot;
+            &quot;interval), as their point estimates are about zero.\nCosts in 2025 dollars (CPI-U). Sources and &quot;
             &quot;conversions: methods page.&quot;)
     fig.text(0.02, 0.012, foot, fontsize=5.7, color=pb.MUTED, ha=&quot;left&quot;, va=&quot;bottom&quot;, linespacing=1.5)
 
