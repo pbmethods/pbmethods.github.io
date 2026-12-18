@@ -109,7 +109,12 @@ Rows (effect, 95% CI, gate status):
     US school-entry age (scope extension): census RD (Dobkin & Ferreira 2010, Table 6A, California, reduced form of
       being assigned to start older): college degree 0.0000 (SE 0.0036); Florida NSC-linked births (Dhuey et al.
       2017, Table 5), September vs August, BA for the high-SES tercile +0.1 pp (1.3). Both fail G2 (no replicating
-      result on the degree outcome).
+      result on the degree outcome). Re-graded at review round 5: the two are independent nulls on US degrees
+      (Dhuey overall +1.1, SE 0.7, CI includes zero), so both pass G2 as replicated nulls and sit in panel A.
+    Class size (re-graded round 5): Sweden P(BA) per extra pupil -0.005 (0.004) and Norway years of schooling
+      -0.0077 (0.0079) are independent nulls, so both pass G2. Charted as Sweden's effect of one fewer pupil.
+    Oslo also reports crowded-out compliers (students who lost a competitive seat): university completion +27.7 pp
+      (13.1), i.e. the competitive school lowered completion for them. Oslo is null-to-negative.
     Starting school a year later (Fredriksson & Ockert 2005, IZA DP 1659, Table 7, Sweden 1960-69 cohorts,
       children of academic parents, IV on birth-month-assigned starting age): P(university degree >= 2 years)
       +2.58 pp (SE 0.40). G2 fails: neither country's estimate replicates the other (Sweden positive, Norway about zero), so both fail
@@ -189,8 +194,9 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 | aberdeen_f | pass | Elite secondary school, Aberdeen 1950s cohort (women) | passes all five | B | Clark & Del Bono 2016 | -4.696 | 3.320 | 11.340 | False | False | 0 | free |  |  |  |
 | finland_sel | pass | Selective upper-secondary school, Finland | passes all five | B | Kanninen, Kortelainen & Tervonen 2023 | 0.464 | 3.600 | 6.736 | True | False | 0 | free |  |  |  |
 | oslo_sel | pass | Competitive high school, Oslo (high-GPA pulled in) | passes all five | B | Dalla-Zuanna, Liu & Salvanes 2025 | -32.580 | -7.300 | 17.980 | False | False | 0 | free |  |  |  |
-| entry_us | fail | Assigned to start school older (US census: CA) | G2: degree null not replicated | B | Dobkin & Ferreira 2010 | -0.706 | 0 | 0.706 | False | False |  | not priced |  |  |  |
-| entry_fl_hi | fail | September vs August birth, Florida, high-SES tercile | G2 | A | Dhuey, Figlio, Karbownik & Roth 2017 | -2.448 | 0.100 | 2.648 | False | False |  | not priced |  |  |  |
+| classsize_se | pass | One fewer pupil per class, grades 4-6 (Sweden registers) | passes all five | B | Fredriksson, Oeckert & Oosterbeek 2013; Leuven & Lokken 2020 | -0.284 | 0.500 | 1.284 | False | False |  | not priced |  |  |  |
+| entry_us | pass | Assigned to start school older (US census: CA) | passes all five | B | Dobkin & Ferreira 2010 | -0.706 | 0 | 0.706 | False | False |  | not priced |  |  |  |
+| entry_fl_hi | pass | September vs August birth, Florida, high-SES tercile | passes all five | A | Dhuey, Figlio, Karbownik & Roth 2017 | -2.448 | 0.100 | 2.648 | False | False |  | not priced |  |  |  |
 | redshirt | fail | Start school a year later (Sweden, academic parents) | G2: Norway and US ~0 | A | Fredriksson & Ockert 2005; Black et al. 2011 | 1.796 | 2.580 | 3.364 | True | False | 12560.000 | central | 4866 | 3616 | 13920.000 |
 | star | fail | Small classes, K-3 (Project STAR) | G2: one trial, not pre-registered | B | Dynarski et al. 2013 | -0.668 | 0.900 | 2.468 | False | False | 17720.000 | best case | 7178 |  |  |
 | mindset | fail | Growth-mindset lessons | G4: no follow-up past the year | B | Macnamara & Burgoyne 2023 | -0.312 | 0.053 | 0.520 | False | True | 5 | best case | 5.769 |  |  |
@@ -242,10 +248,11 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 - **Selective schools are mixed, not null.** Register and whole-cohort discontinuity studies with measured
   degrees find positives in Aberdeen in the 1950s (men +16 points, self-reported by 64% of the cohort at ages
   45-51) and in Finland (+3.6 points on university bachelor's degrees, a working paper, with polytechnic degrees
-  -1.1 and no income gain, so partly a switch of degree type). They find nulls in NYC and Boston, and a null or
-  negative effect in Oslo for high-GPA students pulled in. Admission is earned by grades or tests at public
+  -1.1 and no income gain, so partly a switch of degree type). They find nulls in NYC and Boston. In Oslo, high-GPA
+  students pulled into competitive schools show -7.3 (SE 12.9), and students who lost a competitive seat
+  completed university more often, +27.7 (SE 13.1). So the selective school lowered completion for that group. Admission is earned by grades or tests at public
   schools, so this is not something parents buy. The title says "buy" for that reason.
-- **Class size in full registers:** Sweden shows no significant effect overall per extra pupil (years -0.031,
+- **Class size in full registers (both pass G2 as replicated nulls):** Sweden shows no significant effect overall per extra pupil (years -0.031,
   SE 0.021; significant for women). Norway shows a precise zero (-0.0077, SE 0.0079), including for children of
   top-quartile fathers.
 - **Exam schools are the cleanest null.** They pass every gate, and both teams find no effect on college. But the
@@ -637,7 +644,12 @@ Rows (effect, 95% CI, gate status):
     US school-entry age (scope extension): census RD (Dobkin & Ferreira 2010, Table 6A, California, reduced form of
       being assigned to start older): college degree 0.0000 (SE 0.0036); Florida NSC-linked births (Dhuey et al.
       2017, Table 5), September vs August, BA for the high-SES tercile +0.1 pp (1.3). Both fail G2 (no replicating
-      result on the degree outcome).
+      result on the degree outcome). Re-graded at review round 5: the two are independent nulls on US degrees
+      (Dhuey overall +1.1, SE 0.7, CI includes zero), so both pass G2 as replicated nulls and sit in panel A.
+    Class size (re-graded round 5): Sweden P(BA) per extra pupil -0.005 (0.004) and Norway years of schooling
+      -0.0077 (0.0079) are independent nulls, so both pass G2. Charted as Sweden's effect of one fewer pupil.
+    Oslo also reports crowded-out compliers (students who lost a competitive seat): university completion +27.7 pp
+      (13.1), i.e. the competitive school lowered completion for them. Oslo is null-to-negative.
     Starting school a year later (Fredriksson & Ockert 2005, IZA DP 1659, Table 7, Sweden 1960-69 cohorts,
       children of academic parents, IV on birth-month-assigned starting age): P(university degree >= 2 years)
       +2.58 pp (SE 0.40). G2 fails: neither country's estimate replicates the other (Sweden positive, Norway about zero), so both fail
@@ -699,9 +711,11 @@ ROWS = [
      ("ba", 3.6, 1.6), "free", "Kanninen, Kortelainen & Tervonen 2023"),
     ("oslo_sel", "pass", "Competitive high school, Oslo (high-GPA pulled in)", "passes all five", "B",
      ("ba", -7.3, 12.9), "free", "Dalla-Zuanna, Liu & Salvanes 2025"),
-    ("entry_us", "fail", "Assigned to start school older (US census: CA)", "G2: degree null not replicated", "B",
+    ("classsize_se", "pass", "One fewer pupil per class, grades 4-6 (Sweden registers)", "passes all five", "B",
+     ("ba", 0.5, 0.4), None, "Fredriksson, Oeckert & Oosterbeek 2013; Leuven & Lokken 2020"),
+    ("entry_us", "pass", "Assigned to start school older (US census: CA)", "passes all five", "B",
      ("ba", 0.0, 0.36), None, "Dobkin & Ferreira 2010"),
-    ("entry_fl_hi", "fail", "September vs August birth, Florida, high-SES tercile", "G2", "A",
+    ("entry_fl_hi", "pass", "September vs August birth, Florida, high-SES tercile", "passes all five", "A",
      ("ba", 0.1, 1.3), None, "Dhuey, Figlio, Karbownik & Roth 2017"),
     ("redshirt", "fail", "Start school a year later (Sweden, academic parents)",
      "G2: Norway and US ~0", "A", ("ba", 2.58, 0.40), (12_165, 12_555, 25_000, 2025),
@@ -892,12 +906,13 @@ GROUPS = [
         ("aberdeen_f", "Elite school, Aberdeen 1950s (women)", "measured degrees", pb.NAVY),
         ("finland_sel", "Selective high school, Finland", "measured degrees", pb.NAVY),
         ("oslo_sel", "Competitive high school, Oslo", "measured degrees", pb.NAVY),
+        ("entry_us", "Start school older (US census RD)", "measured degrees", pb.NAVY),
+        ("entry_fl_hi", "Start school older (Florida, high SES)", "measured degrees", pb.NAVY),
+        ("classsize_se", "One fewer pupil per class (Sweden)", "measured degrees", pb.NAVY),
         ("probit", "Breastfeeding promotion (IQ at 16)", "16-year follow-up", pb.NAVY),
     ]),
     ("B  Fails at least one gate (named)", [
         ("redshirt", "Start school a year later (Sweden)", "G2: Norway, US ~0", pb.GRAYS[2]),
-        ("entry_us", "Start school older (US census RD)", "G2", pb.GRAYS[2]),
-        ("entry_fl_hi", "Start school older (Florida, high SES)", "G2", pb.GRAYS[2]),
         ("star", "Small classes, K-3 (Project STAR)", "G2: one trial", pb.GRAYS[2]),
         ("montessori", "Public Montessori pre-K", "G4: end of K only", pb.GRAYS[1]),
         ("music", "Music lessons", "G4: no follow-up", pb.GRAYS[1]),
@@ -976,7 +991,7 @@ def main():
     fig.text(0.03, 0.905,
              "Effect on a child's chance of a bachelor's degree. Counted only: randomized, lottery, discontinuity or "
              "sibling designs; pre-registered or\nindependently replicated; 500+ children; degrees or tests 2+ years "
-             "later; not run by the seller. Embryo rows are modeled from sibling data (EA4 score).\nSelective schools are mixed (two positives, three nulls), and admission is earned, not bought.",
+             "later; not run by the seller. Embryo rows are modeled from sibling data (EA4 score).\nSelective schools are mixed (two positives; NYC, Boston and Oslo null or negative), and admission is earned, not bought.",
              fontsize=10, color=pb.INK2, va="top", linespacing=1.35)
     foot = (
         "Solid dot: interval excludes zero and the effect was measured 2+ years later. Hollow: otherwise. * Test-score or IQ effect converted to degree "
@@ -992,8 +1007,8 @@ def main():
         "Ockert 2005; Black, Devereux & Salvanes 2011; Dynarski 2013;\nLillard 2025; Yang 2018; Sala & Gobet "
         "2020 (x2); Jerrim 2017; Macnamara & Burgoyne 2023; Bui, Craig & Imberman 2014; Angrist, Autor & Pallais "
         "2022; Carlson 2019;\nCastleman & Long 2016; Campbell 2012; Fryer 2011; Clark & Del Bono 2016; Kanninen et al. 2023 (working paper); "
-        "Dalla-Zuanna, Liu & Salvanes 2025;\nDobkin & Ferreira 2010; Dhuey et al. 2017. Oslo's interval runs to -33 "
-        "(clipped). Selective-school admission is by grades or test, at public schools.")
+        "Dalla-Zuanna, Liu & Salvanes 2025;\nDobkin & Ferreira 2010; Dhuey et al. 2017. Oslo (high-GPA pulled in) runs to -33, clipped; "
+        "Oslo students who lost a seat gained +28 (SE 13). Selective-school admission is by grades or test, at public schools.")
     fig.text(0.03, 0.152, foot, fontsize=7.6, color=pb.MUTED, va="top", linespacing=1.35)
 
     out = NOTES / "Unwatermarked graphs" / "pmc_attainment_filter.png"
