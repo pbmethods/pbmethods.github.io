@@ -112,7 +112,19 @@ Rows (effect, 95% CI, gate status):
       Yang et al. 2018, PLoS Med, Table 2): global cognitive score at 16, +1.0 (95% CI -1.0, 3.1) on an IQ-like
       scale (SD 15). G5 graded pass at review round 1: the academic trial team sells nothing; the test vendor's
       employees supplied the outcome battery, not the intervention. No price (promotion programme).
+    Selective schools, register / whole-cohort RDs with degree outcomes (scope extension, review round 4):
+      Aberdeen 1950s cohort (Clark &amp; Del Bono 2016, Table 1, 2SLS): degree men +16.2 pp (SE 5.08), women +3.32
+      (4.09); self-reported at 45-51, 64% response. Finland (Kanninen et al. 2023, working paper, Table 4):
+      university bachelor's by 35 +3.6 pp (1.6), polytechnic degree -1.1 (1.7), income n.s. Oslo merit reform
+      (Dalla-Zuanna, Liu &amp; Salvanes 2025, rule x cutoff IV): high-GPA students pulled into competitive schools,
+      university completion -7.3 pp (12.9). Two independent positives and three independent nulls: each passes
+      G2 by its own replication, so the selective-school evidence is mixed, not absent. Admission is earned by
+      grades or tests and the schools are public, so nothing is priced.
   Fails one or more gates (named on the chart)
+    US school-entry age (scope extension): census RD (Dobkin &amp; Ferreira 2010, Table 6A, California, reduced form of
+      being assigned to start older): college degree 0.0000 (SE 0.0036); Florida NSC-linked births (Dhuey et al.
+      2017, Table 5), September vs August, BA for the high-SES tercile +0.1 pp (1.3). Both fail G2 (no replicating
+      result on the degree outcome).
     Starting school a year later (Fredriksson &amp; Ockert 2005, IZA DP 1659, Table 7, Sweden 1960-69 cohorts,
       children of academic parents, IV on birth-month-assigned starting age): P(university degree &gt;= 2 years)
       +2.58 pp (SE 0.40). G2 fails: neither country's estimate replicates the other (Sweden positive, Norway about zero), so both fail
@@ -370,10 +382,118 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td></td>
 </tr>
 <tr>
+<td>aberdeen_m</td>
+<td>pass</td>
+<td>Elite secondary school, Aberdeen 1950s cohort (men)</td>
+<td>passes all five</td>
+<td>B</td>
+<td>Clark &amp; Del Bono 2016</td>
+<td>6.243</td>
+<td>16.200</td>
+<td>26.160</td>
+<td>True</td>
+<td>False</td>
+<td>0</td>
+<td>free</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>aberdeen_f</td>
+<td>pass</td>
+<td>Elite secondary school, Aberdeen 1950s cohort (women)</td>
+<td>passes all five</td>
+<td>B</td>
+<td>Clark &amp; Del Bono 2016</td>
+<td>-4.696</td>
+<td>3.320</td>
+<td>11.340</td>
+<td>False</td>
+<td>False</td>
+<td>0</td>
+<td>free</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>finland_sel</td>
+<td>pass</td>
+<td>Selective upper-secondary school, Finland</td>
+<td>passes all five</td>
+<td>B</td>
+<td>Kanninen, Kortelainen &amp; Tervonen 2023</td>
+<td>0.464</td>
+<td>3.600</td>
+<td>6.736</td>
+<td>True</td>
+<td>False</td>
+<td>0</td>
+<td>free</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>oslo_sel</td>
+<td>pass</td>
+<td>Competitive high school, Oslo (high-GPA pulled in)</td>
+<td>passes all five</td>
+<td>B</td>
+<td>Dalla-Zuanna, Liu &amp; Salvanes 2025</td>
+<td>-32.580</td>
+<td>-7.300</td>
+<td>17.980</td>
+<td>False</td>
+<td>False</td>
+<td>0</td>
+<td>free</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>entry_us</td>
+<td>fail</td>
+<td>Assigned to start school older (US census: CA)</td>
+<td>G2: degree null not replicated</td>
+<td>B</td>
+<td>Dobkin &amp; Ferreira 2010</td>
+<td>-0.706</td>
+<td>0</td>
+<td>0.706</td>
+<td>False</td>
+<td>False</td>
+<td></td>
+<td>not priced</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>entry_fl_hi</td>
+<td>fail</td>
+<td>September vs August birth, Florida, high-SES tercile</td>
+<td>G2</td>
+<td>A</td>
+<td>Dhuey, Figlio, Karbownik &amp; Roth 2017</td>
+<td>-2.448</td>
+<td>0.100</td>
+<td>2.648</td>
+<td>False</td>
+<td>False</td>
+<td></td>
+<td>not priced</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
 <td>redshirt</td>
 <td>fail</td>
 <td>Start school a year later (Sweden, academic parents)</td>
-<td>G2: Norway replication ~0</td>
+<td>G2: Norway and US ~0</td>
 <td>A</td>
 <td>Fredriksson &amp; Ockert 2005; Black et al. 2011</td>
 <td>1.796</td>
@@ -937,7 +1057,19 @@ Rows (effect, 95% CI, gate status):
       Yang et al. 2018, PLoS Med, Table 2): global cognitive score at 16, +1.0 (95% CI -1.0, 3.1) on an IQ-like
       scale (SD 15). G5 graded pass at review round 1: the academic trial team sells nothing; the test vendor's
       employees supplied the outcome battery, not the intervention. No price (promotion programme).
+    Selective schools, register / whole-cohort RDs with degree outcomes (scope extension, review round 4):
+      Aberdeen 1950s cohort (Clark &amp; Del Bono 2016, Table 1, 2SLS): degree men +16.2 pp (SE 5.08), women +3.32
+      (4.09); self-reported at 45-51, 64% response. Finland (Kanninen et al. 2023, working paper, Table 4):
+      university bachelor's by 35 +3.6 pp (1.6), polytechnic degree -1.1 (1.7), income n.s. Oslo merit reform
+      (Dalla-Zuanna, Liu &amp; Salvanes 2025, rule x cutoff IV): high-GPA students pulled into competitive schools,
+      university completion -7.3 pp (12.9). Two independent positives and three independent nulls: each passes
+      G2 by its own replication, so the selective-school evidence is mixed, not absent. Admission is earned by
+      grades or tests and the schools are public, so nothing is priced.
   Fails one or more gates (named on the chart)
+    US school-entry age (scope extension): census RD (Dobkin &amp; Ferreira 2010, Table 6A, California, reduced form of
+      being assigned to start older): college degree 0.0000 (SE 0.0036); Florida NSC-linked births (Dhuey et al.
+      2017, Table 5), September vs August, BA for the high-SES tercile +0.1 pp (1.3). Both fail G2 (no replicating
+      result on the degree outcome).
     Starting school a year later (Fredriksson &amp; Ockert 2005, IZA DP 1659, Table 7, Sweden 1960-69 cohorts,
       children of academic parents, IV on birth-month-assigned starting age): P(university degree &gt;= 2 years)
       +2.58 pp (SE 0.40). G2 fails: neither country's estimate replicates the other (Sweden positive, Norway about zero), so both fail
@@ -991,8 +1123,20 @@ ROWS = [
      (&quot;ba&quot;, -1.6, 2.1), &quot;free&quot;, &quot;Dobbie &amp; Fryer 2014&quot;),
     (&quot;exam_bxs&quot;, &quot;pass&quot;, &quot;Win a seat at Bronx Science (elite exam school)&quot;, &quot;passes all five&quot;, &quot;B&quot;,
      (&quot;ba&quot;, -0.7, 1.8), &quot;free&quot;, &quot;Dobbie &amp; Fryer 2014&quot;),
+    (&quot;aberdeen_m&quot;, &quot;pass&quot;, &quot;Elite secondary school, Aberdeen 1950s cohort (men)&quot;, &quot;passes all five&quot;, &quot;B&quot;,
+     (&quot;ba&quot;, 16.2, 5.08), &quot;free&quot;, &quot;Clark &amp; Del Bono 2016&quot;),
+    (&quot;aberdeen_f&quot;, &quot;pass&quot;, &quot;Elite secondary school, Aberdeen 1950s cohort (women)&quot;, &quot;passes all five&quot;, &quot;B&quot;,
+     (&quot;ba&quot;, 3.32, 4.09), &quot;free&quot;, &quot;Clark &amp; Del Bono 2016&quot;),
+    (&quot;finland_sel&quot;, &quot;pass&quot;, &quot;Selective upper-secondary school, Finland&quot;, &quot;passes all five&quot;, &quot;B&quot;,
+     (&quot;ba&quot;, 3.6, 1.6), &quot;free&quot;, &quot;Kanninen, Kortelainen &amp; Tervonen 2023&quot;),
+    (&quot;oslo_sel&quot;, &quot;pass&quot;, &quot;Competitive high school, Oslo (high-GPA pulled in)&quot;, &quot;passes all five&quot;, &quot;B&quot;,
+     (&quot;ba&quot;, -7.3, 12.9), &quot;free&quot;, &quot;Dalla-Zuanna, Liu &amp; Salvanes 2025&quot;),
+    (&quot;entry_us&quot;, &quot;fail&quot;, &quot;Assigned to start school older (US census: CA)&quot;, &quot;G2: degree null not replicated&quot;, &quot;B&quot;,
+     (&quot;ba&quot;, 0.0, 0.36), None, &quot;Dobkin &amp; Ferreira 2010&quot;),
+    (&quot;entry_fl_hi&quot;, &quot;fail&quot;, &quot;September vs August birth, Florida, high-SES tercile&quot;, &quot;G2&quot;, &quot;A&quot;,
+     (&quot;ba&quot;, 0.1, 1.3), None, &quot;Dhuey, Figlio, Karbownik &amp; Roth 2017&quot;),
     (&quot;redshirt&quot;, &quot;fail&quot;, &quot;Start school a year later (Sweden, academic parents)&quot;,
-     &quot;G2: Norway replication ~0&quot;, &quot;A&quot;, (&quot;ba&quot;, 2.58, 0.40), (12_165, 12_555, 25_000, 2025),
+     &quot;G2: Norway and US ~0&quot;, &quot;A&quot;, (&quot;ba&quot;, 2.58, 0.40), (12_165, 12_555, 25_000, 2025),
      &quot;Fredriksson &amp; Ockert 2005; Black et al. 2011&quot;),
     (&quot;star&quot;, &quot;fail&quot;, &quot;Small classes, K-3 (Project STAR)&quot;, &quot;G2: one trial, not pre-registered&quot;, &quot;B&quot;,
      (&quot;ba&quot;, 0.9, 0.8), (12_000, 12_000, 12_000, 2010), &quot;Dynarski et al. 2013&quot;),
@@ -1160,7 +1304,7 @@ import pb_style as pb  # noqa: E402
 
 HERE = Path(__file__).parent
 NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
-XMIN, XMAX = -6.5, 6.5
+XMIN, XMAX = -10, 26
 
 GROUPS = [
     (&quot;A  Passes all five quality gates&quot;, [
@@ -1170,10 +1314,16 @@ GROUPS = [
         (&quot;es_fertile3_ea4&quot;, &quot;Embryo selection + IVF, 1 cycle, 3 embryos&quot;, &quot;modeled, sibling GWAS&quot;, pb.RED),
         (&quot;exam_stuy&quot;, &quot;Win a seat at Stuyvesant (elite exam school)&quot;, &quot;measured degrees&quot;, pb.NAVY),
         (&quot;exam_bxs&quot;, &quot;Win a seat at Bronx Science (elite exam school)&quot;, &quot;measured degrees&quot;, pb.NAVY),
+        (&quot;aberdeen_m&quot;, &quot;Elite school, Aberdeen 1950s (men)&quot;, &quot;measured degrees&quot;, pb.NAVY),
+        (&quot;aberdeen_f&quot;, &quot;Elite school, Aberdeen 1950s (women)&quot;, &quot;measured degrees&quot;, pb.NAVY),
+        (&quot;finland_sel&quot;, &quot;Selective high school, Finland&quot;, &quot;measured degrees&quot;, pb.NAVY),
+        (&quot;oslo_sel&quot;, &quot;Competitive high school, Oslo&quot;, &quot;measured degrees&quot;, pb.NAVY),
         (&quot;probit&quot;, &quot;Breastfeeding promotion (IQ at 16)&quot;, &quot;16-year follow-up&quot;, pb.NAVY),
     ]),
     (&quot;B  Fails at least one gate (named)&quot;, [
-        (&quot;redshirt&quot;, &quot;Start school a year later (Sweden)&quot;, &quot;G2: Norway found ~0&quot;, pb.GRAYS[2]),
+        (&quot;redshirt&quot;, &quot;Start school a year later (Sweden)&quot;, &quot;G2: Norway, US ~0&quot;, pb.GRAYS[2]),
+        (&quot;entry_us&quot;, &quot;Start school older (US census RD)&quot;, &quot;G2&quot;, pb.GRAYS[2]),
+        (&quot;entry_fl_hi&quot;, &quot;Start school older (Florida, high SES)&quot;, &quot;G2&quot;, pb.GRAYS[2]),
         (&quot;star&quot;, &quot;Small classes, K-3 (Project STAR)&quot;, &quot;G2: one trial&quot;, pb.GRAYS[2]),
         (&quot;montessori&quot;, &quot;Public Montessori pre-K&quot;, &quot;G4: end of K only&quot;, pb.GRAYS[1]),
         (&quot;music&quot;, &quot;Music lessons&quot;, &quot;G4: no follow-up&quot;, pb.GRAYS[1]),
@@ -1204,7 +1354,7 @@ def main():
     pb.apply()
     df = pd.read_csv(HERE / &quot;pmc_filter_results.csv&quot;).set_index(&quot;key&quot;)
     n_rows = sum(len(g[1]) for g in GROUPS)
-    fig = plt.figure(figsize=(12, 9.2))
+    fig = plt.figure(figsize=(12, 10.4))
     ax = fig.add_axes([0.385, 0.235, 0.335, 0.58])
     y = 0
     yticks, ylabels = [], []
@@ -1217,7 +1367,7 @@ def main():
         for key, label, tested, color in rows:
             r = df.loc[key]
             yy = -y
-            solid = bool(r.ci_excludes_zero)
+            solid = bool(r.ci_excludes_zero) and not str(r.gate).startswith(&quot;G4&quot;)
             ax.plot([max(r.eff_lo, XMIN), min(r.eff_hi, XMAX)], [yy, yy], color=color, lw=2.2,
                     solid_capstyle=&quot;butt&quot;, zorder=2)
             ax.scatter([r.eff_mid], [yy], s=58, zorder=3, color=color if solid else pb.SURFACE,
@@ -1235,8 +1385,8 @@ def main():
     ax.set_xlim(XMIN, XMAX)
     ax.axvline(0, color=pb.INK2, lw=0.9, zorder=1)
     ax.set_yticks([])
-    ax.set_xticks(range(-6, 7, 2))
-    ax.set_xticklabels([f&quot;{v:+d}&quot; if v else &quot;0&quot; for v in range(-6, 7, 2)])
+    ax.set_xticks(range(-10, 27, 5))
+    ax.set_xticklabels([f&quot;{v:+d}&quot; if v else &quot;0&quot; for v in range(-10, 27, 5)])
     ax.grid(axis=&quot;x&quot;, color=pb.GRID, lw=0.6)
     ax.grid(axis=&quot;y&quot;, visible=False)
     for s in ax.spines.values():
@@ -1247,15 +1397,15 @@ def main():
     fig.text(0.738, top, &quot;Evidence&quot;, fontsize=9, color=pb.INK2, fontweight=&quot;bold&quot;)
     fig.text(0.878, top, &quot;Price per point&quot;, fontsize=9, color=pb.INK2, fontweight=&quot;bold&quot;)
 
-    fig.text(0.03, 0.955, &quot;Under a strict study filter, embryo selection is the only lever that passes and moves &quot;
-             &quot;PMC kids' degree odds&quot;, fontsize=14.5, fontweight=&quot;bold&quot;, color=pb.INK)
+    fig.text(0.03, 0.955, &quot;Under a strict study filter, embryo selection is the only thing PMC parents can buy &quot;
+             &quot;that moves degree odds&quot;, fontsize=14.5, fontweight=&quot;bold&quot;, color=pb.INK)
     fig.text(0.03, 0.905,
              &quot;Effect on a child's chance of a bachelor's degree. Counted only: randomized, lottery, discontinuity or &quot;
              &quot;sibling designs; pre-registered or\nindependently replicated; 500+ children; degrees or tests 2+ years &quot;
-             &quot;later; not run by the seller. Embryo rows are modeled from sibling data (EA4 score).&quot;,
+             &quot;later; not run by the seller. Embryo rows are modeled from sibling data (EA4 score).\nSelective schools are mixed (two positives, three nulls), and admission is earned, not bought.&quot;,
              fontsize=10, color=pb.INK2, va=&quot;top&quot;, linespacing=1.35)
     foot = (
-        &quot;Solid dot: interval excludes zero. Hollow: includes zero. * Test-score or IQ effect converted to degree &quot;
+        &quot;Solid dot: interval excludes zero and the effect was measured 2+ years later. Hollow: otherwise. * Test-score or IQ effect converted to degree &quot;
         &quot;points at 3-10.4 points per SD (generous to the program).\n&quot;
         &quot;Embryo rows: Monte Carlo medians and 5-95% ranges (not confidence intervals), PMC baseline 40-80% chance of a degree. Herasight's &quot;
         &quot;own score (vendor study, exempted at the user's request)\ngives $15k-50k a point. Starting school later: &quot;

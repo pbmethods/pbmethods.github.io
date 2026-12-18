@@ -9,7 +9,13 @@ es_fertile6_herasight,exempt,"Embryo selection: fertile couple pays for IVF, 2 c
 es_fertile3_herasight,exempt,"Embryo selection: fertile couple pays for IVF, 1 cycle / 3 embryos",user-exempted vendor estimate (modeled),B,Wolfram et al. 2025 (Herasight),1.181,1.452,1.782,True,modeled,7.233e+04,central,4.985e+04,3.803e+04,6.47e+04
 exam_stuy,pass,"Win a seat at Stuyvesant (elite exam school, NYC)",passes all five,B,Dobbie & Fryer 2014,-5.716,-1.6,2.516,False,False,0,free,,,
 exam_bxs,pass,Win a seat at Bronx Science (elite exam school),passes all five,B,Dobbie & Fryer 2014,-4.228,-0.7,2.828,False,False,0,free,,,
-redshirt,fail,"Start school a year later (Sweden, academic parents)",G2: Norway replication ~0,A,Fredriksson & Ockert 2005; Black et al. 2011,1.796,2.58,3.364,True,False,1.256e+04,central,4866,3616,1.392e+04
+aberdeen_m,pass,"Elite secondary school, Aberdeen 1950s cohort (men)",passes all five,B,Clark & Del Bono 2016,6.243,16.2,26.16,True,False,0,free,,,
+aberdeen_f,pass,"Elite secondary school, Aberdeen 1950s cohort (women)",passes all five,B,Clark & Del Bono 2016,-4.696,3.32,11.34,False,False,0,free,,,
+finland_sel,pass,"Selective upper-secondary school, Finland",passes all five,B,"Kanninen, Kortelainen & Tervonen 2023",0.464,3.6,6.736,True,False,0,free,,,
+oslo_sel,pass,"Competitive high school, Oslo (high-GPA pulled in)",passes all five,B,"Dalla-Zuanna, Liu & Salvanes 2025",-32.58,-7.3,17.98,False,False,0,free,,,
+entry_us,fail,Assigned to start school older (US census: CA),G2: degree null not replicated,B,Dobkin & Ferreira 2010,-0.7056,0,0.7056,False,False,,not priced,,,
+entry_fl_hi,fail,"September vs August birth, Florida, high-SES tercile",G2,A,"Dhuey, Figlio, Karbownik & Roth 2017",-2.448,0.1,2.648,False,False,,not priced,,,
+redshirt,fail,"Start school a year later (Sweden, academic parents)",G2: Norway and US ~0,A,Fredriksson & Ockert 2005; Black et al. 2011,1.796,2.58,3.364,True,False,1.256e+04,central,4866,3616,1.392e+04
 star,fail,"Small classes, K-3 (Project STAR)","G2: one trial, not pre-registered",B,Dynarski et al. 2013,-0.668,0.9,2.468,False,False,1.772e+04,best case,7178,,
 mindset,fail,Growth-mindset lessons,G4: no follow-up past the year,B,Macnamara & Burgoyne 2023,-0.312,0.053,0.52,False,True,5,best case,5.769,,
 chess,fail,Chess lessons,G4: tested 1 year after,B,Jerrim et al. 2017,-1.559,0.0053,1.58,False,True,300,best case,63.29,,
