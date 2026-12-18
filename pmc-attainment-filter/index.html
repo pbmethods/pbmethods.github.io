@@ -194,7 +194,7 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>pass</td>
 <td>Embryo selection: couple already doing IVF, 5 embryos</td>
 <td>passes all five (modeled)</td>
-<td>A</td>
+<td>B</td>
 <td>Okbay et al. 2022; Howe et al. 2022</td>
 <td>2.787</td>
 <td>3.425</td>
@@ -212,7 +212,7 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>pass</td>
 <td>Embryo selection: couple already doing IVF, 3 embryos</td>
 <td>passes all five (modeled)</td>
-<td>A</td>
+<td>B</td>
 <td>Okbay et al. 2022; Howe et al. 2022</td>
 <td>1.551</td>
 <td>1.919</td>
@@ -230,7 +230,7 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>pass</td>
 <td>Embryo selection: fertile couple pays for IVF, 2 cycles / 6 embryos</td>
 <td>passes all five (modeled)</td>
-<td>A</td>
+<td>B</td>
 <td>Okbay et al. 2022; Howe et al. 2022</td>
 <td>3.276</td>
 <td>4.021</td>
@@ -248,7 +248,7 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>pass</td>
 <td>Embryo selection: fertile couple pays for IVF, 1 cycle / 3 embryos</td>
 <td>passes all five (modeled)</td>
-<td>A</td>
+<td>B</td>
 <td>Okbay et al. 2022; Howe et al. 2022</td>
 <td>1.551</td>
 <td>1.919</td>
@@ -266,7 +266,7 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>exempt</td>
 <td>Embryo selection: couple already doing IVF, 5 embryos</td>
 <td>user-exempted vendor estimate (modeled)</td>
-<td>A</td>
+<td>B</td>
 <td>Wolfram et al. 2025 (Herasight)</td>
 <td>2.127</td>
 <td>2.596</td>
@@ -284,7 +284,7 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>exempt</td>
 <td>Embryo selection: couple already doing IVF, 3 embryos</td>
 <td>user-exempted vendor estimate (modeled)</td>
-<td>A</td>
+<td>B</td>
 <td>Wolfram et al. 2025 (Herasight)</td>
 <td>1.181</td>
 <td>1.452</td>
@@ -302,7 +302,7 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>exempt</td>
 <td>Embryo selection: fertile couple pays for IVF, 2 cycles / 6 embryos</td>
 <td>user-exempted vendor estimate (modeled)</td>
-<td>A</td>
+<td>B</td>
 <td>Wolfram et al. 2025 (Herasight)</td>
 <td>2.503</td>
 <td>3.049</td>
@@ -320,7 +320,7 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <td>exempt</td>
 <td>Embryo selection: fertile couple pays for IVF, 1 cycle / 3 embryos</td>
 <td>user-exempted vendor estimate (modeled)</td>
-<td>A</td>
+<td>B</td>
 <td>Wolfram et al. 2025 (Herasight)</td>
 <td>1.181</td>
 <td>1.452</td>
@@ -590,7 +590,7 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 <li>Effects were smaller for families earning $75k+.</li>
 <li>It has no follow-up past kindergarten.</li>
 <li><strong>Prenatal DHA (DOMInO) is not on the chart.</strong> It showed no effect at 18 months or at 4 years. We could not open
-  the 7-year IQ results in full text, and the trial is developer-run.</li>
+  the 7-year IQ results in full text (403).</li>
 <li><strong>Not found at all:</strong> a qualifying study of private school for non-poor children, test prep, tutoring for
   typical students, baby videos, baby sign, or bilingual rearing. The baby studies have 40-92 children; the
   bilingual evidence is observational, and after bias correction it shows no advantage.</li>
@@ -1032,7 +1032,7 @@ def embryo_rows(beta, route):
                             label=f&quot;Embryo selection: {label}&quot;,
                             gate=(&quot;passes all five (modeled)&quot; if route == &quot;ea4&quot;
                                   else &quot;user-exempted vendor estimate (modeled)&quot;),
-                            applicability=&quot;A&quot;, source=(&quot;Okbay et al. 2022; Howe et al. 2022&quot; if route == &quot;ea4&quot;
+                            applicability=&quot;B&quot;, source=(&quot;Okbay et al. 2022; Howe et al. 2022&quot; if route == &quot;ea4&quot;
                                                        else &quot;Wolfram et al. 2025 (Herasight)&quot;),
                             eff_lo=mc[&quot;dp&quot;][0], eff_mid=mc[&quot;dp&quot;][1], eff_hi=mc[&quot;dp&quot;][2],
                             ci_excludes_zero=True, imputed=&quot;modeled&quot;, cost_mid=mc[&quot;cost&quot;][1],

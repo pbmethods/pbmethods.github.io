@@ -163,14 +163,14 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 
 | key | group | label | gate | applicability | source | eff_lo | eff_mid | eff_hi | ci_excludes_zero | imputed | cost_mid | price_kind | price | price_lo | price_hi |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| es_ivf5_ea4 | pass | Embryo selection: couple already doing IVF, 5 embryos | passes all five (modeled) | A | Okbay et al. 2022; Howe et al. 2022 | 2.787 | 3.425 | 4.099 | True | modeled | 39070.000 | central | 11440.000 | 8553 | 15400.000 |
-| es_ivf3_ea4 | pass | Embryo selection: couple already doing IVF, 3 embryos | passes all five (modeled) | A | Okbay et al. 2022; Howe et al. 2022 | 1.551 | 1.919 | 2.374 | True | modeled | 39330.000 | central | 20490.000 | 15030.000 | 27840.000 |
-| es_fertile6_ea4 | pass | Embryo selection: fertile couple pays for IVF, 2 cycles / 6 embryos | passes all five (modeled) | A | Okbay et al. 2022; Howe et al. 2022 | 3.276 | 4.021 | 4.747 | True | modeled | 94520.000 | central | 23560.000 | 18920.000 | 29880.000 |
-| es_fertile3_ea4 | pass | Embryo selection: fertile couple pays for IVF, 1 cycle / 3 embryos | passes all five (modeled) | A | Okbay et al. 2022; Howe et al. 2022 | 1.551 | 1.919 | 2.374 | True | modeled | 72360.000 | central | 37780.000 | 28530.000 | 49380.000 |
-| es_ivf5_herasight | exempt | Embryo selection: couple already doing IVF, 5 embryos | user-exempted vendor estimate (modeled) | A | Wolfram et al. 2025 (Herasight) | 2.127 | 2.596 | 3.072 | True | modeled | 39010.000 | central | 15090.000 | 11420.000 | 20050.000 |
-| es_ivf3_herasight | exempt | Embryo selection: couple already doing IVF, 3 embryos | user-exempted vendor estimate (modeled) | A | Wolfram et al. 2025 (Herasight) | 1.181 | 1.452 | 1.782 | True | modeled | 39260.000 | central | 27050.000 | 20020.000 | 36420.000 |
-| es_fertile6_herasight | exempt | Embryo selection: fertile couple pays for IVF, 2 cycles / 6 embryos | user-exempted vendor estimate (modeled) | A | Wolfram et al. 2025 (Herasight) | 2.503 | 3.049 | 3.554 | True | modeled | 94460.000 | central | 31060.000 | 25190.000 | 39070.000 |
-| es_fertile3_herasight | exempt | Embryo selection: fertile couple pays for IVF, 1 cycle / 3 embryos | user-exempted vendor estimate (modeled) | A | Wolfram et al. 2025 (Herasight) | 1.181 | 1.452 | 1.782 | True | modeled | 72330.000 | central | 49850.000 | 38030.000 | 64700.000 |
+| es_ivf5_ea4 | pass | Embryo selection: couple already doing IVF, 5 embryos | passes all five (modeled) | B | Okbay et al. 2022; Howe et al. 2022 | 2.787 | 3.425 | 4.099 | True | modeled | 39070.000 | central | 11440.000 | 8553 | 15400.000 |
+| es_ivf3_ea4 | pass | Embryo selection: couple already doing IVF, 3 embryos | passes all five (modeled) | B | Okbay et al. 2022; Howe et al. 2022 | 1.551 | 1.919 | 2.374 | True | modeled | 39330.000 | central | 20490.000 | 15030.000 | 27840.000 |
+| es_fertile6_ea4 | pass | Embryo selection: fertile couple pays for IVF, 2 cycles / 6 embryos | passes all five (modeled) | B | Okbay et al. 2022; Howe et al. 2022 | 3.276 | 4.021 | 4.747 | True | modeled | 94520.000 | central | 23560.000 | 18920.000 | 29880.000 |
+| es_fertile3_ea4 | pass | Embryo selection: fertile couple pays for IVF, 1 cycle / 3 embryos | passes all five (modeled) | B | Okbay et al. 2022; Howe et al. 2022 | 1.551 | 1.919 | 2.374 | True | modeled | 72360.000 | central | 37780.000 | 28530.000 | 49380.000 |
+| es_ivf5_herasight | exempt | Embryo selection: couple already doing IVF, 5 embryos | user-exempted vendor estimate (modeled) | B | Wolfram et al. 2025 (Herasight) | 2.127 | 2.596 | 3.072 | True | modeled | 39010.000 | central | 15090.000 | 11420.000 | 20050.000 |
+| es_ivf3_herasight | exempt | Embryo selection: couple already doing IVF, 3 embryos | user-exempted vendor estimate (modeled) | B | Wolfram et al. 2025 (Herasight) | 1.181 | 1.452 | 1.782 | True | modeled | 39260.000 | central | 27050.000 | 20020.000 | 36420.000 |
+| es_fertile6_herasight | exempt | Embryo selection: fertile couple pays for IVF, 2 cycles / 6 embryos | user-exempted vendor estimate (modeled) | B | Wolfram et al. 2025 (Herasight) | 2.503 | 3.049 | 3.554 | True | modeled | 94460.000 | central | 31060.000 | 25190.000 | 39070.000 |
+| es_fertile3_herasight | exempt | Embryo selection: fertile couple pays for IVF, 1 cycle / 3 embryos | user-exempted vendor estimate (modeled) | B | Wolfram et al. 2025 (Herasight) | 1.181 | 1.452 | 1.782 | True | modeled | 72330.000 | central | 49850.000 | 38030.000 | 64700.000 |
 | exam_stuy | pass | Win a seat at Stuyvesant (elite exam school, NYC) | passes all five | B | Dobbie & Fryer 2014 | -5.716 | -1.600 | 2.516 | False | False | 0 | free |  |  |  |
 | exam_bxs | pass | Win a seat at Bronx Science (elite exam school) | passes all five | B | Dobbie & Fryer 2014 | -4.228 | -0.700 | 2.828 | False | False | 0 | free |  |  |  |
 | redshirt | fail | Start school a year later (Sweden, academic parents) | G2: Norway replication ~0 | A | Fredriksson & Ockert 2005; Black et al. 2011 | 1.796 | 2.580 | 3.364 | True | False | 12560.000 | central | 4866 | 3616 | 13920.000 |
@@ -241,7 +241,7 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
   - Effects were smaller for families earning $75k+.
   - It has no follow-up past kindergarten.
 - **Prenatal DHA (DOMInO) is not on the chart.** It showed no effect at 18 months or at 4 years. We could not open
-  the 7-year IQ results in full text, and the trial is developer-run.
+  the 7-year IQ results in full text (403).
 - **Not found at all:** a qualifying study of private school for non-poor children, test prep, tutoring for
   typical students, baby videos, baby sign, or bilingual rearing. The baby studies have 40-92 children; the
   bilingual evidence is observational, and after bias correction it shows no advantage.
@@ -690,7 +690,7 @@ def embryo_rows(beta, route):
                             label=f"Embryo selection: {label}",
                             gate=("passes all five (modeled)" if route == "ea4"
                                   else "user-exempted vendor estimate (modeled)"),
-                            applicability="A", source=("Okbay et al. 2022; Howe et al. 2022" if route == "ea4"
+                            applicability="B", source=("Okbay et al. 2022; Howe et al. 2022" if route == "ea4"
                                                        else "Wolfram et al. 2025 (Herasight)"),
                             eff_lo=mc["dp"][0], eff_mid=mc["dp"][1], eff_hi=mc["dp"][2],
                             ci_excludes_zero=True, imputed="modeled", cost_mid=mc["cost"][1],
