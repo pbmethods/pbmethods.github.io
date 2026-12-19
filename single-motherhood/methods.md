@@ -262,6 +262,10 @@ _Every 1th row of 60 shown; full file: [single_mothers_poverty.csv](single_mothe
   sits below ACS 2005; ACS poverty also runs a little above CPS official figures.
 - **Composition panel (C)** mostly reflects rising education among all mothers, not a change in who becomes
   a single mother; panel B is the like-for-like comparison.
+- **Navy wedge on the 2000-2024 chart** (never-married mothers with a bachelor's+ earning $75k+ in 2024
+  dollars): her own wages and self-employment income, CPI-U adjusted; census 2000 earnings refer to 1999.
+  Partnered mothers are not excluded, unlike the separate solo-professional-mothers chart. It rises from
+  0.2% of mothers (2000) to 0.8% (2024), i.e. from ~2% to ~5% of never-married mothers.
 
 ## Code
 
@@ -619,7 +623,7 @@ def routes_2000(s):
     ax.stackplot(yrs, wid, div, pro, nev - pro, colors=[pb.MUTE, pb.GRAYS[0], pb.NAVY, pb.RED], linewidth=0)
     base = wid + div
     ax.text(2024.6, base[-1] + pro[-1] / 2 + 0.2, f"…of whom bachelor's+,\nearning $75k+  {pro[-1]:.1f}%",
-            fontsize=10.5, va="bottom", color=pb.NAVY, fontweight=700, linespacing=1.15)
+            fontsize=10.5, va="bottom", color=pb.INK, fontweight=700, linespacing=1.15)
     ax.annotate(f"{pro[0]:.1f}%", (2000.3, base[0] + pro[0]), xytext=(2001.4, base[0] + 3.2), fontsize=10.5,
                 color="white", fontweight=700, va="center",
                 arrowprops=dict(arrowstyle="-", color="white", lw=0.9))
