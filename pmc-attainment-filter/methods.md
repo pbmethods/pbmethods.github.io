@@ -1,6 +1,6 @@
 # What PMC parents can do to raise degree odds, under a strict study-quality filter
 
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-18.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-19.</p>
 
 ![chart 1](chart.png)
 
@@ -122,8 +122,7 @@ Rows (effect, 95% CI, gate status):
       (corrected at review round 6; an earlier draft had this sign reversed).
     Starting school a year later (Fredriksson & Ockert 2005, IZA DP 1659, Table 7, Sweden 1960-69 cohorts,
       children of academic parents, IV on birth-month-assigned starting age): P(university degree >= 2 years)
-      +2.58 pp (SE 0.40). G2 fails: neither country's estimate replicates the other (Sweden positive, Norway about zero), so both fail
-      G2. The Norwegian test (Black, Devereux & Salvanes 2008/2011,
+      +2.58 pp (SE 0.40). G2 fails: Norway and the US find about zero. (Norway's null passes G2 against the US nulls; round 6.) The Norwegian test (Black, Devereux & Salvanes 2008/2011,
       Table 4) finds years of education +0.009 (SE 0.022) men, +0.038 (0.023) women, and -0.062 (0.028) for
       men with family fixed effects; the same Swedish table gives -2.68 pp (0.33) for academic-parent children born
       in the 1970s (authors: schooling not finished). The instrument moves relative age within a class; a
@@ -231,7 +230,7 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
 - **Assortative mating, transfer failure, embryo counts, IVF prices and the liability mapping** carry over from
   the predecessor model (see CAVEATS.md). They are unchanged here, and the same sensitivity results apply.
 - **Grading changed at review round 1.** Okbay/Howe were re-labelled general population (no SES split). Norway's
-  school-start study was failed on G2, because Sweden's positive result is not a replicating null. Chetty & Hendren
+  school-start study was failed on G2 at round 1; at round 6 it passes, because the US studies are replicating nulls. Chetty & Hendren
   were failed on G4 (income only). PROBIT and DOMInO were passed on G5: the academic teams sell nothing. PROBIT
   therefore sits in panel A as a null.
 - **Starting school a year later is the one positive environmental result, and it fails G2.** The Swedish
@@ -664,8 +663,7 @@ Rows (effect, 95% CI, gate status):
       (corrected at review round 6; an earlier draft had this sign reversed).
     Starting school a year later (Fredriksson & Ockert 2005, IZA DP 1659, Table 7, Sweden 1960-69 cohorts,
       children of academic parents, IV on birth-month-assigned starting age): P(university degree >= 2 years)
-      +2.58 pp (SE 0.40). G2 fails: neither country's estimate replicates the other (Sweden positive, Norway about zero), so both fail
-      G2. The Norwegian test (Black, Devereux & Salvanes 2008/2011,
+      +2.58 pp (SE 0.40). G2 fails: Norway and the US find about zero. (Norway's null passes G2 against the US nulls; round 6.) The Norwegian test (Black, Devereux & Salvanes 2008/2011,
       Table 4) finds years of education +0.009 (SE 0.022) men, +0.038 (0.023) women, and -0.062 (0.028) for
       men with family fixed effects; the same Swedish table gives -2.68 pp (0.33) for academic-parent children born
       in the 1970s (authors: schooling not finished). The instrument moves relative age within a class; a
@@ -1014,7 +1012,7 @@ def main():
         "a year of preschool ($12.2-25k), excluding the year of earnings the child gives up.\n"
         "Low-income programs (different population, not ranked): Nebraska scholarship trial +8.1 points (SE 1.6, "
         "not pre-registered); pre-registered Wisconsin\ngrant trial about +1.5, not significant (abstract only); "
-        "Florida grant discontinuity +4.6 (SE 2.0, not replicated); Abecedarian +17 (101 children,\nnot replicated). Paying kids per book read (Dallas): no effect, tested the same year.\n"
+        "Florida grant discontinuity +4.6 (SE 2.0). Grant aid passes as two independent positives, so it is mixed like selective schools; Abecedarian +17\n(101 children, not replicated). Paying kids per book read (Dallas): no effect, tested the same year.\n"
         "Sources: Okbay 2022; Howe 2022; Dobbie & Fryer 2014; Abdulkadiroglu, Angrist & Pathak 2014; Fredriksson & "
         "Ockert 2005; Black, Devereux & Salvanes 2011; Dynarski 2013;\nLillard 2025; Yang 2018; Sala & Gobet "
         "2020 (x2); Jerrim 2017; Macnamara & Burgoyne 2023; Bui, Craig & Imberman 2014; Angrist, Autor & Pallais "
