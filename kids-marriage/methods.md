@@ -1,12 +1,14 @@
-# Kids and marital happiness: GSS 1973-2024 cross-section, NSFH 1987-94 before/after a first child, and what splits troubled marriages
+# Kids and happiness: marital happiness by SES (GSS), before/after a first child (NSFH), later-life payoff, and what splits troubled marriages
 
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-14.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-19.</p>
 
 ![chart 1](chart.png)
 
 ![chart 2](chart2.png)
 
 ![chart 3](chart3.png)
+
+![chart 4](chart4.png)
 
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/kids-marriage/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
@@ -148,6 +150,53 @@ B: GSS 1973-2024, married, ages 25-49 (gss_ses_moderation.py): parents minus non
 
 Run the data scripts first, then:
 uv run --with matplotlib,pillow,fonttools,pandas python notebooks/marriage_kids/kids_marriage_panel_chart.py
+```
+
+### `later_life_payoff.py`
+
+```text
+Do parents get the happiness back later? Parents vs childless people by age band, GSS 1972-2024.
+
+Data: General Social Survey cumulative file 1972-2024, all adults 25-89 with valid CHILDS (children ever
+had). Weighted by WTSSPS (WTSSALL where missing).
+
+Outcomes:
+  happy  HAPPY = 1 "very happy" ("Taking all things together, how would you say things are these days...").
+  unhappy HAPPY = 3 "not too happy".
+  exciting LIFE = 1 "In general, do you find life exciting, pretty routine, or dull?" (asked in fewer years).
+Parent = CHILDS > 0.
+
+For each age band (25-34, 35-44, 45-54, 55-64, 65-74, 75+) the parent-minus-childless gap is estimated with a
+weighted linear probability model, HC1 robust SEs, under nested controls:
+  M1 raw (survey-year dummies only),
+  M2 + sex, single-year age within band,
+  M3 + current marital status (married / widowed / divorced-separated / never married),
+  M4 + degree and family-income quintile within survey year (REALINC).
+Sensitivity: ever-married people only (the never-married are mostly childless and less happy, so marriage
+is the main confounder of an older-age comparison); cohort split (born before vs from 1940); and the M4 gap by
+sex. Marital status and income are partly consequences of having children, so M3/M4 are "same situation"
+comparisons, not total effects.
+
+Writes later_life_payoff.csv next to this script.
+```
+
+### `later_life_payoff_chart.py`
+
+```text
+Chart: do parents get the happiness back later in life? GSS 1972-2024.
+
+Method
+------
+Numbers from later_life_payoff.py (see its docstring). All adults 25-89, parent = has ever had a child.
+Outcome: general happiness "very happy" (HAPPY = 1). Weighted (WTSSPS, WTSSALL where missing).
+A: parent-minus-childless gap by age band from weighted linear probability models: gray = survey year, sex and
+   age only; navy = also current marital status, degree and family-income quintile within year ("same
+   situation"). Whiskers are 95% intervals (HC1 robust SEs).
+B: the same-situation gap pooled over ages 25-44, 45-54 and 55+, separately for men and women.
+Marital status and income can themselves be shaped by having children, so the navy series compares parents and
+childless people in the same circumstances rather than estimating the total effect of having children.
+
+Run: uv run --with matplotlib,pillow,fonttools,pandas python notebooks/marriage_kids/later_life_payoff_chart.py
 ```
 
 ## Results
@@ -303,6 +352,121 @@ _Every 2th row of 86 shown; full file: [nsfh_splitters.csv](nsfh_splitters.csv).
 | Kids-at-home parents only: income Q5 | vh | -0.057 | 0.026 | 2782 | 540.000 | 0.726 |
 | interaction parent x BA+ | vh | -0.042 | 0.023 | 17413 |  |  |
 | interaction parent x income quintile | vh | 0.010 | 0.008 | 17413 |  |  |
+
+### `later_life_payoff.csv`
+
+| sample | outcome | model | band | gap | se | n | n_childless | childless_share | parent_rate | childless_rate |
+|---|---|---|---|---|---|---|---|---|---|---|
+| all | vh | M1 | 25-34 | 0.043 | 0.009 | 14579 | 5889 | 0.423 | 0.325 | 0.276 |
+| all | vh | M1 | 35-44 | 0.043 | 0.012 | 13621 | 2758 | 0.183 | 0.320 | 0.271 |
+| all | vh | M1 | 45-54 | 0.057 | 0.014 | 11269 | 1858 | 0.134 | 0.326 | 0.258 |
+| all | vh | M1 | 55-64 | 0.077 | 0.014 | 10068 | 1672 | 0.139 | 0.335 | 0.247 |
+| all | vh | M1 | 65-74 | 0.044 | 0.017 | 8172 | 1355 | 0.140 | 0.367 | 0.322 |
+| all | vh | M1 | 75+ | 0.024 | 0.021 | 5342 | 811 | 0.132 | 0.348 | 0.331 |
+| all | vh | M2 | 25-34 | 0.030 | 0.010 | 14579 | 5889 | 0.423 | 0.325 | 0.276 |
+| all | vh | M2 | 35-44 | 0.042 | 0.012 | 13621 | 2758 | 0.183 | 0.320 | 0.271 |
+| all | vh | M2 | 45-54 | 0.057 | 0.014 | 11269 | 1858 | 0.134 | 0.326 | 0.258 |
+| all | vh | M2 | 55-64 | 0.078 | 0.014 | 10068 | 1672 | 0.139 | 0.335 | 0.247 |
+| all | vh | M2 | 65-74 | 0.045 | 0.017 | 8172 | 1355 | 0.140 | 0.367 | 0.322 |
+| all | vh | M2 | 75+ | 0.019 | 0.021 | 5342 | 811 | 0.132 | 0.348 | 0.331 |
+| all | vh | M3 | 25-34 | -0.040 | 0.010 | 14579 | 5889 | 0.423 | 0.325 | 0.276 |
+| all | vh | M3 | 35-44 | -0.029 | 0.013 | 13621 | 2758 | 0.183 | 0.320 | 0.271 |
+| all | vh | M3 | 45-54 | -0.015 | 0.015 | 11269 | 1858 | 0.134 | 0.326 | 0.258 |
+| all | vh | M3 | 55-64 | 0.025 | 0.016 | 10068 | 1672 | 0.139 | 0.335 | 0.247 |
+| all | vh | M3 | 65-74 | 0.007 | 0.019 | 8172 | 1355 | 0.140 | 0.367 | 0.322 |
+| all | vh | M3 | 75+ | 0.011 | 0.024 | 5342 | 811 | 0.132 | 0.348 | 0.331 |
+| all | vh | M4 | 25-34 | -0.016 | 0.011 | 13641 | 5481 | 0.418 | 0.322 | 0.275 |
+| all | vh | M4 | 35-44 | -0.013 | 0.013 | 12674 | 2538 | 0.180 | 0.319 | 0.267 |
+| all | vh | M4 | 45-54 | -0.014 | 0.016 | 10298 | 1709 | 0.136 | 0.323 | 0.259 |
+| all | vh | M4 | 55-64 | 0.021 | 0.017 | 9030 | 1499 | 0.137 | 0.332 | 0.251 |
+| all | vh | M4 | 65-74 | 0.022 | 0.020 | 7148 | 1202 | 0.143 | 0.366 | 0.308 |
+| all | vh | M4 | 75+ | 0.005 | 0.026 | 4301 | 672 | 0.137 | 0.344 | 0.336 |
+| all | nth | M4 | 25-34 | 0.008 | 0.008 | 13641 | 5481 | 0.418 | 0.113 | 0.126 |
+| all | nth | M4 | 35-44 | 0.008 | 0.010 | 12674 | 2538 | 0.180 | 0.116 | 0.143 |
+| all | nth | M4 | 45-54 | 0.035 | 0.012 | 10298 | 1709 | 0.136 | 0.128 | 0.149 |
+| all | nth | M4 | 55-64 | -0.005 | 0.017 | 9030 | 1499 | 0.137 | 0.134 | 0.188 |
+| all | nth | M4 | 65-74 | 0.010 | 0.014 | 7148 | 1202 | 0.143 | 0.123 | 0.141 |
+| all | nth | M4 | 75+ | -0.025 | 0.019 | 4301 | 672 | 0.137 | 0.130 | 0.151 |
+| all | exc | M4 | 25-34 | -0.047 | 0.015 | 8860 | 3638 | 0.424 | 0.453 | 0.528 |
+| all | exc | M4 | 35-44 | -0.017 | 0.018 | 8360 | 1683 | 0.179 | 0.470 | 0.506 |
+| all | exc | M4 | 45-54 | 0.009 | 0.023 | 6707 | 1101 | 0.135 | 0.468 | 0.466 |
+| all | exc | M4 | 55-64 | -0.006 | 0.023 | 5957 | 977 | 0.135 | 0.444 | 0.432 |
+| all | exc | M4 | 65-74 | 0.009 | 0.025 | 4757 | 789 | 0.138 | 0.441 | 0.411 |
+| all | exc | M4 | 75+ | 0.044 | 0.034 | 2820 | 443 | 0.139 | 0.408 | 0.358 |
+| ever married | vh | M1 | 25-34 | -0.034 | 0.014 | 9329 | 2192 | 0.248 | 0.352 | 0.384 |
+| ever married | vh | M1 | 35-44 | -0.007 | 0.016 | 11274 | 1332 | 0.114 | 0.332 | 0.334 |
+| ever married | vh | M1 | 45-54 | 0.012 | 0.018 | 9993 | 1022 | 0.089 | 0.333 | 0.313 |
+| ever married | vh | M1 | 55-64 | 0.039 | 0.018 | 9171 | 1015 | 0.098 | 0.338 | 0.294 |
+| ever married | vh | M1 | 65-74 | 0.027 | 0.020 | 7619 | 888 | 0.103 | 0.369 | 0.343 |
+| ever married | vh | M1 | 75+ | 0.017 | 0.024 | 5104 | 607 | 0.106 | 0.347 | 0.337 |
+| ever married | vh | M4 | 25-34 | -0.020 | 0.015 | 8807 | 2070 | 0.248 | 0.347 | 0.377 |
+| ever married | vh | M4 | 35-44 | -0.007 | 0.016 | 10542 | 1243 | 0.113 | 0.332 | 0.326 |
+| ever married | vh | M4 | 45-54 | -0.008 | 0.019 | 9126 | 937 | 0.090 | 0.330 | 0.312 |
+| ever married | vh | M4 | 55-64 | 0.013 | 0.019 | 8232 | 904 | 0.097 | 0.335 | 0.298 |
+| ever married | vh | M4 | 65-74 | 0.027 | 0.021 | 6649 | 781 | 0.104 | 0.368 | 0.326 |
+| ever married | vh | M4 | 75+ | -0.008 | 0.025 | 4102 | 499 | 0.108 | 0.344 | 0.339 |
+| men | vh | M4 | 25-34 | -0.022 | 0.016 | 6048 | 3042 | 0.504 | 0.300 | 0.248 |
+| men | vh | M4 | 35-44 | 0.012 | 0.019 | 5735 | 1456 | 0.230 | 0.322 | 0.237 |
+| men | vh | M4 | 45-54 | 0.008 | 0.023 | 4777 | 937 | 0.161 | 0.328 | 0.225 |
+| men | vh | M4 | 55-64 | 0.040 | 0.026 | 4142 | 750 | 0.147 | 0.348 | 0.211 |
+| men | vh | M4 | 65-74 | 0.045 | 0.029 | 3220 | 564 | 0.146 | 0.391 | 0.284 |
+| men | vh | M4 | 75+ | -0.004 | 0.039 | 1760 | 261 | 0.124 | 0.384 | 0.362 |
+| women | vh | M4 | 25-34 | -0.004 | 0.016 | 7588 | 2436 | 0.336 | 0.338 | 0.314 |
+| women | vh | M4 | 35-44 | -0.038 | 0.019 | 6938 | 1082 | 0.136 | 0.317 | 0.312 |
+| women | vh | M4 | 45-54 | -0.036 | 0.023 | 5521 | 772 | 0.111 | 0.318 | 0.305 |
+| women | vh | M4 | 55-64 | 0.000 | 0.022 | 4886 | 748 | 0.127 | 0.316 | 0.297 |
+| women | vh | M4 | 65-74 | 0.002 | 0.026 | 3927 | 638 | 0.141 | 0.341 | 0.333 |
+| women | vh | M4 | 75+ | 0.017 | 0.033 | 2541 | 411 | 0.149 | 0.309 | 0.317 |
+| born before 1940 | vh | M4 | 35-44 | -0.021 | 0.057 | 1579 | 131 | 0.076 | 0.349 | 0.245 |
+| born before 1940 | vh | M4 | 45-54 | -0.008 | 0.037 | 3078 | 335 | 0.093 | 0.368 | 0.322 |
+| born before 1940 | vh | M4 | 55-64 | -0.011 | 0.028 | 4231 | 588 | 0.116 | 0.372 | 0.317 |
+| born before 1940 | vh | M4 | 65-74 | 0.012 | 0.026 | 4271 | 711 | 0.143 | 0.404 | 0.351 |
+| born before 1940 | vh | M4 | 75+ | -0.022 | 0.027 | 3590 | 578 | 0.146 | 0.349 | 0.351 |
+| born 1940+ | vh | M4 | 25-34 | -0.016 | 0.011 | 13550 | 5470 | 0.420 | 0.321 | 0.276 |
+| born 1940+ | vh | M4 | 35-44 | -0.014 | 0.014 | 11090 | 2406 | 0.195 | 0.314 | 0.268 |
+| born 1940+ | vh | M4 | 45-54 | -0.013 | 0.018 | 7218 | 1374 | 0.155 | 0.301 | 0.241 |
+| born 1940+ | vh | M4 | 55-64 | 0.042 | 0.022 | 4796 | 910 | 0.157 | 0.293 | 0.206 |
+| born 1940+ | vh | M4 | 65-74 | 0.032 | 0.030 | 2875 | 490 | 0.143 | 0.306 | 0.240 |
+| born 1940+ | vh | M4 | 75+ | 0.109 | 0.059 | 709 | 94 | 0.094 | 0.324 | 0.211 |
+
+_Every 1th row of 71 shown; full file: [later_life_payoff.csv](later_life_payoff.csv)._
+
+### `later_life_payoff_pooled.csv`
+
+| sample | ages | model | gap | se | n |
+|---|---|---|---|---|---|
+| all | 25-44 | M1 | 0.042 | 0.007 | 26315 |
+| all | 25-44 | M4 | -0.014 | 0.008 | 26315 |
+| ever married | 25-44 | M1 | -0.025 | 0.010 | 19349 |
+| ever married | 25-44 | M4 | -0.013 | 0.011 | 19349 |
+| men | 25-44 | M1 | 0.064 | 0.010 | 11783 |
+| men | 25-44 | M4 | -0.008 | 0.012 | 11783 |
+| women | 25-44 | M1 | 0.007 | 0.011 | 14526 |
+| women | 25-44 | M4 | -0.017 | 0.012 | 14526 |
+| all | 45-54 | M1 | 0.054 | 0.014 | 10298 |
+| all | 45-54 | M4 | -0.014 | 0.016 | 10298 |
+| ever married | 45-54 | M1 | 0.010 | 0.019 | 9126 |
+| ever married | 45-54 | M4 | -0.008 | 0.019 | 9126 |
+| men | 45-54 | M1 | 0.098 | 0.019 | 4777 |
+| men | 45-54 | M4 | 0.008 | 0.023 | 4777 |
+| women | 45-54 | M1 | -0.000 | 0.022 | 5521 |
+| women | 45-54 | M4 | -0.036 | 0.023 | 5521 |
+| all | 55+ | M1 | 0.057 | 0.010 | 20479 |
+| all | 55+ | M4 | 0.017 | 0.012 | 20479 |
+| ever married | 55+ | M1 | 0.033 | 0.012 | 18983 |
+| ever married | 55+ | M4 | 0.014 | 0.012 | 18983 |
+| men | 55+ | M1 | 0.103 | 0.015 | 9122 |
+| men | 55+ | M4 | 0.032 | 0.017 | 9122 |
+| women | 55+ | M1 | 0.013 | 0.014 | 11354 |
+| women | 55+ | M4 | 0.004 | 0.015 | 11354 |
+| all | 65+ | M1 | 0.047 | 0.014 | 11449 |
+| all | 65+ | M4 | 0.018 | 0.016 | 11449 |
+| ever married | 65+ | M1 | 0.035 | 0.016 | 10751 |
+| ever married | 65+ | M4 | 0.016 | 0.016 | 10751 |
+| men | 65+ | M1 | 0.087 | 0.022 | 4980 |
+| men | 65+ | M4 | 0.029 | 0.023 | 4980 |
+| women | 65+ | M1 | 0.008 | 0.019 | 6468 |
+| women | 65+ | M4 | 0.010 | 0.021 | 6468 |
 
 ## Notes and caveats
 
@@ -1193,6 +1357,225 @@ fig.text(0.04, 0.03, "A: NSFH waves 1–2 (ICPSR 6041, 6906), married respondent
 
 out = NOTES / "Unwatermarked graphs" / "kids_marriage_panel.png"
 wm = NOTES / "kids_marriage_panel_wm.png"
+fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
+subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(out), str(wm)], check=True)
+print("wrote", wm)
+```
+
+### `later_life_payoff.py`
+
+```python
+"""Do parents get the happiness back later? Parents vs childless people by age band, GSS 1972-2024.
+
+Data: General Social Survey cumulative file 1972-2024, all adults 25-89 with valid CHILDS (children ever
+had). Weighted by WTSSPS (WTSSALL where missing).
+
+Outcomes:
+  happy  HAPPY = 1 "very happy" ("Taking all things together, how would you say things are these days...").
+  unhappy HAPPY = 3 "not too happy".
+  exciting LIFE = 1 "In general, do you find life exciting, pretty routine, or dull?" (asked in fewer years).
+Parent = CHILDS > 0.
+
+For each age band (25-34, 35-44, 45-54, 55-64, 65-74, 75+) the parent-minus-childless gap is estimated with a
+weighted linear probability model, HC1 robust SEs, under nested controls:
+  M1 raw (survey-year dummies only),
+  M2 + sex, single-year age within band,
+  M3 + current marital status (married / widowed / divorced-separated / never married),
+  M4 + degree and family-income quintile within survey year (REALINC).
+Sensitivity: ever-married people only (the never-married are mostly childless and less happy, so marriage
+is the main confounder of an older-age comparison); cohort split (born before vs from 1940); and the M4 gap by
+sex. Marital status and income are partly consequences of having children, so M3/M4 are "same situation"
+comparisons, not total effects.
+
+Writes later_life_payoff.csv next to this script.
+"""
+import numpy as np
+import pandas as pd
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+g = pd.read_stata(Path.home() / "src/revimg/notebooks/us_public_data/gss7224_r2.dta", convert_categoricals=False,
+                  columns=["year", "happy", "life", "childs", "age", "sex", "marital", "degree", "realinc",
+                           "cohort", "wtssall", "wtssps"])
+g = g[g.age.between(25, 89) & g.childs.between(0, 8) & g.marital.between(1, 5)].copy()
+g["w"] = g.wtssps.fillna(g.wtssall)
+g = g[g.w > 0]
+g["parent"] = g.childs > 0
+g["vh"] = np.where(g.happy.between(1, 3), (g.happy == 1).astype(float), np.nan)
+g["nth"] = np.where(g.happy.between(1, 3), (g.happy == 3).astype(float), np.nan)
+g["exc"] = np.where(g.life.between(1, 3), (g.life == 1).astype(float), np.nan)
+g["mar"] = g.marital.map({1: "married", 2: "widowed", 3: "divsep", 4: "divsep", 5: "never"})
+g["q"] = g.groupby("year").realinc.transform(lambda s: pd.qcut(s.rank(method="first"), 5, labels=False))
+g["band"] = pd.cut(g.age, [24, 34, 44, 54, 64, 74, 90], labels=["25-34", "35-44", "45-54", "55-64", "65-74", "75+"])
+
+
+def wls(y, X, w):
+    Xv, yv, wv = X.to_numpy(float), np.asarray(y, float), np.asarray(w, float) / np.mean(w)
+    sw = np.sqrt(wv); Xw, yw = Xv * sw[:, None], yv * sw
+    beta, *_ = np.linalg.lstsq(Xw, yw, rcond=None)
+    e = yw - Xw @ beta; XtXi = np.linalg.pinv(Xw.T @ Xw); n, k = Xw.shape
+    V = XtXi @ (Xw.T * e ** 2) @ Xw @ XtXi * n / (n - k)
+    return pd.Series(beta, X.columns), pd.Series(np.sqrt(np.diag(V)), X.columns)
+
+
+def X_for(d, level):
+    parts = [pd.DataFrame({"const": 1.0, "parent": d.parent.astype(float)}, index=d.index),
+             pd.get_dummies(d.year.astype(str), prefix="y", drop_first=True)]
+    if level >= 2:
+        parts.append(pd.DataFrame({"female": (d.sex == 2).astype(float), "age": d.age}, index=d.index))
+    if level >= 3:
+        parts.append(pd.get_dummies(d.mar, prefix="m", drop_first=True))
+    if level >= 4:
+        parts.append(pd.get_dummies(d.degree.astype(int).astype(str), prefix="d", drop_first=True))
+        parts.append(pd.get_dummies(d.q.astype(int).astype(str), prefix="q", drop_first=True))
+    return pd.concat(parts, axis=1).astype(float)
+
+
+rows = []
+
+
+def run(d, sample, outcome, level):
+    d = d.dropna(subset=[outcome] + (["q"] if level >= 4 else []))
+    d = d[d.degree.between(0, 4)] if level >= 4 else d
+    for band, x in d.groupby("band", observed=True):
+        if (~x.parent).sum() < 40:
+            continue
+        b, se = wls(x[outcome], X_for(x, level), x.w)
+        rows.append(dict(sample=sample, outcome=outcome, model=f"M{level}", band=band, gap=b.parent, se=se.parent,
+                         n=len(x), n_childless=int((~x.parent).sum()),
+                         childless_share=np.average(~x.parent, weights=x.w),
+                         parent_rate=np.average(x[outcome][x.parent], weights=x.w[x.parent]),
+                         childless_rate=np.average(x[outcome][~x.parent], weights=x.w[~x.parent])))
+
+
+for lvl in (1, 2, 3, 4):
+    run(g, "all", "vh", lvl)
+run(g, "all", "nth", 4)
+run(g, "all", "exc", 4)
+em = g[g.mar != "never"]
+for lvl in (1, 4):
+    run(em, "ever married", "vh", lvl)
+run(g[g.sex == 1], "men", "vh", 4)
+run(g[g.sex == 2], "women", "vh", 4)
+run(g[g.cohort.between(1880, 1939)], "born before 1940", "vh", 4)
+run(g[g.cohort.between(1940, 2005)], "born 1940+", "vh", 4)
+
+res = pd.DataFrame(rows)
+res.to_csv(HERE / "later_life_payoff.csv", index=False)
+pd.set_option("display.width", 220)
+piv = res.assign(cell=lambda r: (100 * r.gap).round(1).astype(str) + " (" + (100 * r.se).round(1).astype(str) + ")")
+print(piv.pivot_table(index=["sample", "outcome", "model"], columns="band", values="cell", aggfunc="first",
+                      observed=True).to_string())
+print(res[(res["sample"] == "all") & (res.model == "M1") & (res.outcome == "vh")][
+    ["band", "n", "n_childless", "childless_share", "parent_rate", "childless_rate"]].round(3).to_string())
+
+# pooled age ranges for tighter estimates (M4 controls; within-range age is a control)
+g["band_orig"] = g.band
+pooled = []
+for lab, lo, hi in (("25-44", 25, 44), ("45-54", 45, 54), ("55+", 55, 89), ("65+", 65, 89)):
+    for sample, d in (("all", g), ("ever married", em), ("men", g[g.sex == 1]), ("women", g[g.sex == 2])):
+        x = d[d.age.between(lo, hi)].dropna(subset=["vh", "q"])
+        x = x[x.degree.between(0, 4)]
+        for lvl in (1, 4):
+            b, se = wls(x.vh, X_for(x, lvl), x.w)
+            pooled.append(dict(sample=sample, ages=lab, model=f"M{lvl}", gap=b.parent, se=se.parent, n=len(x)))
+pp = pd.DataFrame(pooled)
+pp.to_csv(HERE / "later_life_payoff_pooled.csv", index=False)
+print(pp.assign(gap=lambda r: (100 * r.gap).round(1), se=lambda r: (100 * r.se).round(1)).to_string())
+```
+
+### `later_life_payoff_chart.py`
+
+```python
+"""Chart: do parents get the happiness back later in life? GSS 1972-2024.
+
+Method
+------
+Numbers from later_life_payoff.py (see its docstring). All adults 25-89, parent = has ever had a child.
+Outcome: general happiness "very happy" (HAPPY = 1). Weighted (WTSSPS, WTSSALL where missing).
+A: parent-minus-childless gap by age band from weighted linear probability models: gray = survey year, sex and
+   age only; navy = also current marital status, degree and family-income quintile within year ("same
+   situation"). Whiskers are 95% intervals (HC1 robust SEs).
+B: the same-situation gap pooled over ages 25-44, 45-54 and 55+, separately for men and women.
+Marital status and income can themselves be shaped by having children, so the navy series compares parents and
+childless people in the same circumstances rather than estimating the total effect of having children.
+
+Run: uv run --with matplotlib,pillow,fonttools,pandas python notebooks/marriage_kids/later_life_payoff_chart.py
+"""
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / "_watermark"))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / "Desktop" / "Recent Projects" / "Substack Notes"
+pb.apply()
+r = pd.read_csv(HERE / "later_life_payoff.csv")
+p = pd.read_csv(HERE / "later_life_payoff_pooled.csv")
+BANDS = ["25-34", "35-44", "45-54", "55-64", "65-74", "75+"]
+
+fig, axs = plt.subplots(1, 2, figsize=(14, 6.6), gridspec_kw=dict(width_ratios=[6, 4], wspace=0.25))
+fig.subplots_adjust(left=0.07, right=0.97, top=0.74, bottom=0.2)
+fig.text(0.04, 0.95, "Parents don’t get much happiness back later, once you compare like with like",
+         fontsize=17, fontweight=700, color=pb.INK)
+fig.text(0.04, 0.905, "General Social Survey 1972–2024, adults 25–89: parents minus childless people in the share "
+         "calling themselves “very happy”.\nRaw, older parents look happier, but mostly because they are more often "
+         "married and better off.", fontsize=11, color=pb.INK2, va="top", linespacing=1.4)
+
+
+def fmt(ax):
+    ax.axhline(0, color=pb.INK2, lw=1)
+    ax.yaxis.set_major_formatter(lambda t, _: (f"{t:+.0f}".replace("-", "−")) if t else "0")
+    ax.set_ylim(-9, 12)
+
+
+ax = axs[0]
+x = np.arange(len(BANDS))
+for model, c, off, lab in (("M2", pb.GRAYS[0], -0.12, "Same age, sex and year"),
+                           ("M4", pb.NAVY, 0.12, "Also same marital status, degree, income")):
+    d = r[(r["sample"] == "all") & (r.outcome == "vh") & (r.model == model)].set_index("band").loc[BANDS]
+    m, se = d.gap * 100, d.se * 100
+    ax.vlines(x + off, m - 1.96 * se, m + 1.96 * se, color=c, lw=2.2, alpha=0.45)
+    ax.plot(x + off, m, "o", color=c, ms=9, label=lab)
+    for xi, mi in zip(x + off, m):
+        ax.text(xi + 0.07 if model == "M4" else xi - 0.07, mi, f"{mi:+.0f}".replace("-", "−"),
+                ha="left" if model == "M4" else "right", va="center", fontsize=9.5, fontweight=700, color=pb.INK)
+fmt(ax)
+ax.set_xticks(x, BANDS, fontsize=10.5)
+ax.set_xlabel("Age", fontsize=10)
+ax.set_ylabel("Points “very happy”, parents minus childless", fontsize=10)
+ax.legend(loc="upper left", frameon=False, fontsize=10)
+ax.set_title("A  Gap by age, two ways of comparing", loc="left", fontsize=12.5, fontweight=700, pad=12)
+
+ax = axs[1]
+AG = ["25-44", "45-54", "55+"]
+for sex, c, off in (("men", pb.NAVY, -0.14), ("women", pb.RED, 0.14)):
+    d = p[(p["sample"] == sex) & (p.model == "M4")].set_index("ages").loc[AG]
+    m, se = d.gap * 100, d.se * 100
+    xx = np.arange(3) + off
+    ax.vlines(xx, m - 1.96 * se, m + 1.96 * se, color=c, lw=2.2, alpha=0.45)
+    ax.plot(xx, m, "o", color=c, ms=9, label=sex.capitalize())
+    for xi, mi in zip(xx, m):
+        ax.text(xi + (0.08 if sex == "women" else -0.08), mi, f"{mi:+.0f}".replace("-", "−").replace("+0", "0").replace("−0", "0"),
+                ha="left" if sex == "women" else "right", va="center", fontsize=9.5, fontweight=700, color=pb.INK)
+fmt(ax)
+ax.set_xticks(range(3), AG, fontsize=10.5)
+ax.set_xlabel("Age", fontsize=10)
+ax.legend(loc="upper left", frameon=False, fontsize=10)
+ax.set_title("B  Same-situation gap, by sex", loc="left", fontsize=12.5, fontweight=700, pad=12)
+
+fig.text(0.04, 0.03, "Whiskers: 95% intervals. Cross-sectional: each age band is a different set of people, not the same "
+         "parents followed over time; older childless people are\nfrom earlier cohorts, when childlessness was rarer. "
+         "Marital status and income partly result from having kids. Source: GSS cumulative file 1972–2024 (NORC).",
+         fontsize=8.5, color=pb.MUTED, linespacing=1.4)
+out = NOTES / "Unwatermarked graphs" / "kids_later_life_happiness.png"
+wm = NOTES / "kids_later_life_happiness_wm.png"
 fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
 subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(out), str(wm)], check=True)
 print("wrote", wm)

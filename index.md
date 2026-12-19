@@ -2,6 +2,7 @@
 
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
+- [Kids and happiness: marital happiness by SES (GSS), before/after a first child (NSFH), later-life payoff, and what splits troubled marriages](kids-marriage/) (2026-12-19)
 - [What a point of college-degree odds costs: embryo selection vs schooling, aid and enrichment](attainment-cost/) (2026-12-18)
 - [What PMC parents can do to raise degree odds, under a strict study-quality filter](pmc-attainment-filter/) (2026-12-18)
 - [What a VC-backed startup is worth to its founder: replicating and stress-testing Hall & Woodward (2010)](founder-risk/) (2026-12-17)
@@ -18,7 +19,6 @@ Methodology, results and code behind charts from <a href="https://performativeba
 - [The master post of sexual and relationship dynamics: looks, money, height, paying for sex, marriage, porn and wanting more](sex-dynamics/) (2026-12-16)
 - [Big-family vs high-libido spouse: effect on your children and childlessness (GSS, Natsal-3 + model)](spouse-paths/) (2026-12-16)
 - [Who marries white Americans, by race and sex](white-spouse/) (2026-12-16)
-- [Kids and marital happiness: GSS 1973-2024 cross-section, NSFH 1987-94 before/after a first child, and what splits troubled marriages](kids-marriage/) (2026-12-14)
 - [Federal RICO and VICAR prosecutions by fiscal year, FY1996-2026 (FJC Integrated Database)](rico-prosecutions/) (2026-12-14)
 - [Men who pay for sex: GSS 1991-2024 and Natsal 1990-2010](paid-sex/) (2026-12-12)
 - [Who pays in more than they cost? Lifetime taxes vs public spending, men and women](fiscal-neutrality/) (2026-12-10)

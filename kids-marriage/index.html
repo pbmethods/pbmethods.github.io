@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kids and marital happiness: GSS 1973-2024 cross-section, NSFH 1987-94 before/after a first child, and what splits troubled marriages</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kids and happiness: marital happiness by SES (GSS), before/after a first child (NSFH), later-life payoff, and what splits troubled marriages</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
 :root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
 @media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
 --grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
@@ -21,12 +21,13 @@ th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white
 th{color:var(--ink2)}
 li{margin:.2rem 0}
 </style></head><body><main>
-<h1>Kids and marital happiness: GSS 1973-2024 cross-section, NSFH 1987-94 before/after a first child, and what splits troubled marriages</h1>
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-14.</p>
+<h1>Kids and happiness: marital happiness by SES (GSS), before/after a first child (NSFH), later-life payoff, and what splits troubled marriages</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-19.</p>
 
 <p><img alt="chart 1" src="chart.png" /></p>
 <p><img alt="chart 2" src="chart2.png" /></p>
 <p><img alt="chart 3" src="chart3.png" /></p>
+<p><img alt="chart 4" src="chart4.png" /></p>
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/kids-marriage/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
 <h2>Method</h2>
@@ -152,6 +153,47 @@ B: GSS 1973-2024, married, ages 25-49 (gss_ses_moderation.py): parents minus non
 
 Run the data scripts first, then:
 uv run --with matplotlib,pillow,fonttools,pandas python notebooks/marriage_kids/kids_marriage_panel_chart.py
+</code></pre>
+<h3><code>later_life_payoff.py</code></h3>
+<pre><code class="language-text">Do parents get the happiness back later? Parents vs childless people by age band, GSS 1972-2024.
+
+Data: General Social Survey cumulative file 1972-2024, all adults 25-89 with valid CHILDS (children ever
+had). Weighted by WTSSPS (WTSSALL where missing).
+
+Outcomes:
+  happy  HAPPY = 1 &quot;very happy&quot; (&quot;Taking all things together, how would you say things are these days...&quot;).
+  unhappy HAPPY = 3 &quot;not too happy&quot;.
+  exciting LIFE = 1 &quot;In general, do you find life exciting, pretty routine, or dull?&quot; (asked in fewer years).
+Parent = CHILDS &gt; 0.
+
+For each age band (25-34, 35-44, 45-54, 55-64, 65-74, 75+) the parent-minus-childless gap is estimated with a
+weighted linear probability model, HC1 robust SEs, under nested controls:
+  M1 raw (survey-year dummies only),
+  M2 + sex, single-year age within band,
+  M3 + current marital status (married / widowed / divorced-separated / never married),
+  M4 + degree and family-income quintile within survey year (REALINC).
+Sensitivity: ever-married people only (the never-married are mostly childless and less happy, so marriage
+is the main confounder of an older-age comparison); cohort split (born before vs from 1940); and the M4 gap by
+sex. Marital status and income are partly consequences of having children, so M3/M4 are &quot;same situation&quot;
+comparisons, not total effects.
+
+Writes later_life_payoff.csv next to this script.
+</code></pre>
+<h3><code>later_life_payoff_chart.py</code></h3>
+<pre><code class="language-text">Chart: do parents get the happiness back later in life? GSS 1972-2024.
+
+Method
+------
+Numbers from later_life_payoff.py (see its docstring). All adults 25-89, parent = has ever had a child.
+Outcome: general happiness &quot;very happy&quot; (HAPPY = 1). Weighted (WTSSPS, WTSSALL where missing).
+A: parent-minus-childless gap by age band from weighted linear probability models: gray = survey year, sex and
+   age only; navy = also current marital status, degree and family-income quintile within year (&quot;same
+   situation&quot;). Whiskers are 95% intervals (HC1 robust SEs).
+B: the same-situation gap pooled over ages 25-44, 45-54 and 55+, separately for men and women.
+Marital status and income can themselves be shaped by having children, so the navy series compares parents and
+childless people in the same circumstances rather than estimating the total effect of having children.
+
+Run: uv run --with matplotlib,pillow,fonttools,pandas python notebooks/marriage_kids/later_life_payoff_chart.py
 </code></pre>
 <h2>Results</h2>
 <h3><code>gss_stages.csv</code></h3>
@@ -1588,6 +1630,1221 @@ uv run --with matplotlib,pillow,fonttools,pandas python notebooks/marriage_kids/
 </tr>
 </tbody>
 </table>
+<h3><code>later_life_payoff.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>sample</th>
+<th>outcome</th>
+<th>model</th>
+<th>band</th>
+<th>gap</th>
+<th>se</th>
+<th>n</th>
+<th>n_childless</th>
+<th>childless_share</th>
+<th>parent_rate</th>
+<th>childless_rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M1</td>
+<td>25-34</td>
+<td>0.043</td>
+<td>0.009</td>
+<td>14579</td>
+<td>5889</td>
+<td>0.423</td>
+<td>0.325</td>
+<td>0.276</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M1</td>
+<td>35-44</td>
+<td>0.043</td>
+<td>0.012</td>
+<td>13621</td>
+<td>2758</td>
+<td>0.183</td>
+<td>0.320</td>
+<td>0.271</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M1</td>
+<td>45-54</td>
+<td>0.057</td>
+<td>0.014</td>
+<td>11269</td>
+<td>1858</td>
+<td>0.134</td>
+<td>0.326</td>
+<td>0.258</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M1</td>
+<td>55-64</td>
+<td>0.077</td>
+<td>0.014</td>
+<td>10068</td>
+<td>1672</td>
+<td>0.139</td>
+<td>0.335</td>
+<td>0.247</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M1</td>
+<td>65-74</td>
+<td>0.044</td>
+<td>0.017</td>
+<td>8172</td>
+<td>1355</td>
+<td>0.140</td>
+<td>0.367</td>
+<td>0.322</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M1</td>
+<td>75+</td>
+<td>0.024</td>
+<td>0.021</td>
+<td>5342</td>
+<td>811</td>
+<td>0.132</td>
+<td>0.348</td>
+<td>0.331</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M2</td>
+<td>25-34</td>
+<td>0.030</td>
+<td>0.010</td>
+<td>14579</td>
+<td>5889</td>
+<td>0.423</td>
+<td>0.325</td>
+<td>0.276</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M2</td>
+<td>35-44</td>
+<td>0.042</td>
+<td>0.012</td>
+<td>13621</td>
+<td>2758</td>
+<td>0.183</td>
+<td>0.320</td>
+<td>0.271</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M2</td>
+<td>45-54</td>
+<td>0.057</td>
+<td>0.014</td>
+<td>11269</td>
+<td>1858</td>
+<td>0.134</td>
+<td>0.326</td>
+<td>0.258</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M2</td>
+<td>55-64</td>
+<td>0.078</td>
+<td>0.014</td>
+<td>10068</td>
+<td>1672</td>
+<td>0.139</td>
+<td>0.335</td>
+<td>0.247</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M2</td>
+<td>65-74</td>
+<td>0.045</td>
+<td>0.017</td>
+<td>8172</td>
+<td>1355</td>
+<td>0.140</td>
+<td>0.367</td>
+<td>0.322</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M2</td>
+<td>75+</td>
+<td>0.019</td>
+<td>0.021</td>
+<td>5342</td>
+<td>811</td>
+<td>0.132</td>
+<td>0.348</td>
+<td>0.331</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M3</td>
+<td>25-34</td>
+<td>-0.040</td>
+<td>0.010</td>
+<td>14579</td>
+<td>5889</td>
+<td>0.423</td>
+<td>0.325</td>
+<td>0.276</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M3</td>
+<td>35-44</td>
+<td>-0.029</td>
+<td>0.013</td>
+<td>13621</td>
+<td>2758</td>
+<td>0.183</td>
+<td>0.320</td>
+<td>0.271</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M3</td>
+<td>45-54</td>
+<td>-0.015</td>
+<td>0.015</td>
+<td>11269</td>
+<td>1858</td>
+<td>0.134</td>
+<td>0.326</td>
+<td>0.258</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M3</td>
+<td>55-64</td>
+<td>0.025</td>
+<td>0.016</td>
+<td>10068</td>
+<td>1672</td>
+<td>0.139</td>
+<td>0.335</td>
+<td>0.247</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M3</td>
+<td>65-74</td>
+<td>0.007</td>
+<td>0.019</td>
+<td>8172</td>
+<td>1355</td>
+<td>0.140</td>
+<td>0.367</td>
+<td>0.322</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M3</td>
+<td>75+</td>
+<td>0.011</td>
+<td>0.024</td>
+<td>5342</td>
+<td>811</td>
+<td>0.132</td>
+<td>0.348</td>
+<td>0.331</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M4</td>
+<td>25-34</td>
+<td>-0.016</td>
+<td>0.011</td>
+<td>13641</td>
+<td>5481</td>
+<td>0.418</td>
+<td>0.322</td>
+<td>0.275</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M4</td>
+<td>35-44</td>
+<td>-0.013</td>
+<td>0.013</td>
+<td>12674</td>
+<td>2538</td>
+<td>0.180</td>
+<td>0.319</td>
+<td>0.267</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M4</td>
+<td>45-54</td>
+<td>-0.014</td>
+<td>0.016</td>
+<td>10298</td>
+<td>1709</td>
+<td>0.136</td>
+<td>0.323</td>
+<td>0.259</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M4</td>
+<td>55-64</td>
+<td>0.021</td>
+<td>0.017</td>
+<td>9030</td>
+<td>1499</td>
+<td>0.137</td>
+<td>0.332</td>
+<td>0.251</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M4</td>
+<td>65-74</td>
+<td>0.022</td>
+<td>0.020</td>
+<td>7148</td>
+<td>1202</td>
+<td>0.143</td>
+<td>0.366</td>
+<td>0.308</td>
+</tr>
+<tr>
+<td>all</td>
+<td>vh</td>
+<td>M4</td>
+<td>75+</td>
+<td>0.005</td>
+<td>0.026</td>
+<td>4301</td>
+<td>672</td>
+<td>0.137</td>
+<td>0.344</td>
+<td>0.336</td>
+</tr>
+<tr>
+<td>all</td>
+<td>nth</td>
+<td>M4</td>
+<td>25-34</td>
+<td>0.008</td>
+<td>0.008</td>
+<td>13641</td>
+<td>5481</td>
+<td>0.418</td>
+<td>0.113</td>
+<td>0.126</td>
+</tr>
+<tr>
+<td>all</td>
+<td>nth</td>
+<td>M4</td>
+<td>35-44</td>
+<td>0.008</td>
+<td>0.010</td>
+<td>12674</td>
+<td>2538</td>
+<td>0.180</td>
+<td>0.116</td>
+<td>0.143</td>
+</tr>
+<tr>
+<td>all</td>
+<td>nth</td>
+<td>M4</td>
+<td>45-54</td>
+<td>0.035</td>
+<td>0.012</td>
+<td>10298</td>
+<td>1709</td>
+<td>0.136</td>
+<td>0.128</td>
+<td>0.149</td>
+</tr>
+<tr>
+<td>all</td>
+<td>nth</td>
+<td>M4</td>
+<td>55-64</td>
+<td>-0.005</td>
+<td>0.017</td>
+<td>9030</td>
+<td>1499</td>
+<td>0.137</td>
+<td>0.134</td>
+<td>0.188</td>
+</tr>
+<tr>
+<td>all</td>
+<td>nth</td>
+<td>M4</td>
+<td>65-74</td>
+<td>0.010</td>
+<td>0.014</td>
+<td>7148</td>
+<td>1202</td>
+<td>0.143</td>
+<td>0.123</td>
+<td>0.141</td>
+</tr>
+<tr>
+<td>all</td>
+<td>nth</td>
+<td>M4</td>
+<td>75+</td>
+<td>-0.025</td>
+<td>0.019</td>
+<td>4301</td>
+<td>672</td>
+<td>0.137</td>
+<td>0.130</td>
+<td>0.151</td>
+</tr>
+<tr>
+<td>all</td>
+<td>exc</td>
+<td>M4</td>
+<td>25-34</td>
+<td>-0.047</td>
+<td>0.015</td>
+<td>8860</td>
+<td>3638</td>
+<td>0.424</td>
+<td>0.453</td>
+<td>0.528</td>
+</tr>
+<tr>
+<td>all</td>
+<td>exc</td>
+<td>M4</td>
+<td>35-44</td>
+<td>-0.017</td>
+<td>0.018</td>
+<td>8360</td>
+<td>1683</td>
+<td>0.179</td>
+<td>0.470</td>
+<td>0.506</td>
+</tr>
+<tr>
+<td>all</td>
+<td>exc</td>
+<td>M4</td>
+<td>45-54</td>
+<td>0.009</td>
+<td>0.023</td>
+<td>6707</td>
+<td>1101</td>
+<td>0.135</td>
+<td>0.468</td>
+<td>0.466</td>
+</tr>
+<tr>
+<td>all</td>
+<td>exc</td>
+<td>M4</td>
+<td>55-64</td>
+<td>-0.006</td>
+<td>0.023</td>
+<td>5957</td>
+<td>977</td>
+<td>0.135</td>
+<td>0.444</td>
+<td>0.432</td>
+</tr>
+<tr>
+<td>all</td>
+<td>exc</td>
+<td>M4</td>
+<td>65-74</td>
+<td>0.009</td>
+<td>0.025</td>
+<td>4757</td>
+<td>789</td>
+<td>0.138</td>
+<td>0.441</td>
+<td>0.411</td>
+</tr>
+<tr>
+<td>all</td>
+<td>exc</td>
+<td>M4</td>
+<td>75+</td>
+<td>0.044</td>
+<td>0.034</td>
+<td>2820</td>
+<td>443</td>
+<td>0.139</td>
+<td>0.408</td>
+<td>0.358</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>vh</td>
+<td>M1</td>
+<td>25-34</td>
+<td>-0.034</td>
+<td>0.014</td>
+<td>9329</td>
+<td>2192</td>
+<td>0.248</td>
+<td>0.352</td>
+<td>0.384</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>vh</td>
+<td>M1</td>
+<td>35-44</td>
+<td>-0.007</td>
+<td>0.016</td>
+<td>11274</td>
+<td>1332</td>
+<td>0.114</td>
+<td>0.332</td>
+<td>0.334</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>vh</td>
+<td>M1</td>
+<td>45-54</td>
+<td>0.012</td>
+<td>0.018</td>
+<td>9993</td>
+<td>1022</td>
+<td>0.089</td>
+<td>0.333</td>
+<td>0.313</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>vh</td>
+<td>M1</td>
+<td>55-64</td>
+<td>0.039</td>
+<td>0.018</td>
+<td>9171</td>
+<td>1015</td>
+<td>0.098</td>
+<td>0.338</td>
+<td>0.294</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>vh</td>
+<td>M1</td>
+<td>65-74</td>
+<td>0.027</td>
+<td>0.020</td>
+<td>7619</td>
+<td>888</td>
+<td>0.103</td>
+<td>0.369</td>
+<td>0.343</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>vh</td>
+<td>M1</td>
+<td>75+</td>
+<td>0.017</td>
+<td>0.024</td>
+<td>5104</td>
+<td>607</td>
+<td>0.106</td>
+<td>0.347</td>
+<td>0.337</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>vh</td>
+<td>M4</td>
+<td>25-34</td>
+<td>-0.020</td>
+<td>0.015</td>
+<td>8807</td>
+<td>2070</td>
+<td>0.248</td>
+<td>0.347</td>
+<td>0.377</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>vh</td>
+<td>M4</td>
+<td>35-44</td>
+<td>-0.007</td>
+<td>0.016</td>
+<td>10542</td>
+<td>1243</td>
+<td>0.113</td>
+<td>0.332</td>
+<td>0.326</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>vh</td>
+<td>M4</td>
+<td>45-54</td>
+<td>-0.008</td>
+<td>0.019</td>
+<td>9126</td>
+<td>937</td>
+<td>0.090</td>
+<td>0.330</td>
+<td>0.312</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>vh</td>
+<td>M4</td>
+<td>55-64</td>
+<td>0.013</td>
+<td>0.019</td>
+<td>8232</td>
+<td>904</td>
+<td>0.097</td>
+<td>0.335</td>
+<td>0.298</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>vh</td>
+<td>M4</td>
+<td>65-74</td>
+<td>0.027</td>
+<td>0.021</td>
+<td>6649</td>
+<td>781</td>
+<td>0.104</td>
+<td>0.368</td>
+<td>0.326</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>vh</td>
+<td>M4</td>
+<td>75+</td>
+<td>-0.008</td>
+<td>0.025</td>
+<td>4102</td>
+<td>499</td>
+<td>0.108</td>
+<td>0.344</td>
+<td>0.339</td>
+</tr>
+<tr>
+<td>men</td>
+<td>vh</td>
+<td>M4</td>
+<td>25-34</td>
+<td>-0.022</td>
+<td>0.016</td>
+<td>6048</td>
+<td>3042</td>
+<td>0.504</td>
+<td>0.300</td>
+<td>0.248</td>
+</tr>
+<tr>
+<td>men</td>
+<td>vh</td>
+<td>M4</td>
+<td>35-44</td>
+<td>0.012</td>
+<td>0.019</td>
+<td>5735</td>
+<td>1456</td>
+<td>0.230</td>
+<td>0.322</td>
+<td>0.237</td>
+</tr>
+<tr>
+<td>men</td>
+<td>vh</td>
+<td>M4</td>
+<td>45-54</td>
+<td>0.008</td>
+<td>0.023</td>
+<td>4777</td>
+<td>937</td>
+<td>0.161</td>
+<td>0.328</td>
+<td>0.225</td>
+</tr>
+<tr>
+<td>men</td>
+<td>vh</td>
+<td>M4</td>
+<td>55-64</td>
+<td>0.040</td>
+<td>0.026</td>
+<td>4142</td>
+<td>750</td>
+<td>0.147</td>
+<td>0.348</td>
+<td>0.211</td>
+</tr>
+<tr>
+<td>men</td>
+<td>vh</td>
+<td>M4</td>
+<td>65-74</td>
+<td>0.045</td>
+<td>0.029</td>
+<td>3220</td>
+<td>564</td>
+<td>0.146</td>
+<td>0.391</td>
+<td>0.284</td>
+</tr>
+<tr>
+<td>men</td>
+<td>vh</td>
+<td>M4</td>
+<td>75+</td>
+<td>-0.004</td>
+<td>0.039</td>
+<td>1760</td>
+<td>261</td>
+<td>0.124</td>
+<td>0.384</td>
+<td>0.362</td>
+</tr>
+<tr>
+<td>women</td>
+<td>vh</td>
+<td>M4</td>
+<td>25-34</td>
+<td>-0.004</td>
+<td>0.016</td>
+<td>7588</td>
+<td>2436</td>
+<td>0.336</td>
+<td>0.338</td>
+<td>0.314</td>
+</tr>
+<tr>
+<td>women</td>
+<td>vh</td>
+<td>M4</td>
+<td>35-44</td>
+<td>-0.038</td>
+<td>0.019</td>
+<td>6938</td>
+<td>1082</td>
+<td>0.136</td>
+<td>0.317</td>
+<td>0.312</td>
+</tr>
+<tr>
+<td>women</td>
+<td>vh</td>
+<td>M4</td>
+<td>45-54</td>
+<td>-0.036</td>
+<td>0.023</td>
+<td>5521</td>
+<td>772</td>
+<td>0.111</td>
+<td>0.318</td>
+<td>0.305</td>
+</tr>
+<tr>
+<td>women</td>
+<td>vh</td>
+<td>M4</td>
+<td>55-64</td>
+<td>0.000</td>
+<td>0.022</td>
+<td>4886</td>
+<td>748</td>
+<td>0.127</td>
+<td>0.316</td>
+<td>0.297</td>
+</tr>
+<tr>
+<td>women</td>
+<td>vh</td>
+<td>M4</td>
+<td>65-74</td>
+<td>0.002</td>
+<td>0.026</td>
+<td>3927</td>
+<td>638</td>
+<td>0.141</td>
+<td>0.341</td>
+<td>0.333</td>
+</tr>
+<tr>
+<td>women</td>
+<td>vh</td>
+<td>M4</td>
+<td>75+</td>
+<td>0.017</td>
+<td>0.033</td>
+<td>2541</td>
+<td>411</td>
+<td>0.149</td>
+<td>0.309</td>
+<td>0.317</td>
+</tr>
+<tr>
+<td>born before 1940</td>
+<td>vh</td>
+<td>M4</td>
+<td>35-44</td>
+<td>-0.021</td>
+<td>0.057</td>
+<td>1579</td>
+<td>131</td>
+<td>0.076</td>
+<td>0.349</td>
+<td>0.245</td>
+</tr>
+<tr>
+<td>born before 1940</td>
+<td>vh</td>
+<td>M4</td>
+<td>45-54</td>
+<td>-0.008</td>
+<td>0.037</td>
+<td>3078</td>
+<td>335</td>
+<td>0.093</td>
+<td>0.368</td>
+<td>0.322</td>
+</tr>
+<tr>
+<td>born before 1940</td>
+<td>vh</td>
+<td>M4</td>
+<td>55-64</td>
+<td>-0.011</td>
+<td>0.028</td>
+<td>4231</td>
+<td>588</td>
+<td>0.116</td>
+<td>0.372</td>
+<td>0.317</td>
+</tr>
+<tr>
+<td>born before 1940</td>
+<td>vh</td>
+<td>M4</td>
+<td>65-74</td>
+<td>0.012</td>
+<td>0.026</td>
+<td>4271</td>
+<td>711</td>
+<td>0.143</td>
+<td>0.404</td>
+<td>0.351</td>
+</tr>
+<tr>
+<td>born before 1940</td>
+<td>vh</td>
+<td>M4</td>
+<td>75+</td>
+<td>-0.022</td>
+<td>0.027</td>
+<td>3590</td>
+<td>578</td>
+<td>0.146</td>
+<td>0.349</td>
+<td>0.351</td>
+</tr>
+<tr>
+<td>born 1940+</td>
+<td>vh</td>
+<td>M4</td>
+<td>25-34</td>
+<td>-0.016</td>
+<td>0.011</td>
+<td>13550</td>
+<td>5470</td>
+<td>0.420</td>
+<td>0.321</td>
+<td>0.276</td>
+</tr>
+<tr>
+<td>born 1940+</td>
+<td>vh</td>
+<td>M4</td>
+<td>35-44</td>
+<td>-0.014</td>
+<td>0.014</td>
+<td>11090</td>
+<td>2406</td>
+<td>0.195</td>
+<td>0.314</td>
+<td>0.268</td>
+</tr>
+<tr>
+<td>born 1940+</td>
+<td>vh</td>
+<td>M4</td>
+<td>45-54</td>
+<td>-0.013</td>
+<td>0.018</td>
+<td>7218</td>
+<td>1374</td>
+<td>0.155</td>
+<td>0.301</td>
+<td>0.241</td>
+</tr>
+<tr>
+<td>born 1940+</td>
+<td>vh</td>
+<td>M4</td>
+<td>55-64</td>
+<td>0.042</td>
+<td>0.022</td>
+<td>4796</td>
+<td>910</td>
+<td>0.157</td>
+<td>0.293</td>
+<td>0.206</td>
+</tr>
+<tr>
+<td>born 1940+</td>
+<td>vh</td>
+<td>M4</td>
+<td>65-74</td>
+<td>0.032</td>
+<td>0.030</td>
+<td>2875</td>
+<td>490</td>
+<td>0.143</td>
+<td>0.306</td>
+<td>0.240</td>
+</tr>
+<tr>
+<td>born 1940+</td>
+<td>vh</td>
+<td>M4</td>
+<td>75+</td>
+<td>0.109</td>
+<td>0.059</td>
+<td>709</td>
+<td>94</td>
+<td>0.094</td>
+<td>0.324</td>
+<td>0.211</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 1th row of 71 shown; full file: <a href="later_life_payoff.csv">later_life_payoff.csv</a>.</em></p>
+<h3><code>later_life_payoff_pooled.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>sample</th>
+<th>ages</th>
+<th>model</th>
+<th>gap</th>
+<th>se</th>
+<th>n</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>all</td>
+<td>25-44</td>
+<td>M1</td>
+<td>0.042</td>
+<td>0.007</td>
+<td>26315</td>
+</tr>
+<tr>
+<td>all</td>
+<td>25-44</td>
+<td>M4</td>
+<td>-0.014</td>
+<td>0.008</td>
+<td>26315</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>25-44</td>
+<td>M1</td>
+<td>-0.025</td>
+<td>0.010</td>
+<td>19349</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>25-44</td>
+<td>M4</td>
+<td>-0.013</td>
+<td>0.011</td>
+<td>19349</td>
+</tr>
+<tr>
+<td>men</td>
+<td>25-44</td>
+<td>M1</td>
+<td>0.064</td>
+<td>0.010</td>
+<td>11783</td>
+</tr>
+<tr>
+<td>men</td>
+<td>25-44</td>
+<td>M4</td>
+<td>-0.008</td>
+<td>0.012</td>
+<td>11783</td>
+</tr>
+<tr>
+<td>women</td>
+<td>25-44</td>
+<td>M1</td>
+<td>0.007</td>
+<td>0.011</td>
+<td>14526</td>
+</tr>
+<tr>
+<td>women</td>
+<td>25-44</td>
+<td>M4</td>
+<td>-0.017</td>
+<td>0.012</td>
+<td>14526</td>
+</tr>
+<tr>
+<td>all</td>
+<td>45-54</td>
+<td>M1</td>
+<td>0.054</td>
+<td>0.014</td>
+<td>10298</td>
+</tr>
+<tr>
+<td>all</td>
+<td>45-54</td>
+<td>M4</td>
+<td>-0.014</td>
+<td>0.016</td>
+<td>10298</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>45-54</td>
+<td>M1</td>
+<td>0.010</td>
+<td>0.019</td>
+<td>9126</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>45-54</td>
+<td>M4</td>
+<td>-0.008</td>
+<td>0.019</td>
+<td>9126</td>
+</tr>
+<tr>
+<td>men</td>
+<td>45-54</td>
+<td>M1</td>
+<td>0.098</td>
+<td>0.019</td>
+<td>4777</td>
+</tr>
+<tr>
+<td>men</td>
+<td>45-54</td>
+<td>M4</td>
+<td>0.008</td>
+<td>0.023</td>
+<td>4777</td>
+</tr>
+<tr>
+<td>women</td>
+<td>45-54</td>
+<td>M1</td>
+<td>-0.000</td>
+<td>0.022</td>
+<td>5521</td>
+</tr>
+<tr>
+<td>women</td>
+<td>45-54</td>
+<td>M4</td>
+<td>-0.036</td>
+<td>0.023</td>
+<td>5521</td>
+</tr>
+<tr>
+<td>all</td>
+<td>55+</td>
+<td>M1</td>
+<td>0.057</td>
+<td>0.010</td>
+<td>20479</td>
+</tr>
+<tr>
+<td>all</td>
+<td>55+</td>
+<td>M4</td>
+<td>0.017</td>
+<td>0.012</td>
+<td>20479</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>55+</td>
+<td>M1</td>
+<td>0.033</td>
+<td>0.012</td>
+<td>18983</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>55+</td>
+<td>M4</td>
+<td>0.014</td>
+<td>0.012</td>
+<td>18983</td>
+</tr>
+<tr>
+<td>men</td>
+<td>55+</td>
+<td>M1</td>
+<td>0.103</td>
+<td>0.015</td>
+<td>9122</td>
+</tr>
+<tr>
+<td>men</td>
+<td>55+</td>
+<td>M4</td>
+<td>0.032</td>
+<td>0.017</td>
+<td>9122</td>
+</tr>
+<tr>
+<td>women</td>
+<td>55+</td>
+<td>M1</td>
+<td>0.013</td>
+<td>0.014</td>
+<td>11354</td>
+</tr>
+<tr>
+<td>women</td>
+<td>55+</td>
+<td>M4</td>
+<td>0.004</td>
+<td>0.015</td>
+<td>11354</td>
+</tr>
+<tr>
+<td>all</td>
+<td>65+</td>
+<td>M1</td>
+<td>0.047</td>
+<td>0.014</td>
+<td>11449</td>
+</tr>
+<tr>
+<td>all</td>
+<td>65+</td>
+<td>M4</td>
+<td>0.018</td>
+<td>0.016</td>
+<td>11449</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>65+</td>
+<td>M1</td>
+<td>0.035</td>
+<td>0.016</td>
+<td>10751</td>
+</tr>
+<tr>
+<td>ever married</td>
+<td>65+</td>
+<td>M4</td>
+<td>0.016</td>
+<td>0.016</td>
+<td>10751</td>
+</tr>
+<tr>
+<td>men</td>
+<td>65+</td>
+<td>M1</td>
+<td>0.087</td>
+<td>0.022</td>
+<td>4980</td>
+</tr>
+<tr>
+<td>men</td>
+<td>65+</td>
+<td>M4</td>
+<td>0.029</td>
+<td>0.023</td>
+<td>4980</td>
+</tr>
+<tr>
+<td>women</td>
+<td>65+</td>
+<td>M1</td>
+<td>0.008</td>
+<td>0.019</td>
+<td>6468</td>
+</tr>
+<tr>
+<td>women</td>
+<td>65+</td>
+<td>M4</td>
+<td>0.010</td>
+<td>0.021</td>
+<td>6468</td>
+</tr>
+</tbody>
+</table>
 <h2>Notes and caveats</h2>
 <h1>Caveats: kids, SES and marital happiness</h1>
 <ul>
@@ -2460,6 +3717,219 @@ fig.text(0.04, 0.03, &quot;A: NSFH waves 1–2 (ICPSR 6041, 6906), married respo
 
 out = NOTES / &quot;Unwatermarked graphs&quot; / &quot;kids_marriage_panel.png&quot;
 wm = NOTES / &quot;kids_marriage_panel_wm.png&quot;
+fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(out), str(wm)], check=True)
+print(&quot;wrote&quot;, wm)
+</code></pre>
+<h3><code>later_life_payoff.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Do parents get the happiness back later? Parents vs childless people by age band, GSS 1972-2024.
+
+Data: General Social Survey cumulative file 1972-2024, all adults 25-89 with valid CHILDS (children ever
+had). Weighted by WTSSPS (WTSSALL where missing).
+
+Outcomes:
+  happy  HAPPY = 1 &quot;very happy&quot; (&quot;Taking all things together, how would you say things are these days...&quot;).
+  unhappy HAPPY = 3 &quot;not too happy&quot;.
+  exciting LIFE = 1 &quot;In general, do you find life exciting, pretty routine, or dull?&quot; (asked in fewer years).
+Parent = CHILDS &gt; 0.
+
+For each age band (25-34, 35-44, 45-54, 55-64, 65-74, 75+) the parent-minus-childless gap is estimated with a
+weighted linear probability model, HC1 robust SEs, under nested controls:
+  M1 raw (survey-year dummies only),
+  M2 + sex, single-year age within band,
+  M3 + current marital status (married / widowed / divorced-separated / never married),
+  M4 + degree and family-income quintile within survey year (REALINC).
+Sensitivity: ever-married people only (the never-married are mostly childless and less happy, so marriage
+is the main confounder of an older-age comparison); cohort split (born before vs from 1940); and the M4 gap by
+sex. Marital status and income are partly consequences of having children, so M3/M4 are &quot;same situation&quot;
+comparisons, not total effects.
+
+Writes later_life_payoff.csv next to this script.
+&quot;&quot;&quot;
+import numpy as np
+import pandas as pd
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+g = pd.read_stata(Path.home() / &quot;src/revimg/notebooks/us_public_data/gss7224_r2.dta&quot;, convert_categoricals=False,
+                  columns=[&quot;year&quot;, &quot;happy&quot;, &quot;life&quot;, &quot;childs&quot;, &quot;age&quot;, &quot;sex&quot;, &quot;marital&quot;, &quot;degree&quot;, &quot;realinc&quot;,
+                           &quot;cohort&quot;, &quot;wtssall&quot;, &quot;wtssps&quot;])
+g = g[g.age.between(25, 89) &amp; g.childs.between(0, 8) &amp; g.marital.between(1, 5)].copy()
+g[&quot;w&quot;] = g.wtssps.fillna(g.wtssall)
+g = g[g.w &gt; 0]
+g[&quot;parent&quot;] = g.childs &gt; 0
+g[&quot;vh&quot;] = np.where(g.happy.between(1, 3), (g.happy == 1).astype(float), np.nan)
+g[&quot;nth&quot;] = np.where(g.happy.between(1, 3), (g.happy == 3).astype(float), np.nan)
+g[&quot;exc&quot;] = np.where(g.life.between(1, 3), (g.life == 1).astype(float), np.nan)
+g[&quot;mar&quot;] = g.marital.map({1: &quot;married&quot;, 2: &quot;widowed&quot;, 3: &quot;divsep&quot;, 4: &quot;divsep&quot;, 5: &quot;never&quot;})
+g[&quot;q&quot;] = g.groupby(&quot;year&quot;).realinc.transform(lambda s: pd.qcut(s.rank(method=&quot;first&quot;), 5, labels=False))
+g[&quot;band&quot;] = pd.cut(g.age, [24, 34, 44, 54, 64, 74, 90], labels=[&quot;25-34&quot;, &quot;35-44&quot;, &quot;45-54&quot;, &quot;55-64&quot;, &quot;65-74&quot;, &quot;75+&quot;])
+
+
+def wls(y, X, w):
+    Xv, yv, wv = X.to_numpy(float), np.asarray(y, float), np.asarray(w, float) / np.mean(w)
+    sw = np.sqrt(wv); Xw, yw = Xv * sw[:, None], yv * sw
+    beta, *_ = np.linalg.lstsq(Xw, yw, rcond=None)
+    e = yw - Xw @ beta; XtXi = np.linalg.pinv(Xw.T @ Xw); n, k = Xw.shape
+    V = XtXi @ (Xw.T * e ** 2) @ Xw @ XtXi * n / (n - k)
+    return pd.Series(beta, X.columns), pd.Series(np.sqrt(np.diag(V)), X.columns)
+
+
+def X_for(d, level):
+    parts = [pd.DataFrame({&quot;const&quot;: 1.0, &quot;parent&quot;: d.parent.astype(float)}, index=d.index),
+             pd.get_dummies(d.year.astype(str), prefix=&quot;y&quot;, drop_first=True)]
+    if level &gt;= 2:
+        parts.append(pd.DataFrame({&quot;female&quot;: (d.sex == 2).astype(float), &quot;age&quot;: d.age}, index=d.index))
+    if level &gt;= 3:
+        parts.append(pd.get_dummies(d.mar, prefix=&quot;m&quot;, drop_first=True))
+    if level &gt;= 4:
+        parts.append(pd.get_dummies(d.degree.astype(int).astype(str), prefix=&quot;d&quot;, drop_first=True))
+        parts.append(pd.get_dummies(d.q.astype(int).astype(str), prefix=&quot;q&quot;, drop_first=True))
+    return pd.concat(parts, axis=1).astype(float)
+
+
+rows = []
+
+
+def run(d, sample, outcome, level):
+    d = d.dropna(subset=[outcome] + ([&quot;q&quot;] if level &gt;= 4 else []))
+    d = d[d.degree.between(0, 4)] if level &gt;= 4 else d
+    for band, x in d.groupby(&quot;band&quot;, observed=True):
+        if (~x.parent).sum() &lt; 40:
+            continue
+        b, se = wls(x[outcome], X_for(x, level), x.w)
+        rows.append(dict(sample=sample, outcome=outcome, model=f&quot;M{level}&quot;, band=band, gap=b.parent, se=se.parent,
+                         n=len(x), n_childless=int((~x.parent).sum()),
+                         childless_share=np.average(~x.parent, weights=x.w),
+                         parent_rate=np.average(x[outcome][x.parent], weights=x.w[x.parent]),
+                         childless_rate=np.average(x[outcome][~x.parent], weights=x.w[~x.parent])))
+
+
+for lvl in (1, 2, 3, 4):
+    run(g, &quot;all&quot;, &quot;vh&quot;, lvl)
+run(g, &quot;all&quot;, &quot;nth&quot;, 4)
+run(g, &quot;all&quot;, &quot;exc&quot;, 4)
+em = g[g.mar != &quot;never&quot;]
+for lvl in (1, 4):
+    run(em, &quot;ever married&quot;, &quot;vh&quot;, lvl)
+run(g[g.sex == 1], &quot;men&quot;, &quot;vh&quot;, 4)
+run(g[g.sex == 2], &quot;women&quot;, &quot;vh&quot;, 4)
+run(g[g.cohort.between(1880, 1939)], &quot;born before 1940&quot;, &quot;vh&quot;, 4)
+run(g[g.cohort.between(1940, 2005)], &quot;born 1940+&quot;, &quot;vh&quot;, 4)
+
+res = pd.DataFrame(rows)
+res.to_csv(HERE / &quot;later_life_payoff.csv&quot;, index=False)
+pd.set_option(&quot;display.width&quot;, 220)
+piv = res.assign(cell=lambda r: (100 * r.gap).round(1).astype(str) + &quot; (&quot; + (100 * r.se).round(1).astype(str) + &quot;)&quot;)
+print(piv.pivot_table(index=[&quot;sample&quot;, &quot;outcome&quot;, &quot;model&quot;], columns=&quot;band&quot;, values=&quot;cell&quot;, aggfunc=&quot;first&quot;,
+                      observed=True).to_string())
+print(res[(res[&quot;sample&quot;] == &quot;all&quot;) &amp; (res.model == &quot;M1&quot;) &amp; (res.outcome == &quot;vh&quot;)][
+    [&quot;band&quot;, &quot;n&quot;, &quot;n_childless&quot;, &quot;childless_share&quot;, &quot;parent_rate&quot;, &quot;childless_rate&quot;]].round(3).to_string())
+
+# pooled age ranges for tighter estimates (M4 controls; within-range age is a control)
+g[&quot;band_orig&quot;] = g.band
+pooled = []
+for lab, lo, hi in ((&quot;25-44&quot;, 25, 44), (&quot;45-54&quot;, 45, 54), (&quot;55+&quot;, 55, 89), (&quot;65+&quot;, 65, 89)):
+    for sample, d in ((&quot;all&quot;, g), (&quot;ever married&quot;, em), (&quot;men&quot;, g[g.sex == 1]), (&quot;women&quot;, g[g.sex == 2])):
+        x = d[d.age.between(lo, hi)].dropna(subset=[&quot;vh&quot;, &quot;q&quot;])
+        x = x[x.degree.between(0, 4)]
+        for lvl in (1, 4):
+            b, se = wls(x.vh, X_for(x, lvl), x.w)
+            pooled.append(dict(sample=sample, ages=lab, model=f&quot;M{lvl}&quot;, gap=b.parent, se=se.parent, n=len(x)))
+pp = pd.DataFrame(pooled)
+pp.to_csv(HERE / &quot;later_life_payoff_pooled.csv&quot;, index=False)
+print(pp.assign(gap=lambda r: (100 * r.gap).round(1), se=lambda r: (100 * r.se).round(1)).to_string())
+</code></pre>
+<h3><code>later_life_payoff_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart: do parents get the happiness back later in life? GSS 1972-2024.
+
+Method
+------
+Numbers from later_life_payoff.py (see its docstring). All adults 25-89, parent = has ever had a child.
+Outcome: general happiness &quot;very happy&quot; (HAPPY = 1). Weighted (WTSSPS, WTSSALL where missing).
+A: parent-minus-childless gap by age band from weighted linear probability models: gray = survey year, sex and
+   age only; navy = also current marital status, degree and family-income quintile within year (&quot;same
+   situation&quot;). Whiskers are 95% intervals (HC1 robust SEs).
+B: the same-situation gap pooled over ages 25-44, 45-54 and 55+, separately for men and women.
+Marital status and income can themselves be shaped by having children, so the navy series compares parents and
+childless people in the same circumstances rather than estimating the total effect of having children.
+
+Run: uv run --with matplotlib,pillow,fonttools,pandas python notebooks/marriage_kids/later_life_payoff_chart.py
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+pb.apply()
+r = pd.read_csv(HERE / &quot;later_life_payoff.csv&quot;)
+p = pd.read_csv(HERE / &quot;later_life_payoff_pooled.csv&quot;)
+BANDS = [&quot;25-34&quot;, &quot;35-44&quot;, &quot;45-54&quot;, &quot;55-64&quot;, &quot;65-74&quot;, &quot;75+&quot;]
+
+fig, axs = plt.subplots(1, 2, figsize=(14, 6.6), gridspec_kw=dict(width_ratios=[6, 4], wspace=0.25))
+fig.subplots_adjust(left=0.07, right=0.97, top=0.74, bottom=0.2)
+fig.text(0.04, 0.95, &quot;Parents don’t get much happiness back later, once you compare like with like&quot;,
+         fontsize=17, fontweight=700, color=pb.INK)
+fig.text(0.04, 0.905, &quot;General Social Survey 1972–2024, adults 25–89: parents minus childless people in the share &quot;
+         &quot;calling themselves “very happy”.\nRaw, older parents look happier, but mostly because they are more often &quot;
+         &quot;married and better off.&quot;, fontsize=11, color=pb.INK2, va=&quot;top&quot;, linespacing=1.4)
+
+
+def fmt(ax):
+    ax.axhline(0, color=pb.INK2, lw=1)
+    ax.yaxis.set_major_formatter(lambda t, _: (f&quot;{t:+.0f}&quot;.replace(&quot;-&quot;, &quot;−&quot;)) if t else &quot;0&quot;)
+    ax.set_ylim(-9, 12)
+
+
+ax = axs[0]
+x = np.arange(len(BANDS))
+for model, c, off, lab in ((&quot;M2&quot;, pb.GRAYS[0], -0.12, &quot;Same age, sex and year&quot;),
+                           (&quot;M4&quot;, pb.NAVY, 0.12, &quot;Also same marital status, degree, income&quot;)):
+    d = r[(r[&quot;sample&quot;] == &quot;all&quot;) &amp; (r.outcome == &quot;vh&quot;) &amp; (r.model == model)].set_index(&quot;band&quot;).loc[BANDS]
+    m, se = d.gap * 100, d.se * 100
+    ax.vlines(x + off, m - 1.96 * se, m + 1.96 * se, color=c, lw=2.2, alpha=0.45)
+    ax.plot(x + off, m, &quot;o&quot;, color=c, ms=9, label=lab)
+    for xi, mi in zip(x + off, m):
+        ax.text(xi + 0.07 if model == &quot;M4&quot; else xi - 0.07, mi, f&quot;{mi:+.0f}&quot;.replace(&quot;-&quot;, &quot;−&quot;),
+                ha=&quot;left&quot; if model == &quot;M4&quot; else &quot;right&quot;, va=&quot;center&quot;, fontsize=9.5, fontweight=700, color=pb.INK)
+fmt(ax)
+ax.set_xticks(x, BANDS, fontsize=10.5)
+ax.set_xlabel(&quot;Age&quot;, fontsize=10)
+ax.set_ylabel(&quot;Points “very happy”, parents minus childless&quot;, fontsize=10)
+ax.legend(loc=&quot;upper left&quot;, frameon=False, fontsize=10)
+ax.set_title(&quot;A  Gap by age, two ways of comparing&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=700, pad=12)
+
+ax = axs[1]
+AG = [&quot;25-44&quot;, &quot;45-54&quot;, &quot;55+&quot;]
+for sex, c, off in ((&quot;men&quot;, pb.NAVY, -0.14), (&quot;women&quot;, pb.RED, 0.14)):
+    d = p[(p[&quot;sample&quot;] == sex) &amp; (p.model == &quot;M4&quot;)].set_index(&quot;ages&quot;).loc[AG]
+    m, se = d.gap * 100, d.se * 100
+    xx = np.arange(3) + off
+    ax.vlines(xx, m - 1.96 * se, m + 1.96 * se, color=c, lw=2.2, alpha=0.45)
+    ax.plot(xx, m, &quot;o&quot;, color=c, ms=9, label=sex.capitalize())
+    for xi, mi in zip(xx, m):
+        ax.text(xi + (0.08 if sex == &quot;women&quot; else -0.08), mi, f&quot;{mi:+.0f}&quot;.replace(&quot;-&quot;, &quot;−&quot;).replace(&quot;+0&quot;, &quot;0&quot;).replace(&quot;−0&quot;, &quot;0&quot;),
+                ha=&quot;left&quot; if sex == &quot;women&quot; else &quot;right&quot;, va=&quot;center&quot;, fontsize=9.5, fontweight=700, color=pb.INK)
+fmt(ax)
+ax.set_xticks(range(3), AG, fontsize=10.5)
+ax.set_xlabel(&quot;Age&quot;, fontsize=10)
+ax.legend(loc=&quot;upper left&quot;, frameon=False, fontsize=10)
+ax.set_title(&quot;B  Same-situation gap, by sex&quot;, loc=&quot;left&quot;, fontsize=12.5, fontweight=700, pad=12)
+
+fig.text(0.04, 0.03, &quot;Whiskers: 95% intervals. Cross-sectional: each age band is a different set of people, not the same &quot;
+         &quot;parents followed over time; older childless people are\nfrom earlier cohorts, when childlessness was rarer. &quot;
+         &quot;Marital status and income partly result from having kids. Source: GSS cumulative file 1972–2024 (NORC).&quot;,
+         fontsize=8.5, color=pb.MUTED, linespacing=1.4)
+out = NOTES / &quot;Unwatermarked graphs&quot; / &quot;kids_later_life_happiness.png&quot;
+wm = NOTES / &quot;kids_later_life_happiness_wm.png&quot;
 fig.savefig(out, dpi=200, facecolor=pb.SURFACE)
 subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(out), str(wm)], check=True)
 print(&quot;wrote&quot;, wm)
