@@ -22,7 +22,7 @@ th{color:var(--ink2)}
 li{margin:.2rem 0}
 </style></head><body><main>
 <h1>US single motherhood 1940-2024: by route, mother's education and poverty (IPUMS census + ACS)</h1>
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-17.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-19.</p>
 
 <p><img alt="chart 1" src="chart.png" /></p>
 <p><img alt="chart 2" src="chart2.png" /></p>
@@ -53,6 +53,9 @@ Who counts
 * *Single* = not married with spouse present: never married, divorced, separated, widowed, or married
   with spouse absent (ACS MSP 2-6; census MARST 2-6). Cohabiting mothers count as single, as in Census
   Bureau &quot;mother-only&quot; tables: neither source identifies cohabiting partners consistently before 1990.
+* never_married_ba_75k (1990 and 2000 census, ACS 2005+): never-married mothers with a
+  bachelor's+ and own earnings (wages + self-employment) of $75k+ in 2024 dollars, as a share of all mothers.
+  Partnered mothers are not excluded here, matching the never-married band it sits inside.
 * Education (mothers aged 25-54 only, so schooling is mostly finished): less than high school
   (incl. 12th grade without diploma), high school or GED, some college or associate degree, bachelor's+.
   Census: EDUC/EDUCD; ACS: SCHL (2000-2007 and 2008+ codings mapped separately).
@@ -104,6 +107,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <th>source</th>
 <th>single</th>
 <th>never_married</th>
+<th>never_married_ba_75k</th>
 <th>div_sep_absent</th>
 <th>widowed</th>
 <th>n_mothers</th>
@@ -115,6 +119,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.252</td>
 <td>0.090</td>
+<td></td>
 <td>0.150</td>
 <td>0.011</td>
 <td>42845</td>
@@ -124,6 +129,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.251</td>
 <td>0.092</td>
+<td></td>
 <td>0.149</td>
 <td>0.010</td>
 <td>136564</td>
@@ -133,6 +139,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.252</td>
 <td>0.095</td>
+<td></td>
 <td>0.147</td>
 <td>0.010</td>
 <td>121972</td>
@@ -142,6 +149,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.254</td>
 <td>0.098</td>
+<td></td>
 <td>0.147</td>
 <td>0.010</td>
 <td>134832</td>
@@ -151,6 +159,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.255</td>
 <td>0.101</td>
+<td></td>
 <td>0.144</td>
 <td>0.010</td>
 <td>132462</td>
@@ -160,6 +169,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.288</td>
 <td>0.126</td>
+<td>0.003</td>
 <td>0.152</td>
 <td>0.010</td>
 <td>331581</td>
@@ -169,6 +179,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.294</td>
 <td>0.130</td>
+<td>0.003</td>
 <td>0.155</td>
 <td>0.009</td>
 <td>330055</td>
@@ -178,6 +189,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.297</td>
 <td>0.135</td>
+<td>0.004</td>
 <td>0.153</td>
 <td>0.010</td>
 <td>328679</td>
@@ -187,6 +199,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.301</td>
 <td>0.140</td>
+<td>0.003</td>
 <td>0.152</td>
 <td>0.009</td>
 <td>326095</td>
@@ -196,6 +209,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.317</td>
 <td>0.153</td>
+<td>0.004</td>
 <td>0.155</td>
 <td>0.009</td>
 <td>327213</td>
@@ -205,6 +219,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.323</td>
 <td>0.158</td>
+<td>0.004</td>
 <td>0.156</td>
 <td>0.009</td>
 <td>325073</td>
@@ -214,6 +229,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.332</td>
 <td>0.165</td>
+<td>0.004</td>
 <td>0.158</td>
 <td>0.009</td>
 <td>312194</td>
@@ -223,6 +239,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.332</td>
 <td>0.166</td>
+<td>0.004</td>
 <td>0.157</td>
 <td>0.009</td>
 <td>310526</td>
@@ -232,6 +249,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.332</td>
 <td>0.169</td>
+<td>0.004</td>
 <td>0.154</td>
 <td>0.009</td>
 <td>310522</td>
@@ -241,6 +259,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.332</td>
 <td>0.172</td>
+<td>0.004</td>
 <td>0.151</td>
 <td>0.009</td>
 <td>303488</td>
@@ -250,6 +269,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.327</td>
 <td>0.173</td>
+<td>0.005</td>
 <td>0.145</td>
 <td>0.009</td>
 <td>300996</td>
@@ -259,6 +279,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.323</td>
 <td>0.173</td>
+<td>0.005</td>
 <td>0.142</td>
 <td>0.008</td>
 <td>298357</td>
@@ -268,6 +289,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.319</td>
 <td>0.171</td>
+<td>0.006</td>
 <td>0.140</td>
 <td>0.008</td>
 <td>300663</td>
@@ -277,6 +299,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.315</td>
 <td>0.170</td>
+<td>0.006</td>
 <td>0.137</td>
 <td>0.008</td>
 <td>296803</td>
@@ -286,6 +309,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.316</td>
 <td>0.171</td>
+<td>0.006</td>
 <td>0.137</td>
 <td>0.008</td>
 <td>290403</td>
@@ -295,6 +319,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.305</td>
 <td>0.168</td>
+<td>0.007</td>
 <td>0.129</td>
 <td>0.008</td>
 <td>286285</td>
@@ -304,6 +329,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.301</td>
 <td>0.167</td>
+<td>0.007</td>
 <td>0.125</td>
 <td>0.009</td>
 <td>294832</td>
@@ -313,6 +339,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.301</td>
 <td>0.169</td>
+<td>0.008</td>
 <td>0.124</td>
 <td>0.009</td>
 <td>292674</td>
@@ -322,6 +349,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>acs</td>
 <td>0.299</td>
 <td>0.169</td>
+<td>0.008</td>
 <td>0.121</td>
 <td>0.008</td>
 <td>289632</td>
@@ -331,6 +359,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>census</td>
 <td>0.092</td>
 <td>0.004</td>
+<td></td>
 <td>0.047</td>
 <td>0.041</td>
 <td>170654</td>
@@ -340,6 +369,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>census</td>
 <td>0.084</td>
 <td>0.004</td>
+<td></td>
 <td>0.054</td>
 <td>0.026</td>
 <td>289087</td>
@@ -349,6 +379,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>census</td>
 <td>0.092</td>
 <td>0.006</td>
+<td></td>
 <td>0.064</td>
 <td>0.022</td>
 <td>1281255</td>
@@ -358,6 +389,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>census</td>
 <td>0.134</td>
 <td>0.017</td>
+<td></td>
 <td>0.090</td>
 <td>0.028</td>
 <td>875830</td>
@@ -367,6 +399,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>census</td>
 <td>0.193</td>
 <td>0.042</td>
+<td></td>
 <td>0.133</td>
 <td>0.018</td>
 <td>1517457</td>
@@ -376,6 +409,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>census</td>
 <td>0.242</td>
 <td>0.081</td>
+<td>0.001</td>
 <td>0.149</td>
 <td>0.012</td>
 <td>1620006</td>
@@ -385,6 +419,7 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 <td>census</td>
 <td>0.280</td>
 <td>0.118</td>
+<td>0.002</td>
 <td>0.151</td>
 <td>0.010</td>
 <td>1777390</td>
@@ -1313,6 +1348,9 @@ Who counts
 * *Single* = not married with spouse present: never married, divorced, separated, widowed, or married
   with spouse absent (ACS MSP 2-6; census MARST 2-6). Cohabiting mothers count as single, as in Census
   Bureau &quot;mother-only&quot; tables: neither source identifies cohabiting partners consistently before 1990.
+* never_married_ba_75k (1990 and 2000 census, ACS 2005+): never-married mothers with a
+  bachelor's+ and own earnings (wages + self-employment) of $75k+ in 2024 dollars, as a share of all mothers.
+  Partnered mothers are not excluded here, matching the never-married band it sits inside.
 * Education (mothers aged 25-54 only, so schooling is mostly finished): less than high school
   (incl. 12th grade without diploma), high school or GED, some college or associate degree, bachelor's+.
   Census: EDUC/EDUCD; ACS: SCHL (2000-2007 and 2008+ codings mapped separately).
@@ -1340,11 +1378,21 @@ import polars as pl
 
 DATA = Path(__file__).resolve().parents[1] / &quot;us_public_data&quot;
 OUT = Path(__file__).resolve().parent
+# &quot;Professional&quot; mothers: bachelor's+ and own earnings &gt;= $75k in 2024 dollars. Census INCEARN refers to the
+# prior calendar year; ACS PERNP is put in survey-year dollars with ADJUST/ADJINC. CPI-U annual averages.
+PRO_EARN = 75_000
+CPI_2024 = 313.689
+CPI_INC = {1990: 124.0, 2000: 166.6}          # census year -&gt; CPI of the income year
+CPI_ACS = {2005: 195.3, 2006: 201.6, 2007: 207.342, 2008: 215.303, 2009: 214.537, 2010: 218.056,
+           2011: 224.939, 2012: 229.594, 2013: 232.957, 2014: 236.736, 2015: 237.017, 2016: 240.007,
+           2017: 245.120, 2018: 251.107, 2019: 255.657, 2021: 270.970, 2022: 292.655, 2023: 304.702,
+           2024: 313.689}
 EDU = [&quot;Less than high school&quot;, &quot;High school&quot;, &quot;Some college&quot;, &quot;Bachelor's+&quot;]
 
 
 def census_year(y: int) -&gt; pl.DataFrame:
-    cols = [&quot;SERIAL&quot;, &quot;PERWT&quot;, &quot;RELATE&quot;, &quot;SEX&quot;, &quot;AGE&quot;, &quot;MARST&quot;, &quot;NCHILD&quot;, &quot;ELDCH&quot;, &quot;EDUC&quot;, &quot;EDUCD&quot;, &quot;POVERTY&quot;]
+    cols = [&quot;SERIAL&quot;, &quot;PERWT&quot;, &quot;RELATE&quot;, &quot;SEX&quot;, &quot;AGE&quot;, &quot;MARST&quot;, &quot;NCHILD&quot;, &quot;ELDCH&quot;, &quot;EDUC&quot;, &quot;EDUCD&quot;, &quot;POVERTY&quot;,
+            &quot;INCEARN&quot;]
     d = pl.scan_parquet(DATA / f&quot;ipums/usa_00006/YEAR={y}/*.parquet&quot;).select(cols).collect()
     kid = d.filter(pl.col(&quot;RELATE&quot;) == 3).group_by(&quot;SERIAL&quot;).agg(pl.col(&quot;AGE&quot;).min().alias(&quot;ykid_child&quot;))
     gkid = d.filter(pl.col(&quot;RELATE&quot;) == 9).group_by(&quot;SERIAL&quot;).agg(pl.col(&quot;AGE&quot;).min().alias(&quot;ykid_grand&quot;))
@@ -1366,16 +1414,22 @@ def census_year(y: int) -&gt; pl.DataFrame:
              .otherwise(pl.lit(&quot;div_sep_abs&quot;)))
     head = pl.col(&quot;RELATE&quot;).is_in([1, 2])
     pov = pl.when((pl.col(&quot;POVERTY&quot;) &gt; 0) &amp; head).then(pl.col(&quot;POVERTY&quot;) &lt; 100).otherwise(None)
+    pro = (pl.when(pl.lit(y in CPI_INC))
+           .then(((edu == 3) &amp; (pl.col(&quot;INCEARN&quot;) * CPI_2024 / CPI_INC.get(y, 1) &gt;= PRO_EARN)).fill_null(False))
+           .otherwise(None))
     return w.select(pl.lit(y).alias(&quot;year&quot;), pl.lit(&quot;census&quot;).alias(&quot;source&quot;), pl.col(&quot;PERWT&quot;).alias(&quot;w&quot;),
-                    pl.col(&quot;AGE&quot;).alias(&quot;age&quot;), route.alias(&quot;route&quot;), edu.alias(&quot;edu&quot;), pov.alias(&quot;poor&quot;))
+                    pl.col(&quot;AGE&quot;).alias(&quot;age&quot;), route.alias(&quot;route&quot;), edu.alias(&quot;edu&quot;), pov.alias(&quot;poor&quot;),
+                    pro.alias(&quot;pro&quot;))
 
 
 def acs_year(y: int) -&gt; pl.DataFrame:
+    adj = None if y &lt; 2005 else &quot;ADJUST&quot; if y &lt;= 2007 else &quot;ADJINC&quot;
     rel, heads = (&quot;REL&quot;, [0, 1]) if y &lt;= 2009 else (&quot;RELP&quot;, [0, 1]) if y &lt;= 2018 else (&quot;RELSHIPP&quot;, [20, 21, 23])
     d = (pl.scan_parquet(DATA / f&quot;acs_full/persons/year={y}/*.parquet&quot;)
-         .select(&quot;PWGTP&quot;, &quot;SEX&quot;, &quot;AGEP&quot;, &quot;MSP&quot;, &quot;PAOC&quot;, &quot;SCHL&quot;, &quot;POVPIP&quot;, pl.col(rel).alias(&quot;rel&quot;))
+         .select(&quot;PWGTP&quot;, &quot;SEX&quot;, &quot;AGEP&quot;, &quot;MSP&quot;, &quot;PAOC&quot;, &quot;SCHL&quot;, &quot;POVPIP&quot;, pl.col(rel).alias(&quot;rel&quot;),
+                 pl.col(&quot;PERNP&quot;).alias(&quot;earn&quot;), pl.col(adj).alias(&quot;adj&quot;) if adj else pl.lit(None).alias(&quot;adj&quot;))
          .with_columns(pl.col(c).cast(pl.Int64, strict=False) for c in
-                       [&quot;PWGTP&quot;, &quot;SEX&quot;, &quot;AGEP&quot;, &quot;MSP&quot;, &quot;PAOC&quot;, &quot;SCHL&quot;, &quot;POVPIP&quot;, &quot;rel&quot;])
+                       [&quot;PWGTP&quot;, &quot;SEX&quot;, &quot;AGEP&quot;, &quot;MSP&quot;, &quot;PAOC&quot;, &quot;SCHL&quot;, &quot;POVPIP&quot;, &quot;rel&quot;, &quot;earn&quot;, &quot;adj&quot;])
          .filter((pl.col(&quot;SEX&quot;) == 2) &amp; pl.col(&quot;AGEP&quot;).is_between(18, 54) &amp; pl.col(&quot;PAOC&quot;).is_between(1, 3))
          .collect())
     if y &lt;= 2007:   # 1 none .. 8 12th no diploma, 9 HS grad, 10-12 some college/assoc, 13-16 BA+
@@ -1390,8 +1444,13 @@ def acs_year(y: int) -&gt; pl.DataFrame:
              .otherwise(pl.lit(&quot;div_sep_abs&quot;)))
     pov = (pl.when((pl.col(&quot;POVPIP&quot;) &gt;= 0) &amp; pl.col(&quot;rel&quot;).is_in(heads)).then(pl.col(&quot;POVPIP&quot;) &lt; 100)
            .otherwise(None))
+    pro = (pl.when(pl.lit(adj is not None))
+           .then((edu == 3) &amp; (pl.col(&quot;earn&quot;).fill_null(0) * pl.col(&quot;adj&quot;) / 1e6 * CPI_2024 / CPI_ACS.get(y, 1)
+                               &gt;= PRO_EARN))
+           .otherwise(None))
     return d.select(pl.lit(y).alias(&quot;year&quot;), pl.lit(&quot;acs&quot;).alias(&quot;source&quot;), pl.col(&quot;PWGTP&quot;).alias(&quot;w&quot;),
-                    pl.col(&quot;AGEP&quot;).alias(&quot;age&quot;), route.alias(&quot;route&quot;), edu.alias(&quot;edu&quot;), pov.alias(&quot;poor&quot;))
+                    pl.col(&quot;AGEP&quot;).alias(&quot;age&quot;), route.alias(&quot;route&quot;), edu.alias(&quot;edu&quot;), pov.alias(&quot;poor&quot;),
+                    pro.alias(&quot;pro&quot;))
 
 
 def main():
@@ -1403,6 +1462,8 @@ def main():
     series = (m.group_by(&quot;year&quot;, &quot;source&quot;)
               .agg(ws(pl.col(&quot;single&quot;)).alias(&quot;single&quot;),
                    ws(pl.col(&quot;route&quot;) == &quot;never&quot;).alias(&quot;never_married&quot;),
+                   pl.when(pl.col(&quot;pro&quot;).is_not_null().all())
+                   .then(ws((pl.col(&quot;route&quot;) == &quot;never&quot;) &amp; pl.col(&quot;pro&quot;))).alias(&quot;never_married_ba_75k&quot;),
                    ws(pl.col(&quot;route&quot;) == &quot;div_sep_abs&quot;).alias(&quot;div_sep_absent&quot;),
                    ws(pl.col(&quot;route&quot;) == &quot;widowed&quot;).alias(&quot;widowed&quot;),
                    pl.len().alias(&quot;n_mothers&quot;))
@@ -1602,24 +1663,31 @@ def routes_2000(s):
     &quot;&quot;&quot;Standalone single: panel A for 2000-2024 only (census 2000, then ACS 2005-2024).&quot;&quot;&quot;
     s = s.filter(pl.col(&quot;year&quot;) &gt;= 2000)
     yrs = s[&quot;year&quot;].to_list()
-    wid, div, nev = (s[c].to_numpy() * 100 for c in (&quot;widowed&quot;, &quot;div_sep_absent&quot;, &quot;never_married&quot;))
+    wid, div, nev, pro = (s[c].to_numpy() * 100 for c in
+                          (&quot;widowed&quot;, &quot;div_sep_absent&quot;, &quot;never_married&quot;, &quot;never_married_ba_75k&quot;))
     tot = wid + div + nev
-    fig, ax = plt.subplots(figsize=(10, 7.2))
-    fig.subplots_adjust(left=0.08, right=0.80, top=0.80, bottom=0.14)
-    ax.stackplot(yrs, wid, div, nev, colors=[pb.MUTE, pb.GRAYS[0], pb.RED], linewidth=0)
+    fig, ax = plt.subplots(figsize=(10, 7.4))
+    fig.subplots_adjust(left=0.08, right=0.76, top=0.79, bottom=0.15)
+    ax.stackplot(yrs, wid, div, pro, nev - pro, colors=[pb.MUTE, pb.GRAYS[0], pb.NAVY, pb.RED], linewidth=0)
+    base = wid + div
+    ax.text(2024.6, base[-1] + pro[-1] / 2 + 0.2, f&quot;…of whom bachelor's+,\nearning $75k+  {pro[-1]:.1f}%&quot;,
+            fontsize=10.5, va=&quot;bottom&quot;, color=pb.NAVY, fontweight=700, linespacing=1.15)
+    ax.annotate(f&quot;{pro[0]:.1f}%&quot;, (2000.3, base[0] + pro[0]), xytext=(2001.4, base[0] + 3.2), fontsize=10.5,
+                color=&quot;white&quot;, fontweight=700, va=&quot;center&quot;,
+                arrowprops=dict(arrowstyle=&quot;-&quot;, color=&quot;white&quot;, lw=0.9))
     ax.plot(yrs, tot, color=pb.INK, lw=1.4)
     for y, v in zip(yrs, tot):
         if y in (2000, 2012, 2024):
             ax.annotate(f&quot;{v:.0f}%&quot;, (y, v), xytext=(4 if y == 2000 else 0, 7), textcoords=&quot;offset points&quot;,
                         ha=&quot;left&quot; if y == 2000 else &quot;center&quot;,
                         fontsize=12, fontweight=700, color=pb.INK)
-    ends = {&quot;Never married&quot;: (div[-1] + wid[-1] + nev[-1] / 2, nev[-1]),
+    ends = {&quot;Never married&quot;: (div[-1] + wid[-1] + nev[-1] / 2 + 1.5, nev[-1]),
             &quot;Divorced, separated\nor spouse absent&quot;: (wid[-1] + div[-1] / 2, div[-1]),
             &quot;Widowed&quot;: (wid[-1] / 2 + 0.6, wid[-1])}
     for lab, (y, v) in ends.items():
         ax.text(2024.6, y, f&quot;{lab}  {v:.0f}%&quot; if &quot;\n&quot; not in lab else f&quot;{lab}  {v:.0f}%&quot;, fontsize=11,
                 va=&quot;center&quot;, color=pb.INK, fontweight=700 if lab == &quot;Never married&quot; else 400)
-    ax.text(2001.5, nev[0] / 2 + div[0] + wid[0], f&quot;{nev[0]:.0f}%&quot;, color=&quot;white&quot;, fontsize=11,
+    ax.text(2001.5, nev[0] / 2 + div[0] + wid[0] + 1.5, f&quot;{nev[0]:.0f}%&quot;, color=&quot;white&quot;, fontsize=11,
             fontweight=700, va=&quot;center&quot;)
     ax.set_xlim(2000, 2024)
     ax.set_ylim(0, 37)
@@ -1628,12 +1696,14 @@ def routes_2000(s):
     ax.tick_params(labelsize=11)
     fig.text(0.08, 0.935, &quot;Never-married mothers now outnumber divorced and separated ones&quot;,
              fontsize=17, fontweight=700, color=pb.INK)
-    fig.text(0.08, 0.895, &quot;Share of US mothers aged 18–54 living with their own child under 18 who are not married &quot;
-             &quot;with a spouse\npresent, by marital status. Census 2000, then American Community Survey 2005–2024.&quot;,
+    fig.text(0.08, 0.9, &quot;Share of US mothers aged 18–54 living with their own child under 18 who are not married &quot;
+             &quot;with a spouse\npresent, by marital status. Navy: never-married mothers with a bachelor's degree or more who earn\n$75,000+ &quot;
+             &quot;(2024 dollars). Census 2000, then American Community Survey 2005–2024.&quot;,
              fontsize=11.5, color=pb.INK2, va=&quot;top&quot;, linespacing=1.4)
     fig.text(0.08, 0.03, &quot;Single includes cohabiting mothers (at least 16% of single mothers in 2024 live with a &quot;
-             &quot;partner). 2001–04 interpolated;\nno ACS 2020 (experimental weights). Sources: IPUMS USA 2000 census 5% &quot;
-             &quot;sample; Census Bureau ACS 1-year PUMS. Own tabulation.&quot;,
+             &quot;partner). Earnings = her own wages and\nself-employment income, CPI-U adjusted. 2001–04 interpolated; &quot;
+             &quot;no ACS 2020 (experimental weights). Sources: IPUMS USA 2000 census 5% &quot;
+             &quot;sample;\nCensus Bureau ACS 1-year PUMS. Own tabulation.&quot;,
              fontsize=9, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.45)
     fig.savefig(RAW2, dpi=200)
     watermark(RAW2, WM2)

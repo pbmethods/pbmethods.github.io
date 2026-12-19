@@ -1,6 +1,6 @@
 # US single motherhood 1940-2024: by route, mother's education and poverty (IPUMS census + ACS)
 
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-17.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-19.</p>
 
 ![chart 1](chart.png)
 
@@ -36,6 +36,9 @@ Who counts
 * *Single* = not married with spouse present: never married, divorced, separated, widowed, or married
   with spouse absent (ACS MSP 2-6; census MARST 2-6). Cohabiting mothers count as single, as in Census
   Bureau "mother-only" tables: neither source identifies cohabiting partners consistently before 1990.
+* never_married_ba_75k (1990 and 2000 census, ACS 2005+): never-married mothers with a
+  bachelor's+ and own earnings (wages + self-employment) of $75k+ in 2024 dollars, as a share of all mothers.
+  Partnered mothers are not excluded here, matching the never-married band it sits inside.
 * Education (mothers aged 25-54 only, so schooling is mostly finished): less than high school
   (incl. 12th grade without diploma), high school or GED, some college or associate degree, bachelor's+.
   Census: EDUC/EDUCD; ACS: SCHL (2000-2007 and 2008+ codings mapped separately).
@@ -86,39 +89,39 @@ Substack Notes/single_motherhood_wm.png (house watermark style 7, which also upd
 
 ### `single_mothers_series.csv`
 
-| year | source | single | never_married | div_sep_absent | widowed | n_mothers |
-|---|---|---|---|---|---|---|
-| 2000 | acs | 0.252 | 0.090 | 0.150 | 0.011 | 42845 |
-| 2001 | acs | 0.251 | 0.092 | 0.149 | 0.010 | 136564 |
-| 2002 | acs | 0.252 | 0.095 | 0.147 | 0.010 | 121972 |
-| 2003 | acs | 0.254 | 0.098 | 0.147 | 0.010 | 134832 |
-| 2004 | acs | 0.255 | 0.101 | 0.144 | 0.010 | 132462 |
-| 2005 | acs | 0.288 | 0.126 | 0.152 | 0.010 | 331581 |
-| 2006 | acs | 0.294 | 0.130 | 0.155 | 0.009 | 330055 |
-| 2007 | acs | 0.297 | 0.135 | 0.153 | 0.010 | 328679 |
-| 2008 | acs | 0.301 | 0.140 | 0.152 | 0.009 | 326095 |
-| 2009 | acs | 0.317 | 0.153 | 0.155 | 0.009 | 327213 |
-| 2010 | acs | 0.323 | 0.158 | 0.156 | 0.009 | 325073 |
-| 2011 | acs | 0.332 | 0.165 | 0.158 | 0.009 | 312194 |
-| 2012 | acs | 0.332 | 0.166 | 0.157 | 0.009 | 310526 |
-| 2013 | acs | 0.332 | 0.169 | 0.154 | 0.009 | 310522 |
-| 2014 | acs | 0.332 | 0.172 | 0.151 | 0.009 | 303488 |
-| 2015 | acs | 0.327 | 0.173 | 0.145 | 0.009 | 300996 |
-| 2016 | acs | 0.323 | 0.173 | 0.142 | 0.008 | 298357 |
-| 2017 | acs | 0.319 | 0.171 | 0.140 | 0.008 | 300663 |
-| 2018 | acs | 0.315 | 0.170 | 0.137 | 0.008 | 296803 |
-| 2019 | acs | 0.316 | 0.171 | 0.137 | 0.008 | 290403 |
-| 2021 | acs | 0.305 | 0.168 | 0.129 | 0.008 | 286285 |
-| 2022 | acs | 0.301 | 0.167 | 0.125 | 0.009 | 294832 |
-| 2023 | acs | 0.301 | 0.169 | 0.124 | 0.009 | 292674 |
-| 2024 | acs | 0.299 | 0.169 | 0.121 | 0.008 | 289632 |
-| 1940 | census | 0.092 | 0.004 | 0.047 | 0.041 | 170654 |
-| 1950 | census | 0.084 | 0.004 | 0.054 | 0.026 | 289087 |
-| 1960 | census | 0.092 | 0.006 | 0.064 | 0.022 | 1281255 |
-| 1970 | census | 0.134 | 0.017 | 0.090 | 0.028 | 875830 |
-| 1980 | census | 0.193 | 0.042 | 0.133 | 0.018 | 1517457 |
-| 1990 | census | 0.242 | 0.081 | 0.149 | 0.012 | 1620006 |
-| 2000 | census | 0.280 | 0.118 | 0.151 | 0.010 | 1777390 |
+| year | source | single | never_married | never_married_ba_75k | div_sep_absent | widowed | n_mothers |
+|---|---|---|---|---|---|---|---|
+| 2000 | acs | 0.252 | 0.090 |  | 0.150 | 0.011 | 42845 |
+| 2001 | acs | 0.251 | 0.092 |  | 0.149 | 0.010 | 136564 |
+| 2002 | acs | 0.252 | 0.095 |  | 0.147 | 0.010 | 121972 |
+| 2003 | acs | 0.254 | 0.098 |  | 0.147 | 0.010 | 134832 |
+| 2004 | acs | 0.255 | 0.101 |  | 0.144 | 0.010 | 132462 |
+| 2005 | acs | 0.288 | 0.126 | 0.003 | 0.152 | 0.010 | 331581 |
+| 2006 | acs | 0.294 | 0.130 | 0.003 | 0.155 | 0.009 | 330055 |
+| 2007 | acs | 0.297 | 0.135 | 0.004 | 0.153 | 0.010 | 328679 |
+| 2008 | acs | 0.301 | 0.140 | 0.003 | 0.152 | 0.009 | 326095 |
+| 2009 | acs | 0.317 | 0.153 | 0.004 | 0.155 | 0.009 | 327213 |
+| 2010 | acs | 0.323 | 0.158 | 0.004 | 0.156 | 0.009 | 325073 |
+| 2011 | acs | 0.332 | 0.165 | 0.004 | 0.158 | 0.009 | 312194 |
+| 2012 | acs | 0.332 | 0.166 | 0.004 | 0.157 | 0.009 | 310526 |
+| 2013 | acs | 0.332 | 0.169 | 0.004 | 0.154 | 0.009 | 310522 |
+| 2014 | acs | 0.332 | 0.172 | 0.004 | 0.151 | 0.009 | 303488 |
+| 2015 | acs | 0.327 | 0.173 | 0.005 | 0.145 | 0.009 | 300996 |
+| 2016 | acs | 0.323 | 0.173 | 0.005 | 0.142 | 0.008 | 298357 |
+| 2017 | acs | 0.319 | 0.171 | 0.006 | 0.140 | 0.008 | 300663 |
+| 2018 | acs | 0.315 | 0.170 | 0.006 | 0.137 | 0.008 | 296803 |
+| 2019 | acs | 0.316 | 0.171 | 0.006 | 0.137 | 0.008 | 290403 |
+| 2021 | acs | 0.305 | 0.168 | 0.007 | 0.129 | 0.008 | 286285 |
+| 2022 | acs | 0.301 | 0.167 | 0.007 | 0.125 | 0.009 | 294832 |
+| 2023 | acs | 0.301 | 0.169 | 0.008 | 0.124 | 0.009 | 292674 |
+| 2024 | acs | 0.299 | 0.169 | 0.008 | 0.121 | 0.008 | 289632 |
+| 1940 | census | 0.092 | 0.004 |  | 0.047 | 0.041 | 170654 |
+| 1950 | census | 0.084 | 0.004 |  | 0.054 | 0.026 | 289087 |
+| 1960 | census | 0.092 | 0.006 |  | 0.064 | 0.022 | 1281255 |
+| 1970 | census | 0.134 | 0.017 |  | 0.090 | 0.028 | 875830 |
+| 1980 | census | 0.193 | 0.042 |  | 0.133 | 0.018 | 1517457 |
+| 1990 | census | 0.242 | 0.081 | 0.001 | 0.149 | 0.012 | 1620006 |
+| 2000 | census | 0.280 | 0.118 | 0.002 | 0.151 | 0.010 | 1777390 |
 
 ### `single_mothers_by_educ.csv`
 
@@ -290,6 +293,9 @@ Who counts
 * *Single* = not married with spouse present: never married, divorced, separated, widowed, or married
   with spouse absent (ACS MSP 2-6; census MARST 2-6). Cohabiting mothers count as single, as in Census
   Bureau "mother-only" tables: neither source identifies cohabiting partners consistently before 1990.
+* never_married_ba_75k (1990 and 2000 census, ACS 2005+): never-married mothers with a
+  bachelor's+ and own earnings (wages + self-employment) of $75k+ in 2024 dollars, as a share of all mothers.
+  Partnered mothers are not excluded here, matching the never-married band it sits inside.
 * Education (mothers aged 25-54 only, so schooling is mostly finished): less than high school
   (incl. 12th grade without diploma), high school or GED, some college or associate degree, bachelor's+.
   Census: EDUC/EDUCD; ACS: SCHL (2000-2007 and 2008+ codings mapped separately).
@@ -317,11 +323,21 @@ import polars as pl
 
 DATA = Path(__file__).resolve().parents[1] / "us_public_data"
 OUT = Path(__file__).resolve().parent
+# "Professional" mothers: bachelor's+ and own earnings >= $75k in 2024 dollars. Census INCEARN refers to the
+# prior calendar year; ACS PERNP is put in survey-year dollars with ADJUST/ADJINC. CPI-U annual averages.
+PRO_EARN = 75_000
+CPI_2024 = 313.689
+CPI_INC = {1990: 124.0, 2000: 166.6}          # census year -> CPI of the income year
+CPI_ACS = {2005: 195.3, 2006: 201.6, 2007: 207.342, 2008: 215.303, 2009: 214.537, 2010: 218.056,
+           2011: 224.939, 2012: 229.594, 2013: 232.957, 2014: 236.736, 2015: 237.017, 2016: 240.007,
+           2017: 245.120, 2018: 251.107, 2019: 255.657, 2021: 270.970, 2022: 292.655, 2023: 304.702,
+           2024: 313.689}
 EDU = ["Less than high school", "High school", "Some college", "Bachelor's+"]
 
 
 def census_year(y: int) -> pl.DataFrame:
-    cols = ["SERIAL", "PERWT", "RELATE", "SEX", "AGE", "MARST", "NCHILD", "ELDCH", "EDUC", "EDUCD", "POVERTY"]
+    cols = ["SERIAL", "PERWT", "RELATE", "SEX", "AGE", "MARST", "NCHILD", "ELDCH", "EDUC", "EDUCD", "POVERTY",
+            "INCEARN"]
     d = pl.scan_parquet(DATA / f"ipums/usa_00006/YEAR={y}/*.parquet").select(cols).collect()
     kid = d.filter(pl.col("RELATE") == 3).group_by("SERIAL").agg(pl.col("AGE").min().alias("ykid_child"))
     gkid = d.filter(pl.col("RELATE") == 9).group_by("SERIAL").agg(pl.col("AGE").min().alias("ykid_grand"))
@@ -343,16 +359,22 @@ def census_year(y: int) -> pl.DataFrame:
              .otherwise(pl.lit("div_sep_abs")))
     head = pl.col("RELATE").is_in([1, 2])
     pov = pl.when((pl.col("POVERTY") > 0) & head).then(pl.col("POVERTY") < 100).otherwise(None)
+    pro = (pl.when(pl.lit(y in CPI_INC))
+           .then(((edu == 3) & (pl.col("INCEARN") * CPI_2024 / CPI_INC.get(y, 1) >= PRO_EARN)).fill_null(False))
+           .otherwise(None))
     return w.select(pl.lit(y).alias("year"), pl.lit("census").alias("source"), pl.col("PERWT").alias("w"),
-                    pl.col("AGE").alias("age"), route.alias("route"), edu.alias("edu"), pov.alias("poor"))
+                    pl.col("AGE").alias("age"), route.alias("route"), edu.alias("edu"), pov.alias("poor"),
+                    pro.alias("pro"))
 
 
 def acs_year(y: int) -> pl.DataFrame:
+    adj = None if y < 2005 else "ADJUST" if y <= 2007 else "ADJINC"
     rel, heads = ("REL", [0, 1]) if y <= 2009 else ("RELP", [0, 1]) if y <= 2018 else ("RELSHIPP", [20, 21, 23])
     d = (pl.scan_parquet(DATA / f"acs_full/persons/year={y}/*.parquet")
-         .select("PWGTP", "SEX", "AGEP", "MSP", "PAOC", "SCHL", "POVPIP", pl.col(rel).alias("rel"))
+         .select("PWGTP", "SEX", "AGEP", "MSP", "PAOC", "SCHL", "POVPIP", pl.col(rel).alias("rel"),
+                 pl.col("PERNP").alias("earn"), pl.col(adj).alias("adj") if adj else pl.lit(None).alias("adj"))
          .with_columns(pl.col(c).cast(pl.Int64, strict=False) for c in
-                       ["PWGTP", "SEX", "AGEP", "MSP", "PAOC", "SCHL", "POVPIP", "rel"])
+                       ["PWGTP", "SEX", "AGEP", "MSP", "PAOC", "SCHL", "POVPIP", "rel", "earn", "adj"])
          .filter((pl.col("SEX") == 2) & pl.col("AGEP").is_between(18, 54) & pl.col("PAOC").is_between(1, 3))
          .collect())
     if y <= 2007:   # 1 none .. 8 12th no diploma, 9 HS grad, 10-12 some college/assoc, 13-16 BA+
@@ -367,8 +389,13 @@ def acs_year(y: int) -> pl.DataFrame:
              .otherwise(pl.lit("div_sep_abs")))
     pov = (pl.when((pl.col("POVPIP") >= 0) & pl.col("rel").is_in(heads)).then(pl.col("POVPIP") < 100)
            .otherwise(None))
+    pro = (pl.when(pl.lit(adj is not None))
+           .then((edu == 3) & (pl.col("earn").fill_null(0) * pl.col("adj") / 1e6 * CPI_2024 / CPI_ACS.get(y, 1)
+                               >= PRO_EARN))
+           .otherwise(None))
     return d.select(pl.lit(y).alias("year"), pl.lit("acs").alias("source"), pl.col("PWGTP").alias("w"),
-                    pl.col("AGEP").alias("age"), route.alias("route"), edu.alias("edu"), pov.alias("poor"))
+                    pl.col("AGEP").alias("age"), route.alias("route"), edu.alias("edu"), pov.alias("poor"),
+                    pro.alias("pro"))
 
 
 def main():
@@ -380,6 +407,8 @@ def main():
     series = (m.group_by("year", "source")
               .agg(ws(pl.col("single")).alias("single"),
                    ws(pl.col("route") == "never").alias("never_married"),
+                   pl.when(pl.col("pro").is_not_null().all())
+                   .then(ws((pl.col("route") == "never") & pl.col("pro"))).alias("never_married_ba_75k"),
                    ws(pl.col("route") == "div_sep_abs").alias("div_sep_absent"),
                    ws(pl.col("route") == "widowed").alias("widowed"),
                    pl.len().alias("n_mothers"))
@@ -582,24 +611,31 @@ def routes_2000(s):
     """Standalone single: panel A for 2000-2024 only (census 2000, then ACS 2005-2024)."""
     s = s.filter(pl.col("year") >= 2000)
     yrs = s["year"].to_list()
-    wid, div, nev = (s[c].to_numpy() * 100 for c in ("widowed", "div_sep_absent", "never_married"))
+    wid, div, nev, pro = (s[c].to_numpy() * 100 for c in
+                          ("widowed", "div_sep_absent", "never_married", "never_married_ba_75k"))
     tot = wid + div + nev
-    fig, ax = plt.subplots(figsize=(10, 7.2))
-    fig.subplots_adjust(left=0.08, right=0.80, top=0.80, bottom=0.14)
-    ax.stackplot(yrs, wid, div, nev, colors=[pb.MUTE, pb.GRAYS[0], pb.RED], linewidth=0)
+    fig, ax = plt.subplots(figsize=(10, 7.4))
+    fig.subplots_adjust(left=0.08, right=0.76, top=0.79, bottom=0.15)
+    ax.stackplot(yrs, wid, div, pro, nev - pro, colors=[pb.MUTE, pb.GRAYS[0], pb.NAVY, pb.RED], linewidth=0)
+    base = wid + div
+    ax.text(2024.6, base[-1] + pro[-1] / 2 + 0.2, f"…of whom bachelor's+,\nearning $75k+  {pro[-1]:.1f}%",
+            fontsize=10.5, va="bottom", color=pb.NAVY, fontweight=700, linespacing=1.15)
+    ax.annotate(f"{pro[0]:.1f}%", (2000.3, base[0] + pro[0]), xytext=(2001.4, base[0] + 3.2), fontsize=10.5,
+                color="white", fontweight=700, va="center",
+                arrowprops=dict(arrowstyle="-", color="white", lw=0.9))
     ax.plot(yrs, tot, color=pb.INK, lw=1.4)
     for y, v in zip(yrs, tot):
         if y in (2000, 2012, 2024):
             ax.annotate(f"{v:.0f}%", (y, v), xytext=(4 if y == 2000 else 0, 7), textcoords="offset points",
                         ha="left" if y == 2000 else "center",
                         fontsize=12, fontweight=700, color=pb.INK)
-    ends = {"Never married": (div[-1] + wid[-1] + nev[-1] / 2, nev[-1]),
+    ends = {"Never married": (div[-1] + wid[-1] + nev[-1] / 2 + 1.5, nev[-1]),
             "Divorced, separated\nor spouse absent": (wid[-1] + div[-1] / 2, div[-1]),
             "Widowed": (wid[-1] / 2 + 0.6, wid[-1])}
     for lab, (y, v) in ends.items():
         ax.text(2024.6, y, f"{lab}  {v:.0f}%" if "\n" not in lab else f"{lab}  {v:.0f}%", fontsize=11,
                 va="center", color=pb.INK, fontweight=700 if lab == "Never married" else 400)
-    ax.text(2001.5, nev[0] / 2 + div[0] + wid[0], f"{nev[0]:.0f}%", color="white", fontsize=11,
+    ax.text(2001.5, nev[0] / 2 + div[0] + wid[0] + 1.5, f"{nev[0]:.0f}%", color="white", fontsize=11,
             fontweight=700, va="center")
     ax.set_xlim(2000, 2024)
     ax.set_ylim(0, 37)
@@ -608,12 +644,14 @@ def routes_2000(s):
     ax.tick_params(labelsize=11)
     fig.text(0.08, 0.935, "Never-married mothers now outnumber divorced and separated ones",
              fontsize=17, fontweight=700, color=pb.INK)
-    fig.text(0.08, 0.895, "Share of US mothers aged 18–54 living with their own child under 18 who are not married "
-             "with a spouse\npresent, by marital status. Census 2000, then American Community Survey 2005–2024.",
+    fig.text(0.08, 0.9, "Share of US mothers aged 18–54 living with their own child under 18 who are not married "
+             "with a spouse\npresent, by marital status. Navy: never-married mothers with a bachelor's degree or more who earn\n$75,000+ "
+             "(2024 dollars). Census 2000, then American Community Survey 2005–2024.",
              fontsize=11.5, color=pb.INK2, va="top", linespacing=1.4)
     fig.text(0.08, 0.03, "Single includes cohabiting mothers (at least 16% of single mothers in 2024 live with a "
-             "partner). 2001–04 interpolated;\nno ACS 2020 (experimental weights). Sources: IPUMS USA 2000 census 5% "
-             "sample; Census Bureau ACS 1-year PUMS. Own tabulation.",
+             "partner). Earnings = her own wages and\nself-employment income, CPI-U adjusted. 2001–04 interpolated; "
+             "no ACS 2020 (experimental weights). Sources: IPUMS USA 2000 census 5% "
+             "sample;\nCensus Bureau ACS 1-year PUMS. Own tabulation.",
              fontsize=9, color=pb.MUTED, va="bottom", linespacing=1.45)
     fig.savefig(RAW2, dpi=200)
     watermark(RAW2, WM2)
