@@ -519,6 +519,22 @@ _Every 1th row of 71 shown; full file: [later_life_payoff.csv](later_life_payoff
 - In the panel the SES splits are too small to read (n about 100 per cell) and point in opposite directions for
   education and income.
 
+## Later-life payoff (GSS general happiness by age band, later_life_payoff.py)
+
+- Raw (same age, sex, year), parents are 2-8 points more likely to be "very happy" at every age, most at 55-64.
+  That is mostly marriage: the childless are far more often never married, and the never-married are less happy.
+- With marital status, degree and income quintile held equal, the gap is about -1.4 at 25-54 and +1.7 at 55+
+  (SE 1.2); 65+ is +1.8 (SE 1.6). Ever-married only: +1.4 at 55+. Men 55+: +3.2 (SE 1.7); women 55+: +0.4.
+- So the commenters' "hit now, payoff later" shape shows up in point estimates, but both the hit and the payoff are
+  about 1-3 points and mostly inside the noise. The bigger raw payoff runs through being married and better off.
+- Controlling for marital status and income removes channels that kids might cause (kids may keep marriages
+  together, or keep widows connected), so the same-situation gap understates any total effect, and the raw gap
+  overstates it because healthier, better-matched people are more likely both to marry and to have children.
+- Cross-sectional: different cohorts at each age; older childless people grew up when childlessness was rarer and
+  more often involuntary. Cohort split: born 1940+ shows a somewhat larger later gap (+4 at 55-64, SE 2.2).
+- General happiness is not life satisfaction; the GSS has no life-satisfaction item. "Life exciting" shows no
+  later-life parent advantage beyond noise (+4.4 at 75+, SE 3.4).
+
 ## Code
 
 Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.
@@ -1533,6 +1549,7 @@ def fmt(ax):
     ax.axhline(0, color=pb.INK2, lw=1)
     ax.yaxis.set_major_formatter(lambda t, _: (f"{t:+.0f}".replace("-", "−")) if t else "0")
     ax.set_ylim(-9, 12)
+    ax.set_yticks([-8, -4, 0, 4, 8])
 
 
 ax = axs[0]
@@ -1544,7 +1561,7 @@ for model, c, off, lab in (("M2", pb.GRAYS[0], -0.12, "Same age, sex and year"),
     ax.vlines(x + off, m - 1.96 * se, m + 1.96 * se, color=c, lw=2.2, alpha=0.45)
     ax.plot(x + off, m, "o", color=c, ms=9, label=lab)
     for xi, mi in zip(x + off, m):
-        ax.text(xi + 0.07 if model == "M4" else xi - 0.07, mi, f"{mi:+.0f}".replace("-", "−"),
+        ax.text(xi + 0.07 if model == "M4" else xi - 0.07, mi, ("0" if abs(mi) < 0.5 else f"{mi:+.0f}".replace("-", "−")),
                 ha="left" if model == "M4" else "right", va="center", fontsize=9.5, fontweight=700, color=pb.INK)
 fmt(ax)
 ax.set_xticks(x, BANDS, fontsize=10.5)
