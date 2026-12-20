@@ -2,6 +2,7 @@
 
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
+- [Jealousy by gender: Pew ATP 2019, Add Health Wave III, and China's CHFLS 1999-2000](jealousy-gender/) (2026-12-20)
 - [Kids and happiness: marital happiness by SES (GSS), before/after a first child (NSFH), later-life payoff, and what splits troubled marriages](kids-marriage/) (2026-12-19)
 - [What PMC parents can do to raise degree odds, under a strict study-quality filter](pmc-attainment-filter/) (2026-12-19)
 - [US single motherhood 1940-2024: by route, mother's education and poverty (IPUMS census + ACS)](single-motherhood/) (2026-12-19)
@@ -13,7 +14,6 @@ Methodology, results and code behind charts from <a href="https://performativeba
 - [Men who cheat, by occupation and status: China 1999-2000 (CHFLS) vs United States 1991-2022 (GSS)](boss-cheating/) (2026-12-16)
 - [What a US green card is worth to a Chinese professional](china-green-card/) (2026-12-16)
 - [Non-monogamy among high-body-count men: HCMST 2020 and Aella's Big Kink Survey](cnm-body-count/) (2026-12-16)
-- [Jealousy by gender: Pew ATP 2019, Add Health Wave III, and China's CHFLS 1999-2000](jealousy-gender/) (2026-12-16)
 - [The husband-wife age gap at marriage, US 1940-2024, by the wife's age at marriage](marriage-age-gap/) (2026-12-16)
 - [Do rich men marry much younger women? The husband-wife age gap by income and net worth](rich-age-gap/) (2026-12-16)
 - [The master post of sexual and relationship dynamics: looks, money, height, paying for sex, marriage, porn and wanting more](sex-dynamics/) (2026-12-16)

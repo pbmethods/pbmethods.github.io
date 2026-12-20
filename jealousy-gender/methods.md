@@ -1,10 +1,8 @@
 # Jealousy by gender: Pew ATP 2019, Add Health Wave III, and China's CHFLS 1999-2000
 
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-16.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-20.</p>
 
 ![chart 1](chart.png)
-
-![chart 2](chart2.png)
 
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/jealousy-gender/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
@@ -19,8 +17,10 @@ Chart 1 (jealousy_by_gender): one row per measure, men vs women.
 - Pew Research Center American Trends Panel Wave 56 (Oct 2019), adults with a spouse or partner who uses social
   media: SNSFEEL_W56, "Have you ever felt jealous or unsure about your relationship because of the way your current
   spouse or partner interacts with other people on social media?" Share answering yes. Weight WEIGHT_W56.
-- Add Health Wave III (2001-02, ages about 18-26), public-use file, a random subsample asked the Bem Sex Role
-  Inventory: H3BM20 "I am jealous", 1 (never or almost never true) to 7 (always or almost always true). Share at 5+
+- Add Health Wave III (2001-02, ages about 18-26), public-use file. Section 20 (relationship items, then the
+  Bem Sex Role Inventory) was given only to the Wave III couples sub-sample (respondents recruited with a romantic
+  partner; "Administer this section if CP $ 1 or COUPLE = 1"), so this is young adults in relationships. Item:
+  "How often is each of the following statements true of you?" H3BM20 "I am jealous.", 1 (never or almost never true) to 7 (always or almost always true). Share at 5+
   ("often true" or more). Weight GSWGT3_2 (DS0021).
 - Chinese Health and Family Life Survey (CHFLS) 1999-2000, adults 20-64 with a current partner: A46 "Have you ever
   felt insecure, 'swallowing vinegar', or even jealous about your partner?" (self-report) and A47 "Has your partner
@@ -75,8 +75,10 @@ Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy,pyreadstat python no
 - **Pew covers only part of the population.** The item was asked of partnered adults whose partner uses social
   media (about 2,200 people). The age and income gradients may partly reflect how much partners use social media,
   not jealousy in general. Women 65+ (n=88) are a small group.
-- **Add Health is a subsample of young adults.** About a quarter of the Wave III public-use sample (1,305 of 4,882)
-  was asked the Bem Sex Role Inventory, ages roughly 18-26 in 2001-02. The cutoff (5+ = "often true" or more) is a
+- **Add Health is young adults in couples, not a random subsample.** The Bem Sex Role Inventory section was given
+  only to the Wave III couples sub-sample (respondents recruited along with a romantic partner), 1,305 of 4,882 in
+  the public-use file, ages roughly 18-26 in 2001-02. Some respondents' partners are themselves in the data, so
+  men's and women's answers are not fully independent. The cutoff (5+ = "often true" or more) is a
   choice; at the top box alone (7) the gap is 6% vs 8% and not statistically clear.
 - **CHFLS "as their spouse tells it" is a proxy report.** Men's answers about their wives and women's answers about
   their husbands come from different couples (one respondent per household), so the row compares wives as
@@ -101,8 +103,10 @@ Chart 1 (jealousy_by_gender): one row per measure, men vs women.
 - Pew Research Center American Trends Panel Wave 56 (Oct 2019), adults with a spouse or partner who uses social
   media: SNSFEEL_W56, "Have you ever felt jealous or unsure about your relationship because of the way your current
   spouse or partner interacts with other people on social media?" Share answering yes. Weight WEIGHT_W56.
-- Add Health Wave III (2001-02, ages about 18-26), public-use file, a random subsample asked the Bem Sex Role
-  Inventory: H3BM20 "I am jealous", 1 (never or almost never true) to 7 (always or almost always true). Share at 5+
+- Add Health Wave III (2001-02, ages about 18-26), public-use file. Section 20 (relationship items, then the
+  Bem Sex Role Inventory) was given only to the Wave III couples sub-sample (respondents recruited with a romantic
+  partner; "Administer this section if CP $ 1 or COUPLE = 1"), so this is young adults in relationships. Item:
+  "How often is each of the following statements true of you?" H3BM20 "I am jealous.", 1 (never or almost never true) to 7 (always or almost always true). Share at 5+
   ("often true" or more). Weight GSWGT3_2 (DS0021).
 - Chinese Health and Family Life Survey (CHFLS) 1999-2000, adults 20-64 with a current partner: A46 "Have you ever
   felt insecure, 'swallowing vinegar', or even jealous about your partner?" (self-report) and A47 "Has your partner
@@ -250,7 +254,7 @@ fig.text(0.03, 0.895,
          fontsize=10, color=pb.INK2, va="top", linespacing=1.45)
 fig.text(0.03, 0.025,
          "Sources: Pew Research Center ATP Wave 56 (Oct 2019, partnered adults whose partner uses social media); Add "
-         "Health Wave III public-use\nfile (random subsample asked a 1-7 personality item); Chinese Health and Family "
+         "Health Wave III public-use\nfile (couples sub-sample, 1-7 personality item); Chinese Health and Family "
          "Life Survey 1999-2000 (partnered adults 20-64).\nThe items differ, so compare men with women within a row, "
          "not rows with each other. Weighted; whiskers are 90% intervals.",
          fontsize=7.6, color=pb.MUTED, va="bottom", linespacing=1.5)
