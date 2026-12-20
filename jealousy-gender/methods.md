@@ -79,7 +79,7 @@ Run: uv run --with matplotlib,pillow,fonttools,pandas,numpy,pyreadstat python no
   not jealousy in general. Women 65+ (n=88) are a small group.
 - **Add Health is young adults in couples, not a random subsample.** The Bem Sex Role Inventory section was given
   only to the Wave III couples sub-sample (respondents recruited along with a romantic partner), 1,305 of 4,882 in
-  the public-use file, ages roughly 18-26 in 2001-02. Some respondents' partners are themselves in the data, so
+  the public-use file, ages roughly 18-26 in 2001-02. Some respondents' partners may also be in the file, so
   men's and women's answers are not fully independent. The cutoff (5+ = "often true" or more) is a
   choice; at the top box alone (7) the gap is 6% vs 8% and not statistically clear.
 - **CHFLS "as their spouse tells it" is a proxy report.** Men's answers about their wives and women's answers about
