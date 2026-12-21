@@ -14,7 +14,7 @@
 Grade each intervention under two sets of evidence gates, for well-off (PMC) and low-income (POOR) children.
 
 The rules were written and committed before this script (runs/2026-12-21-two-gates-regrade/task-card.md, commit eb83eaa;
-six clarifications were added after the estimates were read, so those are not blind). Inputs: estimates.csv (one row per published estimate, in percentage points)
+the clarifications were added after the estimates were read, so those are not blind). Inputs: estimates.csv (one row per published estimate, in percentage points)
 and unproven.csv (interventions with no estimate on a graded endpoint). Endpoints: E1 = any bachelor's degree; E2 = elite
 outcome (highly selective college, top-1% income, or running a business).
 
@@ -22,10 +22,12 @@ NEW gates. Qualified = design A (lottery, cutoff, within-family) or B (similar b
 with an SE, and not run by the developer. Verdicts: works = 2+ independent studies above zero and nothing contradicting;
 promising = exactly one; mixed = a positive plus a contradiction; harmful; no effect = the 95% interval rules out a
 worthwhile gain (3 points for E1; for E2, 2 points for elite-college enrolment and 1 point otherwise); else unproven.
-A contradiction is another study that is not significantly positive and whose 95% interval excludes the positive estimate.
+A contradiction is another study that is not significantly positive and whose 95% interval excludes the positive estimate;
+only like effects are compared (an offer with an offer, attending with attending).
 
 OLD gates. Bachelor's degrees only, design A only, N >= 500 with an SE, and pre-registered or matched by another team's
-result of the same kind (positive with positive, null with null).
+result of the same kind (positive with positive, null with null). As in the first run, embryo selection counts as matched because
+its genetic link was replicated by a second team; the new gates count its shared model as one study.
 ```
 
 ### `two_gates_chart.py`
@@ -42,79 +44,76 @@ verdict resting only on studies that did not split results by family income. All
 
 ### `estimates.csv`
 
-| intervention | label | study | row | segment | endpoint | design | n | est | se | lo | hi | prereg | independent | se_source | locator |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| embryo | Embryo selection (5 embryos; modeled) | Okbay 2022 | chain | GENERAL | E1 | A | 178000 | 3.430 | 0.330 |  |  | 0 | 1 | model | pmc_filter_results.csv es_ivf5_ea4 (chain: sibling genetics x embryo model) |
-| embryo | Embryo selection (5 embryos; modeled) | Howe 2022 | chain rescaled | GENERAL | E1 | A | 178000 | 3.270 | 0.360 |  |  | 0 | 1 | derived | within-family shrinkage 47% (41-52) in place of 44% |
-| selective_hs | Test-in public high school | Dobbie-Fryer 2014 | Stuyvesant | GENERAL | E1 | A | 9558 | -1.600 | 2.100 |  |  | 0 | 1 | paper | p.70 text; Table 2 sample |
-| selective_hs | Test-in public high school | Dobbie-Fryer 2014 | Bronx Science | GENERAL | E1 | A | 18709 | -0.700 | 1.800 |  |  | 0 | 1 | paper | p.70 text |
-| selective_hs | Test-in public high school | Abdulkadiroglu 2014 | Boston | GENERAL | E1 | A | 5900 | 1.300 | 2.600 |  |  | 0 | 1 | paper | prior run C6 |
-| selective_hs | Test-in public high school | Clark-Del Bono 2016 | Aberdeen men | GENERAL | E1 | A | 2072 | 16.200 | 5.100 |  |  | 0 | 1 | paper | Table 1 |
-| selective_hs | Test-in public high school | Clark-Del Bono 2016 | Aberdeen women | GENERAL | E1 | A | 2397 | 3.300 | 4.100 |  |  | 0 | 1 | paper | Table 1 |
-| selective_hs | Test-in public high school | Kanninen 2023 | Finland | GENERAL | E1 | A | 12968 | 3.600 | 1.600 |  |  | 0 | 1 | paper | Table 4 |
-| selective_hs | Test-in public high school | Dalla-Zuanna 2025 | Oslo pulled in | GENERAL | E1 | A | 6908 | -7.300 | 12.900 |  |  | 0 | 1 | paper | Table 4b |
-| selective_hs | Test-in public high school | Dalla-Zuanna 2025 | Oslo crowded out | GENERAL | E1 | A | 6908 | 27.700 | 13.100 |  |  | 0 | 1 | paper | Table 4b |
-| later_start | Starting school a year later | Fredriksson-Ockert 2005 | academic parents 1960s | PMC | E1 | A | 334851 | 2.580 | 0.400 |  |  | 0 | 1 | paper | prior run C7 |
-| later_start | Starting school a year later | Fredriksson-Ockert 2005 | academic parents 1970s | PMC | E1 | A | 334851 | -2.680 | 0.330 |  |  | 0 | 1 | paper | prior run |
-| later_start | Starting school a year later | Dhuey 2017 | high-SES tercile | PMC | E1 | A | 16923 | 0.100 | 1.300 |  |  | 0 | 1 | paper | Table 5 |
-| later_start | Starting school a year later | Dhuey 2017 | all | GENERAL | E1 | A | 16923 | 1.100 | 0.700 |  |  | 0 | 1 | paper | Table 5 |
-| later_start | Starting school a year later | Dobkin-Ferreira 2010 | California | GENERAL | E1 | A | 691000 | 0.000 | 0.360 |  |  | 0 | 1 | paper | Table 6A |
-| later_start | Starting school a year later | Dobkin-Ferreira 2010 | Texas | GENERAL | E1 | A | 767000 | 0.280 | 0.260 |  |  | 0 | 1 | paper | Table 6B |
-| small_class | Smaller classes (7 fewer pupils) | Dynarski 2013 STAR | all | GENERAL | E1 | A | 11000 | 0.900 | 0.800 |  |  | 0 | 1 | paper | Table 4 |
-| small_class | Smaller classes (7 fewer pupils) | Fredriksson 2013 | all x7 | GENERAL | E1 | A | 30818 | 3.500 | 2.800 |  |  | 0 | 1 | paper | Table 4 per-pupil 0.5 (0.4) x 7 |
-| small_class | Smaller classes (7 fewer pupils) | Fredriksson 2013 | high-income x7 | PMC | E1 | A | 30818 | 6.300 | 3.500 |  |  | 0 | 1 | paper | Table 4 per-pupil 0.9 (0.5) x 7 |
-| grants | Need-based college grants | Angrist 2022 | Nebraska | POOR | E1 | A | 3639 | 8.100 | 1.600 |  |  | 0 | 1 | paper | prior run C22 |
-| grants | Need-based college grants | Castleman-Long 2016 | Florida | POOR | E1 | A | 6917 | 4.600 | 2.000 |  |  | 0 | 1 | paper | prior run C30 |
-| grants | Need-based college grants | Denning 2019 | Texas Pell per $1000 | POOR | E1 | A | 37227 | 5.100 | 1.500 |  |  | 0 | 1 | paper | IZA 11792 Table 4C |
-| grants | Need-based college grants | Carlson 2019 | Wisconsin offer | POOR | E1 | A | 34221 | 1.500 | 0.800 |  |  | 1 | 1 | derived | abstract +1.5 n.s.; max binomial SE 0.79 from 4568 vs 29653 |
-| advising | Intensive college advising | Barr-Castleman 2021 | Bottom Line 5yr | POOR | E1 | A | 2422 | 7.600 | 2.200 |  |  | 0 | 1 | paper | EdWP 21-481 Table 3 |
-| charter | Charter school (lottery) | Cohodes-Pineda 2024 | urban | POOR | E1 | A | 11608 | 4.200 | 2.100 |  |  | 0 | 1 | paper | Pineda 2025 Table 2.3 |
-| charter | Charter school (lottery) | Cohodes-Pineda 2024 | nonurban | PMC | E1 | A | 3158 | 11.900 | 3.700 |  |  | 0 | 1 | paper | Pineda 2025 Table 2.3 (13% subsidized lunch) |
-| charter | Charter school (lottery) | Place-Gleason 2019 | federal | GENERAL | E1 | A | 2466 | -4 | 3.800 |  |  | 0 | 1 | derived | NCEE 2019-4005 Table B.1 attendance p=0.288 |
-| small_hs | NYC small high schools | Unterman-Shih 2026 | all | POOR | E1 | A | 14646 | 2.500 | 1.250 |  |  | 0 | 1 | derived | Figure 1 significant at 5% |
-| choice | Lottery out of a low-rated high school | Deming 2014 | low-rated | POOR | E1 | A | 795 | 14.900 | 5.500 |  |  | 0 | 1 | paper | Table 3 col 5 |
-| fouryear | Admission to a 4-year college (vs 2-year) | Goodman 2017 | low income | POOR | E1 | A | 51248 | 1.500 | 0.400 |  |  | 0 | 1 | paper | Table 4B reduced form |
-| fouryear | Admission to a 4-year college (vs 2-year) | Goodman 2017 | all | GENERAL | E1 | A | 144676 | 0.900 | 0.300 |  |  | 0 | 1 | paper | Table 4A reduced form |
-| fouryear | Admission to a 4-year college (vs 2-year) | Zimmerman 2014 | all | GENERAL | E1 | A | 6542 | 5.700 | 3.760 |  |  | 0 | 1 | derived | p.731 p=0.13 |
-| percent_plan | Guaranteed flagship admission (top 10%) | Black 2023 | pulled in | GENERAL | E1 | B | 201167 | 3.700 | 1.000 |  |  | 0 | 1 | paper | CSHE 2.2020 Table 3; pre-trend Fig 10 |
-| headstart | Head Start | Bailey 2021 | ATET | POOR | E1 | B | 22480000 | 12 | 3.100 | 6.700 | 19 | 0 | 1 | paper | Table 1 bootstrap CI; pre-trend tested |
-| headstart | Head Start | Pages 2019 | sibling FE | POOR | E1 | A | 1251 | -1.600 | 2.800 |  |  | 0 | 1 | paper | EdWP 19-27 Table S11 |
-| asap | CUNY-style community college support | MDRC Ohio 2025 | 8 years | POOR | E1 | A | 1501 | 6.200 | 1.800 |  |  | 0 | 1 | derived | 17.6% vs 11.4%; binomial SE |
-| asap | CUNY-style community college support | MDRC CUNY 2026 | 14 years | POOR | E1 | A | 896 | -2.500 | 3.170 |  |  | 0 | 1 | paper | Technical Table A.7 semester 28 |
-| prek | Boston public pre-K | Gray-Lobe 2023 | all | POOR | E1 | A | 3281 | 3.500 | 3.300 |  |  | 0 | 1 | paper | prior run Table 3 |
-| promise | Free college tuition (Kalamazoo) | Bartik 2021 | all | GENERAL | E1 | B | 500 | 7.900 | 5.200 |  |  | 0 | 1 | derived | prior run; sig at 13%; N floor entered, not re-read |
-| abecedarian | Abecedarian (full-time care ages 0-5) | Campbell 2012 | all | POOR | E1 | A | 101 | 17 | 6.800 |  |  | 0 | 1 | derived | prior run; 23% vs 6% |
-| ivy | Attending an Ivy-type college | Chetty 2023 | waitlist top 1% | GENERAL | E2 | B | 500 | 5.010 | 1.310 |  |  | 0 | 1 | paper | Table IV col 1 (predicted top 1%); actual income at 33: +5.0 (2.4) Fig VIIIa. N not printed; floor entered, SE 0.7 on the raw effect implies thousands |
-| ivy | Attending an Ivy-type college | Zimmerman 2019 | men private HS top 1% | PMC | E2 | A | 19507 | 5.400 | 1.300 |  |  | 0 | 1 | paper | Table 5A |
-| ivy | Attending an Ivy-type college | Zimmerman 2019 | men other HS top 1% | POOR | E2 | A | 21412 | 0.800 | 0.800 |  |  | 0 | 1 | paper | Table 5A (proxy: not from a private high school) |
-| selective_hs | Test-in public high school | Dobbie-Fryer 2014 | Stuyvesant 1400+ | GENERAL | E2 | A | 10732 | 1.800 | 1.800 |  |  | 0 | 1 | paper | Table 2E public middle |
-| selective_hs | Test-in public high school | Dobbie-Fryer 2014 | Bronx Science 1400+ | GENERAL | E2 | A | 20907 | -1.700 | 0.900 |  |  | 0 | 1 | paper | Table 2E public middle |
-| selective_hs | Test-in public high school | Dobbie-Fryer 2014 | Brooklyn Tech 1400+ | GENERAL | E2 | A | 30094 | -0.400 | 0.500 |  |  | 0 | 1 | paper | Table 2E public middle |
-| selective_hs | Test-in public high school | Barrow 2020 | poorest areas | POOR | E2 | A | 6449 | -6.000 | 2.500 |  |  | 0 | 1 | paper | Table 4 col 8 |
-| selective_hs | Test-in public high school | Barrow 2020 | richest areas | PMC | E2 | A | 6449 | -1.400 | 3.900 |  |  | 0 | 1 | paper | Table 4 col 8 |
-| charter | Charter school (lottery) | Cohodes-Pineda 2024 | nonurban | PMC | E2 | A | 3158 | 7.800 | 3.400 |  |  | 0 | 1 | paper | Pineda Table 2.3 BA highly competitive |
-| charter | Charter school (lottery) | Cohodes-Pineda 2024 | urban | POOR | E2 | A | 11608 | 2.300 | 1.400 |  |  | 0 | 1 | paper | Pineda Table 2.3 BA highly competitive |
-| charter | Charter school (lottery) | Place-Gleason 2019 | federal | GENERAL | E2 | A | 2822 | 3 | 2.100 |  |  | 0 | 1 | derived | Table B.1 attendance p=0.151 |
-| small_hs | NYC small high schools | Unterman-Shih 2026 | most competitive | POOR | E2 | A | 16496 | 0.800 | 0.240 |  |  | 0 | 1 | derived | Table 1 p=0.001 |
-| entrepreneur | Raised by an entrepreneur (vs born to one) | Lindquist 2012 | adoptive parent | GENERAL | E2 | A | 3941 | 8.400 | 1.400 |  |  | 0 | 1 | paper | IZA 6740 Table 3 col 1 adoptees |
-| feeder | Ivy feeder private high school | Chetty 2023 | HS fixed effects | PMC | E2 | C | 500 | 5.200 |  |  |  | 0 | 1 | none | authors: not causal; N floor, design C so not used |
-| startup | Elite college (founding a startup) | PitchBook 2025 | per graduate | GENERAL | E2 | C | 500 |  |  |  |  | 0 | 1 | none | raw counts; design C so not used |
+| intervention | label | study | row | segment | endpoint | design | n | est | se | lo | hi | prereg | independent | se_source | locator | effect_of | link_replicated |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| embryo | Embryo selection (5 embryos; modeled) | Embryo model (Okbay 2022; Howe 2022) | chain | GENERAL | E1 | A | 178000 | 3.430 | 0.330 |  |  | 0 | 1 | model | pmc_filter_results.csv es_ivf5_ea4; sibling genetics from two teams feed ONE embryo model | model | 1 |
+| selective_hs | Test-in public high school | Dobbie-Fryer 2014 | Stuyvesant | GENERAL | E1 | A | 9558 | -1.600 | 2.100 |  |  | 0 | 1 | paper | p.70 text; Table 2 sample | offer | 0 |
+| selective_hs | Test-in public high school | Dobbie-Fryer 2014 | Bronx Science | GENERAL | E1 | A | 18709 | -0.700 | 1.800 |  |  | 0 | 1 | paper | p.70 text | offer | 0 |
+| selective_hs | Test-in public high school | Abdulkadiroglu 2014 | Boston | GENERAL | E1 | A | 5900 | 1.300 | 2.600 |  |  | 0 | 1 | paper | prior run C6 | offer | 0 |
+| selective_hs | Test-in public high school | Clark-Del Bono 2016 | Aberdeen men and women pooled | GENERAL | E1 | A | 4469 | 8.400 | 3.200 |  |  | 0 | 1 | derived | Table 1; inverse-variance pool of 16.2 (5.1) and 3.3 (4.1) | attending | 0 |
+| selective_hs | Test-in public high school | Kanninen 2023 | Finland | GENERAL | E1 | A | 12968 | 3.600 | 1.600 |  |  | 0 | 1 | paper | Table 4 | offer | 0 |
+| selective_hs | Test-in public high school | Dalla-Zuanna 2025 | Oslo pulled in | GENERAL | E1 | A | 6908 | -7.300 | 12.900 |  |  | 0 | 1 | paper | Table 4b | attending | 0 |
+| selective_hs | Test-in public high school | Dalla-Zuanna 2025 | Oslo crowded out | GENERAL | E1 | A | 6908 | 27.700 | 13.100 |  |  | 0 | 1 | paper | Table 4b | attending | 0 |
+| later_start | Starting school a year later | Fredriksson-Ockert 2005 | academic parents 1960s | PMC | E1 | A | 334851 | 2.580 | 0.400 |  |  | 0 | 1 | paper | prior run C7 | offer | 0 |
+| later_start | Starting school a year later | Fredriksson-Ockert 2005 | academic parents 1970s | PMC | E1 | A | 334851 | -2.680 | 0.330 |  |  | 0 | 1 | paper | prior run | offer | 0 |
+| later_start | Starting school a year later | Dhuey 2017 | high-SES tercile | PMC | E1 | A | 16923 | 0.100 | 1.300 |  |  | 0 | 1 | paper | Table 5 | offer | 0 |
+| later_start | Starting school a year later | Dhuey 2017 | all | GENERAL | E1 | A | 16923 | 1.100 | 0.700 |  |  | 0 | 1 | paper | Table 5 | offer | 0 |
+| later_start | Starting school a year later | Dobkin-Ferreira 2010 | California | GENERAL | E1 | A | 691000 | 0.000 | 0.360 |  |  | 0 | 1 | paper | Table 6A | offer | 0 |
+| later_start | Starting school a year later | Dobkin-Ferreira 2010 | Texas | GENERAL | E1 | A | 767000 | 0.280 | 0.260 |  |  | 0 | 1 | paper | Table 6B | offer | 0 |
+| small_class | Smaller classes (7 fewer pupils) | Dynarski 2013 STAR | all | GENERAL | E1 | A | 11000 | 0.900 | 0.800 |  |  | 0 | 1 | paper | Table 4 | attending | 0 |
+| small_class | Smaller classes (7 fewer pupils) | Fredriksson 2013 | all x7 | GENERAL | E1 | A | 30818 | 3.500 | 2.800 |  |  | 0 | 1 | paper | Table 4 per-pupil 0.5 (0.4) x 7 | attending | 0 |
+| small_class | Smaller classes (7 fewer pupils) | Fredriksson 2013 | high-income x7 | PMC | E1 | A | 30818 | 6.300 | 3.500 |  |  | 0 | 1 | paper | Table 4 per-pupil 0.9 (0.5) x 7 | attending | 0 |
+| grants | Need-based college grants | Angrist 2022 | Nebraska | POOR | E1 | A | 3639 | 8.100 | 1.600 |  |  | 0 | 1 | paper | prior run C22 | offer | 0 |
+| grants | Need-based college grants | Castleman-Long 2016 | Florida | POOR | E1 | A | 6917 | 4.600 | 2.000 |  |  | 0 | 1 | paper | prior run C30 | offer | 0 |
+| grants | Need-based college grants | Denning 2019 | Texas Pell per $1000 | POOR | E1 | A | 37227 | 5.100 | 1.500 |  |  | 0 | 1 | paper | IZA 11792 Table 4C | per $1000 | 0 |
+| grants | Need-based college grants | Wisconsin trial (Anderson 2020; Carlson 2019) | offer 6 years | POOR | E1 | A | 16810 | 1.400 | 1.200 |  |  | 1 | 1 | derived | What Works Clearinghouse study 90125: 63.63% vs 62.20%, not significant; SE is a conservative bound from 1800 treated; full papers not readable | offer | 0 |
+| advising | Intensive college advising | Barr-Castleman 2021 | Bottom Line 5yr | POOR | E1 | A | 2422 | 7.600 | 2.200 |  |  | 0 | 1 | paper | EdWP 21-481 Table 3 | attending | 0 |
+| charter | Charter school (lottery) | Cohodes-Pineda 2024 | urban | POOR | E1 | A | 11608 | 4.200 | 2.100 |  |  | 0 | 1 | paper | Pineda 2025 Table 2.3 | attending | 0 |
+| charter | Charter school (lottery) | Cohodes-Pineda 2024 | nonurban | PMC | E1 | A | 3158 | 11.900 | 3.700 |  |  | 0 | 1 | paper | Pineda 2025 Table 2.3 (13% subsidized lunch) | attending | 0 |
+| charter | Charter school (lottery) | Place-Gleason 2019 | federal | GENERAL | E1 | A | 2466 | -4 | 3.800 |  |  | 0 | 1 | derived | NCEE 2019-4005 Table B.1, bachelor's degree outcome, effect of attending the charter, p=0.288 | attending | 0 |
+| small_hs | NYC small high schools | Unterman-Shih 2026 | all | POOR | E1 | A | 14646 | 2.500 | 1.250 |  |  | 0 | 1 | derived | Figure 1 significant at 5% | attending | 0 |
+| choice | Lottery out of a low-rated high school | Deming 2014 | low-rated | POOR | E1 | A | 795 | 14.900 | 5.500 |  |  | 0 | 1 | paper | Table 3 col 5 | attending | 0 |
+| fouryear | Admission to a 4-year college (vs 2-year) | Goodman 2017 | low income | POOR | E1 | A | 51248 | 1.500 | 0.400 |  |  | 0 | 1 | paper | Table 4B reduced form | offer | 0 |
+| fouryear | Admission to a 4-year college (vs 2-year) | Goodman 2017 | all | GENERAL | E1 | A | 144676 | 0.900 | 0.300 |  |  | 0 | 1 | paper | Table 4A reduced form | offer | 0 |
+| fouryear | Admission to a 4-year college (vs 2-year) | Zimmerman 2014 | all | GENERAL | E1 | A | 6542 | 5.700 | 3.760 |  |  | 0 | 1 | derived | p.731 p=0.13 | offer | 0 |
+| percent_plan | Guaranteed flagship admission (top 10%) | Black 2023 | pulled in | GENERAL | E1 | B | 201167 | 3.700 | 1.000 |  |  | 0 | 1 | paper | CSHE 2.2020 Table 3; pre-trend Fig 10 | offer | 0 |
+| headstart | Head Start | Bailey 2021 | ATET | POOR | E1 | B | 22480000 | 12 | 3.100 | 6.700 | 19 | 0 | 1 | paper | Table 1 bootstrap CI; pre-trend tested | attending | 0 |
+| headstart | Head Start | Pages 2019 | sibling FE | POOR | E1 | A | 1251 | -1.600 | 2.800 |  |  | 0 | 1 | paper | EdWP 19-27 Table S11 | attending | 0 |
+| asap | CUNY-style community college support | MDRC Ohio 2025 | 8 years | POOR | E1 | A | 1501 | 6.200 | 1.800 |  |  | 0 | 1 | derived | 17.6% vs 11.4%; binomial SE | offer | 0 |
+| asap | CUNY-style community college support | MDRC CUNY 2026 | 14 years | POOR | E1 | A | 896 | -2.500 | 3.170 |  |  | 0 | 1 | paper | Technical Table A.7 semester 28 | offer | 0 |
+| prek | Boston public pre-K | Gray-Lobe 2023 | all | POOR | E1 | A | 3281 | 3.500 | 3.300 |  |  | 0 | 1 | paper | prior run Table 3 | offer | 0 |
+| promise | Free college tuition (Kalamazoo) | Bartik 2021 | all | GENERAL | E1 | B | 500 | 7.900 | 5.200 |  |  | 0 | 1 | derived | prior run; sig at 13%; N floor entered, not re-read | offer | 0 |
+| abecedarian | Abecedarian (full-time care ages 0-5) | Campbell 2012 | all | POOR | E1 | A | 101 | 17 | 6.800 |  |  | 0 | 1 | derived | prior run; 23% vs 6% | offer | 0 |
+| ivy | Attending an Ivy-type college | Chetty 2023 | waitlist top 1% | GENERAL | E2 | B | 500 | 5.010 | 1.310 |  |  | 0 | 1 | paper | Table IV col 1 (predicted top 1%); actual income at 33: +5.0 (2.4) Fig VIIIa. N not printed; floor entered, SE 0.7 on the raw effect implies thousands | attending | 0 |
+| ivy | Attending an Ivy-type college | Zimmerman 2019 | all admits top 1% | GENERAL | E2 | A | 77045 | 2.100 | 0.500 |  |  | 0 | 1 | paper | Table 5A row All | offer | 0 |
+| selective_hs | Test-in public high school | Dobbie-Fryer 2014 | Stuyvesant 1400+ | GENERAL | E2 | A | 10732 | 1.800 | 1.800 |  |  | 0 | 1 | paper | Table 2E public middle | offer | 0 |
+| selective_hs | Test-in public high school | Dobbie-Fryer 2014 | Bronx Science 1400+ | GENERAL | E2 | A | 20907 | -1.700 | 0.900 |  |  | 0 | 1 | paper | Table 2E public middle | offer | 0 |
+| selective_hs | Test-in public high school | Dobbie-Fryer 2014 | Brooklyn Tech 1400+ | GENERAL | E2 | A | 30094 | -0.400 | 0.500 |  |  | 0 | 1 | paper | Table 2E public middle | offer | 0 |
+| selective_hs | Test-in public high school | Barrow 2020 | poorest areas | POOR | E2 | A | 6449 | -6.000 | 2.500 |  |  | 0 | 1 | paper | Table 4 col 8 | offer | 0 |
+| selective_hs | Test-in public high school | Barrow 2020 | richest areas | PMC | E2 | A | 6449 | -1.400 | 3.900 |  |  | 0 | 1 | paper | Table 4 col 8 | offer | 0 |
+| charter | Charter school (lottery) | Cohodes-Pineda 2024 | nonurban | PMC | E2 | A | 3158 | 7.800 | 3.400 |  |  | 0 | 1 | paper | Pineda Table 2.3 BA highly competitive | attending | 0 |
+| charter | Charter school (lottery) | Cohodes-Pineda 2024 | urban | POOR | E2 | A | 11608 | 2.300 | 1.400 |  |  | 0 | 1 | paper | Pineda Table 2.3 BA highly competitive | attending | 0 |
+| charter | Charter school (lottery) | Place-Gleason 2019 | federal | GENERAL | E2 | A | 2822 | 3 | 2.100 |  |  | 0 | 1 | derived | Table B.1 attendance p=0.151 | attending | 0 |
+| small_hs | NYC small high schools | Unterman-Shih 2026 | most competitive | POOR | E2 | A | 16496 | 0.800 | 0.240 |  |  | 0 | 1 | derived | Table 1 p=0.001 | attending | 0 |
+| entrepreneur | Raised by an entrepreneur (vs born to one) | Lindquist 2012 | adoptive parent | GENERAL | E2 | A | 3941 | 8.400 | 1.400 |  |  | 0 | 1 | paper | IZA 6740 Table 3 col 1 adoptees | attending | 0 |
+| feeder | Ivy feeder private high school | Chetty 2023 | HS fixed effects | PMC | E2 | C | 500 | 5.200 |  |  |  | 0 | 1 | none | authors: not causal; N floor, design C so not used | attending | 0 |
+| startup | Elite college (founding a startup) | PitchBook 2025 | per graduate | GENERAL | E2 | C | 500 |  |  |  |  | 0 | 1 | none | raw counts; design C so not used | attending | 0 |
 
-_Every 1th row of 55 shown; full file: [estimates.csv](estimates.csv)._
+_Every 1th row of 52 shown; full file: [estimates.csv](estimates.csv)._
 
 ### `verdicts.csv`
 
 | intervention | label | segment | endpoint | old | new | studies | own_segment | best | estimates |
 |---|---|---|---|---|---|---|---|---|---|
-| embryo | Embryo selection (5 embryos; modeled) | PMC | E1 | passes: works | works | 2 | False | 3.430 | Okbay 2022 [chain] +3.4; Howe 2022 [chain rescaled] +3.3 |
-| embryo | Embryo selection (5 embryos; modeled) | POOR | E1 | passes: works | works | 2 | False | 3.430 | Okbay 2022 [chain] +3.4; Howe 2022 [chain rescaled] +3.3 |
-| selective_hs | Test-in public high school | PMC | E1 | passes: mixed | mixed | 5 | False | 27.700 | Dobbie-Fryer 2014 [Stuyvesant] -1.6; Dobbie-Fryer 2014 [Bronx Science] -0.7; Abdulkadiroglu 2014 [Boston] +1.3; Clark-Del Bono 2016 [Aberdeen men] +16.2; Clark-Del Bono 2016 [Aberdeen women] +3.3; Kanninen 2023 [Finland] +3.6; Dalla-Zuanna 2025 [Oslo pulled in] -7.3; Dalla-Zuanna 2025 [Oslo crowded out] +27.7 |
-| selective_hs | Test-in public high school | POOR | E1 | passes: mixed | mixed | 5 | False | 27.700 | Dobbie-Fryer 2014 [Stuyvesant] -1.6; Dobbie-Fryer 2014 [Bronx Science] -0.7; Abdulkadiroglu 2014 [Boston] +1.3; Clark-Del Bono 2016 [Aberdeen men] +16.2; Clark-Del Bono 2016 [Aberdeen women] +3.3; Kanninen 2023 [Finland] +3.6; Dalla-Zuanna 2025 [Oslo pulled in] -7.3; Dalla-Zuanna 2025 [Oslo crowded out] +27.7 |
+| embryo | Embryo selection (5 embryos; modeled) | PMC | E1 | passes: works | promising | 1 | False | 3.430 | Embryo model (Okbay 2022; Howe 2022) [chain] +3.4 |
+| embryo | Embryo selection (5 embryos; modeled) | POOR | E1 | passes: works | promising | 1 | False | 3.430 | Embryo model (Okbay 2022; Howe 2022) [chain] +3.4 |
+| selective_hs | Test-in public high school | PMC | E1 | passes: mixed | mixed | 5 | False | 27.700 | Dobbie-Fryer 2014 [Stuyvesant] -1.6; Dobbie-Fryer 2014 [Bronx Science] -0.7; Abdulkadiroglu 2014 [Boston] +1.3; Clark-Del Bono 2016 [Aberdeen men and women pooled] +8.4; Kanninen 2023 [Finland] +3.6; Dalla-Zuanna 2025 [Oslo pulled in] -7.3; Dalla-Zuanna 2025 [Oslo crowded out] +27.7 |
+| selective_hs | Test-in public high school | POOR | E1 | passes: mixed | mixed | 5 | False | 27.700 | Dobbie-Fryer 2014 [Stuyvesant] -1.6; Dobbie-Fryer 2014 [Bronx Science] -0.7; Abdulkadiroglu 2014 [Boston] +1.3; Clark-Del Bono 2016 [Aberdeen men and women pooled] +8.4; Kanninen 2023 [Finland] +3.6; Dalla-Zuanna 2025 [Oslo pulled in] -7.3; Dalla-Zuanna 2025 [Oslo crowded out] +27.7 |
 | later_start | Starting school a year later | PMC | E1 | passes: no effect | mixed | 3 | True | 2.580 | Fredriksson-Ockert 2005 [academic parents 1960s] +2.6; Fredriksson-Ockert 2005 [academic parents 1970s] -2.7; Dhuey 2017 [high-SES tercile] +0.1; Dobkin-Ferreira 2010 [California] +0.0; Dobkin-Ferreira 2010 [Texas] +0.3 |
 | later_start | Starting school a year later | POOR | E1 | passes: no effect | no effect | 2 | False |  | Dhuey 2017 [all] +1.1; Dobkin-Ferreira 2010 [California] +0.0; Dobkin-Ferreira 2010 [Texas] +0.3 |
 | small_class | Smaller classes (7 fewer pupils) | PMC | E1 | passes: no effect | no effect | 2 | True |  | Dynarski 2013 STAR [all] +0.9; Fredriksson 2013 [high-income x7] +6.3 |
 | small_class | Smaller classes (7 fewer pupils) | POOR | E1 | passes: no effect | no effect | 2 | False |  | Dynarski 2013 STAR [all] +0.9; Fredriksson 2013 [all x7] +3.5 |
-| grants | Need-based college grants | POOR | E1 | passes: mixed | mixed | 4 | True | 8.100 | Angrist 2022 [Nebraska] +8.1; Castleman-Long 2016 [Florida] +4.6; Denning 2019 [Texas Pell per $1000] +5.1; Carlson 2019 [Wisconsin offer] +1.5 |
+| grants | Need-based college grants | POOR | E1 | passes: mixed | mixed | 4 | True | 8.100 | Angrist 2022 [Nebraska] +8.1; Castleman-Long 2016 [Florida] +4.6; Denning 2019 [Texas Pell per $1000] +5.1; Wisconsin trial (Anderson 2020; Carlson 2019) [offer 6 years] +1.4 |
 | advising | Intensive college advising | POOR | E1 | fails | promising | 1 | True | 7.600 | Barr-Castleman 2021 [Bottom Line 5yr] +7.6 |
 | charter | Charter school (lottery) | PMC | E1 | fails | mixed | 2 | True | 11.900 | Cohodes-Pineda 2024 [nonurban] +11.9; Place-Gleason 2019 [federal] -4.0 |
 | charter | Charter school (lottery) | POOR | E1 | fails | mixed | 2 | True | 4.200 | Cohodes-Pineda 2024 [urban] +4.2; Place-Gleason 2019 [federal] -4.0 |
@@ -130,8 +129,8 @@ _Every 1th row of 55 shown; full file: [estimates.csv](estimates.csv)._
 | promise | Free college tuition (Kalamazoo) | PMC | E1 | fails | unproven | 1 | False |  | Bartik 2021 [all] +7.9 |
 | promise | Free college tuition (Kalamazoo) | POOR | E1 | fails | unproven | 1 | False |  | Bartik 2021 [all] +7.9 |
 | abecedarian | Abecedarian (full-time care ages 0-5) | POOR | E1 | fails | unproven | 1 | True |  | Campbell 2012 [all] +17.0 |
-| ivy | Attending an Ivy-type college | PMC | E2 | not counted | works | 2 | True | 5.400 | Chetty 2023 [waitlist top 1%] +5.0; Zimmerman 2019 [men private HS top 1%] +5.4 |
-| ivy | Attending an Ivy-type college | POOR | E2 | not counted | mixed | 2 | True | 5.010 | Chetty 2023 [waitlist top 1%] +5.0; Zimmerman 2019 [men other HS top 1%] +0.8 |
+| ivy | Attending an Ivy-type college | PMC | E2 | not counted | works | 2 | False | 5.010 | Chetty 2023 [waitlist top 1%] +5.0; Zimmerman 2019 [all admits top 1%] +2.1 |
+| ivy | Attending an Ivy-type college | POOR | E2 | not counted | works | 2 | False | 5.010 | Chetty 2023 [waitlist top 1%] +5.0; Zimmerman 2019 [all admits top 1%] +2.1 |
 | selective_hs | Test-in public high school | PMC | E2 | not counted | no effect | 2 | True |  | Dobbie-Fryer 2014 [Stuyvesant 1400+] +1.8; Dobbie-Fryer 2014 [Bronx Science 1400+] -1.7; Dobbie-Fryer 2014 [Brooklyn Tech 1400+] -0.4; Barrow 2020 [richest areas] -1.4 |
 | selective_hs | Test-in public high school | POOR | E2 | not counted | harmful | 2 | True |  | Dobbie-Fryer 2014 [Stuyvesant 1400+] +1.8; Dobbie-Fryer 2014 [Bronx Science 1400+] -1.7; Dobbie-Fryer 2014 [Brooklyn Tech 1400+] -0.4; Barrow 2020 [poorest areas] -6.0 |
 | charter | Charter school (lottery) | PMC | E2 | not counted | mixed | 2 | True | 7.800 | Cohodes-Pineda 2024 [nonurban] +7.8; Place-Gleason 2019 [federal] +3.0 |
@@ -147,8 +146,8 @@ _Every 1th row of 55 shown; full file: [estimates.csv](estimates.csv)._
 
 | test | intervention | segment | endpoint | base | changed_to |
 |---|---|---|---|---|---|
-| only studies of that segment | embryo | PMC | E1 | works | no estimate |
-| only studies of that segment | embryo | POOR | E1 | works | no estimate |
+| only studies of that segment | embryo | PMC | E1 | promising | no estimate |
+| only studies of that segment | embryo | POOR | E1 | promising | no estimate |
 | only studies of that segment | selective_hs | PMC | E1 | mixed | no estimate |
 | only studies of that segment | selective_hs | POOR | E1 | mixed | no estimate |
 | only studies of that segment | later_start | PMC | E1 | mixed | promising |
@@ -162,8 +161,8 @@ _Every 1th row of 55 shown; full file: [estimates.csv](estimates.csv)._
 | only studies of that segment | percent_plan | POOR | E1 | promising | no estimate |
 | only studies of that segment | promise | PMC | E1 | unproven | no estimate |
 | only studies of that segment | promise | POOR | E1 | unproven | no estimate |
-| only studies of that segment | ivy | PMC | E2 | works | promising |
-| only studies of that segment | ivy | POOR | E2 | mixed | unproven |
+| only studies of that segment | ivy | PMC | E2 | works | no estimate |
+| only studies of that segment | ivy | POOR | E2 | works | no estimate |
 | only studies of that segment | selective_hs | PMC | E2 | no effect | unproven |
 | only studies of that segment | charter | PMC | E2 | mixed | promising |
 | only studies of that segment | entrepreneur | PMC | E2 | promising | no estimate |
@@ -176,9 +175,7 @@ _Every 1th row of 55 shown; full file: [estimates.csv](estimates.csv)._
 | drop design B | promise | PMC | E1 | unproven | no estimate |
 | drop design B | promise | POOR | E1 | unproven | no estimate |
 | drop design B | ivy | PMC | E2 | works | promising |
-| drop design B | ivy | POOR | E2 | mixed | unproven |
-| drop derived SEs | embryo | PMC | E1 | works | promising |
-| drop derived SEs | embryo | POOR | E1 | works | promising |
+| drop design B | ivy | POOR | E2 | works | promising |
 | drop derived SEs | grants | POOR | E1 | mixed | works |
 | drop derived SEs | charter | PMC | E1 | mixed | promising |
 | drop derived SEs | charter | POOR | E1 | mixed | promising |
@@ -192,12 +189,17 @@ _Every 1th row of 55 shown; full file: [estimates.csv](estimates.csv)._
 | Florida low-income subgroup counted as significant | fouryear | POOR | E1 | promising | works |
 | Stuyvesant high scorers counted | selective_hs | PMC | E2 | no effect | promising |
 | Stuyvesant high scorers counted | selective_hs | POOR | E2 | harmful | mixed |
+| Chile split by high school, men only | ivy | POOR | E2 | works | promising |
+| Chile women only | ivy | PMC | E2 | works | promising |
+| Chile women only | ivy | POOR | E2 | works | promising |
+| embryo genetics counted as two studies | embryo | PMC | E1 | promising | works |
+| embryo genetics counted as two studies | embryo | POOR | E1 | promising | works |
 | federal charter trial treated as a different program | charter | PMC | E1 | mixed | promising |
 | federal charter trial treated as a different program | charter | POOR | E1 | mixed | promising |
 | federal charter trial treated as a different program | charter | PMC | E2 | mixed | promising |
 | ignore Wisconsin grant trial | grants | POOR | E1 | mixed | works |
 
-_Every 1th row of 49 shown; full file: [sensitivity.csv](sensitivity.csv)._
+_Every 1th row of 52 shown; full file: [sensitivity.csv](sensitivity.csv)._
 
 ### `unproven.csv`
 
@@ -219,20 +221,22 @@ _Every 1th row of 49 shown; full file: [sensitivity.csv](sensitivity.csv)._
 ## Notes and caveats
 
 - **The fairer gates are not blind.** They were proposed after the first results were known, because the old gates could not
-  count Ivy admission at all. They were then fixed in writing before the new search. Six
-  clarifications (such as treating all charter schools as one program) were added after the estimates had been read and likely
-  verdicts sketched, so those choices are not blind either.
+  count Ivy admission at all. They were fixed in writing before the new search. Later clarifications came after the estimates
+  had been read, and four changes came after an independent review, with all verdicts known. One of those moved embryo
+  selection from "works" to "promising"; another moved Ivy-type colleges for low-income children from "mixed" to "works".
 - **"Works" is a rule, not a guarantee.** It means two independent qualified studies agree and none contradicts them.
-- **Embryo selection is modeled.** Two sibling studies agree on the genetics, but both feed the same embryo model. No one has
-  tracked selected children to a degree.
-- **"Attending an Ivy-type college" mixes two settings:** Ivy-Plus waitlists in the US, and elite business programs in Chile.
-  The US study's most precise figure is predicted from early employers; actual top-1% income at 33 shows +5.0 (SE 2.4).
-  In Chile the gain goes to men from private high schools and is near zero for other men and for women. The US authors
-  report little difference by parental income. Hence "works" for well-off children and "mixed" for low-income ones.
+- **Embryo selection is modeled.** Two teams' sibling studies agree on the genetics, but both feed one embryo model, so the
+  fairer gates count one study. Counting two would make it "works". No one has tracked selected children to a degree.
+- **"Attending an Ivy-type college" mixes two settings:** Ivy-Plus waitlists in the US and elite programs in Chile. Neither
+  verdict rests on a study of one income group. The US study's most precise figure (+5.0) is predicted from early employers;
+  actual top-1% income at 33 also shows +5.0 (SE 2.4). Chile's overall gain is +2.1 points, but +5.4 for men from private high
+  schools, +0.8 for other men and +0.6 for women (the last two not significant). Using only Chile's men by school type, the
+  low-income verdict drops to "promising". The US authors report little difference by parental income.
 - **Charter schools are graded as one program.** The Massachusetts lottery finds +11.9 points for suburban schools. A federal
   lottery of 31 charter middle schools finds none. Counted as a separate program, the Massachusetts result is "promising".
-- **Grants** would be "works" without the pre-registered Wisconsin trial, whose offers were smaller. Its standard error is
-  derived from group sizes, because only its abstract could be read.
+- **Grants** would be "works" without the Wisconsin trial. Its full papers could not be read, so it counts against grants on
+  the strength of the US government's What Works Clearinghouse, which rates it sound: 63.6% against 62.2% finished a
+  bachelor's degree within six years, not significant (16,810 students). Its standard error is a conservative estimate.
 - **Standard errors were derived** from p-values, significance stars or group sizes for ten rows (marked in estimates.csv).
 - **"Promising" for well-off children on college access** rests on students at the margin of admission, who are not typical
   of professional families.
@@ -257,7 +261,7 @@ Run in the order listed. Data paths point at the author's local copies of the pu
 """Grade each intervention under two sets of evidence gates, for well-off (PMC) and low-income (POOR) children.
 
 The rules were written and committed before this script (runs/2026-12-21-two-gates-regrade/task-card.md, commit eb83eaa;
-six clarifications were added after the estimates were read, so those are not blind). Inputs: estimates.csv (one row per published estimate, in percentage points)
+the clarifications were added after the estimates were read, so those are not blind). Inputs: estimates.csv (one row per published estimate, in percentage points)
 and unproven.csv (interventions with no estimate on a graded endpoint). Endpoints: E1 = any bachelor's degree; E2 = elite
 outcome (highly selective college, top-1% income, or running a business).
 
@@ -265,10 +269,12 @@ NEW gates. Qualified = design A (lottery, cutoff, within-family) or B (similar b
 with an SE, and not run by the developer. Verdicts: works = 2+ independent studies above zero and nothing contradicting;
 promising = exactly one; mixed = a positive plus a contradiction; harmful; no effect = the 95% interval rules out a
 worthwhile gain (3 points for E1; for E2, 2 points for elite-college enrolment and 1 point otherwise); else unproven.
-A contradiction is another study that is not significantly positive and whose 95% interval excludes the positive estimate.
+A contradiction is another study that is not significantly positive and whose 95% interval excludes the positive estimate;
+only like effects are compared (an offer with an offer, attending with attending).
 
 OLD gates. Bachelor's degrees only, design A only, N >= 500 with an SE, and pre-registered or matched by another team's
-result of the same kind (positive with positive, null with null).
+result of the same kind (positive with positive, null with null). As in the first run, embryo selection counts as matched because
+its genetic link was replicated by a second team; the new gates count its shared model as one study.
 """
 from pathlib import Path
 import pandas as pd
@@ -296,7 +302,7 @@ def new_verdict(d, endpoint):
     pos, neg = q[q.lo > 0], q[q.hi < 0]
     if len(pos):
         rest = q[~(q.lo > 0)]
-        contra = any(((rest.study != p.study) & ((rest.hi < p.est) | (rest.lo > p.est))).any() for p in pos.itertuples())
+        contra = any(((rest.study != p.study) & (rest.effect_of == p.effect_of) & ((rest.hi < p.est) | (rest.lo > p.est))).any() for p in pos.itertuples())
         return "mixed" if contra else "works" if pos.study.nunique() >= 2 else "promising"
     if len(neg):
         return "harmful"
@@ -311,7 +317,7 @@ def old_verdict(d, endpoint):
     ok = set()
     for k in ("pos", "null", "neg"):
         s = q[kind == k]
-        if s.study.nunique() >= 2 or (s.prereg == 1).any():
+        if s.study.nunique() >= 2 or (s.prereg == 1).any() or (s.link_replicated == 1).any():
             ok.add(k)
     return {frozenset(): "fails", frozenset({"pos"}): "passes: works", frozenset({"null"}): "passes: no effect"}.get(
         frozenset(ok), "passes: mixed")
@@ -335,16 +341,26 @@ def grade(d):
 def sensitivity(d):
     base = grade(d).set_index(["intervention", "segment", "endpoint"]).new
     fiu = d.copy()
-    m = (fiu.study == "Zimmerman 2014")
+    m = fiu.study == "Zimmerman 2014"
     fiu.loc[m, ["est", "se", "lo", "hi", "segment"]] = [5.4, 2.6, 5.4 - 1.96 * 2.6, 5.4 + 1.96 * 2.6, "POOR"]
     stuy = pd.concat([d, d[d.row == "Stuyvesant 1400+"].assign(est=5.1, se=2.5, lo=0.2, hi=10.0, n=3797)])
+    z = d[d.study == "Zimmerman 2019"]
+    men = pd.concat([d[d.study != "Zimmerman 2019"],
+                     z.assign(row="men, private high school", segment="PMC", n=19507, est=5.4, se=1.3, lo=2.9, hi=7.9),
+                     z.assign(row="men, other high schools", segment="POOR", n=21412, est=0.8, se=0.8, lo=-0.8, hi=2.4)])
+    women = pd.concat([d[d.study != "Zimmerman 2019"], z.assign(row="women", n=19581, est=0.6, se=0.6, lo=-0.6, hi=1.8)])
+    howe = pd.concat([d, d[d.intervention == "embryo"].assign(study="Howe rescaled", est=3.27, se=0.36, lo=2.6, hi=4.0)])
     tests = {"only studies of that segment": d[d.segment != "GENERAL"],
              "drop design B": d[d.design != "B"],
              "drop derived SEs": d[d.se_source != "derived"],
              "Florida low-income subgroup counted as significant": fiu,
              "Stuyvesant high scorers counted": stuy,
+             "Chile split by high school, men only": men,
+             "Chile women only": women,
+             "embryo genetics counted as two studies": howe,
              "federal charter trial treated as a different program": d[d.study != "Place-Gleason 2019"],
-             "ignore Wisconsin grant trial": d[d.study != "Carlson 2019"]}
+             "ignore Wisconsin grant trial": d[~d.study.str.startswith("Wisconsin")],
+             "contradictions across offer and attendance effects": d.assign(effect_of="any")}
     rows = []
     for name, x in tests.items():
         v = grade(x).set_index(["intervention", "segment", "endpoint"]).new.reindex(base.index).fillna("no estimate")
@@ -432,7 +448,7 @@ def main():
                 cell(ax, X[s], y, "fails" if s == "old" else "unproven")
             y += .88
     ax.set_xlim(0, 11.6); ax.set_ylim(y - .3, -.9)
-    fig.text(.03, .972, "Fairer rules turn up more promising leads,\nbut only two things earn a \"works\"", fontsize=19,
+    fig.text(.03, .972, "Under fairer rules only one thing earns a \"works\":\ngetting into an Ivy-type college", fontsize=19,
              fontweight="bold", va="top", linespacing=1.2)
     fig.text(.03, .918, "Verdicts under strict evidence rules and a fairer set, applied the same way to rich and poor kids. Numbers: largest "
              "significant gain, in points.", fontsize=11, color=pb.INK2, va="top")
@@ -440,8 +456,8 @@ def main():
              "Works = two or more independent good studies agree and none contradicts. Promising = one good study. Mixed = good studies disagree. No effect = a useful gain is ruled out.\n"
              "Old gates: lottery, cutoff or sibling studies of degrees only, replicated or pre-registered. New gates also accept well-matched comparisons and elite outcomes.\n"
              "† No study split results by family income. Embryo selection is modeled from sibling genetics, not measured in selected children. Gains are per seat, offer or $1,000 of aid, so\n"
-             "don't rank them. The Ivy verdict combines US Ivy-Plus waitlists with Chile's elite business programs; its low-income cell uses Chilean men not from private high schools.\n"
-             "Sources: 35 studies, plus startup counts from PitchBook, on the methods page.",
+             "don't rank them. The Ivy verdict combines US Ivy-Plus waitlists with Chile's elite programs, where the gain went to men from private high schools.\n"
+             "Sources: 36 studies, plus startup counts from PitchBook, on the methods page.",
              fontsize=8, color=pb.MUTED, va="top", linespacing=1.4)
     raw, wm = OUT / "Unwatermarked graphs/two_gates.png", OUT / "two_gates_wm.png"
     fig.savefig(raw, dpi=190)

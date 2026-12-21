@@ -1,56 +1,53 @@
-intervention,label,study,row,segment,endpoint,design,n,est,se,lo,hi,prereg,independent,se_source,locator
-embryo,Embryo selection (5 embryos; modeled),Okbay 2022,chain,GENERAL,E1,A,178000,3.43,0.33,,,0,1,model,pmc_filter_results.csv es_ivf5_ea4 (chain: sibling genetics x embryo model)
-embryo,Embryo selection (5 embryos; modeled),Howe 2022,chain rescaled,GENERAL,E1,A,178000,3.27,0.36,,,0,1,derived,within-family shrinkage 47% (41-52) in place of 44%
-selective_hs,Test-in public high school,Dobbie-Fryer 2014,Stuyvesant,GENERAL,E1,A,9558,-1.6,2.1,,,0,1,paper,p.70 text; Table 2 sample
-selective_hs,Test-in public high school,Dobbie-Fryer 2014,Bronx Science,GENERAL,E1,A,18709,-0.7,1.8,,,0,1,paper,p.70 text
-selective_hs,Test-in public high school,Abdulkadiroglu 2014,Boston,GENERAL,E1,A,5900,1.3,2.6,,,0,1,paper,prior run C6
-selective_hs,Test-in public high school,Clark-Del Bono 2016,Aberdeen men,GENERAL,E1,A,2072,16.2,5.1,,,0,1,paper,Table 1
-selective_hs,Test-in public high school,Clark-Del Bono 2016,Aberdeen women,GENERAL,E1,A,2397,3.3,4.1,,,0,1,paper,Table 1
-selective_hs,Test-in public high school,Kanninen 2023,Finland,GENERAL,E1,A,12968,3.6,1.6,,,0,1,paper,Table 4
-selective_hs,Test-in public high school,Dalla-Zuanna 2025,Oslo pulled in,GENERAL,E1,A,6908,-7.3,12.9,,,0,1,paper,Table 4b
-selective_hs,Test-in public high school,Dalla-Zuanna 2025,Oslo crowded out,GENERAL,E1,A,6908,27.7,13.1,,,0,1,paper,Table 4b
-later_start,Starting school a year later,Fredriksson-Ockert 2005,academic parents 1960s,PMC,E1,A,334851,2.58,0.40,,,0,1,paper,prior run C7
-later_start,Starting school a year later,Fredriksson-Ockert 2005,academic parents 1970s,PMC,E1,A,334851,-2.68,0.33,,,0,1,paper,prior run
-later_start,Starting school a year later,Dhuey 2017,high-SES tercile,PMC,E1,A,16923,0.1,1.3,,,0,1,paper,Table 5
-later_start,Starting school a year later,Dhuey 2017,all,GENERAL,E1,A,16923,1.1,0.7,,,0,1,paper,Table 5
-later_start,Starting school a year later,Dobkin-Ferreira 2010,California,GENERAL,E1,A,691000,0.0,0.36,,,0,1,paper,Table 6A
-later_start,Starting school a year later,Dobkin-Ferreira 2010,Texas,GENERAL,E1,A,767000,0.28,0.26,,,0,1,paper,Table 6B
-small_class,Smaller classes (7 fewer pupils),Dynarski 2013 STAR,all,GENERAL,E1,A,11000,0.9,0.8,,,0,1,paper,Table 4
-small_class,Smaller classes (7 fewer pupils),Fredriksson 2013,all x7,GENERAL,E1,A,30818,3.5,2.8,,,0,1,paper,Table 4 per-pupil 0.5 (0.4) x 7
-small_class,Smaller classes (7 fewer pupils),Fredriksson 2013,high-income x7,PMC,E1,A,30818,6.3,3.5,,,0,1,paper,Table 4 per-pupil 0.9 (0.5) x 7
-grants,Need-based college grants,Angrist 2022,Nebraska,POOR,E1,A,3639,8.1,1.6,,,0,1,paper,prior run C22
-grants,Need-based college grants,Castleman-Long 2016,Florida,POOR,E1,A,6917,4.6,2.0,,,0,1,paper,prior run C30
-grants,Need-based college grants,Denning 2019,Texas Pell per $1000,POOR,E1,A,37227,5.1,1.5,,,0,1,paper,IZA 11792 Table 4C
-grants,Need-based college grants,Carlson 2019,Wisconsin offer,POOR,E1,A,34221,1.5,0.8,,,1,1,derived,abstract +1.5 n.s.; max binomial SE 0.79 from 4568 vs 29653
-advising,Intensive college advising,Barr-Castleman 2021,Bottom Line 5yr,POOR,E1,A,2422,7.6,2.2,,,0,1,paper,EdWP 21-481 Table 3
-charter,Charter school (lottery),Cohodes-Pineda 2024,urban,POOR,E1,A,11608,4.2,2.1,,,0,1,paper,Pineda 2025 Table 2.3
-charter,Charter school (lottery),Cohodes-Pineda 2024,nonurban,PMC,E1,A,3158,11.9,3.7,,,0,1,paper,Pineda 2025 Table 2.3 (13% subsidized lunch)
-charter,Charter school (lottery),Place-Gleason 2019,federal,GENERAL,E1,A,2466,-4,3.8,,,0,1,derived,NCEE 2019-4005 Table B.1 attendance p=0.288
-small_hs,NYC small high schools,Unterman-Shih 2026,all,POOR,E1,A,14646,2.5,1.25,,,0,1,derived,Figure 1 significant at 5%
-choice,Lottery out of a low-rated high school,Deming 2014,low-rated,POOR,E1,A,795,14.9,5.5,,,0,1,paper,Table 3 col 5
-fouryear,Admission to a 4-year college (vs 2-year),Goodman 2017,low income,POOR,E1,A,51248,1.5,0.4,,,0,1,paper,Table 4B reduced form
-fouryear,Admission to a 4-year college (vs 2-year),Goodman 2017,all,GENERAL,E1,A,144676,0.9,0.3,,,0,1,paper,Table 4A reduced form
-fouryear,Admission to a 4-year college (vs 2-year),Zimmerman 2014,all,GENERAL,E1,A,6542,5.7,3.76,,,0,1,derived,p.731 p=0.13
-percent_plan,Guaranteed flagship admission (top 10%),Black 2023,pulled in,GENERAL,E1,B,201167,3.7,1.0,,,0,1,paper,CSHE 2.2020 Table 3; pre-trend Fig 10
-headstart,Head Start,Bailey 2021,ATET,POOR,E1,B,22480000,12,3.1,6.7,19,0,1,paper,Table 1 bootstrap CI; pre-trend tested
-headstart,Head Start,Pages 2019,sibling FE,POOR,E1,A,1251,-1.6,2.8,,,0,1,paper,EdWP 19-27 Table S11
-asap,CUNY-style community college support,MDRC Ohio 2025,8 years,POOR,E1,A,1501,6.2,1.8,,,0,1,derived,17.6% vs 11.4%; binomial SE
-asap,CUNY-style community college support,MDRC CUNY 2026,14 years,POOR,E1,A,896,-2.5,3.17,,,0,1,paper,Technical Table A.7 semester 28
-prek,Boston public pre-K,Gray-Lobe 2023,all,POOR,E1,A,3281,3.5,3.3,,,0,1,paper,prior run Table 3
-promise,Free college tuition (Kalamazoo),Bartik 2021,all,GENERAL,E1,B,500,7.9,5.2,,,0,1,derived,"prior run; sig at 13%; N floor entered, not re-read"
-abecedarian,Abecedarian (full-time care ages 0-5),Campbell 2012,all,POOR,E1,A,101,17,6.8,,,0,1,derived,prior run; 23% vs 6%
-ivy,Attending an Ivy-type college,Chetty 2023,waitlist top 1%,GENERAL,E2,B,500,5.01,1.31,,,0,1,paper,"Table IV col 1 (predicted top 1%); actual income at 33: +5.0 (2.4) Fig VIIIa. N not printed; floor entered, SE 0.7 on the raw effect implies thousands"
-ivy,Attending an Ivy-type college,Zimmerman 2019,men private HS top 1%,PMC,E2,A,19507,5.4,1.3,,,0,1,paper,Table 5A
-ivy,Attending an Ivy-type college,Zimmerman 2019,men other HS top 1%,POOR,E2,A,21412,0.8,0.8,,,0,1,paper,Table 5A (proxy: not from a private high school)
-selective_hs,Test-in public high school,Dobbie-Fryer 2014,Stuyvesant 1400+,GENERAL,E2,A,10732,1.8,1.8,,,0,1,paper,Table 2E public middle
-selective_hs,Test-in public high school,Dobbie-Fryer 2014,Bronx Science 1400+,GENERAL,E2,A,20907,-1.7,0.9,,,0,1,paper,Table 2E public middle
-selective_hs,Test-in public high school,Dobbie-Fryer 2014,Brooklyn Tech 1400+,GENERAL,E2,A,30094,-0.4,0.5,,,0,1,paper,Table 2E public middle
-selective_hs,Test-in public high school,Barrow 2020,poorest areas,POOR,E2,A,6449,-6.0,2.5,,,0,1,paper,Table 4 col 8
-selective_hs,Test-in public high school,Barrow 2020,richest areas,PMC,E2,A,6449,-1.4,3.9,,,0,1,paper,Table 4 col 8
-charter,Charter school (lottery),Cohodes-Pineda 2024,nonurban,PMC,E2,A,3158,7.8,3.4,,,0,1,paper,Pineda Table 2.3 BA highly competitive
-charter,Charter school (lottery),Cohodes-Pineda 2024,urban,POOR,E2,A,11608,2.3,1.4,,,0,1,paper,Pineda Table 2.3 BA highly competitive
-charter,Charter school (lottery),Place-Gleason 2019,federal,GENERAL,E2,A,2822,3,2.1,,,0,1,derived,Table B.1 attendance p=0.151
-small_hs,NYC small high schools,Unterman-Shih 2026,most competitive,POOR,E2,A,16496,0.8,0.24,,,0,1,derived,Table 1 p=0.001
-entrepreneur,Raised by an entrepreneur (vs born to one),Lindquist 2012,adoptive parent,GENERAL,E2,A,3941,8.4,1.4,,,0,1,paper,IZA 6740 Table 3 col 1 adoptees
-feeder,Ivy feeder private high school,Chetty 2023,HS fixed effects,PMC,E2,C,500,5.2,,,,0,1,none,"authors: not causal; N floor, design C so not used"
-startup,Elite college (founding a startup),PitchBook 2025,per graduate,GENERAL,E2,C,500,,,,,0,1,none,raw counts; design C so not used
+intervention,label,study,row,segment,endpoint,design,n,est,se,lo,hi,prereg,independent,se_source,locator,effect_of,link_replicated
+embryo,Embryo selection (5 embryos; modeled),Embryo model (Okbay 2022; Howe 2022),chain,GENERAL,E1,A,178000,3.43,0.33,,,0,1,model,pmc_filter_results.csv es_ivf5_ea4; sibling genetics from two teams feed ONE embryo model,model,1
+selective_hs,Test-in public high school,Dobbie-Fryer 2014,Stuyvesant,GENERAL,E1,A,9558,-1.6,2.1,,,0,1,paper,p.70 text; Table 2 sample,offer,0
+selective_hs,Test-in public high school,Dobbie-Fryer 2014,Bronx Science,GENERAL,E1,A,18709,-0.7,1.8,,,0,1,paper,p.70 text,offer,0
+selective_hs,Test-in public high school,Abdulkadiroglu 2014,Boston,GENERAL,E1,A,5900,1.3,2.6,,,0,1,paper,prior run C6,offer,0
+selective_hs,Test-in public high school,Clark-Del Bono 2016,Aberdeen men and women pooled,GENERAL,E1,A,4469,8.4,3.2,,,0,1,derived,Table 1; inverse-variance pool of 16.2 (5.1) and 3.3 (4.1),attending,0
+selective_hs,Test-in public high school,Kanninen 2023,Finland,GENERAL,E1,A,12968,3.6,1.6,,,0,1,paper,Table 4,offer,0
+selective_hs,Test-in public high school,Dalla-Zuanna 2025,Oslo pulled in,GENERAL,E1,A,6908,-7.3,12.9,,,0,1,paper,Table 4b,attending,0
+selective_hs,Test-in public high school,Dalla-Zuanna 2025,Oslo crowded out,GENERAL,E1,A,6908,27.7,13.1,,,0,1,paper,Table 4b,attending,0
+later_start,Starting school a year later,Fredriksson-Ockert 2005,academic parents 1960s,PMC,E1,A,334851,2.58,0.40,,,0,1,paper,prior run C7,offer,0
+later_start,Starting school a year later,Fredriksson-Ockert 2005,academic parents 1970s,PMC,E1,A,334851,-2.68,0.33,,,0,1,paper,prior run,offer,0
+later_start,Starting school a year later,Dhuey 2017,high-SES tercile,PMC,E1,A,16923,0.1,1.3,,,0,1,paper,Table 5,offer,0
+later_start,Starting school a year later,Dhuey 2017,all,GENERAL,E1,A,16923,1.1,0.7,,,0,1,paper,Table 5,offer,0
+later_start,Starting school a year later,Dobkin-Ferreira 2010,California,GENERAL,E1,A,691000,0.0,0.36,,,0,1,paper,Table 6A,offer,0
+later_start,Starting school a year later,Dobkin-Ferreira 2010,Texas,GENERAL,E1,A,767000,0.28,0.26,,,0,1,paper,Table 6B,offer,0
+small_class,Smaller classes (7 fewer pupils),Dynarski 2013 STAR,all,GENERAL,E1,A,11000,0.9,0.8,,,0,1,paper,Table 4,attending,0
+small_class,Smaller classes (7 fewer pupils),Fredriksson 2013,all x7,GENERAL,E1,A,30818,3.5,2.8,,,0,1,paper,Table 4 per-pupil 0.5 (0.4) x 7,attending,0
+small_class,Smaller classes (7 fewer pupils),Fredriksson 2013,high-income x7,PMC,E1,A,30818,6.3,3.5,,,0,1,paper,Table 4 per-pupil 0.9 (0.5) x 7,attending,0
+grants,Need-based college grants,Angrist 2022,Nebraska,POOR,E1,A,3639,8.1,1.6,,,0,1,paper,prior run C22,offer,0
+grants,Need-based college grants,Castleman-Long 2016,Florida,POOR,E1,A,6917,4.6,2.0,,,0,1,paper,prior run C30,offer,0
+grants,Need-based college grants,Denning 2019,Texas Pell per $1000,POOR,E1,A,37227,5.1,1.5,,,0,1,paper,IZA 11792 Table 4C,per $1000,0
+grants,Need-based college grants,Wisconsin trial (Anderson 2020; Carlson 2019),offer 6 years,POOR,E1,A,16810,1.4,1.2,,,1,1,derived,"What Works Clearinghouse study 90125: 63.63% vs 62.20%, not significant; SE is a conservative bound from 1800 treated; full papers not readable",offer,0
+advising,Intensive college advising,Barr-Castleman 2021,Bottom Line 5yr,POOR,E1,A,2422,7.6,2.2,,,0,1,paper,EdWP 21-481 Table 3,attending,0
+charter,Charter school (lottery),Cohodes-Pineda 2024,urban,POOR,E1,A,11608,4.2,2.1,,,0,1,paper,Pineda 2025 Table 2.3,attending,0
+charter,Charter school (lottery),Cohodes-Pineda 2024,nonurban,PMC,E1,A,3158,11.9,3.7,,,0,1,paper,Pineda 2025 Table 2.3 (13% subsidized lunch),attending,0
+charter,Charter school (lottery),Place-Gleason 2019,federal,GENERAL,E1,A,2466,-4,3.8,,,0,1,derived,"NCEE 2019-4005 Table B.1, bachelor's degree outcome, effect of attending the charter, p=0.288",attending,0
+small_hs,NYC small high schools,Unterman-Shih 2026,all,POOR,E1,A,14646,2.5,1.25,,,0,1,derived,Figure 1 significant at 5%,attending,0
+choice,Lottery out of a low-rated high school,Deming 2014,low-rated,POOR,E1,A,795,14.9,5.5,,,0,1,paper,Table 3 col 5,attending,0
+fouryear,Admission to a 4-year college (vs 2-year),Goodman 2017,low income,POOR,E1,A,51248,1.5,0.4,,,0,1,paper,Table 4B reduced form,offer,0
+fouryear,Admission to a 4-year college (vs 2-year),Goodman 2017,all,GENERAL,E1,A,144676,0.9,0.3,,,0,1,paper,Table 4A reduced form,offer,0
+fouryear,Admission to a 4-year college (vs 2-year),Zimmerman 2014,all,GENERAL,E1,A,6542,5.7,3.76,,,0,1,derived,p.731 p=0.13,offer,0
+percent_plan,Guaranteed flagship admission (top 10%),Black 2023,pulled in,GENERAL,E1,B,201167,3.7,1.0,,,0,1,paper,CSHE 2.2020 Table 3; pre-trend Fig 10,offer,0
+headstart,Head Start,Bailey 2021,ATET,POOR,E1,B,22480000,12,3.1,6.7,19,0,1,paper,Table 1 bootstrap CI; pre-trend tested,attending,0
+headstart,Head Start,Pages 2019,sibling FE,POOR,E1,A,1251,-1.6,2.8,,,0,1,paper,EdWP 19-27 Table S11,attending,0
+asap,CUNY-style community college support,MDRC Ohio 2025,8 years,POOR,E1,A,1501,6.2,1.8,,,0,1,derived,17.6% vs 11.4%; binomial SE,offer,0
+asap,CUNY-style community college support,MDRC CUNY 2026,14 years,POOR,E1,A,896,-2.5,3.17,,,0,1,paper,Technical Table A.7 semester 28,offer,0
+prek,Boston public pre-K,Gray-Lobe 2023,all,POOR,E1,A,3281,3.5,3.3,,,0,1,paper,prior run Table 3,offer,0
+promise,Free college tuition (Kalamazoo),Bartik 2021,all,GENERAL,E1,B,500,7.9,5.2,,,0,1,derived,"prior run; sig at 13%; N floor entered, not re-read",offer,0
+abecedarian,Abecedarian (full-time care ages 0-5),Campbell 2012,all,POOR,E1,A,101,17,6.8,,,0,1,derived,prior run; 23% vs 6%,offer,0
+ivy,Attending an Ivy-type college,Chetty 2023,waitlist top 1%,GENERAL,E2,B,500,5.01,1.31,,,0,1,paper,"Table IV col 1 (predicted top 1%); actual income at 33: +5.0 (2.4) Fig VIIIa. N not printed; floor entered, SE 0.7 on the raw effect implies thousands",attending,0
+ivy,Attending an Ivy-type college,Zimmerman 2019,all admits top 1%,GENERAL,E2,A,77045,2.1,0.5,,,0,1,paper,Table 5A row All,offer,0
+selective_hs,Test-in public high school,Dobbie-Fryer 2014,Stuyvesant 1400+,GENERAL,E2,A,10732,1.8,1.8,,,0,1,paper,Table 2E public middle,offer,0
+selective_hs,Test-in public high school,Dobbie-Fryer 2014,Bronx Science 1400+,GENERAL,E2,A,20907,-1.7,0.9,,,0,1,paper,Table 2E public middle,offer,0
+selective_hs,Test-in public high school,Dobbie-Fryer 2014,Brooklyn Tech 1400+,GENERAL,E2,A,30094,-0.4,0.5,,,0,1,paper,Table 2E public middle,offer,0
+selective_hs,Test-in public high school,Barrow 2020,poorest areas,POOR,E2,A,6449,-6.0,2.5,,,0,1,paper,Table 4 col 8,offer,0
+selective_hs,Test-in public high school,Barrow 2020,richest areas,PMC,E2,A,6449,-1.4,3.9,,,0,1,paper,Table 4 col 8,offer,0
+charter,Charter school (lottery),Cohodes-Pineda 2024,nonurban,PMC,E2,A,3158,7.8,3.4,,,0,1,paper,Pineda Table 2.3 BA highly competitive,attending,0
+charter,Charter school (lottery),Cohodes-Pineda 2024,urban,POOR,E2,A,11608,2.3,1.4,,,0,1,paper,Pineda Table 2.3 BA highly competitive,attending,0
+charter,Charter school (lottery),Place-Gleason 2019,federal,GENERAL,E2,A,2822,3,2.1,,,0,1,derived,Table B.1 attendance p=0.151,attending,0
+small_hs,NYC small high schools,Unterman-Shih 2026,most competitive,POOR,E2,A,16496,0.8,0.24,,,0,1,derived,Table 1 p=0.001,attending,0
+entrepreneur,Raised by an entrepreneur (vs born to one),Lindquist 2012,adoptive parent,GENERAL,E2,A,3941,8.4,1.4,,,0,1,paper,IZA 6740 Table 3 col 1 adoptees,attending,0
+feeder,Ivy feeder private high school,Chetty 2023,HS fixed effects,PMC,E2,C,500,5.2,,,,0,1,none,"authors: not causal; N floor, design C so not used",attending,0
+startup,Elite college (founding a startup),PitchBook 2025,per graduate,GENERAL,E2,C,500,,,,,0,1,none,raw counts; design C so not used,attending,0

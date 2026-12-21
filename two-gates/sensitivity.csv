@@ -1,6 +1,6 @@
 test,intervention,segment,endpoint,base,changed_to
-only studies of that segment,embryo,PMC,E1,works,no estimate
-only studies of that segment,embryo,POOR,E1,works,no estimate
+only studies of that segment,embryo,PMC,E1,promising,no estimate
+only studies of that segment,embryo,POOR,E1,promising,no estimate
 only studies of that segment,selective_hs,PMC,E1,mixed,no estimate
 only studies of that segment,selective_hs,POOR,E1,mixed,no estimate
 only studies of that segment,later_start,PMC,E1,mixed,promising
@@ -14,8 +14,8 @@ only studies of that segment,percent_plan,PMC,E1,promising,no estimate
 only studies of that segment,percent_plan,POOR,E1,promising,no estimate
 only studies of that segment,promise,PMC,E1,unproven,no estimate
 only studies of that segment,promise,POOR,E1,unproven,no estimate
-only studies of that segment,ivy,PMC,E2,works,promising
-only studies of that segment,ivy,POOR,E2,mixed,unproven
+only studies of that segment,ivy,PMC,E2,works,no estimate
+only studies of that segment,ivy,POOR,E2,works,no estimate
 only studies of that segment,selective_hs,PMC,E2,no effect,unproven
 only studies of that segment,charter,PMC,E2,mixed,promising
 only studies of that segment,entrepreneur,PMC,E2,promising,no estimate
@@ -28,9 +28,7 @@ drop design B,headstart,POOR,E1,mixed,unproven
 drop design B,promise,PMC,E1,unproven,no estimate
 drop design B,promise,POOR,E1,unproven,no estimate
 drop design B,ivy,PMC,E2,works,promising
-drop design B,ivy,POOR,E2,mixed,unproven
-drop derived SEs,embryo,PMC,E1,works,promising
-drop derived SEs,embryo,POOR,E1,works,promising
+drop design B,ivy,POOR,E2,works,promising
 drop derived SEs,grants,POOR,E1,mixed,works
 drop derived SEs,charter,PMC,E1,mixed,promising
 drop derived SEs,charter,POOR,E1,mixed,promising
@@ -44,6 +42,11 @@ drop derived SEs,small_hs,POOR,E2,promising,no estimate
 Florida low-income subgroup counted as significant,fouryear,POOR,E1,promising,works
 Stuyvesant high scorers counted,selective_hs,PMC,E2,no effect,promising
 Stuyvesant high scorers counted,selective_hs,POOR,E2,harmful,mixed
+"Chile split by high school, men only",ivy,POOR,E2,works,promising
+Chile women only,ivy,PMC,E2,works,promising
+Chile women only,ivy,POOR,E2,works,promising
+embryo genetics counted as two studies,embryo,PMC,E1,promising,works
+embryo genetics counted as two studies,embryo,POOR,E1,promising,works
 federal charter trial treated as a different program,charter,PMC,E1,mixed,promising
 federal charter trial treated as a different program,charter,POOR,E1,mixed,promising
 federal charter trial treated as a different program,charter,PMC,E2,mixed,promising

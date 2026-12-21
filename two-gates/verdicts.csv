@@ -1,13 +1,13 @@
 intervention,label,segment,endpoint,old,new,studies,own_segment,best,estimates
-embryo,Embryo selection (5 embryos; modeled),PMC,E1,passes: works,works,2,False,3.43,Okbay 2022 [chain] +3.4; Howe 2022 [chain rescaled] +3.3
-embryo,Embryo selection (5 embryos; modeled),POOR,E1,passes: works,works,2,False,3.43,Okbay 2022 [chain] +3.4; Howe 2022 [chain rescaled] +3.3
-selective_hs,Test-in public high school,PMC,E1,passes: mixed,mixed,5,False,27.7,Dobbie-Fryer 2014 [Stuyvesant] -1.6; Dobbie-Fryer 2014 [Bronx Science] -0.7; Abdulkadiroglu 2014 [Boston] +1.3; Clark-Del Bono 2016 [Aberdeen men] +16.2; Clark-Del Bono 2016 [Aberdeen women] +3.3; Kanninen 2023 [Finland] +3.6; Dalla-Zuanna 2025 [Oslo pulled in] -7.3; Dalla-Zuanna 2025 [Oslo crowded out] +27.7
-selective_hs,Test-in public high school,POOR,E1,passes: mixed,mixed,5,False,27.7,Dobbie-Fryer 2014 [Stuyvesant] -1.6; Dobbie-Fryer 2014 [Bronx Science] -0.7; Abdulkadiroglu 2014 [Boston] +1.3; Clark-Del Bono 2016 [Aberdeen men] +16.2; Clark-Del Bono 2016 [Aberdeen women] +3.3; Kanninen 2023 [Finland] +3.6; Dalla-Zuanna 2025 [Oslo pulled in] -7.3; Dalla-Zuanna 2025 [Oslo crowded out] +27.7
+embryo,Embryo selection (5 embryos; modeled),PMC,E1,passes: works,promising,1,False,3.43,Embryo model (Okbay 2022; Howe 2022) [chain] +3.4
+embryo,Embryo selection (5 embryos; modeled),POOR,E1,passes: works,promising,1,False,3.43,Embryo model (Okbay 2022; Howe 2022) [chain] +3.4
+selective_hs,Test-in public high school,PMC,E1,passes: mixed,mixed,5,False,27.7,Dobbie-Fryer 2014 [Stuyvesant] -1.6; Dobbie-Fryer 2014 [Bronx Science] -0.7; Abdulkadiroglu 2014 [Boston] +1.3; Clark-Del Bono 2016 [Aberdeen men and women pooled] +8.4; Kanninen 2023 [Finland] +3.6; Dalla-Zuanna 2025 [Oslo pulled in] -7.3; Dalla-Zuanna 2025 [Oslo crowded out] +27.7
+selective_hs,Test-in public high school,POOR,E1,passes: mixed,mixed,5,False,27.7,Dobbie-Fryer 2014 [Stuyvesant] -1.6; Dobbie-Fryer 2014 [Bronx Science] -0.7; Abdulkadiroglu 2014 [Boston] +1.3; Clark-Del Bono 2016 [Aberdeen men and women pooled] +8.4; Kanninen 2023 [Finland] +3.6; Dalla-Zuanna 2025 [Oslo pulled in] -7.3; Dalla-Zuanna 2025 [Oslo crowded out] +27.7
 later_start,Starting school a year later,PMC,E1,passes: no effect,mixed,3,True,2.58,Fredriksson-Ockert 2005 [academic parents 1960s] +2.6; Fredriksson-Ockert 2005 [academic parents 1970s] -2.7; Dhuey 2017 [high-SES tercile] +0.1; Dobkin-Ferreira 2010 [California] +0.0; Dobkin-Ferreira 2010 [Texas] +0.3
 later_start,Starting school a year later,POOR,E1,passes: no effect,no effect,2,False,,Dhuey 2017 [all] +1.1; Dobkin-Ferreira 2010 [California] +0.0; Dobkin-Ferreira 2010 [Texas] +0.3
 small_class,Smaller classes (7 fewer pupils),PMC,E1,passes: no effect,no effect,2,True,,Dynarski 2013 STAR [all] +0.9; Fredriksson 2013 [high-income x7] +6.3
 small_class,Smaller classes (7 fewer pupils),POOR,E1,passes: no effect,no effect,2,False,,Dynarski 2013 STAR [all] +0.9; Fredriksson 2013 [all x7] +3.5
-grants,Need-based college grants,POOR,E1,passes: mixed,mixed,4,True,8.1,Angrist 2022 [Nebraska] +8.1; Castleman-Long 2016 [Florida] +4.6; Denning 2019 [Texas Pell per $1000] +5.1; Carlson 2019 [Wisconsin offer] +1.5
+grants,Need-based college grants,POOR,E1,passes: mixed,mixed,4,True,8.1,Angrist 2022 [Nebraska] +8.1; Castleman-Long 2016 [Florida] +4.6; Denning 2019 [Texas Pell per $1000] +5.1; Wisconsin trial (Anderson 2020; Carlson 2019) [offer 6 years] +1.4
 advising,Intensive college advising,POOR,E1,fails,promising,1,True,7.6,Barr-Castleman 2021 [Bottom Line 5yr] +7.6
 charter,Charter school (lottery),PMC,E1,fails,mixed,2,True,11.9,Cohodes-Pineda 2024 [nonurban] +11.9; Place-Gleason 2019 [federal] -4.0
 charter,Charter school (lottery),POOR,E1,fails,mixed,2,True,4.2,Cohodes-Pineda 2024 [urban] +4.2; Place-Gleason 2019 [federal] -4.0
@@ -23,8 +23,8 @@ prek,Boston public pre-K,POOR,E1,fails,unproven,1,True,,Gray-Lobe 2023 [all] +3.
 promise,Free college tuition (Kalamazoo),PMC,E1,fails,unproven,1,False,,Bartik 2021 [all] +7.9
 promise,Free college tuition (Kalamazoo),POOR,E1,fails,unproven,1,False,,Bartik 2021 [all] +7.9
 abecedarian,Abecedarian (full-time care ages 0-5),POOR,E1,fails,unproven,1,True,,Campbell 2012 [all] +17.0
-ivy,Attending an Ivy-type college,PMC,E2,not counted,works,2,True,5.4,Chetty 2023 [waitlist top 1%] +5.0; Zimmerman 2019 [men private HS top 1%] +5.4
-ivy,Attending an Ivy-type college,POOR,E2,not counted,mixed,2,True,5.01,Chetty 2023 [waitlist top 1%] +5.0; Zimmerman 2019 [men other HS top 1%] +0.8
+ivy,Attending an Ivy-type college,PMC,E2,not counted,works,2,False,5.01,Chetty 2023 [waitlist top 1%] +5.0; Zimmerman 2019 [all admits top 1%] +2.1
+ivy,Attending an Ivy-type college,POOR,E2,not counted,works,2,False,5.01,Chetty 2023 [waitlist top 1%] +5.0; Zimmerman 2019 [all admits top 1%] +2.1
 selective_hs,Test-in public high school,PMC,E2,not counted,no effect,2,True,,Dobbie-Fryer 2014 [Stuyvesant 1400+] +1.8; Dobbie-Fryer 2014 [Bronx Science 1400+] -1.7; Dobbie-Fryer 2014 [Brooklyn Tech 1400+] -0.4; Barrow 2020 [richest areas] -1.4
 selective_hs,Test-in public high school,POOR,E2,not counted,harmful,2,True,,Dobbie-Fryer 2014 [Stuyvesant 1400+] +1.8; Dobbie-Fryer 2014 [Bronx Science 1400+] -1.7; Dobbie-Fryer 2014 [Brooklyn Tech 1400+] -0.4; Barrow 2020 [poorest areas] -6.0
 charter,Charter school (lottery),PMC,E2,not counted,mixed,2,True,7.8,Cohodes-Pineda 2024 [nonurban] +7.8; Place-Gleason 2019 [federal] +3.0
