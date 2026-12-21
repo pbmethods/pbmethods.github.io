@@ -1,6 +1,6 @@
 panel,label,multiple,lo,hi
-A,US: father owned an incorporated business,1.745,,
-A,US: went to an elite college,1.757,,
+A,US men: father owned an incorporated business,1.745,,
+A,US men: went to an elite college,1.757,,
 A,Sweden: either parent an entrepreneur,1.61,,
 A,"Sweden, adoptees: parent who raised them",1.442,1.297,1.586
 A,"Sweden, adoptees: biological parent",1.195,1.04,1.349

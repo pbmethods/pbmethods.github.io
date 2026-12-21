@@ -16,6 +16,7 @@ the comparison group in each panel), drawn on one shared log axis. They are asso
 where noted. No figure adjusts for the talent, wealth or field of study of the students a college admits.
 
 PANEL A, OWNING OR RUNNING A BUSINESS
+- US rows cover white men aged 25-60, the paper's whole sample.
 - US father: Guo & Leung 2021 (Quantitative Economics 12, 1347-1397; PSID), Table 2. 24.6% of sons whose father had an
   incorporated business own one themselves, vs 14.1% of sons of employees: 1.74x. With controls (Table 3, white male
   college graduates aged 25-60): +6.55 percentage points (SE 0.74).
@@ -50,8 +51,8 @@ PANEL C, REACHING UNICORN STATUS, GIVEN VENTURE FUNDING
 
 | panel | label | multiple | lo | hi |
 |---|---|---|---|---|
-| A | US: father owned an incorporated business | 1.745 |  |  |
-| A | US: went to an elite college | 1.757 |  |  |
+| A | US men: father owned an incorporated business | 1.745 |  |  |
+| A | US men: went to an elite college | 1.757 |  |  |
 | A | Sweden: either parent an entrepreneur | 1.610 |  |  |
 | A | Sweden, adoptees: parent who raised them | 1.442 | 1.297 | 1.586 |
 | A | Sweden, adoptees: biological parent | 1.195 | 1.040 | 1.349 |
@@ -127,6 +128,7 @@ the comparison group in each panel), drawn on one shared log axis. They are asso
 where noted. No figure adjusts for the talent, wealth or field of study of the students a college admits.
 
 PANEL A, OWNING OR RUNNING A BUSINESS
+- US rows cover white men aged 25-60, the paper's whole sample.
 - US father: Guo & Leung 2021 (Quantitative Economics 12, 1347-1397; PSID), Table 2. 24.6% of sons whose father had an
   incorporated business own one themselves, vs 14.1% of sons of employees: 1.74x. With controls (Table 3, white male
   college graduates aged 25-60): +6.55 percentage points (SE 0.74).
@@ -195,8 +197,8 @@ def rows():
     m = d.set_index("college").multiple
     base = 11.6 / .61
     swe = lambda b, se=None: (1 + b / base, *((1 + (b - 1.96 * se) / base, 1 + (b + 1.96 * se) / base) if se else (None, None)))
-    out = [("A", "US: father owned an incorporated business", 24.6 / 14.1, None, None, PARENT),
-           ("A", "US: went to an elite college", 12.3 / 7.0, None, None, ELITE),
+    out = [("A", "US men: father owned an incorporated business", 24.6 / 14.1, None, None, PARENT),
+           ("A", "US men: went to an elite college", 12.3 / 7.0, None, None, ELITE),
            ("A", "Sweden: either parent an entrepreneur", *swe(11.6), PARENT),
            ("A", "Sweden, adoptees: parent who raised them", *swe(8.4, 1.4), PARENT),
            ("A", "Sweden, adoptees: biological parent", *swe(3.7, 1.5), PARENT),
@@ -212,20 +214,21 @@ def rows():
     return r
 
 
-HEADS = {"A": ("A  Owning or running a business", "1x = child of an employee, a graduate of another college, or no entrepreneur parent"),
+BOX = dict(facecolor=pb.SURFACE, edgecolor="none", pad=2)
+HEADS = {"A": ("A  Owning or running a business", "1x = father an employee; other college; no entrepreneur parent"),
          "B": ("B  Venture-backed founders per graduate", "1x = nine flagship state universities, pooled"),
-         "C": ("C  Reaching a $1B+ valuation, once venture-backed", "1x = the average venture-backed founder")}
+         "C": ("C  Becoming a unicorn, once venture-backed", "1x = average venture-backed founder; unicorn = $1B+ valuation")}
 
 
 def main():
     pb.apply()
     r = rows()
     fig = plt.figure(figsize=(11, 12.2))
-    ax = fig.add_axes([.375, .135, .565, .735])
+    ax = fig.add_axes([.385, .135, .555, .715])
     y, yt = 0, []
     for p in "ABC":
-        ax.text(-.655, y, HEADS[p][0], transform=ax.get_yaxis_transform(), fontsize=13, fontweight="bold", va="center")
-        ax.text(-.655, y + .72, HEADS[p][1], transform=ax.get_yaxis_transform(), fontsize=10, color=pb.INK2, va="center")
+        ax.text(-.61, y, HEADS[p][0], transform=ax.get_yaxis_transform(), fontsize=13, fontweight="bold", va="center", zorder=5, bbox=BOX)
+        ax.text(-.61, y + .72, HEADS[p][1], transform=ax.get_yaxis_transform(), fontsize=10, color=pb.INK2, va="center", zorder=5, bbox=BOX)
         y += 1.75
         for _, q in r[r.panel == p].iterrows():
             ax.plot([1, q.multiple], [y, y], color=q.color, lw=3, solid_capstyle="butt", zorder=2)
@@ -244,17 +247,17 @@ def main():
     ax.set_xticks([1, 2, 4, 8, 16], ["1x", "2x", "4x", "8x", "16x"]); ax.minorticks_off(); ax.set_yticks([])
     ax.grid(axis="x", color=pb.GRID, lw=.8); ax.axvline(1, color=pb.INK2, lw=1.2, zorder=1)
     ax.set_xlabel("Multiple of the comparison group (log scale)", fontsize=10.5)
-    fig.text(.03, .965, "Ivy-Plus grads are six times as likely to found a funded startup.\nAfter funding, the edge mostly shrinks away",
+    fig.text(.03, .965, "Ivy-Plus colleges turn out six times the funded founders per grad.\nAfter funding, their edge mostly shrinks away",
              fontsize=18, fontweight="bold", va="top", linespacing=1.2)
     fig.text(.03, .908, "For simply owning a business, an entrepreneur father goes with as big a boost as an elite college.",
              fontsize=12, color=pb.INK2, va="top")
     fig.legend(handles=[Line2D([], [], marker="o", ls="", ms=9, color=c, label=l) for c, l in
                         ((ELITE, "Elite college"), (PUBLIC, "State university"), (PARENT, "Entrepreneur parent"))],
-               loc="upper left", bbox_to_anchor=(.022, .893), ncol=3, frameon=False, fontsize=11, handletextpad=.2)
+               loc="upper left", bbox_to_anchor=(.016, .892), ncol=3, frameon=False, fontsize=11, handletextpad=.2)
     fig.text(.03, .087,
-             "Associations, not proof of cause: colleges pick ambitious students, and no figure here removes that. Thin lines are 95% intervals where they can be computed.\n"
+             "Associations, not proof of cause: colleges pick ambitious students, and no college figure here removes that. Thin lines are 95% intervals where they can be computed.\n"
              "A: \"Elite\" is a broad list, and US figures are for incorporated businesses. B: founders funded 2014-2025 divided by 2021-22 bachelor's degrees, an index rather than\n"
-             "a probability. C: only schools named in the source, which lists top performers; differences between them are within the noise.\n"
+             "a probability. C: only schools named in the source, which lists top performers; small differences between them are likely noise.\n"
              "Sources: Guo & Leung 2021 (PSID); Lindquist, Sol & van Praag 2012; PitchBook 2025 and Strebulaev 2023, both via Poets&Quants; IPEDS; Chetty, Deming & Friedman 2023\n"
              "(college groups).", fontsize=8.2, color=pb.MUTED, va="top", linespacing=1.4)
     raw, wm = OUT / "Unwatermarked graphs/founder_multipliers.png", OUT / "founder_multipliers_wm.png"
