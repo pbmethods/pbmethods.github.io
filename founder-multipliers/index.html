@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Who founds companies: entrepreneur parents, elite colleges and state universities</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Who founds companies: entrepreneur parents, elite colleges and state universities</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-21.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/founder-multipliers/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>founder_multipliers.py</code></h3>
+<pre><code class="language-text">How much more likely are you to found or own a business, by parents and by college? All figures are multiples (1x =
+the comparison group in each panel), drawn on one shared log axis. They are associations, not causal effects, except
+where noted. No figure adjusts for the talent, wealth or field of study of the students a college admits.
+
+PANEL A, OWNING OR RUNNING A BUSINESS
+- US father: Guo &amp; Leung 2021 (Quantitative Economics 12, 1347-1397; PSID), Table 2. 24.6% of sons whose father had an
+  incorporated business own one themselves, vs 14.1% of sons of employees: 1.74x. With controls (Table 3, white male
+  college graduates aged 25-60): +6.55 percentage points (SE 0.74).
+- US elite college: same paper, Table 1. 12.3% of elite-college graduates vs 7.0% of other college graduates own an
+  incorporated business (person-years): 1.76x. With controls: +4.16 points (SE 0.84). &quot;Elite&quot; there is a broad list.
+- Sweden: Lindquist, Sol &amp; van Praag, IZA DP 6740 (2012; published in the Journal of Labor Economics 2015), Table 3,
+  column 1, whether the child was ever an entrepreneur. Own-birth children, either parent: +11.6 points = +61%.
+  Adoptees: adoptive parent +8.4 points (SE 1.4) = +44%; biological parent +3.7 points (SE 1.5) = +19%. The adoptee
+  split is the closest thing to a causal estimate on the chart. 95% intervals drawn = estimate +/- 1.96 SE, over the
+  base rate implied by the paper's own percentages (11.6 / 0.61 = 19.0%).
+
+PANEL B, VENTURE-BACKED FOUNDERS PER GRADUATE
+- Founders: PitchBook 2025 undergraduate ranking (alumni whose company raised a venture round 1 Jan 2014 to 1 Sep 2025),
+  as tabulated by Poets&amp;Quants for Undergrads. A founder with two alma maters counts at both.
+- Graduates: IPEDS Completions 2021-22 (C2022_A), bachelor's degrees, first majors, all fields (CIP 99).
+- Rate = founders / bachelor's degrees in one year. This is an index, not a probability: the founders come from many
+  graduating classes. Baseline (1x) = the nine flagship publics in Chetty, Deming &amp; Friedman 2023 (Table A.1), pooled.
+  Ivy-Plus = that paper's 12 colleges, pooled. The University of Georgia is not in PitchBook's top 100, so it is set to
+  the 100th school's count (189), its maximum, which slightly understates the elite multiple.
+
+PANEL C, REACHING UNICORN STATUS, GIVEN VENTURE FUNDING
+- Ilya Strebulaev (Stanford), reported by Poets&amp;Quants for Undergrads, Dec 2023: undergraduate college of 2,329 founders
+  of US unicorns vs 1,807 founders of randomly selected venture-backed companies matched on year of first round. 1x = the
+  average venture-backed founder. Only colleges named in that report are shown, and it lists top schools only. Stanford
+  is 5.2% of unicorn founders vs 3.2% of the comparison (ratio 1.6); its 95% interval, computed here from those counts,
+  is roughly 1.2x to 2.2x, so the ranking between these schools is not meaningful.
+</code></pre>
+<h2>Results</h2>
+<h3><code>founder_multipliers.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>panel</th>
+<th>label</th>
+<th>multiple</th>
+<th>lo</th>
+<th>hi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>US: father owned an incorporated business</td>
+<td>1.745</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>A</td>
+<td>US: went to an elite college</td>
+<td>1.757</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>A</td>
+<td>Sweden: either parent an entrepreneur</td>
+<td>1.610</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>A</td>
+<td>Sweden, adoptees: parent who raised them</td>
+<td>1.442</td>
+<td>1.297</td>
+<td>1.586</td>
+</tr>
+<tr>
+<td>A</td>
+<td>Sweden, adoptees: biological parent</td>
+<td>1.195</td>
+<td>1.040</td>
+<td>1.349</td>
+</tr>
+<tr>
+<td>B</td>
+<td>All 12 Ivy-Plus colleges</td>
+<td>5.840</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>B</td>
+<td>MIT</td>
+<td>13.211</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>B</td>
+<td>Stanford</td>
+<td>12.183</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>B</td>
+<td>Harvard</td>
+<td>10.259</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>B</td>
+<td>Yale</td>
+<td>6.424</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>B</td>
+<td>UC Berkeley</td>
+<td>2.637</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>B</td>
+<td>Michigan</td>
+<td>1.354</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>B</td>
+<td>UT Austin</td>
+<td>1.053</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>B</td>
+<td>UCLA</td>
+<td>0.942</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Yale</td>
+<td>1.700</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>MIT</td>
+<td>1.700</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Stanford</td>
+<td>1.600</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>UC Berkeley</td>
+<td>1.500</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Harvard</td>
+<td>1.300</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Cornell</td>
+<td>1.300</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>C</td>
+<td>Illinois</td>
+<td>1.200</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3><code>founders_per_graduate.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>college</th>
+<th>group</th>
+<th>founders</th>
+<th>ba_2022</th>
+<th>multiple</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MIT</td>
+<td>elite</td>
+<td>1131</td>
+<td>1100</td>
+<td>13.211</td>
+</tr>
+<tr>
+<td>Stanford</td>
+<td>elite</td>
+<td>1519</td>
+<td>1602</td>
+<td>12.183</td>
+</tr>
+<tr>
+<td>Harvard</td>
+<td>elite</td>
+<td>1355</td>
+<td>1697</td>
+<td>10.259</td>
+</tr>
+<tr>
+<td>Princeton</td>
+<td>elite</td>
+<td>656</td>
+<td>1257</td>
+<td>6.706</td>
+</tr>
+<tr>
+<td>Yale</td>
+<td>elite</td>
+<td>710</td>
+<td>1420</td>
+<td>6.424</td>
+</tr>
+<tr>
+<td>Penn</td>
+<td>elite</td>
+<td>1206</td>
+<td>2869</td>
+<td>5.401</td>
+</tr>
+<tr>
+<td>Dartmouth</td>
+<td>elite</td>
+<td>439</td>
+<td>1050</td>
+<td>5.372</td>
+</tr>
+<tr>
+<td>Duke</td>
+<td>elite</td>
+<td>625</td>
+<td>1850</td>
+<td>4.341</td>
+</tr>
+<tr>
+<td>Brown</td>
+<td>elite</td>
+<td>547</td>
+<td>1677</td>
+<td>4.191</td>
+</tr>
+<tr>
+<td>Columbia</td>
+<td>elite</td>
+<td>671</td>
+<td>2209</td>
+<td>3.903</td>
+</tr>
+<tr>
+<td>Cornell</td>
+<td>elite</td>
+<td>944</td>
+<td>3781</td>
+<td>3.208</td>
+</tr>
+<tr>
+<td>UC Berkeley</td>
+<td>public</td>
+<td>1804</td>
+<td>8789</td>
+<td>2.637</td>
+</tr>
+<tr>
+<td>Chicago</td>
+<td>elite</td>
+<td>313</td>
+<td>1746</td>
+<td>2.303</td>
+</tr>
+<tr>
+<td>Michigan</td>
+<td>public</td>
+<td>845</td>
+<td>8021</td>
+<td>1.354</td>
+</tr>
+<tr>
+<td>Virginia</td>
+<td>public</td>
+<td>460</td>
+<td>4473</td>
+<td>1.321</td>
+</tr>
+<tr>
+<td>North Carolina</td>
+<td>public</td>
+<td>401</td>
+<td>4883</td>
+<td>1.055</td>
+</tr>
+<tr>
+<td>UT Austin</td>
+<td>public</td>
+<td>850</td>
+<td>10374</td>
+<td>1.053</td>
+</tr>
+<tr>
+<td>UCLA</td>
+<td>public</td>
+<td>679</td>
+<td>9265</td>
+<td>0.942</td>
+</tr>
+<tr>
+<td>Florida</td>
+<td>public</td>
+<td>331</td>
+<td>9703</td>
+<td>0.438</td>
+</tr>
+<tr>
+<td>Ohio State</td>
+<td>public</td>
+<td>288</td>
+<td>11398</td>
+<td>0.325</td>
+</tr>
+<tr>
+<td>Georgia</td>
+<td>public</td>
+<td>189</td>
+<td>8221</td>
+<td>0.295</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<ul>
+<li><strong>Nothing on the college rows shows cause.</strong> Elite colleges admit students who are already more able, richer and more
+  ambitious. No US study was found that isolates the effect of attending one on founding a company.</li>
+<li><strong>Panel A's US rows are raw ratios.</strong> With controls, the father effect (+6.6 points) is larger than the elite-college
+  effect (+4.2 points), but the paper does not test that difference.</li>
+<li><strong>The three panels measure different things</strong> (owning a business, raising venture money, reaching $1B) and use different
+  comparison groups. Compare multiples within a panel; do not multiply across panels, because the groups do not match.</li>
+<li><strong>Panel B is an index.</strong> Founders from many graduating classes are divided by one recent year's degrees. Colleges that
+  grew since the founders graduated look slightly worse. Fields differ too: MIT is mostly STEM.</li>
+<li><strong>Panel B counts can double.</strong> PitchBook counts a founder at every undergraduate school attended.</li>
+<li><strong>Panel C lists winners.</strong> The source names only the top schools, so weak performers from either group are missing.</li>
+<li><strong>A related ranking gives different results.</strong> Counting anyone who studied or worked at a school, Strebulaev's later
+  tally puts the University of Cincinnati (3.3x) and Utah (3.2x) first, on small numbers. It is left out because it is
+  not limited to undergraduates.</li>
+<li>PitchBook and Strebulaev figures were read from Poets&amp;Quants articles, not the original data.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>founder_multipliers.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;How much more likely are you to found or own a business, by parents and by college? All figures are multiples (1x =
+the comparison group in each panel), drawn on one shared log axis. They are associations, not causal effects, except
+where noted. No figure adjusts for the talent, wealth or field of study of the students a college admits.
+
+PANEL A, OWNING OR RUNNING A BUSINESS
+- US father: Guo &amp; Leung 2021 (Quantitative Economics 12, 1347-1397; PSID), Table 2. 24.6% of sons whose father had an
+  incorporated business own one themselves, vs 14.1% of sons of employees: 1.74x. With controls (Table 3, white male
+  college graduates aged 25-60): +6.55 percentage points (SE 0.74).
+- US elite college: same paper, Table 1. 12.3% of elite-college graduates vs 7.0% of other college graduates own an
+  incorporated business (person-years): 1.76x. With controls: +4.16 points (SE 0.84). &quot;Elite&quot; there is a broad list.
+- Sweden: Lindquist, Sol &amp; van Praag, IZA DP 6740 (2012; published in the Journal of Labor Economics 2015), Table 3,
+  column 1, whether the child was ever an entrepreneur. Own-birth children, either parent: +11.6 points = +61%.
+  Adoptees: adoptive parent +8.4 points (SE 1.4) = +44%; biological parent +3.7 points (SE 1.5) = +19%. The adoptee
+  split is the closest thing to a causal estimate on the chart. 95% intervals drawn = estimate +/- 1.96 SE, over the
+  base rate implied by the paper's own percentages (11.6 / 0.61 = 19.0%).
+
+PANEL B, VENTURE-BACKED FOUNDERS PER GRADUATE
+- Founders: PitchBook 2025 undergraduate ranking (alumni whose company raised a venture round 1 Jan 2014 to 1 Sep 2025),
+  as tabulated by Poets&amp;Quants for Undergrads. A founder with two alma maters counts at both.
+- Graduates: IPEDS Completions 2021-22 (C2022_A), bachelor's degrees, first majors, all fields (CIP 99).
+- Rate = founders / bachelor's degrees in one year. This is an index, not a probability: the founders come from many
+  graduating classes. Baseline (1x) = the nine flagship publics in Chetty, Deming &amp; Friedman 2023 (Table A.1), pooled.
+  Ivy-Plus = that paper's 12 colleges, pooled. The University of Georgia is not in PitchBook's top 100, so it is set to
+  the 100th school's count (189), its maximum, which slightly understates the elite multiple.
+
+PANEL C, REACHING UNICORN STATUS, GIVEN VENTURE FUNDING
+- Ilya Strebulaev (Stanford), reported by Poets&amp;Quants for Undergrads, Dec 2023: undergraduate college of 2,329 founders
+  of US unicorns vs 1,807 founders of randomly selected venture-backed companies matched on year of first round. 1x = the
+  average venture-backed founder. Only colleges named in that report are shown, and it lists top schools only. Stanford
+  is 5.2% of unicorn founders vs 3.2% of the comparison (ratio 1.6); its 95% interval, computed here from those counts,
+  is roughly 1.2x to 2.2x, so the ranking between these schools is not meaningful.
+&quot;&quot;&quot;
+import math, subprocess, sys, zipfile
+from pathlib import Path
+import pandas as pd
+import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+HERE, ROOT = Path(__file__).parent, Path(__file__).parents[2]
+OUT = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+ELITE, PUBLIC, PARENT = pb.RED, pb.NAVY, pb.GRAYS[1]
+
+# name: (IPEDS unit id, PitchBook undergraduate founders)
+IVY_PLUS = {&quot;Brown&quot;: (217156, 547), &quot;Columbia&quot;: (190150, 671), &quot;Cornell&quot;: (190415, 944), &quot;Dartmouth&quot;: (182670, 439),
+            &quot;Duke&quot;: (198419, 625), &quot;Harvard&quot;: (166027, 1355), &quot;MIT&quot;: (166683, 1131), &quot;Princeton&quot;: (186131, 656),
+            &quot;Stanford&quot;: (243744, 1519), &quot;Chicago&quot;: (144050, 313), &quot;Penn&quot;: (215062, 1206), &quot;Yale&quot;: (130794, 710)}
+FLAGSHIP = {&quot;Ohio State&quot;: (204796, 288), &quot;UC Berkeley&quot;: (110635, 1804), &quot;UCLA&quot;: (110662, 679), &quot;Florida&quot;: (134130, 331),
+            &quot;Georgia&quot;: (139959, 189), &quot;Michigan&quot;: (170976, 845), &quot;North Carolina&quot;: (199120, 401),
+            &quot;UT Austin&quot;: (228778, 850), &quot;Virginia&quot;: (234076, 460)}
+
+
+def per_grad():
+    with zipfile.ZipFile(ROOT / &quot;notebooks/us_public_data/ipeds/raw/C2022_A.zip&quot;) as z:
+        c = pd.read_csv(z.open(z.namelist()[0]), encoding=&quot;utf-8-sig&quot;, low_memory=False)
+    c.columns = c.columns.str.strip()
+    cip = pd.to_numeric(c.CIPCODE.astype(str).str.strip(&quot;'&quot;), errors=&quot;coerce&quot;)
+    ba = c[(c.AWLEVEL == 5) &amp; (c.MAJORNUM == 1) &amp; (cip == 99)].set_index(&quot;UNITID&quot;).CTOTALT
+    d = pd.DataFrame([(n, g, f, ba[u]) for g, s in ((&quot;elite&quot;, IVY_PLUS), (&quot;public&quot;, FLAGSHIP))
+                      for n, (u, f) in s.items()], columns=[&quot;college&quot;, &quot;group&quot;, &quot;founders&quot;, &quot;ba_2022&quot;])
+    pub = d[d.group == &quot;public&quot;]
+    d[&quot;multiple&quot;] = d.founders / d.ba_2022 / (pub.founders.sum() / pub.ba_2022.sum())
+    e = d[d.group == &quot;elite&quot;]
+    return d.sort_values(&quot;multiple&quot;, ascending=False), \
+        e.founders.sum() / e.ba_2022.sum() / (pub.founders.sum() / pub.ba_2022.sum())
+
+
+def rows():
+    d, ivy = per_grad()
+    m = d.set_index(&quot;college&quot;).multiple
+    base = 11.6 / .61
+    swe = lambda b, se=None: (1 + b / base, *((1 + (b - 1.96 * se) / base, 1 + (b + 1.96 * se) / base) if se else (None, None)))
+    out = [(&quot;A&quot;, &quot;US: father owned an incorporated business&quot;, 24.6 / 14.1, None, None, PARENT),
+           (&quot;A&quot;, &quot;US: went to an elite college&quot;, 12.3 / 7.0, None, None, ELITE),
+           (&quot;A&quot;, &quot;Sweden: either parent an entrepreneur&quot;, *swe(11.6), PARENT),
+           (&quot;A&quot;, &quot;Sweden, adoptees: parent who raised them&quot;, *swe(8.4, 1.4), PARENT),
+           (&quot;A&quot;, &quot;Sweden, adoptees: biological parent&quot;, *swe(3.7, 1.5), PARENT),
+           (&quot;B&quot;, &quot;All 12 Ivy-Plus colleges&quot;, ivy, None, None, ELITE)]
+    out += [(&quot;B&quot;, n, m[n], None, None, ELITE if n in IVY_PLUS else PUBLIC)
+            for n in (&quot;MIT&quot;, &quot;Stanford&quot;, &quot;Harvard&quot;, &quot;Yale&quot;, &quot;UC Berkeley&quot;, &quot;Michigan&quot;, &quot;UT Austin&quot;, &quot;UCLA&quot;)]
+    out += [(&quot;C&quot;, n, v, None, None, c) for n, v, c in
+            [(&quot;Yale&quot;, 1.7, ELITE), (&quot;MIT&quot;, 1.7, ELITE), (&quot;Stanford&quot;, 1.6, ELITE), (&quot;UC Berkeley&quot;, 1.5, PUBLIC),
+             (&quot;Harvard&quot;, 1.3, ELITE), (&quot;Cornell&quot;, 1.3, ELITE), (&quot;Illinois&quot;, 1.2, PUBLIC)]]
+    d.round(3).to_csv(HERE / &quot;founders_per_graduate.csv&quot;, index=False)
+    r = pd.DataFrame(out, columns=[&quot;panel&quot;, &quot;label&quot;, &quot;multiple&quot;, &quot;lo&quot;, &quot;hi&quot;, &quot;color&quot;])
+    r.drop(columns=&quot;color&quot;).round(3).to_csv(HERE / &quot;founder_multipliers.csv&quot;, index=False)
+    return r
+
+
+HEADS = {&quot;A&quot;: (&quot;A  Owning or running a business&quot;, &quot;1x = child of an employee, a graduate of another college, or no entrepreneur parent&quot;),
+         &quot;B&quot;: (&quot;B  Venture-backed founders per graduate&quot;, &quot;1x = nine flagship state universities, pooled&quot;),
+         &quot;C&quot;: (&quot;C  Reaching a $1B+ valuation, once venture-backed&quot;, &quot;1x = the average venture-backed founder&quot;)}
+
+
+def main():
+    pb.apply()
+    r = rows()
+    fig = plt.figure(figsize=(11, 12.2))
+    ax = fig.add_axes([.375, .135, .565, .735])
+    y, yt = 0, []
+    for p in &quot;ABC&quot;:
+        ax.text(-.655, y, HEADS[p][0], transform=ax.get_yaxis_transform(), fontsize=13, fontweight=&quot;bold&quot;, va=&quot;center&quot;)
+        ax.text(-.655, y + .72, HEADS[p][1], transform=ax.get_yaxis_transform(), fontsize=10, color=pb.INK2, va=&quot;center&quot;)
+        y += 1.75
+        for _, q in r[r.panel == p].iterrows():
+            ax.plot([1, q.multiple], [y, y], color=q.color, lw=3, solid_capstyle=&quot;butt&quot;, zorder=2)
+            if pd.notna(q.lo):
+                ax.plot([q.lo, q.hi], [y, y], color=q.color, lw=1.1, zorder=2)
+                for e in (q.lo, q.hi):
+                    ax.plot([e, e], [y - .16, y + .16], color=q.color, lw=1.1)
+            ax.plot(q.multiple, y, &quot;o&quot;, ms=10, color=q.color, mec=pb.SURFACE, mew=1.5, zorder=3)
+            edge = q.hi if pd.notna(q.hi) else q.multiple
+            ax.text(max(edge, 1) * 1.055, y, f&quot;{q.multiple:.1f}x&quot;, va=&quot;center&quot;, fontsize=11.5, fontweight=&quot;bold&quot;)
+            ax.text(-.02, y, q.label, transform=ax.get_yaxis_transform(), ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=11.5,
+                    fontweight=&quot;bold&quot; if q.label.startswith(&quot;All 12&quot;) else &quot;normal&quot;)
+            y += 1
+        y += .55
+    ax.set_xscale(&quot;log&quot;); ax.set_xlim(.9, 17); ax.set_ylim(y - .6, -.6)
+    ax.set_xticks([1, 2, 4, 8, 16], [&quot;1x&quot;, &quot;2x&quot;, &quot;4x&quot;, &quot;8x&quot;, &quot;16x&quot;]); ax.minorticks_off(); ax.set_yticks([])
+    ax.grid(axis=&quot;x&quot;, color=pb.GRID, lw=.8); ax.axvline(1, color=pb.INK2, lw=1.2, zorder=1)
+    ax.set_xlabel(&quot;Multiple of the comparison group (log scale)&quot;, fontsize=10.5)
+    fig.text(.03, .965, &quot;Ivy-Plus grads are six times as likely to found a funded startup.\nAfter funding, the edge mostly shrinks away&quot;,
+             fontsize=18, fontweight=&quot;bold&quot;, va=&quot;top&quot;, linespacing=1.2)
+    fig.text(.03, .908, &quot;For simply owning a business, an entrepreneur father goes with as big a boost as an elite college.&quot;,
+             fontsize=12, color=pb.INK2, va=&quot;top&quot;)
+    fig.legend(handles=[Line2D([], [], marker=&quot;o&quot;, ls=&quot;&quot;, ms=9, color=c, label=l) for c, l in
+                        ((ELITE, &quot;Elite college&quot;), (PUBLIC, &quot;State university&quot;), (PARENT, &quot;Entrepreneur parent&quot;))],
+               loc=&quot;upper left&quot;, bbox_to_anchor=(.022, .893), ncol=3, frameon=False, fontsize=11, handletextpad=.2)
+    fig.text(.03, .087,
+             &quot;Associations, not proof of cause: colleges pick ambitious students, and no figure here removes that. Thin lines are 95% intervals where they can be computed.\n&quot;
+             &quot;A: \&quot;Elite\&quot; is a broad list, and US figures are for incorporated businesses. B: founders funded 2014-2025 divided by 2021-22 bachelor's degrees, an index rather than\n&quot;
+             &quot;a probability. C: only schools named in the source, which lists top performers; differences between them are within the noise.\n&quot;
+             &quot;Sources: Guo &amp; Leung 2021 (PSID); Lindquist, Sol &amp; van Praag 2012; PitchBook 2025 and Strebulaev 2023, both via Poets&amp;Quants; IPEDS; Chetty, Deming &amp; Friedman 2023\n&quot;
+             &quot;(college groups).&quot;, fontsize=8.2, color=pb.MUTED, va=&quot;top&quot;, linespacing=1.4)
+    raw, wm = OUT / &quot;Unwatermarked graphs/founder_multipliers.png&quot;, OUT / &quot;founder_multipliers_wm.png&quot;
+    fig.savefig(raw, dpi=200)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(raw), str(wm)], check=True)
+    print(r.drop(columns=&quot;color&quot;).round(2).to_string())
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>
