@@ -31,8 +31,8 @@ li{margin:.2rem 0}
 <h3><code>grade.py</code></h3>
 <pre><code class="language-text">Grade each intervention under two sets of evidence gates, for well-off (PMC) and low-income (POOR) children.
 
-The rules were written and committed before this script (runs/2026-12-21-two-gates-regrade/task-card.md, commit eb83eaa,
-clarified before any verdict was computed). Inputs: estimates.csv (one row per published estimate, in percentage points)
+The rules were written and committed before this script (runs/2026-12-21-two-gates-regrade/task-card.md, commit eb83eaa;
+six clarifications were added after the estimates were read, so those are not blind). Inputs: estimates.csv (one row per published estimate, in percentage points)
 and unproven.csv (interventions with no estimate on a graded endpoint). Endpoints: E1 = any bachelor's degree; E2 = elite
 outcome (highly selective college, top-1% income, or running a business).
 
@@ -2016,7 +2016,9 @@ verdict resting only on studies that did not split results by family income. All
 <h2>Notes and caveats</h2>
 <ul>
 <li><strong>The fairer gates are not blind.</strong> They were proposed after the first results were known, because the old gates could not
-  count Ivy admission at all. They were then fixed in writing before the new search and before any verdict was computed.</li>
+  count Ivy admission at all. They were then fixed in writing before the new search. Six
+  clarifications (such as treating all charter schools as one program) were added after the estimates had been read and likely
+  verdicts sketched, so those choices are not blind either.</li>
 <li><strong>"Works" is a rule, not a guarantee.</strong> It means two independent qualified studies agree and none contradicts them.</li>
 <li><strong>Embryo selection is modeled.</strong> Two sibling studies agree on the genetics, but both feed the same embryo model. No one has
   tracked selected children to a degree.</li>
@@ -2028,12 +2030,18 @@ verdict resting only on studies that did not split results by family income. All
   lottery of 31 charter middle schools finds none. Counted as a separate program, the Massachusetts result is "promising".</li>
 <li><strong>Grants</strong> would be "works" without the pre-registered Wisconsin trial, whose offers were smaller. Its standard error is
   derived from group sizes, because only its abstract could be read.</li>
-<li><strong>Standard errors were derived</strong> from p-values, significance stars or group sizes for nine rows (marked in estimates.csv).</li>
+<li><strong>Standard errors were derived</strong> from p-values, significance stars or group sizes for ten rows (marked in estimates.csv).</li>
 <li><strong>"Promising" for well-off children on college access</strong> rests on students at the margin of admission, who are not typical
   of professional families.</li>
 <li><strong>Not graded, because the full paper could not be opened:</strong> Sacerdote's Korean-adoptee study, Bleemer's California admissions
   study, the published Cal Grant study, and KIPP's long-run lottery report (press accounts say no degree effect from middle
   school alone). Perry Preschool, Nurse-Family Partnership and child tax credits were not reviewed in full.</li>
+<li><strong>"Harmful" for test-in schools rests on one study</strong> (Chicago, students from the poorest areas, enrolment at selective
+  colleges). Counting Stuyvesant's high scorers would make it "mixed".</li>
+<li><strong>Sample size for the Ivy waitlist study is not printed in the paper.</strong> It was passed on the 500-person gate because its
+  standard errors imply thousands of applicants.</li>
+<li><strong>Selective colleges and average pay:</strong> a Texas study (Mountjoy and Hickman) finds the average earnings premium fades to
+  about zero. The "works" verdict is about reaching the top 1%, not average income.</li>
 <li><strong>Sizes are not comparable.</strong> Some are per seat attended, some per offer, one per $1,000 of aid.</li>
 </ul>
 <h2>Code</h2>
@@ -2041,8 +2049,8 @@ verdict resting only on studies that did not split results by family income. All
 <h3><code>grade.py</code></h3>
 <pre><code class="language-python">&quot;&quot;&quot;Grade each intervention under two sets of evidence gates, for well-off (PMC) and low-income (POOR) children.
 
-The rules were written and committed before this script (runs/2026-12-21-two-gates-regrade/task-card.md, commit eb83eaa,
-clarified before any verdict was computed). Inputs: estimates.csv (one row per published estimate, in percentage points)
+The rules were written and committed before this script (runs/2026-12-21-two-gates-regrade/task-card.md, commit eb83eaa;
+six clarifications were added after the estimates were read, so those are not blind). Inputs: estimates.csv (one row per published estimate, in percentage points)
 and unproven.csv (interventions with no estimate on a graded endpoint). Endpoints: E1 = any bachelor's degree; E2 = elite
 outcome (highly selective college, top-1% income, or running a business).
 
@@ -2180,7 +2188,7 @@ def cell(ax, x, y, word, num=None, dagger=False):
     if fill:
         ax.add_patch(FancyBboxPatch((x - .95, y - .36), 1.9, .72, boxstyle=&quot;round,pad=0,rounding_size=.12&quot;, fc=fill,
                                     ec=pb.MUTE if word == &quot;unproven&quot; else fill, lw=.8))
-    t = word.capitalize() + (f&quot; +{num:.1f}&quot; if num is not None and word in (&quot;works&quot;, &quot;promising&quot;, &quot;mixed&quot;) else &quot;&quot;)
+    t = word.capitalize() + (f&quot; +{num:.1f}&quot; if num is not None and word in (&quot;works&quot;, &quot;promising&quot;) else &quot;&quot;)
     ax.text(x, y, t + (&quot;†&quot; if dagger else &quot;&quot;), ha=&quot;center&quot;, va=&quot;center&quot;, color=ink, fontsize=10.5,
             fontweight=&quot;bold&quot; if word in (&quot;works&quot;, &quot;promising&quot;, &quot;harmful&quot;) else &quot;normal&quot;)
 
@@ -2214,16 +2222,16 @@ def main():
                 cell(ax, X[s], y, &quot;fails&quot; if s == &quot;old&quot; else &quot;unproven&quot;)
             y += .88
     ax.set_xlim(0, 11.6); ax.set_ylim(y - .3, -.9)
-    fig.text(.03, .972, &quot;Fairer rules turn up more promising leads,\nbut only two things clearly work&quot;, fontsize=19,
+    fig.text(.03, .972, &quot;Fairer rules turn up more promising leads,\nbut only two things earn a \&quot;works\&quot;&quot;, fontsize=19,
              fontweight=&quot;bold&quot;, va=&quot;top&quot;, linespacing=1.2)
     fig.text(.03, .918, &quot;Verdicts under strict evidence rules and a fairer set, applied the same way to rich and poor kids. Numbers: largest &quot;
-             &quot;solid gain, in points.&quot;, fontsize=11, color=pb.INK2, va=&quot;top&quot;)
+             &quot;significant gain, in points.&quot;, fontsize=11, color=pb.INK2, va=&quot;top&quot;)
     fig.text(.03, .083,
              &quot;Works = two or more independent good studies agree and none contradicts. Promising = one good study. Mixed = good studies disagree. No effect = a useful gain is ruled out.\n&quot;
              &quot;Old gates: lottery, cutoff or sibling studies of degrees only, replicated or pre-registered. New gates also accept well-matched comparisons and elite outcomes.\n&quot;
              &quot;† No study split results by family income. Embryo selection is modeled from sibling genetics, not measured in selected children. Gains are per seat, offer or $1,000 of aid, so\n&quot;
              &quot;don't rank them. The Ivy verdict combines US Ivy-Plus waitlists with Chile's elite business programs; its low-income cell uses Chilean men not from private high schools.\n&quot;
-             &quot;Sources: 27 studies, listed on the methods page.&quot;,
+             &quot;Sources: 35 studies, plus startup counts from PitchBook, on the methods page.&quot;,
              fontsize=8, color=pb.MUTED, va=&quot;top&quot;, linespacing=1.4)
     raw, wm = OUT / &quot;Unwatermarked graphs/two_gates.png&quot;, OUT / &quot;two_gates_wm.png&quot;
     fig.savefig(raw, dpi=190)

@@ -13,8 +13,8 @@
 ```text
 Grade each intervention under two sets of evidence gates, for well-off (PMC) and low-income (POOR) children.
 
-The rules were written and committed before this script (runs/2026-12-21-two-gates-regrade/task-card.md, commit eb83eaa,
-clarified before any verdict was computed). Inputs: estimates.csv (one row per published estimate, in percentage points)
+The rules were written and committed before this script (runs/2026-12-21-two-gates-regrade/task-card.md, commit eb83eaa;
+six clarifications were added after the estimates were read, so those are not blind). Inputs: estimates.csv (one row per published estimate, in percentage points)
 and unproven.csv (interventions with no estimate on a graded endpoint). Endpoints: E1 = any bachelor's degree; E2 = elite
 outcome (highly selective college, top-1% income, or running a business).
 
@@ -219,7 +219,9 @@ _Every 1th row of 49 shown; full file: [sensitivity.csv](sensitivity.csv)._
 ## Notes and caveats
 
 - **The fairer gates are not blind.** They were proposed after the first results were known, because the old gates could not
-  count Ivy admission at all. They were then fixed in writing before the new search and before any verdict was computed.
+  count Ivy admission at all. They were then fixed in writing before the new search. Six
+  clarifications (such as treating all charter schools as one program) were added after the estimates had been read and likely
+  verdicts sketched, so those choices are not blind either.
 - **"Works" is a rule, not a guarantee.** It means two independent qualified studies agree and none contradicts them.
 - **Embryo selection is modeled.** Two sibling studies agree on the genetics, but both feed the same embryo model. No one has
   tracked selected children to a degree.
@@ -231,12 +233,18 @@ _Every 1th row of 49 shown; full file: [sensitivity.csv](sensitivity.csv)._
   lottery of 31 charter middle schools finds none. Counted as a separate program, the Massachusetts result is "promising".
 - **Grants** would be "works" without the pre-registered Wisconsin trial, whose offers were smaller. Its standard error is
   derived from group sizes, because only its abstract could be read.
-- **Standard errors were derived** from p-values, significance stars or group sizes for nine rows (marked in estimates.csv).
+- **Standard errors were derived** from p-values, significance stars or group sizes for ten rows (marked in estimates.csv).
 - **"Promising" for well-off children on college access** rests on students at the margin of admission, who are not typical
   of professional families.
 - **Not graded, because the full paper could not be opened:** Sacerdote's Korean-adoptee study, Bleemer's California admissions
   study, the published Cal Grant study, and KIPP's long-run lottery report (press accounts say no degree effect from middle
   school alone). Perry Preschool, Nurse-Family Partnership and child tax credits were not reviewed in full.
+- **"Harmful" for test-in schools rests on one study** (Chicago, students from the poorest areas, enrolment at selective
+  colleges). Counting Stuyvesant's high scorers would make it "mixed".
+- **Sample size for the Ivy waitlist study is not printed in the paper.** It was passed on the 500-person gate because its
+  standard errors imply thousands of applicants.
+- **Selective colleges and average pay:** a Texas study (Mountjoy and Hickman) finds the average earnings premium fades to
+  about zero. The "works" verdict is about reaching the top 1%, not average income.
 - **Sizes are not comparable.** Some are per seat attended, some per offer, one per $1,000 of aid.
 
 ## Code
@@ -248,8 +256,8 @@ Run in the order listed. Data paths point at the author's local copies of the pu
 ```python
 """Grade each intervention under two sets of evidence gates, for well-off (PMC) and low-income (POOR) children.
 
-The rules were written and committed before this script (runs/2026-12-21-two-gates-regrade/task-card.md, commit eb83eaa,
-clarified before any verdict was computed). Inputs: estimates.csv (one row per published estimate, in percentage points)
+The rules were written and committed before this script (runs/2026-12-21-two-gates-regrade/task-card.md, commit eb83eaa;
+six clarifications were added after the estimates were read, so those are not blind). Inputs: estimates.csv (one row per published estimate, in percentage points)
 and unproven.csv (interventions with no estimate on a graded endpoint). Endpoints: E1 = any bachelor's degree; E2 = elite
 outcome (highly selective college, top-1% income, or running a business).
 
@@ -390,7 +398,7 @@ def cell(ax, x, y, word, num=None, dagger=False):
     if fill:
         ax.add_patch(FancyBboxPatch((x - .95, y - .36), 1.9, .72, boxstyle="round,pad=0,rounding_size=.12", fc=fill,
                                     ec=pb.MUTE if word == "unproven" else fill, lw=.8))
-    t = word.capitalize() + (f" +{num:.1f}" if num is not None and word in ("works", "promising", "mixed") else "")
+    t = word.capitalize() + (f" +{num:.1f}" if num is not None and word in ("works", "promising") else "")
     ax.text(x, y, t + ("†" if dagger else ""), ha="center", va="center", color=ink, fontsize=10.5,
             fontweight="bold" if word in ("works", "promising", "harmful") else "normal")
 
@@ -424,16 +432,16 @@ def main():
                 cell(ax, X[s], y, "fails" if s == "old" else "unproven")
             y += .88
     ax.set_xlim(0, 11.6); ax.set_ylim(y - .3, -.9)
-    fig.text(.03, .972, "Fairer rules turn up more promising leads,\nbut only two things clearly work", fontsize=19,
+    fig.text(.03, .972, "Fairer rules turn up more promising leads,\nbut only two things earn a \"works\"", fontsize=19,
              fontweight="bold", va="top", linespacing=1.2)
     fig.text(.03, .918, "Verdicts under strict evidence rules and a fairer set, applied the same way to rich and poor kids. Numbers: largest "
-             "solid gain, in points.", fontsize=11, color=pb.INK2, va="top")
+             "significant gain, in points.", fontsize=11, color=pb.INK2, va="top")
     fig.text(.03, .083,
              "Works = two or more independent good studies agree and none contradicts. Promising = one good study. Mixed = good studies disagree. No effect = a useful gain is ruled out.\n"
              "Old gates: lottery, cutoff or sibling studies of degrees only, replicated or pre-registered. New gates also accept well-matched comparisons and elite outcomes.\n"
              "† No study split results by family income. Embryo selection is modeled from sibling genetics, not measured in selected children. Gains are per seat, offer or $1,000 of aid, so\n"
              "don't rank them. The Ivy verdict combines US Ivy-Plus waitlists with Chile's elite business programs; its low-income cell uses Chilean men not from private high schools.\n"
-             "Sources: 27 studies, listed on the methods page.",
+             "Sources: 35 studies, plus startup counts from PitchBook, on the methods page.",
              fontsize=8, color=pb.MUTED, va="top", linespacing=1.4)
     raw, wm = OUT / "Unwatermarked graphs/two_gates.png", OUT / "two_gates_wm.png"
     fig.savefig(raw, dpi=190)
