@@ -3,10 +3,10 @@
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
 - [Who founds companies: entrepreneur parents, elite colleges and state universities](founder-multipliers/) (2026-12-21)
+- [What PMC parents can do to raise degree odds, under a strict study-quality filter](pmc-attainment-filter/) (2026-12-21)
 - [What raises a child's odds of a degree or elite success, under strict and fairer evidence gates](two-gates/) (2026-12-21)
 - [Jealousy by gender: Pew ATP 2019, Add Health Wave III, and China's CHFLS 1999-2000](jealousy-gender/) (2026-12-20)
 - [Kids and happiness: marital happiness by SES (GSS), before/after a first child (NSFH), later-life payoff, and what splits troubled marriages](kids-marriage/) (2026-12-19)
-- [What PMC parents can do to raise degree odds, under a strict study-quality filter](pmc-attainment-filter/) (2026-12-19)
 - [US single motherhood 1940-2024: by route, mother's education and poverty (IPUMS census + ACS)](single-motherhood/) (2026-12-19)
 - [What a point of college-degree odds costs: embryo selection vs schooling, aid and enrichment](attainment-cost/) (2026-12-18)
 - [What a VC-backed startup is worth to its founder: replicating and stress-testing Hall & Woodward (2010)](founder-risk/) (2026-12-17)

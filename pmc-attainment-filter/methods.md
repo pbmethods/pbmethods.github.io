@@ -1,6 +1,6 @@
 # What PMC parents can do to raise degree odds, under a strict study-quality filter
 
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-19.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-21.</p>
 
 ![chart 1](chart.png)
 
@@ -290,7 +290,8 @@ Writes ~/Desktop/Recent Projects/Substack Notes/Unwatermarked graphs/pmc_attainm
   bilingual evidence is observational, and after bias correction it shows no advantage.
 - **Low-income programs are a different population.** They are shown only in the footnote, never ranked:
   - The Nebraska scholarship trial (+8.1 points) is large and precise but not pre-registered.
-  - The one pre-registered grant trial (Wisconsin, 48,804 students) found about +1.5 points, not significant.
+  - A large grant trial (Wisconsin, 48,804 students) found about +1.5 points, not significant. Corrected 2026-12-21: this page
+    first called it pre-registered, but it was registered in 2018, ten years after it began.
     We have this from its abstract only; NBER blocked the full text.
   - The user calls these programs "damage prevention". This run did not test that label.
 - **2025 prices**, CPI-U adjusted, are as in the predecessor model.
@@ -1011,7 +1012,7 @@ def main():
         "+2.6 points for children of academic parents born in the 1960s, but -2.7 for the 1970s cohorts; priced as\n"
         "a year of preschool ($12.2-25k), excluding the year of earnings the child gives up.\n"
         "Low-income programs (different population, not ranked): Nebraska scholarship trial +8.1 points (SE 1.6, "
-        "not pre-registered); pre-registered Wisconsin\ngrant trial about +1.5, not significant (abstract only); "
+        "not pre-registered); large Wisconsin\ngrant trial about +1.5, not significant (abstract only); "
         "Florida grant discontinuity +4.6 (SE 2.0). Grant aid passes as two independent positives, so it is mixed like selective schools; Abecedarian +17\n(101 children, not replicated). Paying kids per book read (Dallas): no effect, tested the same year.\n"
         "Sources: Okbay 2022; Howe 2022; Dobbie & Fryer 2014; Abdulkadiroglu, Angrist & Pathak 2014; Fredriksson & "
         "Ockert 2005; Black, Devereux & Salvanes 2011; Dynarski 2013;\nLillard 2025; Yang 2018; Sala & Gobet "
