@@ -1,0 +1,2236 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What raises a child&#x27;s odds of a degree or elite success, under strict and fairer evidence gates</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>What raises a child's odds of a degree or elite success, under strict and fairer evidence gates</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-21.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/two-gates/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>grade.py</code></h3>
+<pre><code class="language-text">Grade each intervention under two sets of evidence gates, for well-off (PMC) and low-income (POOR) children.
+
+The rules were written and committed before this script (runs/2026-12-21-two-gates-regrade/task-card.md, commit eb83eaa,
+clarified before any verdict was computed). Inputs: estimates.csv (one row per published estimate, in percentage points)
+and unproven.csv (interventions with no estimate on a graded endpoint). Endpoints: E1 = any bachelor's degree; E2 = elite
+outcome (highly selective college, top-1% income, or running a business).
+
+NEW gates. Qualified = design A (lottery, cutoff, within-family) or B (similar by construction, balance checked), N &gt;= 500
+with an SE, and not run by the developer. Verdicts: works = 2+ independent studies above zero and nothing contradicting;
+promising = exactly one; mixed = a positive plus a contradiction; harmful; no effect = the 95% interval rules out a
+worthwhile gain (3 points for E1; for E2, 2 points for elite-college enrolment and 1 point otherwise); else unproven.
+A contradiction is another study that is not significantly positive and whose 95% interval excludes the positive estimate.
+
+OLD gates. Bachelor's degrees only, design A only, N &gt;= 500 with an SE, and pre-registered or matched by another team's
+result of the same kind (positive with positive, null with null).
+</code></pre>
+<h3><code>two_gates_chart.py</code></h3>
+<pre><code class="language-text">Draw the verdict grid from grade.py: each intervention under the old gates and, by family type, under the new ones.
+
+The number in a cell is the largest qualified estimate that is significantly above zero, in percentage points. Studies
+differ in what &quot;one dose&quot; is (a seat, an offer, $1,000 of aid), so numbers show rough size and should not be ranked. A dagger marks a
+verdict resting only on studies that did not split results by family income. All rules are in grade.py.
+</code></pre>
+<h2>Results</h2>
+<h3><code>estimates.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>intervention</th>
+<th>label</th>
+<th>study</th>
+<th>row</th>
+<th>segment</th>
+<th>endpoint</th>
+<th>design</th>
+<th>n</th>
+<th>est</th>
+<th>se</th>
+<th>lo</th>
+<th>hi</th>
+<th>prereg</th>
+<th>independent</th>
+<th>se_source</th>
+<th>locator</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>embryo</td>
+<td>Embryo selection (5 embryos; modeled)</td>
+<td>Okbay 2022</td>
+<td>chain</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>178000</td>
+<td>3.430</td>
+<td>0.330</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>model</td>
+<td>pmc_filter_results.csv es_ivf5_ea4 (chain: sibling genetics x embryo model)</td>
+</tr>
+<tr>
+<td>embryo</td>
+<td>Embryo selection (5 embryos; modeled)</td>
+<td>Howe 2022</td>
+<td>chain rescaled</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>178000</td>
+<td>3.270</td>
+<td>0.360</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>derived</td>
+<td>within-family shrinkage 47% (41-52) in place of 44%</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>Dobbie-Fryer 2014</td>
+<td>Stuyvesant</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>9558</td>
+<td>-1.600</td>
+<td>2.100</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>p.70 text; Table 2 sample</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>Dobbie-Fryer 2014</td>
+<td>Bronx Science</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>18709</td>
+<td>-0.700</td>
+<td>1.800</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>p.70 text</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>Abdulkadiroglu 2014</td>
+<td>Boston</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>5900</td>
+<td>1.300</td>
+<td>2.600</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>prior run C6</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>Clark-Del Bono 2016</td>
+<td>Aberdeen men</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>2072</td>
+<td>16.200</td>
+<td>5.100</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 1</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>Clark-Del Bono 2016</td>
+<td>Aberdeen women</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>2397</td>
+<td>3.300</td>
+<td>4.100</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 1</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>Kanninen 2023</td>
+<td>Finland</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>12968</td>
+<td>3.600</td>
+<td>1.600</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 4</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>Dalla-Zuanna 2025</td>
+<td>Oslo pulled in</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>6908</td>
+<td>-7.300</td>
+<td>12.900</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 4b</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>Dalla-Zuanna 2025</td>
+<td>Oslo crowded out</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>6908</td>
+<td>27.700</td>
+<td>13.100</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 4b</td>
+</tr>
+<tr>
+<td>later_start</td>
+<td>Starting school a year later</td>
+<td>Fredriksson-Ockert 2005</td>
+<td>academic parents 1960s</td>
+<td>PMC</td>
+<td>E1</td>
+<td>A</td>
+<td>334851</td>
+<td>2.580</td>
+<td>0.400</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>prior run C7</td>
+</tr>
+<tr>
+<td>later_start</td>
+<td>Starting school a year later</td>
+<td>Fredriksson-Ockert 2005</td>
+<td>academic parents 1970s</td>
+<td>PMC</td>
+<td>E1</td>
+<td>A</td>
+<td>334851</td>
+<td>-2.680</td>
+<td>0.330</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>prior run</td>
+</tr>
+<tr>
+<td>later_start</td>
+<td>Starting school a year later</td>
+<td>Dhuey 2017</td>
+<td>high-SES tercile</td>
+<td>PMC</td>
+<td>E1</td>
+<td>A</td>
+<td>16923</td>
+<td>0.100</td>
+<td>1.300</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 5</td>
+</tr>
+<tr>
+<td>later_start</td>
+<td>Starting school a year later</td>
+<td>Dhuey 2017</td>
+<td>all</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>16923</td>
+<td>1.100</td>
+<td>0.700</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 5</td>
+</tr>
+<tr>
+<td>later_start</td>
+<td>Starting school a year later</td>
+<td>Dobkin-Ferreira 2010</td>
+<td>California</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>691000</td>
+<td>0.000</td>
+<td>0.360</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 6A</td>
+</tr>
+<tr>
+<td>later_start</td>
+<td>Starting school a year later</td>
+<td>Dobkin-Ferreira 2010</td>
+<td>Texas</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>767000</td>
+<td>0.280</td>
+<td>0.260</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 6B</td>
+</tr>
+<tr>
+<td>small_class</td>
+<td>Smaller classes (7 fewer pupils)</td>
+<td>Dynarski 2013 STAR</td>
+<td>all</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>11000</td>
+<td>0.900</td>
+<td>0.800</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 4</td>
+</tr>
+<tr>
+<td>small_class</td>
+<td>Smaller classes (7 fewer pupils)</td>
+<td>Fredriksson 2013</td>
+<td>all x7</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>30818</td>
+<td>3.500</td>
+<td>2.800</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 4 per-pupil 0.5 (0.4) x 7</td>
+</tr>
+<tr>
+<td>small_class</td>
+<td>Smaller classes (7 fewer pupils)</td>
+<td>Fredriksson 2013</td>
+<td>high-income x7</td>
+<td>PMC</td>
+<td>E1</td>
+<td>A</td>
+<td>30818</td>
+<td>6.300</td>
+<td>3.500</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 4 per-pupil 0.9 (0.5) x 7</td>
+</tr>
+<tr>
+<td>grants</td>
+<td>Need-based college grants</td>
+<td>Angrist 2022</td>
+<td>Nebraska</td>
+<td>POOR</td>
+<td>E1</td>
+<td>A</td>
+<td>3639</td>
+<td>8.100</td>
+<td>1.600</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>prior run C22</td>
+</tr>
+<tr>
+<td>grants</td>
+<td>Need-based college grants</td>
+<td>Castleman-Long 2016</td>
+<td>Florida</td>
+<td>POOR</td>
+<td>E1</td>
+<td>A</td>
+<td>6917</td>
+<td>4.600</td>
+<td>2.000</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>prior run C30</td>
+</tr>
+<tr>
+<td>grants</td>
+<td>Need-based college grants</td>
+<td>Denning 2019</td>
+<td>Texas Pell per $1000</td>
+<td>POOR</td>
+<td>E1</td>
+<td>A</td>
+<td>37227</td>
+<td>5.100</td>
+<td>1.500</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>IZA 11792 Table 4C</td>
+</tr>
+<tr>
+<td>grants</td>
+<td>Need-based college grants</td>
+<td>Carlson 2019</td>
+<td>Wisconsin offer</td>
+<td>POOR</td>
+<td>E1</td>
+<td>A</td>
+<td>34221</td>
+<td>1.500</td>
+<td>0.800</td>
+<td></td>
+<td></td>
+<td>1</td>
+<td>1</td>
+<td>derived</td>
+<td>abstract +1.5 n.s.; max binomial SE 0.79 from 4568 vs 29653</td>
+</tr>
+<tr>
+<td>advising</td>
+<td>Intensive college advising</td>
+<td>Barr-Castleman 2021</td>
+<td>Bottom Line 5yr</td>
+<td>POOR</td>
+<td>E1</td>
+<td>A</td>
+<td>2422</td>
+<td>7.600</td>
+<td>2.200</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>EdWP 21-481 Table 3</td>
+</tr>
+<tr>
+<td>charter</td>
+<td>Charter school (lottery)</td>
+<td>Cohodes-Pineda 2024</td>
+<td>urban</td>
+<td>POOR</td>
+<td>E1</td>
+<td>A</td>
+<td>11608</td>
+<td>4.200</td>
+<td>2.100</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Pineda 2025 Table 2.3</td>
+</tr>
+<tr>
+<td>charter</td>
+<td>Charter school (lottery)</td>
+<td>Cohodes-Pineda 2024</td>
+<td>nonurban</td>
+<td>PMC</td>
+<td>E1</td>
+<td>A</td>
+<td>3158</td>
+<td>11.900</td>
+<td>3.700</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Pineda 2025 Table 2.3 (13% subsidized lunch)</td>
+</tr>
+<tr>
+<td>charter</td>
+<td>Charter school (lottery)</td>
+<td>Place-Gleason 2019</td>
+<td>federal</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>2466</td>
+<td>-4</td>
+<td>3.800</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>derived</td>
+<td>NCEE 2019-4005 Table B.1 attendance p=0.288</td>
+</tr>
+<tr>
+<td>small_hs</td>
+<td>NYC small high schools</td>
+<td>Unterman-Shih 2026</td>
+<td>all</td>
+<td>POOR</td>
+<td>E1</td>
+<td>A</td>
+<td>14646</td>
+<td>2.500</td>
+<td>1.250</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>derived</td>
+<td>Figure 1 significant at 5%</td>
+</tr>
+<tr>
+<td>choice</td>
+<td>Lottery out of a low-rated high school</td>
+<td>Deming 2014</td>
+<td>low-rated</td>
+<td>POOR</td>
+<td>E1</td>
+<td>A</td>
+<td>795</td>
+<td>14.900</td>
+<td>5.500</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 3 col 5</td>
+</tr>
+<tr>
+<td>fouryear</td>
+<td>Admission to a 4-year college (vs 2-year)</td>
+<td>Goodman 2017</td>
+<td>low income</td>
+<td>POOR</td>
+<td>E1</td>
+<td>A</td>
+<td>51248</td>
+<td>1.500</td>
+<td>0.400</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 4B reduced form</td>
+</tr>
+<tr>
+<td>fouryear</td>
+<td>Admission to a 4-year college (vs 2-year)</td>
+<td>Goodman 2017</td>
+<td>all</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>144676</td>
+<td>0.900</td>
+<td>0.300</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 4A reduced form</td>
+</tr>
+<tr>
+<td>fouryear</td>
+<td>Admission to a 4-year college (vs 2-year)</td>
+<td>Zimmerman 2014</td>
+<td>all</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>A</td>
+<td>6542</td>
+<td>5.700</td>
+<td>3.760</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>derived</td>
+<td>p.731 p=0.13</td>
+</tr>
+<tr>
+<td>percent_plan</td>
+<td>Guaranteed flagship admission (top 10%)</td>
+<td>Black 2023</td>
+<td>pulled in</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>B</td>
+<td>201167</td>
+<td>3.700</td>
+<td>1.000</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>CSHE 2.2020 Table 3; pre-trend Fig 10</td>
+</tr>
+<tr>
+<td>headstart</td>
+<td>Head Start</td>
+<td>Bailey 2021</td>
+<td>ATET</td>
+<td>POOR</td>
+<td>E1</td>
+<td>B</td>
+<td>22480000</td>
+<td>12</td>
+<td>3.100</td>
+<td>6.700</td>
+<td>19</td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 1 bootstrap CI; pre-trend tested</td>
+</tr>
+<tr>
+<td>headstart</td>
+<td>Head Start</td>
+<td>Pages 2019</td>
+<td>sibling FE</td>
+<td>POOR</td>
+<td>E1</td>
+<td>A</td>
+<td>1251</td>
+<td>-1.600</td>
+<td>2.800</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>EdWP 19-27 Table S11</td>
+</tr>
+<tr>
+<td>asap</td>
+<td>CUNY-style community college support</td>
+<td>MDRC Ohio 2025</td>
+<td>8 years</td>
+<td>POOR</td>
+<td>E1</td>
+<td>A</td>
+<td>1501</td>
+<td>6.200</td>
+<td>1.800</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>derived</td>
+<td>17.6% vs 11.4%; binomial SE</td>
+</tr>
+<tr>
+<td>asap</td>
+<td>CUNY-style community college support</td>
+<td>MDRC CUNY 2026</td>
+<td>14 years</td>
+<td>POOR</td>
+<td>E1</td>
+<td>A</td>
+<td>896</td>
+<td>-2.500</td>
+<td>3.170</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Technical Table A.7 semester 28</td>
+</tr>
+<tr>
+<td>prek</td>
+<td>Boston public pre-K</td>
+<td>Gray-Lobe 2023</td>
+<td>all</td>
+<td>POOR</td>
+<td>E1</td>
+<td>A</td>
+<td>3281</td>
+<td>3.500</td>
+<td>3.300</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>prior run Table 3</td>
+</tr>
+<tr>
+<td>promise</td>
+<td>Free college tuition (Kalamazoo)</td>
+<td>Bartik 2021</td>
+<td>all</td>
+<td>GENERAL</td>
+<td>E1</td>
+<td>B</td>
+<td>500</td>
+<td>7.900</td>
+<td>5.200</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>derived</td>
+<td>prior run; sig at 13%; N floor entered, not re-read</td>
+</tr>
+<tr>
+<td>abecedarian</td>
+<td>Abecedarian (full-time care ages 0-5)</td>
+<td>Campbell 2012</td>
+<td>all</td>
+<td>POOR</td>
+<td>E1</td>
+<td>A</td>
+<td>101</td>
+<td>17</td>
+<td>6.800</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>derived</td>
+<td>prior run; 23% vs 6%</td>
+</tr>
+<tr>
+<td>ivy</td>
+<td>Attending an Ivy-type college</td>
+<td>Chetty 2023</td>
+<td>waitlist top 1%</td>
+<td>GENERAL</td>
+<td>E2</td>
+<td>B</td>
+<td>500</td>
+<td>5.010</td>
+<td>1.310</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table IV col 1 (predicted top 1%); actual income at 33: +5.0 (2.4) Fig VIIIa. N not printed; floor entered, SE 0.7 on the raw effect implies thousands</td>
+</tr>
+<tr>
+<td>ivy</td>
+<td>Attending an Ivy-type college</td>
+<td>Zimmerman 2019</td>
+<td>men private HS top 1%</td>
+<td>PMC</td>
+<td>E2</td>
+<td>A</td>
+<td>19507</td>
+<td>5.400</td>
+<td>1.300</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 5A</td>
+</tr>
+<tr>
+<td>ivy</td>
+<td>Attending an Ivy-type college</td>
+<td>Zimmerman 2019</td>
+<td>men other HS top 1%</td>
+<td>POOR</td>
+<td>E2</td>
+<td>A</td>
+<td>21412</td>
+<td>0.800</td>
+<td>0.800</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 5A (proxy: not from a private high school)</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>Dobbie-Fryer 2014</td>
+<td>Stuyvesant 1400+</td>
+<td>GENERAL</td>
+<td>E2</td>
+<td>A</td>
+<td>10732</td>
+<td>1.800</td>
+<td>1.800</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 2E public middle</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>Dobbie-Fryer 2014</td>
+<td>Bronx Science 1400+</td>
+<td>GENERAL</td>
+<td>E2</td>
+<td>A</td>
+<td>20907</td>
+<td>-1.700</td>
+<td>0.900</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 2E public middle</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>Dobbie-Fryer 2014</td>
+<td>Brooklyn Tech 1400+</td>
+<td>GENERAL</td>
+<td>E2</td>
+<td>A</td>
+<td>30094</td>
+<td>-0.400</td>
+<td>0.500</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 2E public middle</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>Barrow 2020</td>
+<td>poorest areas</td>
+<td>POOR</td>
+<td>E2</td>
+<td>A</td>
+<td>6449</td>
+<td>-6.000</td>
+<td>2.500</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 4 col 8</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>Barrow 2020</td>
+<td>richest areas</td>
+<td>PMC</td>
+<td>E2</td>
+<td>A</td>
+<td>6449</td>
+<td>-1.400</td>
+<td>3.900</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 4 col 8</td>
+</tr>
+<tr>
+<td>charter</td>
+<td>Charter school (lottery)</td>
+<td>Cohodes-Pineda 2024</td>
+<td>nonurban</td>
+<td>PMC</td>
+<td>E2</td>
+<td>A</td>
+<td>3158</td>
+<td>7.800</td>
+<td>3.400</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Pineda Table 2.3 BA highly competitive</td>
+</tr>
+<tr>
+<td>charter</td>
+<td>Charter school (lottery)</td>
+<td>Cohodes-Pineda 2024</td>
+<td>urban</td>
+<td>POOR</td>
+<td>E2</td>
+<td>A</td>
+<td>11608</td>
+<td>2.300</td>
+<td>1.400</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>Pineda Table 2.3 BA highly competitive</td>
+</tr>
+<tr>
+<td>charter</td>
+<td>Charter school (lottery)</td>
+<td>Place-Gleason 2019</td>
+<td>federal</td>
+<td>GENERAL</td>
+<td>E2</td>
+<td>A</td>
+<td>2822</td>
+<td>3</td>
+<td>2.100</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>derived</td>
+<td>Table B.1 attendance p=0.151</td>
+</tr>
+<tr>
+<td>small_hs</td>
+<td>NYC small high schools</td>
+<td>Unterman-Shih 2026</td>
+<td>most competitive</td>
+<td>POOR</td>
+<td>E2</td>
+<td>A</td>
+<td>16496</td>
+<td>0.800</td>
+<td>0.240</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>derived</td>
+<td>Table 1 p=0.001</td>
+</tr>
+<tr>
+<td>entrepreneur</td>
+<td>Raised by an entrepreneur (vs born to one)</td>
+<td>Lindquist 2012</td>
+<td>adoptive parent</td>
+<td>GENERAL</td>
+<td>E2</td>
+<td>A</td>
+<td>3941</td>
+<td>8.400</td>
+<td>1.400</td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>paper</td>
+<td>IZA 6740 Table 3 col 1 adoptees</td>
+</tr>
+<tr>
+<td>feeder</td>
+<td>Ivy feeder private high school</td>
+<td>Chetty 2023</td>
+<td>HS fixed effects</td>
+<td>PMC</td>
+<td>E2</td>
+<td>C</td>
+<td>500</td>
+<td>5.200</td>
+<td></td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>none</td>
+<td>authors: not causal; N floor, design C so not used</td>
+</tr>
+<tr>
+<td>startup</td>
+<td>Elite college (founding a startup)</td>
+<td>PitchBook 2025</td>
+<td>per graduate</td>
+<td>GENERAL</td>
+<td>E2</td>
+<td>C</td>
+<td>500</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>0</td>
+<td>1</td>
+<td>none</td>
+<td>raw counts; design C so not used</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 1th row of 55 shown; full file: <a href="estimates.csv">estimates.csv</a>.</em></p>
+<h3><code>verdicts.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>intervention</th>
+<th>label</th>
+<th>segment</th>
+<th>endpoint</th>
+<th>old</th>
+<th>new</th>
+<th>studies</th>
+<th>own_segment</th>
+<th>best</th>
+<th>estimates</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>embryo</td>
+<td>Embryo selection (5 embryos; modeled)</td>
+<td>PMC</td>
+<td>E1</td>
+<td>passes: works</td>
+<td>works</td>
+<td>2</td>
+<td>False</td>
+<td>3.430</td>
+<td>Okbay 2022 [chain] +3.4; Howe 2022 [chain rescaled] +3.3</td>
+</tr>
+<tr>
+<td>embryo</td>
+<td>Embryo selection (5 embryos; modeled)</td>
+<td>POOR</td>
+<td>E1</td>
+<td>passes: works</td>
+<td>works</td>
+<td>2</td>
+<td>False</td>
+<td>3.430</td>
+<td>Okbay 2022 [chain] +3.4; Howe 2022 [chain rescaled] +3.3</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>PMC</td>
+<td>E1</td>
+<td>passes: mixed</td>
+<td>mixed</td>
+<td>5</td>
+<td>False</td>
+<td>27.700</td>
+<td>Dobbie-Fryer 2014 [Stuyvesant] -1.6; Dobbie-Fryer 2014 [Bronx Science] -0.7; Abdulkadiroglu 2014 [Boston] +1.3; Clark-Del Bono 2016 [Aberdeen men] +16.2; Clark-Del Bono 2016 [Aberdeen women] +3.3; Kanninen 2023 [Finland] +3.6; Dalla-Zuanna 2025 [Oslo pulled in] -7.3; Dalla-Zuanna 2025 [Oslo crowded out] +27.7</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>POOR</td>
+<td>E1</td>
+<td>passes: mixed</td>
+<td>mixed</td>
+<td>5</td>
+<td>False</td>
+<td>27.700</td>
+<td>Dobbie-Fryer 2014 [Stuyvesant] -1.6; Dobbie-Fryer 2014 [Bronx Science] -0.7; Abdulkadiroglu 2014 [Boston] +1.3; Clark-Del Bono 2016 [Aberdeen men] +16.2; Clark-Del Bono 2016 [Aberdeen women] +3.3; Kanninen 2023 [Finland] +3.6; Dalla-Zuanna 2025 [Oslo pulled in] -7.3; Dalla-Zuanna 2025 [Oslo crowded out] +27.7</td>
+</tr>
+<tr>
+<td>later_start</td>
+<td>Starting school a year later</td>
+<td>PMC</td>
+<td>E1</td>
+<td>passes: no effect</td>
+<td>mixed</td>
+<td>3</td>
+<td>True</td>
+<td>2.580</td>
+<td>Fredriksson-Ockert 2005 [academic parents 1960s] +2.6; Fredriksson-Ockert 2005 [academic parents 1970s] -2.7; Dhuey 2017 [high-SES tercile] +0.1; Dobkin-Ferreira 2010 [California] +0.0; Dobkin-Ferreira 2010 [Texas] +0.3</td>
+</tr>
+<tr>
+<td>later_start</td>
+<td>Starting school a year later</td>
+<td>POOR</td>
+<td>E1</td>
+<td>passes: no effect</td>
+<td>no effect</td>
+<td>2</td>
+<td>False</td>
+<td></td>
+<td>Dhuey 2017 [all] +1.1; Dobkin-Ferreira 2010 [California] +0.0; Dobkin-Ferreira 2010 [Texas] +0.3</td>
+</tr>
+<tr>
+<td>small_class</td>
+<td>Smaller classes (7 fewer pupils)</td>
+<td>PMC</td>
+<td>E1</td>
+<td>passes: no effect</td>
+<td>no effect</td>
+<td>2</td>
+<td>True</td>
+<td></td>
+<td>Dynarski 2013 STAR [all] +0.9; Fredriksson 2013 [high-income x7] +6.3</td>
+</tr>
+<tr>
+<td>small_class</td>
+<td>Smaller classes (7 fewer pupils)</td>
+<td>POOR</td>
+<td>E1</td>
+<td>passes: no effect</td>
+<td>no effect</td>
+<td>2</td>
+<td>False</td>
+<td></td>
+<td>Dynarski 2013 STAR [all] +0.9; Fredriksson 2013 [all x7] +3.5</td>
+</tr>
+<tr>
+<td>grants</td>
+<td>Need-based college grants</td>
+<td>POOR</td>
+<td>E1</td>
+<td>passes: mixed</td>
+<td>mixed</td>
+<td>4</td>
+<td>True</td>
+<td>8.100</td>
+<td>Angrist 2022 [Nebraska] +8.1; Castleman-Long 2016 [Florida] +4.6; Denning 2019 [Texas Pell per $1000] +5.1; Carlson 2019 [Wisconsin offer] +1.5</td>
+</tr>
+<tr>
+<td>advising</td>
+<td>Intensive college advising</td>
+<td>POOR</td>
+<td>E1</td>
+<td>fails</td>
+<td>promising</td>
+<td>1</td>
+<td>True</td>
+<td>7.600</td>
+<td>Barr-Castleman 2021 [Bottom Line 5yr] +7.6</td>
+</tr>
+<tr>
+<td>charter</td>
+<td>Charter school (lottery)</td>
+<td>PMC</td>
+<td>E1</td>
+<td>fails</td>
+<td>mixed</td>
+<td>2</td>
+<td>True</td>
+<td>11.900</td>
+<td>Cohodes-Pineda 2024 [nonurban] +11.9; Place-Gleason 2019 [federal] -4.0</td>
+</tr>
+<tr>
+<td>charter</td>
+<td>Charter school (lottery)</td>
+<td>POOR</td>
+<td>E1</td>
+<td>fails</td>
+<td>mixed</td>
+<td>2</td>
+<td>True</td>
+<td>4.200</td>
+<td>Cohodes-Pineda 2024 [urban] +4.2; Place-Gleason 2019 [federal] -4.0</td>
+</tr>
+<tr>
+<td>small_hs</td>
+<td>NYC small high schools</td>
+<td>POOR</td>
+<td>E1</td>
+<td>fails</td>
+<td>promising</td>
+<td>1</td>
+<td>True</td>
+<td>2.500</td>
+<td>Unterman-Shih 2026 [all] +2.5</td>
+</tr>
+<tr>
+<td>choice</td>
+<td>Lottery out of a low-rated high school</td>
+<td>POOR</td>
+<td>E1</td>
+<td>fails</td>
+<td>promising</td>
+<td>1</td>
+<td>True</td>
+<td>14.900</td>
+<td>Deming 2014 [low-rated] +14.9</td>
+</tr>
+<tr>
+<td>fouryear</td>
+<td>Admission to a 4-year college (vs 2-year)</td>
+<td>PMC</td>
+<td>E1</td>
+<td>fails</td>
+<td>promising</td>
+<td>2</td>
+<td>False</td>
+<td>0.900</td>
+<td>Goodman 2017 [all] +0.9; Zimmerman 2014 [all] +5.7</td>
+</tr>
+<tr>
+<td>fouryear</td>
+<td>Admission to a 4-year college (vs 2-year)</td>
+<td>POOR</td>
+<td>E1</td>
+<td>fails</td>
+<td>promising</td>
+<td>2</td>
+<td>True</td>
+<td>1.500</td>
+<td>Goodman 2017 [low income] +1.5; Zimmerman 2014 [all] +5.7</td>
+</tr>
+<tr>
+<td>percent_plan</td>
+<td>Guaranteed flagship admission (top 10%)</td>
+<td>PMC</td>
+<td>E1</td>
+<td>fails</td>
+<td>promising</td>
+<td>1</td>
+<td>False</td>
+<td>3.700</td>
+<td>Black 2023 [pulled in] +3.7</td>
+</tr>
+<tr>
+<td>percent_plan</td>
+<td>Guaranteed flagship admission (top 10%)</td>
+<td>POOR</td>
+<td>E1</td>
+<td>fails</td>
+<td>promising</td>
+<td>1</td>
+<td>False</td>
+<td>3.700</td>
+<td>Black 2023 [pulled in] +3.7</td>
+</tr>
+<tr>
+<td>headstart</td>
+<td>Head Start</td>
+<td>POOR</td>
+<td>E1</td>
+<td>fails</td>
+<td>mixed</td>
+<td>2</td>
+<td>True</td>
+<td>12.000</td>
+<td>Bailey 2021 [ATET] +12.0; Pages 2019 [sibling FE] -1.6</td>
+</tr>
+<tr>
+<td>asap</td>
+<td>CUNY-style community college support</td>
+<td>POOR</td>
+<td>E1</td>
+<td>fails</td>
+<td>mixed</td>
+<td>2</td>
+<td>True</td>
+<td>6.200</td>
+<td>MDRC Ohio 2025 [8 years] +6.2; MDRC CUNY 2026 [14 years] -2.5</td>
+</tr>
+<tr>
+<td>prek</td>
+<td>Boston public pre-K</td>
+<td>POOR</td>
+<td>E1</td>
+<td>fails</td>
+<td>unproven</td>
+<td>1</td>
+<td>True</td>
+<td></td>
+<td>Gray-Lobe 2023 [all] +3.5</td>
+</tr>
+<tr>
+<td>promise</td>
+<td>Free college tuition (Kalamazoo)</td>
+<td>PMC</td>
+<td>E1</td>
+<td>fails</td>
+<td>unproven</td>
+<td>1</td>
+<td>False</td>
+<td></td>
+<td>Bartik 2021 [all] +7.9</td>
+</tr>
+<tr>
+<td>promise</td>
+<td>Free college tuition (Kalamazoo)</td>
+<td>POOR</td>
+<td>E1</td>
+<td>fails</td>
+<td>unproven</td>
+<td>1</td>
+<td>False</td>
+<td></td>
+<td>Bartik 2021 [all] +7.9</td>
+</tr>
+<tr>
+<td>abecedarian</td>
+<td>Abecedarian (full-time care ages 0-5)</td>
+<td>POOR</td>
+<td>E1</td>
+<td>fails</td>
+<td>unproven</td>
+<td>1</td>
+<td>True</td>
+<td></td>
+<td>Campbell 2012 [all] +17.0</td>
+</tr>
+<tr>
+<td>ivy</td>
+<td>Attending an Ivy-type college</td>
+<td>PMC</td>
+<td>E2</td>
+<td>not counted</td>
+<td>works</td>
+<td>2</td>
+<td>True</td>
+<td>5.400</td>
+<td>Chetty 2023 [waitlist top 1%] +5.0; Zimmerman 2019 [men private HS top 1%] +5.4</td>
+</tr>
+<tr>
+<td>ivy</td>
+<td>Attending an Ivy-type college</td>
+<td>POOR</td>
+<td>E2</td>
+<td>not counted</td>
+<td>mixed</td>
+<td>2</td>
+<td>True</td>
+<td>5.010</td>
+<td>Chetty 2023 [waitlist top 1%] +5.0; Zimmerman 2019 [men other HS top 1%] +0.8</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>PMC</td>
+<td>E2</td>
+<td>not counted</td>
+<td>no effect</td>
+<td>2</td>
+<td>True</td>
+<td></td>
+<td>Dobbie-Fryer 2014 [Stuyvesant 1400+] +1.8; Dobbie-Fryer 2014 [Bronx Science 1400+] -1.7; Dobbie-Fryer 2014 [Brooklyn Tech 1400+] -0.4; Barrow 2020 [richest areas] -1.4</td>
+</tr>
+<tr>
+<td>selective_hs</td>
+<td>Test-in public high school</td>
+<td>POOR</td>
+<td>E2</td>
+<td>not counted</td>
+<td>harmful</td>
+<td>2</td>
+<td>True</td>
+<td></td>
+<td>Dobbie-Fryer 2014 [Stuyvesant 1400+] +1.8; Dobbie-Fryer 2014 [Bronx Science 1400+] -1.7; Dobbie-Fryer 2014 [Brooklyn Tech 1400+] -0.4; Barrow 2020 [poorest areas] -6.0</td>
+</tr>
+<tr>
+<td>charter</td>
+<td>Charter school (lottery)</td>
+<td>PMC</td>
+<td>E2</td>
+<td>not counted</td>
+<td>mixed</td>
+<td>2</td>
+<td>True</td>
+<td>7.800</td>
+<td>Cohodes-Pineda 2024 [nonurban] +7.8; Place-Gleason 2019 [federal] +3.0</td>
+</tr>
+<tr>
+<td>charter</td>
+<td>Charter school (lottery)</td>
+<td>POOR</td>
+<td>E2</td>
+<td>not counted</td>
+<td>unproven</td>
+<td>2</td>
+<td>True</td>
+<td></td>
+<td>Cohodes-Pineda 2024 [urban] +2.3; Place-Gleason 2019 [federal] +3.0</td>
+</tr>
+<tr>
+<td>small_hs</td>
+<td>NYC small high schools</td>
+<td>POOR</td>
+<td>E2</td>
+<td>not counted</td>
+<td>promising</td>
+<td>1</td>
+<td>True</td>
+<td>0.800</td>
+<td>Unterman-Shih 2026 [most competitive] +0.8</td>
+</tr>
+<tr>
+<td>entrepreneur</td>
+<td>Raised by an entrepreneur (vs born to one)</td>
+<td>PMC</td>
+<td>E2</td>
+<td>not counted</td>
+<td>promising</td>
+<td>1</td>
+<td>False</td>
+<td>8.400</td>
+<td>Lindquist 2012 [adoptive parent] +8.4</td>
+</tr>
+<tr>
+<td>entrepreneur</td>
+<td>Raised by an entrepreneur (vs born to one)</td>
+<td>POOR</td>
+<td>E2</td>
+<td>not counted</td>
+<td>promising</td>
+<td>1</td>
+<td>False</td>
+<td>8.400</td>
+<td>Lindquist 2012 [adoptive parent] +8.4</td>
+</tr>
+<tr>
+<td>feeder</td>
+<td>Ivy feeder private high school</td>
+<td>PMC</td>
+<td>E2</td>
+<td>not counted</td>
+<td>unproven</td>
+<td>1</td>
+<td>True</td>
+<td></td>
+<td>Chetty 2023 [HS fixed effects] +5.2</td>
+</tr>
+<tr>
+<td>startup</td>
+<td>Elite college (founding a startup)</td>
+<td>PMC</td>
+<td>E2</td>
+<td>not counted</td>
+<td>unproven</td>
+<td>1</td>
+<td>False</td>
+<td></td>
+<td>PitchBook 2025 [per graduate] +nan</td>
+</tr>
+<tr>
+<td>startup</td>
+<td>Elite college (founding a startup)</td>
+<td>POOR</td>
+<td>E2</td>
+<td>not counted</td>
+<td>unproven</td>
+<td>1</td>
+<td>False</td>
+<td></td>
+<td>PitchBook 2025 [per graduate] +nan</td>
+</tr>
+</tbody>
+</table>
+<h3><code>sensitivity.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>test</th>
+<th>intervention</th>
+<th>segment</th>
+<th>endpoint</th>
+<th>base</th>
+<th>changed_to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>only studies of that segment</td>
+<td>embryo</td>
+<td>PMC</td>
+<td>E1</td>
+<td>works</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>embryo</td>
+<td>POOR</td>
+<td>E1</td>
+<td>works</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>selective_hs</td>
+<td>PMC</td>
+<td>E1</td>
+<td>mixed</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>selective_hs</td>
+<td>POOR</td>
+<td>E1</td>
+<td>mixed</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>later_start</td>
+<td>PMC</td>
+<td>E1</td>
+<td>mixed</td>
+<td>promising</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>later_start</td>
+<td>POOR</td>
+<td>E1</td>
+<td>no effect</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>small_class</td>
+<td>PMC</td>
+<td>E1</td>
+<td>no effect</td>
+<td>unproven</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>small_class</td>
+<td>POOR</td>
+<td>E1</td>
+<td>no effect</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>charter</td>
+<td>PMC</td>
+<td>E1</td>
+<td>mixed</td>
+<td>promising</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>charter</td>
+<td>POOR</td>
+<td>E1</td>
+<td>mixed</td>
+<td>promising</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>fouryear</td>
+<td>PMC</td>
+<td>E1</td>
+<td>promising</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>percent_plan</td>
+<td>PMC</td>
+<td>E1</td>
+<td>promising</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>percent_plan</td>
+<td>POOR</td>
+<td>E1</td>
+<td>promising</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>promise</td>
+<td>PMC</td>
+<td>E1</td>
+<td>unproven</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>promise</td>
+<td>POOR</td>
+<td>E1</td>
+<td>unproven</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>ivy</td>
+<td>PMC</td>
+<td>E2</td>
+<td>works</td>
+<td>promising</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>ivy</td>
+<td>POOR</td>
+<td>E2</td>
+<td>mixed</td>
+<td>unproven</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>selective_hs</td>
+<td>PMC</td>
+<td>E2</td>
+<td>no effect</td>
+<td>unproven</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>charter</td>
+<td>PMC</td>
+<td>E2</td>
+<td>mixed</td>
+<td>promising</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>entrepreneur</td>
+<td>PMC</td>
+<td>E2</td>
+<td>promising</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>entrepreneur</td>
+<td>POOR</td>
+<td>E2</td>
+<td>promising</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>startup</td>
+<td>PMC</td>
+<td>E2</td>
+<td>unproven</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>only studies of that segment</td>
+<td>startup</td>
+<td>POOR</td>
+<td>E2</td>
+<td>unproven</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>drop design B</td>
+<td>percent_plan</td>
+<td>PMC</td>
+<td>E1</td>
+<td>promising</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>drop design B</td>
+<td>percent_plan</td>
+<td>POOR</td>
+<td>E1</td>
+<td>promising</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>drop design B</td>
+<td>headstart</td>
+<td>POOR</td>
+<td>E1</td>
+<td>mixed</td>
+<td>unproven</td>
+</tr>
+<tr>
+<td>drop design B</td>
+<td>promise</td>
+<td>PMC</td>
+<td>E1</td>
+<td>unproven</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>drop design B</td>
+<td>promise</td>
+<td>POOR</td>
+<td>E1</td>
+<td>unproven</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>drop design B</td>
+<td>ivy</td>
+<td>PMC</td>
+<td>E2</td>
+<td>works</td>
+<td>promising</td>
+</tr>
+<tr>
+<td>drop design B</td>
+<td>ivy</td>
+<td>POOR</td>
+<td>E2</td>
+<td>mixed</td>
+<td>unproven</td>
+</tr>
+<tr>
+<td>drop derived SEs</td>
+<td>embryo</td>
+<td>PMC</td>
+<td>E1</td>
+<td>works</td>
+<td>promising</td>
+</tr>
+<tr>
+<td>drop derived SEs</td>
+<td>embryo</td>
+<td>POOR</td>
+<td>E1</td>
+<td>works</td>
+<td>promising</td>
+</tr>
+<tr>
+<td>drop derived SEs</td>
+<td>grants</td>
+<td>POOR</td>
+<td>E1</td>
+<td>mixed</td>
+<td>works</td>
+</tr>
+<tr>
+<td>drop derived SEs</td>
+<td>charter</td>
+<td>PMC</td>
+<td>E1</td>
+<td>mixed</td>
+<td>promising</td>
+</tr>
+<tr>
+<td>drop derived SEs</td>
+<td>charter</td>
+<td>POOR</td>
+<td>E1</td>
+<td>mixed</td>
+<td>promising</td>
+</tr>
+<tr>
+<td>drop derived SEs</td>
+<td>small_hs</td>
+<td>POOR</td>
+<td>E1</td>
+<td>promising</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>drop derived SEs</td>
+<td>asap</td>
+<td>POOR</td>
+<td>E1</td>
+<td>mixed</td>
+<td>unproven</td>
+</tr>
+<tr>
+<td>drop derived SEs</td>
+<td>promise</td>
+<td>PMC</td>
+<td>E1</td>
+<td>unproven</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>drop derived SEs</td>
+<td>promise</td>
+<td>POOR</td>
+<td>E1</td>
+<td>unproven</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>drop derived SEs</td>
+<td>abecedarian</td>
+<td>POOR</td>
+<td>E1</td>
+<td>unproven</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>drop derived SEs</td>
+<td>charter</td>
+<td>PMC</td>
+<td>E2</td>
+<td>mixed</td>
+<td>promising</td>
+</tr>
+<tr>
+<td>drop derived SEs</td>
+<td>small_hs</td>
+<td>POOR</td>
+<td>E2</td>
+<td>promising</td>
+<td>no estimate</td>
+</tr>
+<tr>
+<td>Florida low-income subgroup counted as significant</td>
+<td>fouryear</td>
+<td>POOR</td>
+<td>E1</td>
+<td>promising</td>
+<td>works</td>
+</tr>
+<tr>
+<td>Stuyvesant high scorers counted</td>
+<td>selective_hs</td>
+<td>PMC</td>
+<td>E2</td>
+<td>no effect</td>
+<td>promising</td>
+</tr>
+<tr>
+<td>Stuyvesant high scorers counted</td>
+<td>selective_hs</td>
+<td>POOR</td>
+<td>E2</td>
+<td>harmful</td>
+<td>mixed</td>
+</tr>
+<tr>
+<td>federal charter trial treated as a different program</td>
+<td>charter</td>
+<td>PMC</td>
+<td>E1</td>
+<td>mixed</td>
+<td>promising</td>
+</tr>
+<tr>
+<td>federal charter trial treated as a different program</td>
+<td>charter</td>
+<td>POOR</td>
+<td>E1</td>
+<td>mixed</td>
+<td>promising</td>
+</tr>
+<tr>
+<td>federal charter trial treated as a different program</td>
+<td>charter</td>
+<td>PMC</td>
+<td>E2</td>
+<td>mixed</td>
+<td>promising</td>
+</tr>
+<tr>
+<td>ignore Wisconsin grant trial</td>
+<td>grants</td>
+<td>POOR</td>
+<td>E1</td>
+<td>mixed</td>
+<td>works</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 1th row of 49 shown; full file: <a href="sensitivity.csv">sensitivity.csv</a>.</em></p>
+<h3><code>unproven.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>label</th>
+<th>segment</th>
+<th>endpoint</th>
+<th>reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SAT/ACT prep</td>
+<td>BOTH</td>
+<td>E1+E2</td>
+<td>no qualifying study of degrees or admissions</td>
+</tr>
+<tr>
+<td>Growth-mindset lessons</td>
+<td>BOTH</td>
+<td>E1</td>
+<td>no follow-up past the school year</td>
+</tr>
+<tr>
+<td>Music lessons</td>
+<td>BOTH</td>
+<td>E1</td>
+<td>immediate test scores only</td>
+</tr>
+<tr>
+<td>Chess lessons</td>
+<td>BOTH</td>
+<td>E1</td>
+<td>followed for one year only</td>
+</tr>
+<tr>
+<td>Brain training</td>
+<td>BOTH</td>
+<td>E1</td>
+<td>immediate test scores only</td>
+</tr>
+<tr>
+<td>Montessori pre-K</td>
+<td>BOTH</td>
+<td>E1</td>
+<td>followed to the end of kindergarten only</td>
+</tr>
+<tr>
+<td>Gifted programs</td>
+<td>BOTH</td>
+<td>E1</td>
+<td>test scores only</td>
+</tr>
+<tr>
+<td>Breastfeeding promotion</td>
+<td>BOTH</td>
+<td>E1</td>
+<td>IQ at 16 null; no degree outcome</td>
+</tr>
+<tr>
+<td>Better neighborhoods</td>
+<td>BOTH</td>
+<td>E1</td>
+<td>income or college attendance only; no degree outcome</td>
+</tr>
+<tr>
+<td>Universal pre-K</td>
+<td>PMC</td>
+<td>E1</td>
+<td>trend comparisons without a usable degree estimate</td>
+</tr>
+<tr>
+<td>High-dosage tutoring</td>
+<td>POOR</td>
+<td>E1</td>
+<td>test scores at the end of the year only</td>
+</tr>
+<tr>
+<td>Paying kids to read</td>
+<td>POOR</td>
+<td>E1</td>
+<td>test scores in the same year only</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<ul>
+<li><strong>The fairer gates are not blind.</strong> They were proposed after the first results were known, because the old gates could not
+  count Ivy admission at all. They were then fixed in writing before the new search and before any verdict was computed.</li>
+<li><strong>"Works" is a rule, not a guarantee.</strong> It means two independent qualified studies agree and none contradicts them.</li>
+<li><strong>Embryo selection is modeled.</strong> Two sibling studies agree on the genetics, but both feed the same embryo model. No one has
+  tracked selected children to a degree.</li>
+<li><strong>"Attending an Ivy-type college" mixes two settings:</strong> Ivy-Plus waitlists in the US, and elite business programs in Chile.
+  The US study's most precise figure is predicted from early employers; actual top-1% income at 33 shows +5.0 (SE 2.4).
+  In Chile the gain goes to men from private high schools and is near zero for other men and for women. The US authors
+  report little difference by parental income. Hence "works" for well-off children and "mixed" for low-income ones.</li>
+<li><strong>Charter schools are graded as one program.</strong> The Massachusetts lottery finds +11.9 points for suburban schools. A federal
+  lottery of 31 charter middle schools finds none. Counted as a separate program, the Massachusetts result is "promising".</li>
+<li><strong>Grants</strong> would be "works" without the pre-registered Wisconsin trial, whose offers were smaller. Its standard error is
+  derived from group sizes, because only its abstract could be read.</li>
+<li><strong>Standard errors were derived</strong> from p-values, significance stars or group sizes for nine rows (marked in estimates.csv).</li>
+<li><strong>"Promising" for well-off children on college access</strong> rests on students at the margin of admission, who are not typical
+  of professional families.</li>
+<li><strong>Not graded, because the full paper could not be opened:</strong> Sacerdote's Korean-adoptee study, Bleemer's California admissions
+  study, the published Cal Grant study, and KIPP's long-run lottery report (press accounts say no degree effect from middle
+  school alone). Perry Preschool, Nurse-Family Partnership and child tax credits were not reviewed in full.</li>
+<li><strong>Sizes are not comparable.</strong> Some are per seat attended, some per offer, one per $1,000 of aid.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>grade.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Grade each intervention under two sets of evidence gates, for well-off (PMC) and low-income (POOR) children.
+
+The rules were written and committed before this script (runs/2026-12-21-two-gates-regrade/task-card.md, commit eb83eaa,
+clarified before any verdict was computed). Inputs: estimates.csv (one row per published estimate, in percentage points)
+and unproven.csv (interventions with no estimate on a graded endpoint). Endpoints: E1 = any bachelor's degree; E2 = elite
+outcome (highly selective college, top-1% income, or running a business).
+
+NEW gates. Qualified = design A (lottery, cutoff, within-family) or B (similar by construction, balance checked), N &gt;= 500
+with an SE, and not run by the developer. Verdicts: works = 2+ independent studies above zero and nothing contradicting;
+promising = exactly one; mixed = a positive plus a contradiction; harmful; no effect = the 95% interval rules out a
+worthwhile gain (3 points for E1; for E2, 2 points for elite-college enrolment and 1 point otherwise); else unproven.
+A contradiction is another study that is not significantly positive and whose 95% interval excludes the positive estimate.
+
+OLD gates. Bachelor's degrees only, design A only, N &gt;= 500 with an SE, and pre-registered or matched by another team's
+result of the same kind (positive with positive, null with null).
+&quot;&quot;&quot;
+from pathlib import Path
+import pandas as pd
+
+HERE = Path(__file__).parent
+SWE = {&quot;E1&quot;: 3.0, &quot;E2&quot;: 2.0}   # every E2 &quot;no effect&quot; candidate in the table is an elite-college enrolment outcome
+
+
+def load():
+    d = pd.read_csv(HERE / &quot;estimates.csv&quot;)
+    d[&quot;lo&quot;] = d.lo.fillna(d.est - 1.96 * d.se)
+    d[&quot;hi&quot;] = d.hi.fillna(d.est + 1.96 * d.se)
+    return d
+
+
+def pick(d, seg):
+    &quot;&quot;&quot;Rows that speak to a segment; a study's own segment estimate replaces its overall one.&quot;&quot;&quot;
+    d = d[d.segment.isin([seg, &quot;GENERAL&quot;])]
+    own = set(d[d.segment == seg].study)
+    return d[(d.segment == seg) | ~d.study.isin(own)]
+
+
+def new_verdict(d, endpoint):
+    q = d[d.design.isin([&quot;A&quot;, &quot;B&quot;]) &amp; (d.n &gt;= 500) &amp; d.se.notna() &amp; (d.independent == 1)]
+    pos, neg = q[q.lo &gt; 0], q[q.hi &lt; 0]
+    if len(pos):
+        rest = q[~(q.lo &gt; 0)]
+        contra = any(((rest.study != p.study) &amp; ((rest.hi &lt; p.est) | (rest.lo &gt; p.est))).any() for p in pos.itertuples())
+        return &quot;mixed&quot; if contra else &quot;works&quot; if pos.study.nunique() &gt;= 2 else &quot;promising&quot;
+    if len(neg):
+        return &quot;harmful&quot;
+    return &quot;no effect&quot; if (q.hi &lt; SWE[endpoint]).any() else &quot;unproven&quot;
+
+
+def old_verdict(d, endpoint):
+    if endpoint != &quot;E1&quot;:
+        return &quot;not counted&quot;
+    q = d[(d.design == &quot;A&quot;) &amp; (d.n &gt;= 500) &amp; d.se.notna() &amp; (d.independent == 1)]
+    kind = q.apply(lambda r: &quot;pos&quot; if r.lo &gt; 0 else &quot;neg&quot; if r.hi &lt; 0 else &quot;null&quot;, axis=1) if len(q) else pd.Series(dtype=str)
+    ok = set()
+    for k in (&quot;pos&quot;, &quot;null&quot;, &quot;neg&quot;):
+        s = q[kind == k]
+        if s.study.nunique() &gt;= 2 or (s.prereg == 1).any():
+            ok.add(k)
+    return {frozenset(): &quot;fails&quot;, frozenset({&quot;pos&quot;}): &quot;passes: works&quot;, frozenset({&quot;null&quot;}): &quot;passes: no effect&quot;}.get(
+        frozenset(ok), &quot;passes: mixed&quot;)
+
+
+def grade(d):
+    out = []
+    for (key, ep), g in d.groupby([&quot;intervention&quot;, &quot;endpoint&quot;], sort=False):
+        for seg in (&quot;PMC&quot;, &quot;POOR&quot;):
+            s = pick(g, seg)
+            if len(s):
+                pos = s[(s.lo &gt; 0) &amp; s.design.isin([&quot;A&quot;, &quot;B&quot;]) &amp; (s.n &gt;= 500)]
+                out.append(dict(intervention=key, label=g.label.iloc[0], segment=seg, endpoint=ep,
+                                old=old_verdict(s, ep), new=new_verdict(s, ep), studies=s.study.nunique(),
+                                own_segment=bool((s.segment == seg).any()),
+                                best=pos.est.max() if len(pos) else None,
+                                estimates=&quot;; &quot;.join(f&quot;{r.study} [{r.row}] {r.est:+.1f}&quot; for r in s.itertuples())))
+    return pd.DataFrame(out)
+
+
+def sensitivity(d):
+    base = grade(d).set_index([&quot;intervention&quot;, &quot;segment&quot;, &quot;endpoint&quot;]).new
+    fiu = d.copy()
+    m = (fiu.study == &quot;Zimmerman 2014&quot;)
+    fiu.loc[m, [&quot;est&quot;, &quot;se&quot;, &quot;lo&quot;, &quot;hi&quot;, &quot;segment&quot;]] = [5.4, 2.6, 5.4 - 1.96 * 2.6, 5.4 + 1.96 * 2.6, &quot;POOR&quot;]
+    stuy = pd.concat([d, d[d.row == &quot;Stuyvesant 1400+&quot;].assign(est=5.1, se=2.5, lo=0.2, hi=10.0, n=3797)])
+    tests = {&quot;only studies of that segment&quot;: d[d.segment != &quot;GENERAL&quot;],
+             &quot;drop design B&quot;: d[d.design != &quot;B&quot;],
+             &quot;drop derived SEs&quot;: d[d.se_source != &quot;derived&quot;],
+             &quot;Florida low-income subgroup counted as significant&quot;: fiu,
+             &quot;Stuyvesant high scorers counted&quot;: stuy,
+             &quot;federal charter trial treated as a different program&quot;: d[d.study != &quot;Place-Gleason 2019&quot;],
+             &quot;ignore Wisconsin grant trial&quot;: d[d.study != &quot;Carlson 2019&quot;]}
+    rows = []
+    for name, x in tests.items():
+        v = grade(x).set_index([&quot;intervention&quot;, &quot;segment&quot;, &quot;endpoint&quot;]).new.reindex(base.index).fillna(&quot;no estimate&quot;)
+        rows += [dict(test=name, intervention=i[0], segment=i[1], endpoint=i[2], base=base[i], changed_to=v[i])
+                 for i in base.index if v[i] != base[i]]
+    return pd.DataFrame(rows)
+
+
+if __name__ == &quot;__main__&quot;:
+    d = load()
+    g = grade(d)
+    g.to_csv(HERE / &quot;verdicts.csv&quot;, index=False)
+    s = sensitivity(d)
+    s.to_csv(HERE / &quot;sensitivity.csv&quot;, index=False)
+    pd.set_option(&quot;display.width&quot;, 250, &quot;display.max_colwidth&quot;, 45, &quot;display.max_rows&quot;, 200)
+    print(g.drop(columns=[&quot;estimates&quot;, &quot;label&quot;]).to_string())
+    print(s.to_string())
+</code></pre>
+<h3><code>two_gates_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Draw the verdict grid from grade.py: each intervention under the old gates and, by family type, under the new ones.
+
+The number in a cell is the largest qualified estimate that is significantly above zero, in percentage points. Studies
+differ in what &quot;one dose&quot; is (a seat, an offer, $1,000 of aid), so numbers show rough size and should not be ranked. A dagger marks a
+verdict resting only on studies that did not split results by family income. All rules are in grade.py.
+&quot;&quot;&quot;
+import subprocess, sys
+from pathlib import Path
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+sys.path.insert(0, str(Path(__file__).parent))
+import pb_style as pb
+import grade as G
+
+OUT = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+STYLE = {&quot;works&quot;: (pb.RED, &quot;white&quot;), &quot;promising&quot;: (pb.NAVY, &quot;white&quot;), &quot;mixed&quot;: (pb.MUTE, pb.INK), &quot;harmful&quot;: (pb.GRAYS[2], &quot;white&quot;),
+         &quot;no effect&quot;: (&quot;#eeece8&quot;, pb.INK), &quot;unproven&quot;: (pb.SURFACE, pb.INK2)}
+OLD = {&quot;passes: works&quot;: &quot;works&quot;, &quot;passes: mixed&quot;: &quot;mixed&quot;, &quot;passes: no effect&quot;: &quot;no effect&quot;, &quot;fails&quot;: &quot;fails&quot;,
+       &quot;not counted&quot;: &quot;not counted&quot;}
+E1 = [&quot;embryo&quot;, &quot;advising&quot;, &quot;choice&quot;, &quot;small_hs&quot;, &quot;fouryear&quot;, &quot;percent_plan&quot;, &quot;grants&quot;, &quot;charter&quot;, &quot;headstart&quot;, &quot;asap&quot;,
+      &quot;selective_hs&quot;, &quot;later_start&quot;, &quot;small_class&quot;, &quot;prek&quot;, &quot;promise&quot;, &quot;abecedarian&quot;]
+E2 = [&quot;ivy&quot;, &quot;entrepreneur&quot;, &quot;small_hs&quot;, &quot;charter&quot;, &quot;selective_hs&quot;, &quot;feeder&quot;, &quot;startup&quot;]
+X = {&quot;old&quot;: 6.15, &quot;PMC&quot;: 8.35, &quot;POOR&quot;: 10.55}
+
+
+def cell(ax, x, y, word, num=None, dagger=False):
+    fill, ink = STYLE.get(word, (None, pb.MUTED))
+    if fill:
+        ax.add_patch(FancyBboxPatch((x - .95, y - .36), 1.9, .72, boxstyle=&quot;round,pad=0,rounding_size=.12&quot;, fc=fill,
+                                    ec=pb.MUTE if word == &quot;unproven&quot; else fill, lw=.8))
+    t = word.capitalize() + (f&quot; +{num:.1f}&quot; if num is not None and word in (&quot;works&quot;, &quot;promising&quot;, &quot;mixed&quot;) else &quot;&quot;)
+    ax.text(x, y, t + (&quot;†&quot; if dagger else &quot;&quot;), ha=&quot;center&quot;, va=&quot;center&quot;, color=ink, fontsize=10.5,
+            fontweight=&quot;bold&quot; if word in (&quot;works&quot;, &quot;promising&quot;, &quot;harmful&quot;) else &quot;normal&quot;)
+
+
+def main():
+    pb.apply()
+    g = G.grade(G.load()).set_index([&quot;intervention&quot;, &quot;endpoint&quot;, &quot;segment&quot;]).sort_index()
+    fig = plt.figure(figsize=(11, 14.2))
+    ax = fig.add_axes([.03, .095, .94, .79]); ax.axis(&quot;off&quot;)
+    y = 0
+    for k, t in ((&quot;old&quot;, &quot;Old gates&quot;), (&quot;PMC&quot;, &quot;New gates:\nwell-off kids&quot;), (&quot;POOR&quot;, &quot;New gates:\nlow-income kids&quot;)):
+        ax.text(X[k], y, t, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=11, fontweight=&quot;bold&quot;, linespacing=1.15)
+    for ep, keys, head in ((&quot;E1&quot;, E1, &quot;A  Finishing a bachelor's degree&quot;),
+                           (&quot;E2&quot;, E2, &quot;B  Elite outcomes: a top college, top 1% income, or running a business&quot;)):
+        ax.text(0, y + (.05 if ep == &quot;E1&quot; else .55), head if ep == &quot;E1&quot; else head, fontsize=13, fontweight=&quot;bold&quot;, va=&quot;bottom&quot; if ep == &quot;E1&quot; else &quot;center&quot;)
+        y += .75 if ep == &quot;E1&quot; else 1.4
+        for k in keys:
+            sub = g.loc[(k, ep)]
+            ax.text(0, y, sub.label.iloc[0], va=&quot;center&quot;, fontsize=11.5)
+            cell(ax, X[&quot;old&quot;], y, OLD[sub.old.iloc[0]])
+            for s in (&quot;PMC&quot;, &quot;POOR&quot;):
+                if s in sub.index:
+                    r = sub.loc[s]
+                    cell(ax, X[s], y, r.new, None if r.best != r.best else r.best, not r.own_segment)
+                else:
+                    ax.text(X[s], y, &quot;not tested&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=10, color=pb.MUTED)
+            y += .88
+        if ep == &quot;E1&quot;:
+            ax.text(0, y, &quot;SAT prep, tutoring, Montessori, music, chess and 7 others&quot;, va=&quot;center&quot;, fontsize=11.5)
+            for s in X:
+                cell(ax, X[s], y, &quot;fails&quot; if s == &quot;old&quot; else &quot;unproven&quot;)
+            y += .88
+    ax.set_xlim(0, 11.6); ax.set_ylim(y - .3, -.9)
+    fig.text(.03, .972, &quot;Fairer rules turn up more promising leads,\nbut only two things clearly work&quot;, fontsize=19,
+             fontweight=&quot;bold&quot;, va=&quot;top&quot;, linespacing=1.2)
+    fig.text(.03, .918, &quot;Verdicts under strict evidence rules and a fairer set, applied the same way to rich and poor kids. Numbers: largest &quot;
+             &quot;solid gain, in points.&quot;, fontsize=11, color=pb.INK2, va=&quot;top&quot;)
+    fig.text(.03, .083,
+             &quot;Works = two or more independent good studies agree and none contradicts. Promising = one good study. Mixed = good studies disagree. No effect = a useful gain is ruled out.\n&quot;
+             &quot;Old gates: lottery, cutoff or sibling studies of degrees only, replicated or pre-registered. New gates also accept well-matched comparisons and elite outcomes.\n&quot;
+             &quot;† No study split results by family income. Embryo selection is modeled from sibling genetics, not measured in selected children. Gains are per seat, offer or $1,000 of aid, so\n&quot;
+             &quot;don't rank them. The Ivy verdict combines US Ivy-Plus waitlists with Chile's elite business programs; its low-income cell uses Chilean men not from private high schools.\n&quot;
+             &quot;Sources: 27 studies, listed on the methods page.&quot;,
+             fontsize=8, color=pb.MUTED, va=&quot;top&quot;, linespacing=1.4)
+    raw, wm = OUT / &quot;Unwatermarked graphs/two_gates.png&quot;, OUT / &quot;two_gates_wm.png&quot;
+    fig.savefig(raw, dpi=190)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(raw), str(wm)], check=True)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>

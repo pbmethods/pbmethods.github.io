@@ -1,0 +1,13 @@
+label,segment,endpoint,reason
+SAT/ACT prep,BOTH,E1+E2,no qualifying study of degrees or admissions
+Growth-mindset lessons,BOTH,E1,no follow-up past the school year
+Music lessons,BOTH,E1,immediate test scores only
+Chess lessons,BOTH,E1,followed for one year only
+Brain training,BOTH,E1,immediate test scores only
+Montessori pre-K,BOTH,E1,followed to the end of kindergarten only
+Gifted programs,BOTH,E1,test scores only
+Breastfeeding promotion,BOTH,E1,IQ at 16 null; no degree outcome
+Better neighborhoods,BOTH,E1,income or college attendance only; no degree outcome
+Universal pre-K,PMC,E1,trend comparisons without a usable degree estimate
+High-dosage tutoring,POOR,E1,test scores at the end of the year only
+Paying kids to read,POOR,E1,test scores in the same year only
