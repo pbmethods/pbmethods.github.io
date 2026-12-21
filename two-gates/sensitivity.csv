@@ -3,7 +3,6 @@ only studies of that segment,embryo,PMC,E1,promising,no estimate
 only studies of that segment,embryo,POOR,E1,promising,no estimate
 only studies of that segment,selective_hs,PMC,E1,mixed,no estimate
 only studies of that segment,selective_hs,POOR,E1,mixed,no estimate
-only studies of that segment,later_start,PMC,E1,mixed,promising
 only studies of that segment,later_start,POOR,E1,no effect,no estimate
 only studies of that segment,small_class,PMC,E1,no effect,unproven
 only studies of that segment,small_class,POOR,E1,no effect,no estimate
@@ -45,6 +44,8 @@ Stuyvesant high scorers counted,selective_hs,POOR,E2,harmful,mixed
 "Chile split by high school, men only",ivy,POOR,E2,works,promising
 Chile women only,ivy,PMC,E2,works,promising
 Chile women only,ivy,POOR,E2,works,promising
+"Chile women only, contradictions across effect types",ivy,PMC,E2,works,mixed
+"Chile women only, contradictions across effect types",ivy,POOR,E2,works,mixed
 embryo genetics counted as two studies,embryo,PMC,E1,promising,works
 embryo genetics counted as two studies,embryo,POOR,E1,promising,works
 federal charter trial treated as a different program,charter,PMC,E1,mixed,promising

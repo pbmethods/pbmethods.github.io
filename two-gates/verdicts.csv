@@ -7,7 +7,7 @@ later_start,Starting school a year later,PMC,E1,passes: no effect,mixed,3,True,2
 later_start,Starting school a year later,POOR,E1,passes: no effect,no effect,2,False,,Dhuey 2017 [all] +1.1; Dobkin-Ferreira 2010 [California] +0.0; Dobkin-Ferreira 2010 [Texas] +0.3
 small_class,Smaller classes (7 fewer pupils),PMC,E1,passes: no effect,no effect,2,True,,Dynarski 2013 STAR [all] +0.9; Fredriksson 2013 [high-income x7] +6.3
 small_class,Smaller classes (7 fewer pupils),POOR,E1,passes: no effect,no effect,2,False,,Dynarski 2013 STAR [all] +0.9; Fredriksson 2013 [all x7] +3.5
-grants,Need-based college grants,POOR,E1,passes: mixed,mixed,4,True,8.1,Angrist 2022 [Nebraska] +8.1; Castleman-Long 2016 [Florida] +4.6; Denning 2019 [Texas Pell per $1000] +5.1; Wisconsin trial (Anderson 2020; Carlson 2019) [offer 6 years] +1.4
+grants,Need-based college grants,POOR,E1,passes: works,mixed,4,True,8.1,Angrist 2022 [Nebraska] +8.1; Castleman-Long 2016 [Florida] +4.6; Denning 2019 [Texas Pell per $1000] +5.1; Wisconsin trial (Anderson 2020; Carlson 2019) [offer 6 years] +1.4
 advising,Intensive college advising,POOR,E1,fails,promising,1,True,7.6,Barr-Castleman 2021 [Bottom Line 5yr] +7.6
 charter,Charter school (lottery),PMC,E1,fails,mixed,2,True,11.9,Cohodes-Pineda 2024 [nonurban] +11.9; Place-Gleason 2019 [federal] -4.0
 charter,Charter school (lottery),POOR,E1,fails,mixed,2,True,4.2,Cohodes-Pineda 2024 [urban] +4.2; Place-Gleason 2019 [federal] -4.0

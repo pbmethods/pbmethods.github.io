@@ -23,7 +23,8 @@ with an SE, and not run by the developer. Verdicts: works = 2+ independent studi
 promising = exactly one; mixed = a positive plus a contradiction; harmful; no effect = the 95% interval rules out a
 worthwhile gain (3 points for E1; for E2, 2 points for elite-college enrolment and 1 point otherwise); else unproven.
 A contradiction is another study that is not significantly positive and whose 95% interval excludes the positive estimate;
-only like effects are compared (an offer with an offer, attending with attending).
+only like effects are compared (an offer with an offer, attending with attending). A significantly negative estimate, even from the
+same study, also contradicts.
 
 OLD gates. Bachelor's degrees only, design A only, N >= 500 with an SE, and pre-registered or matched by another team's
 result of the same kind (positive with positive, null with null). As in the first run, embryo selection counts as matched because
@@ -66,7 +67,7 @@ verdict resting on results for all families, not split by income. All rules are 
 | grants | Need-based college grants | Angrist 2022 | Nebraska | POOR | E1 | A | 3639 | 8.100 | 1.600 |  |  | 0 | 1 | paper | prior run C22 | offer | 0 |
 | grants | Need-based college grants | Castleman-Long 2016 | Florida | POOR | E1 | A | 6917 | 4.600 | 2.000 |  |  | 0 | 1 | paper | prior run C30 | offer | 0 |
 | grants | Need-based college grants | Denning 2019 | Texas Pell per $1000 | POOR | E1 | A | 37227 | 5.100 | 1.500 |  |  | 0 | 1 | paper | IZA 11792 Table 4C | per $1000 | 0 |
-| grants | Need-based college grants | Wisconsin trial (Anderson 2020; Carlson 2019) | offer 6 years | POOR | E1 | A | 16810 | 1.400 | 1.200 |  |  | 1 | 1 | derived | What Works Clearinghouse study 90125: 63.63% vs 62.20%, not significant; SE is a conservative bound from 1800 treated; full papers not readable | offer | 0 |
+| grants | Need-based college grants | Wisconsin trial (Anderson 2020; Carlson 2019) | offer 6 years | POOR | E1 | A | 16810 | 1.400 | 1.200 |  |  | 0 | 1 | derived | What Works Clearinghouse study 90125: 63.63% vs 62.20%, not significant; SE assumes 1800 treated and no clustering (would stop contradicting Nebraska above 3.4, Florida above 1.6); registered 2018, ten years after launch; full papers not readable | offer | 0 |
 | advising | Intensive college advising | Barr-Castleman 2021 | Bottom Line 5yr | POOR | E1 | A | 2422 | 7.600 | 2.200 |  |  | 0 | 1 | paper | EdWP 21-481 Table 3 | attending | 0 |
 | charter | Charter school (lottery) | Cohodes-Pineda 2024 | urban | POOR | E1 | A | 11608 | 4.200 | 2.100 |  |  | 0 | 1 | paper | Pineda 2025 Table 2.3 | attending | 0 |
 | charter | Charter school (lottery) | Cohodes-Pineda 2024 | nonurban | PMC | E1 | A | 3158 | 11.900 | 3.700 |  |  | 0 | 1 | paper | Pineda 2025 Table 2.3 (13% subsidized lunch) | attending | 0 |
@@ -89,8 +90,8 @@ verdict resting on results for all families, not split by income. All rules are 
 | selective_hs | Test-in public high school | Dobbie-Fryer 2014 | Stuyvesant 1400+ | GENERAL | E2 | A | 10732 | 1.800 | 1.800 |  |  | 0 | 1 | paper | Table 2E public middle | offer | 0 |
 | selective_hs | Test-in public high school | Dobbie-Fryer 2014 | Bronx Science 1400+ | GENERAL | E2 | A | 20907 | -1.700 | 0.900 |  |  | 0 | 1 | paper | Table 2E public middle | offer | 0 |
 | selective_hs | Test-in public high school | Dobbie-Fryer 2014 | Brooklyn Tech 1400+ | GENERAL | E2 | A | 30094 | -0.400 | 0.500 |  |  | 0 | 1 | paper | Table 2E public middle | offer | 0 |
-| selective_hs | Test-in public high school | Barrow 2020 | poorest areas | POOR | E2 | A | 6449 | -6.000 | 2.500 |  |  | 0 | 1 | paper | Table 4 col 8 | offer | 0 |
-| selective_hs | Test-in public high school | Barrow 2020 | richest areas | PMC | E2 | A | 6449 | -1.400 | 3.900 |  |  | 0 | 1 | paper | Table 4 col 8 | offer | 0 |
+| selective_hs | Test-in public high school | Barrow 2020 | poorest areas | POOR | E2 | A | 5998 | -6.000 | 2.500 |  |  | 0 | 1 | paper | Table 4 col 8 | offer | 0 |
+| selective_hs | Test-in public high school | Barrow 2020 | richest areas | PMC | E2 | A | 5998 | -1.400 | 3.900 |  |  | 0 | 1 | paper | Table 4 col 8 | offer | 0 |
 | charter | Charter school (lottery) | Cohodes-Pineda 2024 | nonurban | PMC | E2 | A | 3158 | 7.800 | 3.400 |  |  | 0 | 1 | paper | Pineda Table 2.3 BA highly competitive | attending | 0 |
 | charter | Charter school (lottery) | Cohodes-Pineda 2024 | urban | POOR | E2 | A | 11608 | 2.300 | 1.400 |  |  | 0 | 1 | paper | Pineda Table 2.3 BA highly competitive | attending | 0 |
 | charter | Charter school (lottery) | Place-Gleason 2019 | federal | GENERAL | E2 | A | 2822 | 3 | 2.100 |  |  | 0 | 1 | derived | Table B.1 attendance p=0.151 | attending | 0 |
@@ -113,7 +114,7 @@ _Every 1th row of 52 shown; full file: [estimates.csv](estimates.csv)._
 | later_start | Starting school a year later | POOR | E1 | passes: no effect | no effect | 2 | False |  | Dhuey 2017 [all] +1.1; Dobkin-Ferreira 2010 [California] +0.0; Dobkin-Ferreira 2010 [Texas] +0.3 |
 | small_class | Smaller classes (7 fewer pupils) | PMC | E1 | passes: no effect | no effect | 2 | True |  | Dynarski 2013 STAR [all] +0.9; Fredriksson 2013 [high-income x7] +6.3 |
 | small_class | Smaller classes (7 fewer pupils) | POOR | E1 | passes: no effect | no effect | 2 | False |  | Dynarski 2013 STAR [all] +0.9; Fredriksson 2013 [all x7] +3.5 |
-| grants | Need-based college grants | POOR | E1 | passes: mixed | mixed | 4 | True | 8.100 | Angrist 2022 [Nebraska] +8.1; Castleman-Long 2016 [Florida] +4.6; Denning 2019 [Texas Pell per $1000] +5.1; Wisconsin trial (Anderson 2020; Carlson 2019) [offer 6 years] +1.4 |
+| grants | Need-based college grants | POOR | E1 | passes: works | mixed | 4 | True | 8.100 | Angrist 2022 [Nebraska] +8.1; Castleman-Long 2016 [Florida] +4.6; Denning 2019 [Texas Pell per $1000] +5.1; Wisconsin trial (Anderson 2020; Carlson 2019) [offer 6 years] +1.4 |
 | advising | Intensive college advising | POOR | E1 | fails | promising | 1 | True | 7.600 | Barr-Castleman 2021 [Bottom Line 5yr] +7.6 |
 | charter | Charter school (lottery) | PMC | E1 | fails | mixed | 2 | True | 11.900 | Cohodes-Pineda 2024 [nonurban] +11.9; Place-Gleason 2019 [federal] -4.0 |
 | charter | Charter school (lottery) | POOR | E1 | fails | mixed | 2 | True | 4.200 | Cohodes-Pineda 2024 [urban] +4.2; Place-Gleason 2019 [federal] -4.0 |
@@ -150,7 +151,6 @@ _Every 1th row of 52 shown; full file: [estimates.csv](estimates.csv)._
 | only studies of that segment | embryo | POOR | E1 | promising | no estimate |
 | only studies of that segment | selective_hs | PMC | E1 | mixed | no estimate |
 | only studies of that segment | selective_hs | POOR | E1 | mixed | no estimate |
-| only studies of that segment | later_start | PMC | E1 | mixed | promising |
 | only studies of that segment | later_start | POOR | E1 | no effect | no estimate |
 | only studies of that segment | small_class | PMC | E1 | no effect | unproven |
 | only studies of that segment | small_class | POOR | E1 | no effect | no estimate |
@@ -192,6 +192,8 @@ _Every 1th row of 52 shown; full file: [estimates.csv](estimates.csv)._
 | Chile split by high school, men only | ivy | POOR | E2 | works | promising |
 | Chile women only | ivy | PMC | E2 | works | promising |
 | Chile women only | ivy | POOR | E2 | works | promising |
+| Chile women only, contradictions across effect types | ivy | PMC | E2 | works | mixed |
+| Chile women only, contradictions across effect types | ivy | POOR | E2 | works | mixed |
 | embryo genetics counted as two studies | embryo | PMC | E1 | promising | works |
 | embryo genetics counted as two studies | embryo | POOR | E1 | promising | works |
 | federal charter trial treated as a different program | charter | PMC | E1 | mixed | promising |
@@ -199,24 +201,29 @@ _Every 1th row of 52 shown; full file: [estimates.csv](estimates.csv)._
 | federal charter trial treated as a different program | charter | PMC | E2 | mixed | promising |
 | ignore Wisconsin grant trial | grants | POOR | E1 | mixed | works |
 
-_Every 1th row of 52 shown; full file: [sensitivity.csv](sensitivity.csv)._
+_Every 1th row of 53 shown; full file: [sensitivity.csv](sensitivity.csv)._
 
 ### `unproven.csv`
 
-| label | segment | endpoint | reason |
-|---|---|---|---|
-| SAT/ACT prep | BOTH | E1+E2 | no qualifying study of degrees or admissions |
-| Growth-mindset lessons | BOTH | E1 | no follow-up past the school year |
-| Music lessons | BOTH | E1 | immediate test scores only |
-| Chess lessons | BOTH | E1 | followed for one year only |
-| Brain training | BOTH | E1 | immediate test scores only |
-| Montessori pre-K | BOTH | E1 | followed to the end of kindergarten only |
-| Gifted programs | BOTH | E1 | test scores only |
-| Breastfeeding promotion | BOTH | E1 | IQ at 16 null; no degree outcome |
-| Better neighborhoods | BOTH | E1 | income or college attendance only; no degree outcome |
-| Universal pre-K | PMC | E1 | trend comparisons without a usable degree estimate |
-| High-dosage tutoring | POOR | E1 | test scores at the end of the year only |
-| Paying kids to read | POOR | E1 | test scores in the same year only |
+| label | segment | endpoint | old | new | reason |
+|---|---|---|---|---|---|
+| SAT/ACT prep | BOTH | E1+E2 | fails | unproven | no qualifying study of degrees or admissions |
+| Growth-mindset lessons | BOTH | E1 | fails | unproven | no follow-up past the school year |
+| Music lessons | BOTH | E1 | fails | unproven | immediate test scores only |
+| Chess lessons | BOTH | E1 | fails | unproven | followed for one year only |
+| Brain training | BOTH | E1 | fails | unproven | immediate test scores only |
+| Montessori pre-K | BOTH | E1 | fails | unproven | followed to the end of kindergarten only |
+| Gifted programs | BOTH | E1 | fails | unproven | test scores only |
+| Breastfeeding promotion | BOTH | E1 | fails | unproven | IQ at 16 null; no degree outcome |
+| Better neighborhoods | BOTH | E1 | fails | unproven | income or college attendance only; no degree outcome |
+| Universal pre-K | PMC | E1 | fails | unproven | trend comparisons without a usable degree estimate |
+| High-dosage tutoring | POOR | E1 | fails | unproven | test scores at the end of the year only |
+| Paying kids to read | POOR | E1 | fails | unproven | test scores in the same year only |
+| Home environment (Korean adoptees) | BOTH | E1 | fails | not graded | full paper could not be opened; not graded |
+| Perry Preschool | POOR | E1 | fails | unproven | about 123 children, below the 500 minimum; no degree effect found |
+| Nurse-Family Partnership | POOR | E1 | fails | unproven | no qualifying degree estimate found; not reviewed exhaustively |
+| Cash transfers and tax credits | POOR | E1 | fails | unproven | no qualifying degree estimate found; not reviewed exhaustively |
+| Food stamps in childhood | POOR | E1 | fails | unproven | no qualifying degree estimate found; not reviewed exhaustively |
 
 ## Notes and caveats
 
@@ -236,13 +243,19 @@ _Every 1th row of 52 shown; full file: [sensitivity.csv](sensitivity.csv)._
   lottery of 31 charter middle schools finds none. Counted as a separate program, the Massachusetts result is "promising".
 - **Grants** would be "works" without the Wisconsin trial. Its full papers could not be read, so it counts against grants on
   the strength of the US government's What Works Clearinghouse, which rates it sound: 63.6% against 62.2% finished a
-  bachelor's degree within six years, not significant (16,810 students). Its standard error is a conservative estimate.
+  bachelor's degree within six years, not significant (16,810 students). Its standard error is our estimate and assumes simple random
+  assignment of 1,800 students; the verdict would change if the true value were above about 3.4. The old gates pass grants,
+  because three other teams found gains and the old rules had no test for contradicting studies. The trial was registered
+  in 2018, ten years after it began, so it does not count as pre-registered.
+- **An independent AI review (Gemini) sent this back twice.** The first round changed three verdicts and the second changed one.
+  The final fixes were not reviewed again.
 - **Standard errors were derived** from p-values, significance stars or group sizes for ten rows (marked in estimates.csv).
 - **"Promising" for well-off children on college access** rests on students at the margin of admission, who are not typical
   of professional families.
 - **Not graded, because the full paper could not be opened:** Sacerdote's Korean-adoptee study, Bleemer's California admissions
   study, the published Cal Grant study, and KIPP's long-run lottery report (press accounts say no degree effect from middle
-  school alone). Perry Preschool, Nurse-Family Partnership and child tax credits were not reviewed in full.
+  school alone). Nurse-Family Partnership, cash transfers and food stamps
+  were not reviewed in full.
 - **"Harmful" for test-in schools rests on one study** (Chicago, students from the poorest areas, enrolment at selective
   colleges). Counting Stuyvesant's high scorers would make it "mixed".
 - **Sample size for the Ivy waitlist study is not printed in the paper.** It was passed on the 500-person gate because its
@@ -270,7 +283,8 @@ with an SE, and not run by the developer. Verdicts: works = 2+ independent studi
 promising = exactly one; mixed = a positive plus a contradiction; harmful; no effect = the 95% interval rules out a
 worthwhile gain (3 points for E1; for E2, 2 points for elite-college enrolment and 1 point otherwise); else unproven.
 A contradiction is another study that is not significantly positive and whose 95% interval excludes the positive estimate;
-only like effects are compared (an offer with an offer, attending with attending).
+only like effects are compared (an offer with an offer, attending with attending). A significantly negative estimate, even from the
+same study, also contradicts.
 
 OLD gates. Bachelor's degrees only, design A only, N >= 500 with an SE, and pre-registered or matched by another team's
 result of the same kind (positive with positive, null with null). As in the first run, embryo selection counts as matched because
@@ -302,7 +316,7 @@ def new_verdict(d, endpoint):
     pos, neg = q[q.lo > 0], q[q.hi < 0]
     if len(pos):
         rest = q[~(q.lo > 0)]
-        contra = any(((rest.study != p.study) & (rest.effect_of == p.effect_of) & ((rest.hi < p.est) | (rest.lo > p.est))).any() for p in pos.itertuples())
+        contra = len(neg) > 0 or any(((rest.study != p.study) & (rest.effect_of == p.effect_of) & ((rest.hi < p.est) | (rest.lo > p.est))).any() for p in pos.itertuples())
         return "mixed" if contra else "works" if pos.study.nunique() >= 2 else "promising"
     if len(neg):
         return "harmful"
@@ -357,6 +371,7 @@ def sensitivity(d):
              "Stuyvesant high scorers counted": stuy,
              "Chile split by high school, men only": men,
              "Chile women only": women,
+             "Chile women only, contradictions across effect types": women.assign(effect_of="any"),
              "embryo genetics counted as two studies": howe,
              "federal charter trial treated as a different program": d[d.study != "Place-Gleason 2019"],
              "ignore Wisconsin grant trial": d[~d.study.str.startswith("Wisconsin")],
@@ -443,7 +458,7 @@ def main():
                     ax.text(X[s], y, "not tested", ha="center", va="center", fontsize=10, color=pb.MUTED)
             y += .88
         if ep == "E1":
-            ax.text(0, y, "SAT prep, tutoring, Montessori, music, chess and 7 others", va="center", fontsize=11.5)
+            ax.text(0, y, "SAT prep, tutoring, Montessori, music, chess and 12 others", va="center", fontsize=11.5)
             for s in X:
                 cell(ax, X[s], y, "fails" if s == "old" else "unproven")
             y += .88

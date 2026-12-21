@@ -41,7 +41,8 @@ with an SE, and not run by the developer. Verdicts: works = 2+ independent studi
 promising = exactly one; mixed = a positive plus a contradiction; harmful; no effect = the 95% interval rules out a
 worthwhile gain (3 points for E1; for E2, 2 points for elite-college enrolment and 1 point otherwise); else unproven.
 A contradiction is another study that is not significantly positive and whose 95% interval excludes the positive estimate;
-only like effects are compared (an offer with an offer, attending with attending).
+only like effects are compared (an offer with an offer, attending with attending). A significantly negative estimate, even from the
+same study, also contradicts.
 
 OLD gates. Bachelor's degrees only, design A only, N &gt;= 500 with an SE, and pre-registered or matched by another team's
 result of the same kind (positive with positive, null with null). As in the first run, embryo selection counts as matched because
@@ -493,10 +494,10 @@ verdict resting on results for all families, not split by income. All rules are 
 <td>1.200</td>
 <td></td>
 <td></td>
-<td>1</td>
+<td>0</td>
 <td>1</td>
 <td>derived</td>
-<td>What Works Clearinghouse study 90125: 63.63% vs 62.20%, not significant; SE is a conservative bound from 1800 treated; full papers not readable</td>
+<td>What Works Clearinghouse study 90125: 63.63% vs 62.20%, not significant; SE assumes 1800 treated and no clustering (would stop contradicting Nebraska above 3.4, Florida above 1.6); registered 2018, ten years after launch; full papers not readable</td>
 <td>offer</td>
 <td>0</td>
 </tr>
@@ -948,7 +949,7 @@ verdict resting on results for all families, not split by income. All rules are 
 <td>POOR</td>
 <td>E2</td>
 <td>A</td>
-<td>6449</td>
+<td>5998</td>
 <td>-6.000</td>
 <td>2.500</td>
 <td></td>
@@ -968,7 +969,7 @@ verdict resting on results for all families, not split by income. All rules are 
 <td>PMC</td>
 <td>E2</td>
 <td>A</td>
-<td>6449</td>
+<td>5998</td>
 <td>-1.400</td>
 <td>3.900</td>
 <td></td>
@@ -1241,7 +1242,7 @@ verdict resting on results for all families, not split by income. All rules are 
 <td>Need-based college grants</td>
 <td>POOR</td>
 <td>E1</td>
-<td>passes: mixed</td>
+<td>passes: works</td>
 <td>mixed</td>
 <td>4</td>
 <td>True</td>
@@ -1622,14 +1623,6 @@ verdict resting on results for all families, not split by income. All rules are 
 <tr>
 <td>only studies of that segment</td>
 <td>later_start</td>
-<td>PMC</td>
-<td>E1</td>
-<td>mixed</td>
-<td>promising</td>
-</tr>
-<tr>
-<td>only studies of that segment</td>
-<td>later_start</td>
 <td>POOR</td>
 <td>E1</td>
 <td>no effect</td>
@@ -1956,6 +1949,22 @@ verdict resting on results for all families, not split by income. All rules are 
 <td>promising</td>
 </tr>
 <tr>
+<td>Chile women only, contradictions across effect types</td>
+<td>ivy</td>
+<td>PMC</td>
+<td>E2</td>
+<td>works</td>
+<td>mixed</td>
+</tr>
+<tr>
+<td>Chile women only, contradictions across effect types</td>
+<td>ivy</td>
+<td>POOR</td>
+<td>E2</td>
+<td>works</td>
+<td>mixed</td>
+</tr>
+<tr>
 <td>embryo genetics counted as two studies</td>
 <td>embryo</td>
 <td>PMC</td>
@@ -2005,7 +2014,7 @@ verdict resting on results for all families, not split by income. All rules are 
 </tr>
 </tbody>
 </table>
-<p><em>Every 1th row of 52 shown; full file: <a href="sensitivity.csv">sensitivity.csv</a>.</em></p>
+<p><em>Every 1th row of 53 shown; full file: <a href="sensitivity.csv">sensitivity.csv</a>.</em></p>
 <h3><code>unproven.csv</code></h3>
 <table>
 <thead>
@@ -2013,6 +2022,8 @@ verdict resting on results for all families, not split by income. All rules are 
 <th>label</th>
 <th>segment</th>
 <th>endpoint</th>
+<th>old</th>
+<th>new</th>
 <th>reason</th>
 </tr>
 </thead>
@@ -2021,73 +2032,137 @@ verdict resting on results for all families, not split by income. All rules are 
 <td>SAT/ACT prep</td>
 <td>BOTH</td>
 <td>E1+E2</td>
+<td>fails</td>
+<td>unproven</td>
 <td>no qualifying study of degrees or admissions</td>
 </tr>
 <tr>
 <td>Growth-mindset lessons</td>
 <td>BOTH</td>
 <td>E1</td>
+<td>fails</td>
+<td>unproven</td>
 <td>no follow-up past the school year</td>
 </tr>
 <tr>
 <td>Music lessons</td>
 <td>BOTH</td>
 <td>E1</td>
+<td>fails</td>
+<td>unproven</td>
 <td>immediate test scores only</td>
 </tr>
 <tr>
 <td>Chess lessons</td>
 <td>BOTH</td>
 <td>E1</td>
+<td>fails</td>
+<td>unproven</td>
 <td>followed for one year only</td>
 </tr>
 <tr>
 <td>Brain training</td>
 <td>BOTH</td>
 <td>E1</td>
+<td>fails</td>
+<td>unproven</td>
 <td>immediate test scores only</td>
 </tr>
 <tr>
 <td>Montessori pre-K</td>
 <td>BOTH</td>
 <td>E1</td>
+<td>fails</td>
+<td>unproven</td>
 <td>followed to the end of kindergarten only</td>
 </tr>
 <tr>
 <td>Gifted programs</td>
 <td>BOTH</td>
 <td>E1</td>
+<td>fails</td>
+<td>unproven</td>
 <td>test scores only</td>
 </tr>
 <tr>
 <td>Breastfeeding promotion</td>
 <td>BOTH</td>
 <td>E1</td>
+<td>fails</td>
+<td>unproven</td>
 <td>IQ at 16 null; no degree outcome</td>
 </tr>
 <tr>
 <td>Better neighborhoods</td>
 <td>BOTH</td>
 <td>E1</td>
+<td>fails</td>
+<td>unproven</td>
 <td>income or college attendance only; no degree outcome</td>
 </tr>
 <tr>
 <td>Universal pre-K</td>
 <td>PMC</td>
 <td>E1</td>
+<td>fails</td>
+<td>unproven</td>
 <td>trend comparisons without a usable degree estimate</td>
 </tr>
 <tr>
 <td>High-dosage tutoring</td>
 <td>POOR</td>
 <td>E1</td>
+<td>fails</td>
+<td>unproven</td>
 <td>test scores at the end of the year only</td>
 </tr>
 <tr>
 <td>Paying kids to read</td>
 <td>POOR</td>
 <td>E1</td>
+<td>fails</td>
+<td>unproven</td>
 <td>test scores in the same year only</td>
+</tr>
+<tr>
+<td>Home environment (Korean adoptees)</td>
+<td>BOTH</td>
+<td>E1</td>
+<td>fails</td>
+<td>not graded</td>
+<td>full paper could not be opened; not graded</td>
+</tr>
+<tr>
+<td>Perry Preschool</td>
+<td>POOR</td>
+<td>E1</td>
+<td>fails</td>
+<td>unproven</td>
+<td>about 123 children, below the 500 minimum; no degree effect found</td>
+</tr>
+<tr>
+<td>Nurse-Family Partnership</td>
+<td>POOR</td>
+<td>E1</td>
+<td>fails</td>
+<td>unproven</td>
+<td>no qualifying degree estimate found; not reviewed exhaustively</td>
+</tr>
+<tr>
+<td>Cash transfers and tax credits</td>
+<td>POOR</td>
+<td>E1</td>
+<td>fails</td>
+<td>unproven</td>
+<td>no qualifying degree estimate found; not reviewed exhaustively</td>
+</tr>
+<tr>
+<td>Food stamps in childhood</td>
+<td>POOR</td>
+<td>E1</td>
+<td>fails</td>
+<td>unproven</td>
+<td>no qualifying degree estimate found; not reviewed exhaustively</td>
 </tr>
 </tbody>
 </table>
@@ -2109,13 +2184,19 @@ verdict resting on results for all families, not split by income. All rules are 
   lottery of 31 charter middle schools finds none. Counted as a separate program, the Massachusetts result is "promising".</li>
 <li><strong>Grants</strong> would be "works" without the Wisconsin trial. Its full papers could not be read, so it counts against grants on
   the strength of the US government's What Works Clearinghouse, which rates it sound: 63.6% against 62.2% finished a
-  bachelor's degree within six years, not significant (16,810 students). Its standard error is a conservative estimate.</li>
+  bachelor's degree within six years, not significant (16,810 students). Its standard error is our estimate and assumes simple random
+  assignment of 1,800 students; the verdict would change if the true value were above about 3.4. The old gates pass grants,
+  because three other teams found gains and the old rules had no test for contradicting studies. The trial was registered
+  in 2018, ten years after it began, so it does not count as pre-registered.</li>
+<li><strong>An independent AI review (Gemini) sent this back twice.</strong> The first round changed three verdicts and the second changed one.
+  The final fixes were not reviewed again.</li>
 <li><strong>Standard errors were derived</strong> from p-values, significance stars or group sizes for ten rows (marked in estimates.csv).</li>
 <li><strong>"Promising" for well-off children on college access</strong> rests on students at the margin of admission, who are not typical
   of professional families.</li>
 <li><strong>Not graded, because the full paper could not be opened:</strong> Sacerdote's Korean-adoptee study, Bleemer's California admissions
   study, the published Cal Grant study, and KIPP's long-run lottery report (press accounts say no degree effect from middle
-  school alone). Perry Preschool, Nurse-Family Partnership and child tax credits were not reviewed in full.</li>
+  school alone). Nurse-Family Partnership, cash transfers and food stamps
+  were not reviewed in full.</li>
 <li><strong>"Harmful" for test-in schools rests on one study</strong> (Chicago, students from the poorest areas, enrolment at selective
   colleges). Counting Stuyvesant's high scorers would make it "mixed".</li>
 <li><strong>Sample size for the Ivy waitlist study is not printed in the paper.</strong> It was passed on the 500-person gate because its
@@ -2139,7 +2220,8 @@ with an SE, and not run by the developer. Verdicts: works = 2+ independent studi
 promising = exactly one; mixed = a positive plus a contradiction; harmful; no effect = the 95% interval rules out a
 worthwhile gain (3 points for E1; for E2, 2 points for elite-college enrolment and 1 point otherwise); else unproven.
 A contradiction is another study that is not significantly positive and whose 95% interval excludes the positive estimate;
-only like effects are compared (an offer with an offer, attending with attending).
+only like effects are compared (an offer with an offer, attending with attending). A significantly negative estimate, even from the
+same study, also contradicts.
 
 OLD gates. Bachelor's degrees only, design A only, N &gt;= 500 with an SE, and pre-registered or matched by another team's
 result of the same kind (positive with positive, null with null). As in the first run, embryo selection counts as matched because
@@ -2171,7 +2253,7 @@ def new_verdict(d, endpoint):
     pos, neg = q[q.lo &gt; 0], q[q.hi &lt; 0]
     if len(pos):
         rest = q[~(q.lo &gt; 0)]
-        contra = any(((rest.study != p.study) &amp; (rest.effect_of == p.effect_of) &amp; ((rest.hi &lt; p.est) | (rest.lo &gt; p.est))).any() for p in pos.itertuples())
+        contra = len(neg) &gt; 0 or any(((rest.study != p.study) &amp; (rest.effect_of == p.effect_of) &amp; ((rest.hi &lt; p.est) | (rest.lo &gt; p.est))).any() for p in pos.itertuples())
         return &quot;mixed&quot; if contra else &quot;works&quot; if pos.study.nunique() &gt;= 2 else &quot;promising&quot;
     if len(neg):
         return &quot;harmful&quot;
@@ -2226,6 +2308,7 @@ def sensitivity(d):
              &quot;Stuyvesant high scorers counted&quot;: stuy,
              &quot;Chile split by high school, men only&quot;: men,
              &quot;Chile women only&quot;: women,
+             &quot;Chile women only, contradictions across effect types&quot;: women.assign(effect_of=&quot;any&quot;),
              &quot;embryo genetics counted as two studies&quot;: howe,
              &quot;federal charter trial treated as a different program&quot;: d[d.study != &quot;Place-Gleason 2019&quot;],
              &quot;ignore Wisconsin grant trial&quot;: d[~d.study.str.startswith(&quot;Wisconsin&quot;)],
@@ -2309,7 +2392,7 @@ def main():
                     ax.text(X[s], y, &quot;not tested&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=10, color=pb.MUTED)
             y += .88
         if ep == &quot;E1&quot;:
-            ax.text(0, y, &quot;SAT prep, tutoring, Montessori, music, chess and 7 others&quot;, va=&quot;center&quot;, fontsize=11.5)
+            ax.text(0, y, &quot;SAT prep, tutoring, Montessori, music, chess and 12 others&quot;, va=&quot;center&quot;, fontsize=11.5)
             for s in X:
                 cell(ax, X[s], y, &quot;fails&quot; if s == &quot;old&quot; else &quot;unproven&quot;)
             y += .88

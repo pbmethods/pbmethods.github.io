@@ -19,7 +19,7 @@ small_class,Smaller classes (7 fewer pupils),Fredriksson 2013,high-income x7,PMC
 grants,Need-based college grants,Angrist 2022,Nebraska,POOR,E1,A,3639,8.1,1.6,,,0,1,paper,prior run C22,offer,0
 grants,Need-based college grants,Castleman-Long 2016,Florida,POOR,E1,A,6917,4.6,2.0,,,0,1,paper,prior run C30,offer,0
 grants,Need-based college grants,Denning 2019,Texas Pell per $1000,POOR,E1,A,37227,5.1,1.5,,,0,1,paper,IZA 11792 Table 4C,per $1000,0
-grants,Need-based college grants,Wisconsin trial (Anderson 2020; Carlson 2019),offer 6 years,POOR,E1,A,16810,1.4,1.2,,,1,1,derived,"What Works Clearinghouse study 90125: 63.63% vs 62.20%, not significant; SE is a conservative bound from 1800 treated; full papers not readable",offer,0
+grants,Need-based college grants,Wisconsin trial (Anderson 2020; Carlson 2019),offer 6 years,POOR,E1,A,16810,1.4,1.2,,,0,1,derived,"What Works Clearinghouse study 90125: 63.63% vs 62.20%, not significant; SE assumes 1800 treated and no clustering (would stop contradicting Nebraska above 3.4, Florida above 1.6); registered 2018, ten years after launch; full papers not readable",offer,0
 advising,Intensive college advising,Barr-Castleman 2021,Bottom Line 5yr,POOR,E1,A,2422,7.6,2.2,,,0,1,paper,EdWP 21-481 Table 3,attending,0
 charter,Charter school (lottery),Cohodes-Pineda 2024,urban,POOR,E1,A,11608,4.2,2.1,,,0,1,paper,Pineda 2025 Table 2.3,attending,0
 charter,Charter school (lottery),Cohodes-Pineda 2024,nonurban,PMC,E1,A,3158,11.9,3.7,,,0,1,paper,Pineda 2025 Table 2.3 (13% subsidized lunch),attending,0
@@ -42,8 +42,8 @@ ivy,Attending an Ivy-type college,Zimmerman 2019,all admits top 1%,GENERAL,E2,A,
 selective_hs,Test-in public high school,Dobbie-Fryer 2014,Stuyvesant 1400+,GENERAL,E2,A,10732,1.8,1.8,,,0,1,paper,Table 2E public middle,offer,0
 selective_hs,Test-in public high school,Dobbie-Fryer 2014,Bronx Science 1400+,GENERAL,E2,A,20907,-1.7,0.9,,,0,1,paper,Table 2E public middle,offer,0
 selective_hs,Test-in public high school,Dobbie-Fryer 2014,Brooklyn Tech 1400+,GENERAL,E2,A,30094,-0.4,0.5,,,0,1,paper,Table 2E public middle,offer,0
-selective_hs,Test-in public high school,Barrow 2020,poorest areas,POOR,E2,A,6449,-6.0,2.5,,,0,1,paper,Table 4 col 8,offer,0
-selective_hs,Test-in public high school,Barrow 2020,richest areas,PMC,E2,A,6449,-1.4,3.9,,,0,1,paper,Table 4 col 8,offer,0
+selective_hs,Test-in public high school,Barrow 2020,poorest areas,POOR,E2,A,5998,-6.0,2.5,,,0,1,paper,Table 4 col 8,offer,0
+selective_hs,Test-in public high school,Barrow 2020,richest areas,PMC,E2,A,5998,-1.4,3.9,,,0,1,paper,Table 4 col 8,offer,0
 charter,Charter school (lottery),Cohodes-Pineda 2024,nonurban,PMC,E2,A,3158,7.8,3.4,,,0,1,paper,Pineda Table 2.3 BA highly competitive,attending,0
 charter,Charter school (lottery),Cohodes-Pineda 2024,urban,POOR,E2,A,11608,2.3,1.4,,,0,1,paper,Pineda Table 2.3 BA highly competitive,attending,0
 charter,Charter school (lottery),Place-Gleason 2019,federal,GENERAL,E2,A,2822,3,2.1,,,0,1,derived,Table B.1 attendance p=0.151,attending,0

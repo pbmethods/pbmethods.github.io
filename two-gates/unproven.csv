@@ -1,13 +1,18 @@
-label,segment,endpoint,reason
-SAT/ACT prep,BOTH,E1+E2,no qualifying study of degrees or admissions
-Growth-mindset lessons,BOTH,E1,no follow-up past the school year
-Music lessons,BOTH,E1,immediate test scores only
-Chess lessons,BOTH,E1,followed for one year only
-Brain training,BOTH,E1,immediate test scores only
-Montessori pre-K,BOTH,E1,followed to the end of kindergarten only
-Gifted programs,BOTH,E1,test scores only
-Breastfeeding promotion,BOTH,E1,IQ at 16 null; no degree outcome
-Better neighborhoods,BOTH,E1,income or college attendance only; no degree outcome
-Universal pre-K,PMC,E1,trend comparisons without a usable degree estimate
-High-dosage tutoring,POOR,E1,test scores at the end of the year only
-Paying kids to read,POOR,E1,test scores in the same year only
+label,segment,endpoint,old,new,reason
+SAT/ACT prep,BOTH,E1+E2,fails,unproven,no qualifying study of degrees or admissions
+Growth-mindset lessons,BOTH,E1,fails,unproven,no follow-up past the school year
+Music lessons,BOTH,E1,fails,unproven,immediate test scores only
+Chess lessons,BOTH,E1,fails,unproven,followed for one year only
+Brain training,BOTH,E1,fails,unproven,immediate test scores only
+Montessori pre-K,BOTH,E1,fails,unproven,followed to the end of kindergarten only
+Gifted programs,BOTH,E1,fails,unproven,test scores only
+Breastfeeding promotion,BOTH,E1,fails,unproven,IQ at 16 null; no degree outcome
+Better neighborhoods,BOTH,E1,fails,unproven,income or college attendance only; no degree outcome
+Universal pre-K,PMC,E1,fails,unproven,trend comparisons without a usable degree estimate
+High-dosage tutoring,POOR,E1,fails,unproven,test scores at the end of the year only
+Paying kids to read,POOR,E1,fails,unproven,test scores in the same year only
+Home environment (Korean adoptees),BOTH,E1,fails,not graded,full paper could not be opened; not graded
+Perry Preschool,POOR,E1,fails,unproven,"about 123 children, below the 500 minimum; no degree effect found"
+Nurse-Family Partnership,POOR,E1,fails,unproven,no qualifying degree estimate found; not reviewed exhaustively
+Cash transfers and tax credits,POOR,E1,fails,unproven,no qualifying degree estimate found; not reviewed exhaustively
+Food stamps in childhood,POOR,E1,fails,unproven,no qualifying degree estimate found; not reviewed exhaustively
