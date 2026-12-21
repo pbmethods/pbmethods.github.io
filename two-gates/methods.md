@@ -37,7 +37,7 @@ Draw the verdict grid from grade.py: each intervention under the old gates and, 
 
 The number in a cell is the largest qualified estimate that is significantly above zero, in percentage points. Studies
 differ in what "one dose" is (a seat, an offer, $1,000 of aid), so numbers show rough size and should not be ranked. A dagger marks a
-verdict resting only on studies that did not split results by family income. All rules are in grade.py.
+verdict resting on results for all families, not split by income. All rules are in grade.py.
 ```
 
 ## Results
@@ -387,7 +387,7 @@ if __name__ == "__main__":
 
 The number in a cell is the largest qualified estimate that is significantly above zero, in percentage points. Studies
 differ in what "one dose" is (a seat, an offer, $1,000 of aid), so numbers show rough size and should not be ranked. A dagger marks a
-verdict resting only on studies that did not split results by family income. All rules are in grade.py.
+verdict resting on results for all families, not split by income. All rules are in grade.py.
 """
 import subprocess, sys
 from pathlib import Path
@@ -448,14 +448,14 @@ def main():
                 cell(ax, X[s], y, "fails" if s == "old" else "unproven")
             y += .88
     ax.set_xlim(0, 11.6); ax.set_ylim(y - .3, -.9)
-    fig.text(.03, .972, "Under fairer rules only one thing earns a \"works\":\ngetting into an Ivy-type college", fontsize=19,
+    fig.text(.03, .972, "Under fairer rules only one thing earns a \"works\":\nattending an Ivy-type college", fontsize=19,
              fontweight="bold", va="top", linespacing=1.2)
     fig.text(.03, .918, "Verdicts under strict evidence rules and a fairer set, applied the same way to rich and poor kids. Numbers: largest "
              "significant gain, in points.", fontsize=11, color=pb.INK2, va="top")
     fig.text(.03, .083,
              "Works = two or more independent good studies agree and none contradicts. Promising = one good study. Mixed = good studies disagree. No effect = a useful gain is ruled out.\n"
              "Old gates: lottery, cutoff or sibling studies of degrees only, replicated or pre-registered. New gates also accept well-matched comparisons and elite outcomes.\n"
-             "† No study split results by family income. Embryo selection is modeled from sibling genetics, not measured in selected children. Gains are per seat, offer or $1,000 of aid, so\n"
+             "† Uses results for all families, not split by income. Embryo selection is modeled from sibling genetics, not measured in selected children. Gains are per seat, offer or $1,000 of aid, so\n"
              "don't rank them. The Ivy verdict combines US Ivy-Plus waitlists with Chile's elite programs, where the gain went to men from private high schools.\n"
              "Sources: 36 studies, plus startup counts from PitchBook, on the methods page.",
              fontsize=8, color=pb.MUTED, va="top", linespacing=1.4)

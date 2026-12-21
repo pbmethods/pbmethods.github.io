@@ -52,7 +52,7 @@ its genetic link was replicated by a second team; the new gates count its shared
 
 The number in a cell is the largest qualified estimate that is significantly above zero, in percentage points. Studies
 differ in what &quot;one dose&quot; is (a seat, an offer, $1,000 of aid), so numbers show rough size and should not be ranked. A dagger marks a
-verdict resting only on studies that did not split results by family income. All rules are in grade.py.
+verdict resting on results for all families, not split by income. All rules are in grade.py.
 </code></pre>
 <h2>Results</h2>
 <h3><code>estimates.csv</code></h3>
@@ -2253,7 +2253,7 @@ if __name__ == &quot;__main__&quot;:
 
 The number in a cell is the largest qualified estimate that is significantly above zero, in percentage points. Studies
 differ in what &quot;one dose&quot; is (a seat, an offer, $1,000 of aid), so numbers show rough size and should not be ranked. A dagger marks a
-verdict resting only on studies that did not split results by family income. All rules are in grade.py.
+verdict resting on results for all families, not split by income. All rules are in grade.py.
 &quot;&quot;&quot;
 import subprocess, sys
 from pathlib import Path
@@ -2314,14 +2314,14 @@ def main():
                 cell(ax, X[s], y, &quot;fails&quot; if s == &quot;old&quot; else &quot;unproven&quot;)
             y += .88
     ax.set_xlim(0, 11.6); ax.set_ylim(y - .3, -.9)
-    fig.text(.03, .972, &quot;Under fairer rules only one thing earns a \&quot;works\&quot;:\ngetting into an Ivy-type college&quot;, fontsize=19,
+    fig.text(.03, .972, &quot;Under fairer rules only one thing earns a \&quot;works\&quot;:\nattending an Ivy-type college&quot;, fontsize=19,
              fontweight=&quot;bold&quot;, va=&quot;top&quot;, linespacing=1.2)
     fig.text(.03, .918, &quot;Verdicts under strict evidence rules and a fairer set, applied the same way to rich and poor kids. Numbers: largest &quot;
              &quot;significant gain, in points.&quot;, fontsize=11, color=pb.INK2, va=&quot;top&quot;)
     fig.text(.03, .083,
              &quot;Works = two or more independent good studies agree and none contradicts. Promising = one good study. Mixed = good studies disagree. No effect = a useful gain is ruled out.\n&quot;
              &quot;Old gates: lottery, cutoff or sibling studies of degrees only, replicated or pre-registered. New gates also accept well-matched comparisons and elite outcomes.\n&quot;
-             &quot;† No study split results by family income. Embryo selection is modeled from sibling genetics, not measured in selected children. Gains are per seat, offer or $1,000 of aid, so\n&quot;
+             &quot;† Uses results for all families, not split by income. Embryo selection is modeled from sibling genetics, not measured in selected children. Gains are per seat, offer or $1,000 of aid, so\n&quot;
              &quot;don't rank them. The Ivy verdict combines US Ivy-Plus waitlists with Chile's elite programs, where the gain went to men from private high schools.\n&quot;
              &quot;Sources: 36 studies, plus startup counts from PitchBook, on the methods page.&quot;,
              fontsize=8, color=pb.MUTED, va=&quot;top&quot;, linespacing=1.4)
