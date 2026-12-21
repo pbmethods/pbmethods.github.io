@@ -4,6 +4,7 @@ Methodology, results and code behind charts from <a href="https://performativeba
 
 - [Who founds companies: entrepreneur parents, elite colleges and state universities](founder-multipliers/) (2026-12-21)
 - [What PMC parents can do to raise degree odds, under a strict study-quality filter](pmc-attainment-filter/) (2026-12-21)
+- [Big-family vs high-libido spouse: effect on your children and childlessness (GSS, Natsal-3 + model)](spouse-paths/) (2026-12-21)
 - [What raises a child's odds of a degree or elite success, under strict and fairer evidence gates](two-gates/) (2026-12-21)
 - [Jealousy by gender: Pew ATP 2019, Add Health Wave III, and China's CHFLS 1999-2000](jealousy-gender/) (2026-12-20)
 - [Kids and happiness: marital happiness by SES (GSS), before/after a first child (NSFH), later-life payoff, and what splits troubled marriages](kids-marriage/) (2026-12-19)
@@ -19,7 +20,6 @@ Methodology, results and code behind charts from <a href="https://performativeba
 - [The husband-wife age gap at marriage, US 1940-2024, by the wife's age at marriage](marriage-age-gap/) (2026-12-16)
 - [Do rich men marry much younger women? The husband-wife age gap by income and net worth](rich-age-gap/) (2026-12-16)
 - [The master post of sexual and relationship dynamics: looks, money, height, paying for sex, marriage, porn and wanting more](sex-dynamics/) (2026-12-16)
-- [Big-family vs high-libido spouse: effect on your children and childlessness (GSS, Natsal-3 + model)](spouse-paths/) (2026-12-16)
 - [Who marries white Americans, by race and sex](white-spouse/) (2026-12-16)
 - [Federal RICO and VICAR prosecutions by fiscal year, FY1996-2026 (FJC Integrated Database)](rico-prosecutions/) (2026-12-14)
 - [Men who pay for sex: GSS 1991-2024 and Natsal 1990-2010](paid-sex/) (2026-12-12)

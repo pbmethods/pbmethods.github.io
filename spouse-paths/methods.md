@@ -1,6 +1,6 @@
 # Big-family vs high-libido spouse: effect on your children and childlessness (GSS, Natsal-3 + model)
 
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-16.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-21.</p>
 
 ![chart 1](chart.png)
 
@@ -127,6 +127,10 @@ frequency, not the other way round.
   the libido path barely moves panel B.
 - **Intervals are over assumptions.** Whiskers are the 10th-90th percentiles of 20,000 draws, each parameter uniform
   over its stated range, and do not include the GSS sampling error.
+- **Natsal's childlessness result is mixed.** At ages 45-74, men who lacked interest in sex and men who wanted it "much
+  more often" were both more often childless (+6.2 points, SE 3.3; +6.9 points, SE 3.6; adjusted for age, education and
+  religion). Neither clears the usual 5% threshold, and women show no clear difference (+0.1, SE 1.5; +3.7, SE 2.7).
+  The model does not include this pattern, which could come from being unpartnered or from childlessness itself.
 
 ## Code
 
@@ -212,9 +216,9 @@ P0 = float(np.average(a.childless, weights=a.w))
 R_SIB = float(np.corrcoef(a.sib, a.childs)[0, 1])
 slopes = {}
 for y in ["childs", "childless"]:
-    raw = smf.wls(f"{y} ~ sib + C(sex) + C(race) + cohort", a, weights=a.w).fit()
+    raw = smf.wls(f"{y} ~ sib + C(sex) + C(race) + cohort", a, weights=a.w).fit(cov_type="HC1")
     b = a.dropna(subset=["educ", "attend"])
-    adj = smf.wls(f"{y} ~ sib + C(sex) + C(race) + cohort + educ + attend", b, weights=b.w).fit()
+    adj = smf.wls(f"{y} ~ sib + C(sex) + C(race) + cohort + educ + attend", b, weights=b.w).fit(cov_type="HC1")
     slopes[y] = sorted([raw.params["sib"], adj.params["sib"]])
 m = g[g.age.between(25, 44) & (g.marital == 1) & g.sexfreq.between(1, 6)]
 MID = {1: 0.125, 2: 1.0, 3: 2.5, 4: 4.33, 5: 10.83, 6: 17.33}
