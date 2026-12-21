@@ -215,9 +215,9 @@ def rows():
 
 
 BOX = dict(facecolor=pb.SURFACE, edgecolor="none", pad=2)
-HEADS = {"A": ("A  Owning or running a business", "1x = father an employee; other college; no entrepreneur parent"),
+HEADS = {"A": ("A  Owning or running a business", "1x = employee father, other college, or no such parent"),
          "B": ("B  Venture-backed founders per graduate", "1x = nine flagship state universities, pooled"),
-         "C": ("C  Becoming a unicorn, once venture-backed", "1x = average venture-backed founder; unicorn = $1B+ valuation")}
+         "C": ("C  Becoming a unicorn, once venture-backed", "1x = average venture-backed founder; unicorn = $1B+")}
 
 
 def main():
@@ -227,8 +227,8 @@ def main():
     ax = fig.add_axes([.385, .135, .555, .715])
     y, yt = 0, []
     for p in "ABC":
-        ax.text(-.61, y, HEADS[p][0], transform=ax.get_yaxis_transform(), fontsize=13, fontweight="bold", va="center", zorder=5, bbox=BOX)
-        ax.text(-.61, y + .72, HEADS[p][1], transform=ax.get_yaxis_transform(), fontsize=10, color=pb.INK2, va="center", zorder=5, bbox=BOX)
+        ax.text(-.64, y, HEADS[p][0], transform=ax.get_yaxis_transform(), fontsize=13, fontweight="bold", va="center", zorder=5, bbox=BOX)
+        ax.text(-.64, y + .72, HEADS[p][1], transform=ax.get_yaxis_transform(), fontsize=10, color=pb.INK2, va="center", zorder=5, bbox=BOX)
         y += 1.75
         for _, q in r[r.panel == p].iterrows():
             ax.plot([1, q.multiple], [y, y], color=q.color, lw=3, solid_capstyle="butt", zorder=2)
