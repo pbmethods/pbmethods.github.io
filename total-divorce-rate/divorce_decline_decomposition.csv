@@ -1,0 +1,7 @@
+split,start,end,composition,rates,widowhood
+all: order,52.66,43.72,-0.04,-8.63,-0.28
+all: order+age+BA,52.66,43.72,-2.98,-5.69,-0.28
+first: age at marriage,52.45,43.23,-1.76,-7.26,-0.19
+first: BA,52.45,43.23,-1.51,-7.51,-0.19
+first: age+BA,52.45,43.23,-2.77,-6.25,-0.19
+"first, 2008-12 to 2017-19: age+BA",52.45,46.76,-1.94,-3.72,-0.02

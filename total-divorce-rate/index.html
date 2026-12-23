@@ -49,10 +49,24 @@ Method (multiple-decrement marriage life table, separately for each survey year 
      Duration 0 is halved: an average survey date is mid-year, so only about half the year's weddings are visible.
   4. Start with 1 marriage, apply q(d) and w(d) at each duration, and add up the divorces: the total divorce rate.
 Also computed: the same with widowhood switched off (every marriage lasts until divorce); the simple sum of q(d)
-(no survivorship, which overstates the risk); first marriages only (MARHT = 1); a version dropping people whose
+(no survivorship, which overstates the risk); first marriages only (MARHT = 1, plus first marriages that ended and were
+followed by a remarriage within the year); a version dropping people whose
 divorce or marriage-year answer was imputed (FMARHDP, FMARHYP); men and women separately; and the refined divorce rate
 (women's divorces per 1,000 married women), used to check against published figures.
 Uncertainty: 80 ACS replicate weights, SE = sqrt(4/80 * sum((replicate - estimate)^2)); 95% interval = 1.96 SE.
+</code></pre>
+<h3><code>divorce_decline_drivers.py</code></h3>
+<pre><code class="language-text">What drove the fall in the US total divorce rate? ACS 1-year PUMS, 2008-2012 pooled vs 2022-2024 pooled.
+
+Same life table as total_divorce_rate_data.py. Every person at risk is placed in a cell: marriage order (first, second,
+third or later; MARHT), age at marriage (&lt;20, 20-22, 23-25, 26-29, 30-34, 35-44, 45+), education (no BA, BA+).
+Order of the marriage at risk: someone divorced in the past year who has already remarried reports the NEW marriage's
+order, so their ended marriage is order MARHT-1 (MARHT is top-coded at 3, read as 3: ended marriage = second). Their old
+marriage's duration is unknown, so divorces in each order are scaled up in proportion.
+Decomposition: at each duration, q(d) = sum over cells of share(cell, d) * q(cell, d). Swapping shares or rates between
+periods and averaging both orders (Shapley/Kitagawa) splits the change in the total divorce rate into &quot;who is married&quot;
+(composition) and &quot;divorce rates within groups&quot;. Widowhood rates are swapped as a separate small factor.
+This is accounting, not causation. Education is measured at interview, and age at marriage has one-year error.
 </code></pre>
 <h3><code>total_divorce_rate_chart.py</code></h3>
 <pre><code class="language-text">Chart: US total divorce rate by year, ACS 2008-2024, against the 50% line.
@@ -97,7 +111,7 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <td>0.003</td>
 <td>0.842</td>
 <td>0.007</td>
-<td>0.516</td>
+<td>0.536</td>
 <td>0.004</td>
 <td>0.501</td>
 <td>0.003</td>
@@ -117,7 +131,7 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <td>0.003</td>
 <td>0.777</td>
 <td>0.006</td>
-<td>0.491</td>
+<td>0.510</td>
 <td>0.004</td>
 <td>0.478</td>
 <td>0.003</td>
@@ -137,7 +151,7 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <td>0.003</td>
 <td>0.801</td>
 <td>0.007</td>
-<td>0.502</td>
+<td>0.519</td>
 <td>0.004</td>
 <td>0.489</td>
 <td>0.003</td>
@@ -157,7 +171,7 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <td>0.003</td>
 <td>0.819</td>
 <td>0.007</td>
-<td>0.506</td>
+<td>0.523</td>
 <td>0.004</td>
 <td>0.494</td>
 <td>0.003</td>
@@ -177,7 +191,7 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <td>0.003</td>
 <td>0.839</td>
 <td>0.007</td>
-<td>0.516</td>
+<td>0.533</td>
 <td>0.004</td>
 <td>0.499</td>
 <td>0.003</td>
@@ -197,7 +211,7 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <td>0.003</td>
 <td>0.783</td>
 <td>0.007</td>
-<td>0.489</td>
+<td>0.505</td>
 <td>0.003</td>
 <td>0.480</td>
 <td>0.003</td>
@@ -217,7 +231,7 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <td>0.003</td>
 <td>0.753</td>
 <td>0.007</td>
-<td>0.472</td>
+<td>0.488</td>
 <td>0.004</td>
 <td>0.467</td>
 <td>0.003</td>
@@ -237,7 +251,7 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <td>0.003</td>
 <td>0.748</td>
 <td>0.007</td>
-<td>0.472</td>
+<td>0.486</td>
 <td>0.003</td>
 <td>0.464</td>
 <td>0.003</td>
@@ -257,7 +271,7 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <td>0.003</td>
 <td>0.743</td>
 <td>0.007</td>
-<td>0.470</td>
+<td>0.483</td>
 <td>0.004</td>
 <td>0.462</td>
 <td>0.003</td>
@@ -277,7 +291,7 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <td>0.003</td>
 <td>0.727</td>
 <td>0.007</td>
-<td>0.462</td>
+<td>0.475</td>
 <td>0.004</td>
 <td>0.455</td>
 <td>0.004</td>
@@ -297,7 +311,7 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <td>0.004</td>
 <td>0.711</td>
 <td>0.008</td>
-<td>0.452</td>
+<td>0.466</td>
 <td>0.004</td>
 <td>0.440</td>
 <td>0.004</td>
@@ -317,7 +331,7 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <td>0.003</td>
 <td>0.693</td>
 <td>0.007</td>
-<td>0.449</td>
+<td>0.461</td>
 <td>0.004</td>
 <td>0.437</td>
 <td>0.004</td>
@@ -337,7 +351,7 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <td>0.004</td>
 <td>0.634</td>
 <td>0.007</td>
-<td>0.417</td>
+<td>0.427</td>
 <td>0.004</td>
 <td>0.411</td>
 <td>0.004</td>
@@ -357,7 +371,7 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <td>0.004</td>
 <td>0.647</td>
 <td>0.008</td>
-<td>0.418</td>
+<td>0.430</td>
 <td>0.004</td>
 <td>0.418</td>
 <td>0.004</td>
@@ -377,7 +391,7 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <td>0.003</td>
 <td>0.653</td>
 <td>0.006</td>
-<td>0.422</td>
+<td>0.433</td>
 <td>0.004</td>
 <td>0.420</td>
 <td>0.004</td>
@@ -397,7 +411,7 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <td>0.004</td>
 <td>0.645</td>
 <td>0.007</td>
-<td>0.422</td>
+<td>0.433</td>
 <td>0.004</td>
 <td>0.419</td>
 <td>0.004</td>
@@ -628,6 +642,331 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 </tbody>
 </table>
 <p><em>Every 24th row of 976 shown; full file: <a href="divorce_rate_by_duration.csv">divorce_rate_by_duration.csv</a>.</em></p>
+<h3><code>divorce_by_marriage_order.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>year</th>
+<th>all</th>
+<th>first</th>
+<th>share_married_first</th>
+<th>share_divorces_first</th>
+<th>second</th>
+<th>share_married_second</th>
+<th>share_divorces_second</th>
+<th>third_plus</th>
+<th>share_married_third_plus</th>
+<th>share_divorces_third_plus</th>
+<th>remarriages_per_1000_formerly_married</th>
+<th>remarriages_per_1000_under55</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2008</td>
+<td>53.620</td>
+<td>53.620</td>
+<td>76.360</td>
+<td>69.720</td>
+<td>53.420</td>
+<td>18.930</td>
+<td>22.860</td>
+<td>57.080</td>
+<td>4.710</td>
+<td>7.420</td>
+<td>32.710</td>
+<td>61.730</td>
+</tr>
+<tr>
+<td>2009</td>
+<td>51.090</td>
+<td>51.010</td>
+<td>76.310</td>
+<td>69.460</td>
+<td>51.610</td>
+<td>18.880</td>
+<td>23.230</td>
+<td>55.230</td>
+<td>4.810</td>
+<td>7.310</td>
+<td>31.480</td>
+<td>60.750</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>52.170</td>
+<td>51.880</td>
+<td>76.420</td>
+<td>69.310</td>
+<td>53.250</td>
+<td>18.830</td>
+<td>22.980</td>
+<td>57.570</td>
+<td>4.750</td>
+<td>7.710</td>
+<td>29.310</td>
+<td>56.790</td>
+</tr>
+<tr>
+<td>2011</td>
+<td>52.760</td>
+<td>52.280</td>
+<td>76.220</td>
+<td>68.830</td>
+<td>54.210</td>
+<td>19.020</td>
+<td>23.510</td>
+<td>60.760</td>
+<td>4.760</td>
+<td>7.660</td>
+<td>28.820</td>
+<td>57.140</td>
+</tr>
+<tr>
+<td>2012</td>
+<td>53.510</td>
+<td>53.300</td>
+<td>76.480</td>
+<td>69.580</td>
+<td>54.790</td>
+<td>18.770</td>
+<td>23.350</td>
+<td>55.320</td>
+<td>4.750</td>
+<td>7.070</td>
+<td>29.030</td>
+<td>57.610</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>51.020</td>
+<td>50.510</td>
+<td>76.640</td>
+<td>69.660</td>
+<td>52.180</td>
+<td>18.530</td>
+<td>22.770</td>
+<td>57.000</td>
+<td>4.830</td>
+<td>7.580</td>
+<td>27.460</td>
+<td>54.690</td>
+</tr>
+<tr>
+<td>2014</td>
+<td>49.630</td>
+<td>48.810</td>
+<td>76.580</td>
+<td>68.780</td>
+<td>51.690</td>
+<td>18.610</td>
+<td>23.540</td>
+<td>54.910</td>
+<td>4.810</td>
+<td>7.670</td>
+<td>28.200</td>
+<td>57.560</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>49.210</td>
+<td>48.590</td>
+<td>76.680</td>
+<td>69.460</td>
+<td>50.880</td>
+<td>18.510</td>
+<td>22.980</td>
+<td>54.290</td>
+<td>4.810</td>
+<td>7.550</td>
+<td>27.650</td>
+<td>57.320</td>
+</tr>
+<tr>
+<td>2016</td>
+<td>48.940</td>
+<td>48.270</td>
+<td>76.850</td>
+<td>69.660</td>
+<td>50.090</td>
+<td>18.370</td>
+<td>22.590</td>
+<td>55.250</td>
+<td>4.790</td>
+<td>7.760</td>
+<td>27.160</td>
+<td>56.650</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>48.100</td>
+<td>47.540</td>
+<td>76.920</td>
+<td>69.950</td>
+<td>50.090</td>
+<td>18.290</td>
+<td>22.750</td>
+<td>51.380</td>
+<td>4.790</td>
+<td>7.300</td>
+<td>27.130</td>
+<td>57.540</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>47.170</td>
+<td>46.610</td>
+<td>76.920</td>
+<td>69.960</td>
+<td>49.340</td>
+<td>18.310</td>
+<td>22.790</td>
+<td>52.090</td>
+<td>4.770</td>
+<td>7.260</td>
+<td>25.830</td>
+<td>56.540</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>46.380</td>
+<td>46.100</td>
+<td>76.910</td>
+<td>70.700</td>
+<td>47.580</td>
+<td>18.290</td>
+<td>22.260</td>
+<td>50.130</td>
+<td>4.800</td>
+<td>7.040</td>
+<td>24.630</td>
+<td>54.600</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>42.990</td>
+<td>42.730</td>
+<td>77.480</td>
+<td>71.420</td>
+<td>43.950</td>
+<td>17.870</td>
+<td>21.520</td>
+<td>45.440</td>
+<td>4.650</td>
+<td>7.050</td>
+<td>22.140</td>
+<td>50.710</td>
+</tr>
+<tr>
+<td>2022</td>
+<td>43.480</td>
+<td>43.010</td>
+<td>77.670</td>
+<td>70.740</td>
+<td>45.080</td>
+<td>17.700</td>
+<td>22.080</td>
+<td>47.210</td>
+<td>4.630</td>
+<td>7.180</td>
+<td>23.550</td>
+<td>54.760</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>43.960</td>
+<td>43.260</td>
+<td>77.820</td>
+<td>70.990</td>
+<td>46.920</td>
+<td>17.550</td>
+<td>22.180</td>
+<td>45.780</td>
+<td>4.630</td>
+<td>6.840</td>
+<td>23.920</td>
+<td>53.970</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>43.610</td>
+<td>43.340</td>
+<td>78.060</td>
+<td>72.160</td>
+<td>44.320</td>
+<td>17.450</td>
+<td>20.600</td>
+<td>47.660</td>
+<td>4.490</td>
+<td>7.240</td>
+<td>23.080</td>
+<td>53.930</td>
+</tr>
+</tbody>
+</table>
+<h3><code>divorce_decline_decomposition.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>split</th>
+<th>start</th>
+<th>end</th>
+<th>composition</th>
+<th>rates</th>
+<th>widowhood</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>all: order</td>
+<td>52.660</td>
+<td>43.720</td>
+<td>-0.040</td>
+<td>-8.630</td>
+<td>-0.280</td>
+</tr>
+<tr>
+<td>all: order+age+BA</td>
+<td>52.660</td>
+<td>43.720</td>
+<td>-2.980</td>
+<td>-5.690</td>
+<td>-0.280</td>
+</tr>
+<tr>
+<td>first: age at marriage</td>
+<td>52.450</td>
+<td>43.230</td>
+<td>-1.760</td>
+<td>-7.260</td>
+<td>-0.190</td>
+</tr>
+<tr>
+<td>first: BA</td>
+<td>52.450</td>
+<td>43.230</td>
+<td>-1.510</td>
+<td>-7.510</td>
+<td>-0.190</td>
+</tr>
+<tr>
+<td>first: age+BA</td>
+<td>52.450</td>
+<td>43.230</td>
+<td>-2.770</td>
+<td>-6.250</td>
+<td>-0.190</td>
+</tr>
+<tr>
+<td>first, 2008-12 to 2017-19: age+BA</td>
+<td>52.450</td>
+<td>46.760</td>
+<td>-1.940</td>
+<td>-3.720</td>
+<td>-0.020</td>
+</tr>
+</tbody>
+</table>
 <h2>Notes and caveats</h2>
 <h1>Caveats</h1>
 <ul>
@@ -636,7 +975,8 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
   better or worse.</li>
 <li><strong>"Around 50%" depends on the definition.</strong> All marriages, counting widowhood: last above 50% in 2013 (51.0%), and
   2014 (49.6%, 95% interval 49.0-50.3%) cannot be told apart from 50%. If no marriage ended in widowhood: last above
-  50% in 2019 (50.3%). First marriages only: last above 50% in 2012 (51.6%).</li>
+  50% in 2019 (50.3%). First marriages only: also last above 50% in 2013 (50.5%). (Corrected: this page first said 2012,
+  because first marriages followed by a remarriage within the year were left out.)</li>
 <li><strong>Imputed answers matter.</strong> About 16-20% of recent divorces have an imputed divorce or marriage-year answer. Dropping
   those people (and married people with imputed answers) lowers the rate by about 2-4 points: 50.1% in 2008, and
   below 50% in every later year. The decline is the same; the date it crossed 50% is not. The headline
@@ -650,6 +990,15 @@ from 40% to 56%, not from zero. The line is dashed across 2020, when no standard
 <li>Check: averaging 2010-2012 gives 52.8%; Philip Cohen's published life table for the same years gives 52.7%
   (familyinequality.wordpress.com, 8 June 2016). The 2024 count of women divorcing is 986,508 here, against 986,810
   in NCFMR Family Profile FP-25-31.</li>
+</ul>
+<h1>What drove the decline (2008-2012 vs 2022-2024)</h1>
+<ul>
+<li>The rate fell 8.9 points (52.7% to 43.7%). Lower divorce rates within first marriages account for 6.3 points, lower
+  rates within remarriages for 2.3, less time before widowhood for 0.3, and fewer remarriages in the mix for about 0.</li>
+<li>First marriages alone fell from 52.5% to 43.2%. Later age at marriage and more BA holders account for about 2.8 of
+  those 9.2 points; about 6.3 points are lower divorce rates among people of the same age at marriage and education.</li>
+<li>This is accounting, not proof of cause: selection into marriage on unmeasured traits (income, stability,
+  religiosity) could be part of the unexplained piece.</li>
 </ul>
 <h2>Code</h2>
 <p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
@@ -674,7 +1023,8 @@ Method (multiple-decrement marriage life table, separately for each survey year 
      Duration 0 is halved: an average survey date is mid-year, so only about half the year's weddings are visible.
   4. Start with 1 marriage, apply q(d) and w(d) at each duration, and add up the divorces: the total divorce rate.
 Also computed: the same with widowhood switched off (every marriage lasts until divorce); the simple sum of q(d)
-(no survivorship, which overstates the risk); first marriages only (MARHT = 1); a version dropping people whose
+(no survivorship, which overstates the risk); first marriages only (MARHT = 1, plus first marriages that ended and were
+followed by a remarriage within the year); a version dropping people whose
 divorce or marriage-year answer was imputed (FMARHDP, FMARHYP); men and women separately; and the refined divorce rate
 (women's divorces per 1,000 married women), used to check against published figures.
 Uncertainty: 80 ACS replicate weights, SE = sqrt(4/80 * sum((replicate - estimate)^2)); 95% interval = 1.96 SE.
@@ -689,15 +1039,17 @@ W = [&quot;PWGTP&quot;] + [f&quot;PWGTP{i}&quot; for i in range(1, 81)]
 K = 60
 
 
-def life_table(t):
-    &quot;&quot;&quot;t: rows with d, st (M/D/W), re (remarried since) and weight columns. Returns arrays over the 81 weights.&quot;&quot;&quot;
+def life_table(t, remarried=None):
+    &quot;&quot;&quot;t: rows with d, st (M/D/W), re (remarried since) and weight columns. Returns arrays over the 81 weights.
+    remarried: where to find people whose ended marriage belongs in t but who have since remarried (default: t itself).&quot;&quot;&quot;
+    rm = t if remarried is None else remarried
     def by_d(mask):
         return t[mask].groupby(&quot;d&quot;)[W].sum().reindex(range(K + 1), fill_value=0).to_numpy(float)
     M = by_d(t.st == &quot;M&quot;)
     out = {}
     for s, flag in ((&quot;D&quot;, &quot;div&quot;), (&quot;W&quot;, &quot;wid&quot;)):
         x = by_d(t.st == s)
-        again = t.loc[(t.st == &quot;M&quot;) &amp; (t[flag] == 1), W].sum().to_numpy(float)
+        again = rm.loc[(rm.st == &quot;M&quot;) &amp; (rm[flag] == 1), W].sum().to_numpy(float)
         out[s] = x * (1 + again / x.sum(0))
     D, Wd = out[&quot;D&quot;], out[&quot;W&quot;]
     n = M + D + Wd
@@ -720,7 +1072,7 @@ def main():
             select least({y} - cast(MARHYP as int), {K}) as d, cast(SEX as int) as sex,
               case when cast(MAR as int) in (1,4) then 'M' when cast(MAR as int)=3 then 'D' else 'W' end as st,
               (cast(MARHD as int)=1)::int as div, (cast(MARHW as int)=1)::int as wid,
-              (cast(MARHT as int)=1)::int as first,
+              (cast(MARHT as int)=1)::int as first, (cast(MARHT as int)&lt;=2)::int as upto2,
               (coalesce(cast(FMARHDP as int),0)=1 or coalesce(cast(FMARHYP as int),0)=1)::int as imputed,
               count(*) as n, {sums}
             from read_parquet('{P}/year={y}/*.parquet')
@@ -734,7 +1086,9 @@ def main():
             r[k], r[k + &quot;_se&quot;] = summarise(v)
         for name, sub in dict(first=t[t[&quot;first&quot;] == 1], not_imputed=t[t.imputed == 0], men=t[t.sex == 1],
                               women=t[t.sex == 2]).items():
-            r[&quot;tdr_&quot; + name], r[f&quot;tdr_{name}_se&quot;] = summarise(life_table(sub)[0][&quot;tdr&quot;])
+            # someone who divorced and remarried within the year is now in marriage 2, but the marriage that ended was the first
+            rm = t[t.upto2 == 1] if name == &quot;first&quot; else None
+            r[&quot;tdr_&quot; + name], r[f&quot;tdr_{name}_se&quot;] = summarise(life_table(sub, rm)[0][&quot;tdr&quot;])
         f = t[t.sex == 2]
         r[&quot;refined_rate_women&quot;] = 1000 * f.loc[f[&quot;div&quot;] == 1, &quot;PWGTP&quot;].sum() / f.loc[f.st == &quot;M&quot;, &quot;PWGTP&quot;].sum()
         r[&quot;imputed_share_of_divorces&quot;] = t.loc[(t[&quot;div&quot;] == 1) &amp; (t.imputed == 1), &quot;PWGTP&quot;].sum() / t.loc[t[&quot;div&quot;] == 1, &quot;PWGTP&quot;].sum()
@@ -749,6 +1103,129 @@ def main():
 
 if __name__ == &quot;__main__&quot;:
     main()
+</code></pre>
+<h3><code>divorce_decline_drivers.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;What drove the fall in the US total divorce rate? ACS 1-year PUMS, 2008-2012 pooled vs 2022-2024 pooled.
+
+Same life table as total_divorce_rate_data.py. Every person at risk is placed in a cell: marriage order (first, second,
+third or later; MARHT), age at marriage (&lt;20, 20-22, 23-25, 26-29, 30-34, 35-44, 45+), education (no BA, BA+).
+Order of the marriage at risk: someone divorced in the past year who has already remarried reports the NEW marriage's
+order, so their ended marriage is order MARHT-1 (MARHT is top-coded at 3, read as 3: ended marriage = second). Their old
+marriage's duration is unknown, so divorces in each order are scaled up in proportion.
+Decomposition: at each duration, q(d) = sum over cells of share(cell, d) * q(cell, d). Swapping shares or rates between
+periods and averaging both orders (Shapley/Kitagawa) splits the change in the total divorce rate into &quot;who is married&quot;
+(composition) and &quot;divorce rates within groups&quot;. Widowhood rates are swapped as a separate small factor.
+This is accounting, not causation. Education is measured at interview, and age at marriage has one-year error.
+&quot;&quot;&quot;
+from itertools import permutations
+from pathlib import Path
+import duckdb, numpy as np, pandas as pd
+P = Path(__file__).resolve().parent.parent / &quot;us_public_data/acs_full/persons&quot;
+HERE = Path(__file__).resolve().parent
+K = 60
+con = duckdb.connect()
+
+
+def load(y):
+    return con.execute(f&quot;&quot;&quot;with a as (select cast(MAR as int) mar, cast(MARHT as int) ord, cast(MARHD as int)=1 dv,
+        cast(MARHW as int)=1 wd, cast(MARHM as int)=1 nm, {y}-cast(MARHYP as int) d0, AGEP age, cast(SCHL as int)&gt;=21 ba, PWGTP w
+        from read_parquet('{P}/year={y}/*.parquet') where AGEP&gt;=15 and MARHYP is not null)
+      select {y} as year, least(d0,{K}) d, ord, ba::int ba, case when age-d0&lt;20 then 0 when age-d0&lt;23 then 1 when age-d0&lt;26 then 2
+        when age-d0&lt;30 then 3 when age-d0&lt;35 then 4 when age-d0&lt;45 then 5 else 6 end am,
+        sum(w) filter (where mar in (1,4)) M, sum(w) filter (where mar=3 and dv) Dx, sum(w) filter (where mar=2 and wd) W,
+        sum(w) filter (where mar in (1,4) and dv) reD, sum(w) filter (where mar in (1,4) and wd) reW,
+        sum(w) filter (where mar in (1,4) and nm and ord&gt;1) remar, sum(w) filter (where mar in (2,3)) formerly,
+        sum(w) filter (where mar in (1,4) and nm and ord&gt;1 and age&lt;55) remar_u55, sum(w) filter (where mar in (2,3) and age&lt;55) formerly_u55
+      from a group by all&quot;&quot;&quot;).df().fillna(0).rename(columns={&quot;Dx&quot;: &quot;D&quot;})
+
+
+def scaled(t):
+    t = t.copy()
+    for s in &quot;DW&quot;:
+        for o in (1, 2, 3):
+            m = t.ord == o
+            again = t.loc[t.ord == o + 1, &quot;re&quot; + s].sum() + (t.loc[m &amp; (t.ord == 1), &quot;re&quot; + s].sum() if o == 1 else 0)
+            t.loc[m, s] *= 1 + again / t.loc[m, s].sum()
+    return t
+
+
+def tdr(q, w):
+    q, w = q.copy(), w.copy(); q[0] /= 2; w[0] /= 2
+    return 100 * (np.r_[1, np.cumprod(1 - q - w)[:-1]] * q).sum()
+
+
+def rates(t):
+    g = t.groupby(&quot;d&quot;)[[&quot;M&quot;, &quot;D&quot;, &quot;W&quot;]].sum().reindex(range(K + 1), fill_value=0)
+    n = g.sum(axis=1).replace(0, np.nan)
+    return (g.D / n).fillna(0).to_numpy(), (g.W / n).fillna(0).to_numpy()
+
+
+def cells(t, by):
+    g = t.groupby(by + [&quot;d&quot;])[[&quot;M&quot;, &quot;D&quot;, &quot;W&quot;]].sum().unstack(&quot;d&quot;, fill_value=0)
+    f = lambda c: g[c].reindex(columns=range(K + 1), fill_value=0)
+    return f(&quot;M&quot;) + f(&quot;D&quot;) + f(&quot;W&quot;), f(&quot;D&quot;)
+
+
+def decompose(a, b, by):
+    (na, da), (nb, db) = cells(a, by), cells(b, by)
+    idx = na.index.union(nb.index)
+    na, da, nb, db = [x.reindex(idx, fill_value=0) for x in (na, da, nb, db)]
+    s = [n / n.sum() for n in (na, nb)]
+    pool = ((da + db) / (na + nb)).fillna(0)
+    r = [(x / n).where(n &gt; 0, pool) for x, n in ((da, na), (db, nb))]
+    w = [rates(a)[1], rates(b)[1]]
+    val = lambda i: tdr((s[i[0]] * r[i[1]]).sum().to_numpy(), w[i[2]])
+    out = np.zeros(3)
+    for p in permutations(range(3)):
+        i = [0, 0, 0]
+        for k in p:
+            v0 = val(i); i[k] = 1; out[k] += (val(i) - v0) / 6
+    return dict(start=val([0, 0, 0]), end=val([1, 1, 1]), composition=out[0], rates=out[1], widowhood=out[2])
+
+
+T = {y: load(y) for y in range(2008, 2025) if y != 2020}
+S = {y: scaled(t) for y, t in T.items()}
+rows = []
+for y, t in S.items():
+    r = dict(year=y, all=tdr(*rates(t)))
+    for o, n in ((1, &quot;first&quot;), (2, &quot;second&quot;), (3, &quot;third_plus&quot;)):
+        r[n] = tdr(*rates(t[t.ord == o]))
+        r[&quot;share_married_&quot; + n] = 100 * t.loc[t.ord == o, &quot;M&quot;].sum() / t.M.sum()
+        r[&quot;share_divorces_&quot; + n] = 100 * t.loc[t.ord == o, &quot;D&quot;].sum() / t.D.sum()
+    raw = T[y]
+    r[&quot;remarriages_per_1000_formerly_married&quot;] = 1000 * raw.remar.sum() / (raw.formerly.sum() + raw.remar.sum())
+    r[&quot;remarriages_per_1000_under55&quot;] = 1000 * raw.remar_u55.sum() / (raw.formerly_u55.sum() + raw.remar_u55.sum())
+    rows.append(r)
+ts = pd.DataFrame(rows).round(2); ts.to_csv(HERE / &quot;divorce_by_marriage_order.csv&quot;, index=False)
+pd.set_option(&quot;display.width&quot;, 250, &quot;display.max_columns&quot;, 40); print(ts.T.to_string())
+a = pd.concat([S[y] for y in range(2008, 2013)]); b = pd.concat([S[y] for y in (2022, 2023, 2024)])
+out = []
+f = lambda t: t[t.ord == 1]
+for name, x, z, by in [(&quot;all: order&quot;, a, b, [&quot;ord&quot;]), (&quot;all: order+age+BA&quot;, a, b, [&quot;ord&quot;, &quot;am&quot;, &quot;ba&quot;]),
+                       (&quot;first: age at marriage&quot;, f(a), f(b), [&quot;am&quot;]), (&quot;first: BA&quot;, f(a), f(b), [&quot;ba&quot;]),
+                       (&quot;first: age+BA&quot;, f(a), f(b), [&quot;am&quot;, &quot;ba&quot;]),
+                       (&quot;first, 2008-12 to 2017-19: age+BA&quot;, f(a), f(pd.concat([S[y] for y in (2017, 2018, 2019)])), [&quot;am&quot;, &quot;ba&quot;])]:
+    out.append(dict(split=name, **decompose(x, z, by)))
+# contribution of each order to the within-order rate change: change one order's rates at a time (average of both bases)
+(na, da), (nb, db) = cells(a, [&quot;ord&quot;]), cells(b, [&quot;ord&quot;]); wa, wb = rates(a)[1], rates(b)[1]
+tot = {}
+for o in (1, 2, 3):
+    e = []
+    for n, r0, r1, w in ((na, da / na, db / nb, wa), (nb, db / nb, da / na, wb)):
+        r0, r1 = r0.fillna(0), r1.fillna(0); m = r0.copy(); m.loc[o] = r1.loc[o]; s = n / n.sum()
+        e.append(tdr((s * m).sum().to_numpy(), w) - tdr((s * r0).sum().to_numpy(), w))
+    tot[o] = (e[0] - e[1]) / 2
+out = pd.DataFrame(out).round(2); out.to_csv(HERE / &quot;divorce_decline_decomposition.csv&quot;, index=False)
+print(out.to_string()); print(&quot;points from each order's own rates&quot;, tot)
+for lab, m in ((&quot;d&quot;, None),):
+    qa, qb = rates(f(a))[0], rates(f(b))[0]
+    for lo, hi in ((1, 4), (5, 9), (10, 14), (15, 19), (20, 29), (30, 39), (40, 59)):
+        print(&quot;first marriages, annual divorce % dur&quot;, lo, hi, round(100 * qa[lo:hi + 1].mean(), 2), round(100 * qb[lo:hi + 1].mean(), 2))
+for am in range(7):
+    print(&quot;first, age-at-marriage grp&quot;, am, [round(tdr(*rates(f(t)[f(t).am == am])), 1) for t in (a, b)], &quot;share of recent (d&lt;=9) marriages&quot;,
+          [round(100 * f(t)[(f(t).am == am) &amp; (f(t).d &lt;= 9)].M.sum() / f(t)[f(t).d &lt;= 9].M.sum(), 1) for t in (a, b)])
+for ba in (0, 1):
+    print(&quot;first, BA&quot;, ba, [round(tdr(*rates(f(t)[f(t).ba == ba])), 1) for t in (a, b)])
 </code></pre>
 <h3><code>total_divorce_rate_chart.py</code></h3>
 <pre><code class="language-python">&quot;&quot;&quot;Chart: US total divorce rate by year, ACS 2008-2024, against the 50% line.
@@ -806,7 +1283,7 @@ def main():
              fontsize=11.5, color=pb.INK2, linespacing=1.4)
     fig.text(0.035, 0.03, &quot;Source: American Community Survey 1-year microdata, 2008–2024 (divorce questions began in 2008; &quot;
              &quot;no standard 2020 file). Vertical axis starts at 40%.\nA projection from one year's rates, not a forecast. &quot;
-             &quot;Ignoring widowhood, the rate was last above 50% in 2019; for first marriages only, in 2012.\n&quot;
+             &quot;Ignoring widowhood, the rate was last above 50% in 2019. First marriages alone: also 2013.\n&quot;
              &quot;Leaving out imputed answers lowers every year by about 2–4 points.&quot;,
              fontsize=9, color=pb.MUTED, linespacing=1.45)
     orig, wm = NOTES / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;, NOTES / f&quot;{NAME}_wm.png&quot;
