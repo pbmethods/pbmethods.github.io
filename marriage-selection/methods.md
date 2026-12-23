@@ -86,7 +86,7 @@ Limits: NLSY79 earnings are top-coded, both by rank so it hardly matters; NLSY79
 ### `bottom_decile_data.py`
 
 ```text
-Share of US men aged 40-44 who have ever married, by income decile, 1950-2024 (bottom, fifth and top tenth).
+Share of US men aged 40-44 who have ever married, by income decile, 1950-2024.
 
 Run: uv run --no-project --with duckdb,pandas python bottom_decile_data.py   -> bottom_decile.csv
 Men are ranked on total personal income within single year of age and survey year, so the bottom tenth is always the
@@ -136,55 +136,47 @@ A: ever-married share by men's own income decile, 1980 census vs 2024 ACS. B: se
 | year | men | decile | ever_married | lo | hi |
 |---|---|---|---|---|---|
 | 1950 | all | 1 | 0.766 | 0.744 | 0.788 |
-| 1950 | household | 1 | 0.812 | 0.792 | 0.832 |
-| 1960 | all | 1 | 0.749 | 0.744 | 0.754 |
-| 1960 | household | 1 | 0.797 | 0.792 | 0.801 |
-| 1970 | all | 1 | 0.743 | 0.736 | 0.749 |
-| 1970 | household | 1 | 0.782 | 0.776 | 0.788 |
+| 1950 | household | 3 | 0.906 | 0.891 | 0.921 |
+| 1960 | all | 5 | 0.943 | 0.941 | 0.946 |
+| 1960 | household | 7 | 0.964 | 0.962 | 0.966 |
+| 1970 | all | 9 | 0.970 | 0.967 | 0.972 |
 | 1980 | all | 1 | 0.789 | 0.784 | 0.794 |
-| 1980 | household | 1 | 0.816 | 0.812 | 0.821 |
-| 1990 | all | 1 | 0.743 | 0.739 | 0.748 |
-| 1990 | household | 1 | 0.765 | 0.760 | 0.769 |
-| 2000 | all | 1 | 0.680 | 0.676 | 0.685 |
-| 2000 | household | 1 | 0.673 | 0.668 | 0.677 |
+| 1980 | household | 3 | 0.929 | 0.926 | 0.932 |
+| 1990 | all | 5 | 0.924 | 0.921 | 0.927 |
+| 1990 | household | 7 | 0.941 | 0.938 | 0.943 |
+| 2000 | all | 9 | 0.919 | 0.917 | 0.922 |
 | 2006 | all | 1 | 0.592 | 0.580 | 0.603 |
-| 2006 | household | 1 | 0.612 | 0.600 | 0.624 |
-| 2007 | all | 1 | 0.592 | 0.580 | 0.604 |
-| 2007 | household | 1 | 0.610 | 0.598 | 0.623 |
-| 2008 | all | 1 | 0.578 | 0.565 | 0.590 |
-| 2008 | household | 1 | 0.595 | 0.582 | 0.607 |
+| 2006 | household | 3 | 0.778 | 0.768 | 0.788 |
+| 2007 | all | 5 | 0.828 | 0.819 | 0.837 |
+| 2007 | household | 7 | 0.873 | 0.865 | 0.880 |
+| 2008 | all | 9 | 0.896 | 0.889 | 0.903 |
 | 2009 | all | 1 | 0.589 | 0.577 | 0.602 |
-| 2009 | household | 1 | 0.615 | 0.602 | 0.627 |
-| 2010 | all | 1 | 0.598 | 0.586 | 0.610 |
-| 2010 | household | 1 | 0.630 | 0.618 | 0.643 |
-| 2011 | all | 1 | 0.575 | 0.563 | 0.587 |
-| 2011 | household | 1 | 0.605 | 0.591 | 0.618 |
+| 2009 | household | 3 | 0.749 | 0.738 | 0.761 |
+| 2010 | all | 5 | 0.815 | 0.806 | 0.825 |
+| 2010 | household | 7 | 0.867 | 0.859 | 0.875 |
+| 2011 | all | 9 | 0.902 | 0.894 | 0.910 |
 | 2012 | all | 1 | 0.578 | 0.565 | 0.590 |
-| 2012 | household | 1 | 0.606 | 0.593 | 0.619 |
-| 2013 | all | 1 | 0.577 | 0.565 | 0.589 |
-| 2013 | household | 1 | 0.606 | 0.593 | 0.620 |
-| 2014 | all | 1 | 0.581 | 0.568 | 0.593 |
-| 2014 | household | 1 | 0.609 | 0.595 | 0.622 |
+| 2012 | household | 3 | 0.735 | 0.723 | 0.747 |
+| 2013 | all | 5 | 0.799 | 0.789 | 0.810 |
+| 2013 | household | 7 | 0.865 | 0.856 | 0.874 |
+| 2014 | all | 9 | 0.899 | 0.891 | 0.906 |
 | 2015 | all | 1 | 0.564 | 0.551 | 0.576 |
-| 2015 | household | 1 | 0.584 | 0.570 | 0.598 |
-| 2016 | all | 1 | 0.572 | 0.558 | 0.585 |
-| 2016 | household | 1 | 0.595 | 0.581 | 0.609 |
-| 2017 | all | 1 | 0.543 | 0.530 | 0.556 |
-| 2017 | household | 1 | 0.556 | 0.542 | 0.570 |
+| 2015 | household | 3 | 0.726 | 0.714 | 0.739 |
+| 2016 | all | 5 | 0.789 | 0.778 | 0.800 |
+| 2016 | household | 7 | 0.860 | 0.851 | 0.869 |
+| 2017 | all | 9 | 0.897 | 0.889 | 0.904 |
 | 2018 | all | 1 | 0.536 | 0.523 | 0.550 |
-| 2018 | household | 1 | 0.558 | 0.543 | 0.572 |
-| 2019 | all | 1 | 0.522 | 0.509 | 0.535 |
-| 2019 | household | 1 | 0.541 | 0.526 | 0.555 |
-| 2021 | all | 1 | 0.541 | 0.528 | 0.553 |
-| 2021 | household | 1 | 0.575 | 0.561 | 0.589 |
+| 2018 | household | 3 | 0.706 | 0.693 | 0.719 |
+| 2019 | all | 5 | 0.767 | 0.755 | 0.779 |
+| 2019 | household | 7 | 0.843 | 0.832 | 0.853 |
+| 2021 | all | 9 | 0.880 | 0.872 | 0.889 |
 | 2022 | all | 1 | 0.534 | 0.522 | 0.547 |
-| 2022 | household | 1 | 0.570 | 0.557 | 0.584 |
-| 2023 | all | 1 | 0.510 | 0.497 | 0.522 |
-| 2023 | household | 1 | 0.546 | 0.532 | 0.559 |
-| 2024 | all | 1 | 0.504 | 0.491 | 0.516 |
-| 2024 | household | 1 | 0.537 | 0.523 | 0.551 |
+| 2022 | household | 3 | 0.680 | 0.667 | 0.693 |
+| 2023 | all | 5 | 0.758 | 0.746 | 0.769 |
+| 2023 | household | 7 | 0.832 | 0.822 | 0.842 |
+| 2024 | all | 9 | 0.873 | 0.864 | 0.881 |
 
-_Every 3th row of 144 shown; full file: [bottom_decile.csv](bottom_decile.csv)._
+_Every 12th row of 480 shown; full file: [bottom_decile.csv](bottom_decile.csv)._
 
 ### `decomposition.csv`
 
@@ -262,7 +254,8 @@ Selection differential S = mean SES z-score of people ever married by 40-44 minu
 Lande-Arnold gradient). Methods are in the docstrings of gradient_data.py, decompose.py, match_model.py, nlsy_premarital.py.
 
 Run order: gradient_data.py YEAR... (rebuilds the combined CSVs; run once more with no years if years ran in parallel) ->
-match_model.py -> decompose.py -> nlsy_extract.py 79|97 -> nlsy_premarital.py -> marriage_selection_chart.py
+match_model.py -> decompose.py -> nlsy_extract.py 79|97 -> nlsy_premarital.py -> bottom_decile_data.py ->
+benchmarks.py -> bottom_decile_chart.py, marriage_selection_chart.py
 
 - **Volume vs steepness.** S rises mechanically when fewer people marry. The logit slope does not. For men's income all of
   the 1980-2024 rise is volume (slope 0.75 -> 0.72); for education about 58% volume, 42% steeper slope (0.15 -> 0.37).
@@ -277,6 +270,15 @@ match_model.py -> decompose.py -> nlsy_extract.py 79|97 -> nlsy_premarital.py ->
 - Institutions included; dropping them, or the foreign-born, leaves the pattern (marriage_gradient.csv, samp column).
 - Woman-side table uses current husbands; formerly married women have no husband observed.
 - NLSY97 has no post-1997 immigrants and shows lower ever-married shares than the ACS.
+- **Bottom-decile series.** Men in prisons, mental hospitals and barracks are included and are part of the poorest tenth's low
+  rate, more so in 1950-1970. Without them it goes from 81% (1950) to 54% (2024). The poorest tenth is redefined each year.
+- **1950 selection was not zero.** 91% of men 40-44 had married, and income S was 0.06, about a third of 2024's 0.17.
+- **Benchmarks.** S = 0.17 is what strictly excluding the bottom ~9% of men would produce; 0.10, the bottom ~4%. Median
+  strength of directional selection in wild populations is about 0.16 (Kingsolver et al. 2012, from Kingsolver et al. 2001;
+  traits, species and fitness measures differ, and small samples bias that median upward). The dairy figure in benchmarks.csv
+  rests on an assumed generation length and phenotypic SD.
+- **Marriage is not reproduction.** S describes who marries. It is an evolutionary gradient only as far as marriage tracks
+  children, and any genetic response would also be scaled down by heritability and by acting on one parent.
 
 ## Code
 
@@ -655,7 +657,7 @@ pd.set_option("display.width", 220); print(R.round(3).to_string(index=False)); p
 ### `bottom_decile_data.py`
 
 ```python
-"""Share of US men aged 40-44 who have ever married, by income decile, 1950-2024 (bottom, fifth and top tenth).
+"""Share of US men aged 40-44 who have ever married, by income decile, 1950-2024.
 
 Run: uv run --no-project --with duckdb,pandas python bottom_decile_data.py   -> bottom_decile.csv
 Men are ranked on total personal income within single year of age and survey year, so the bottom tenth is always the
@@ -686,7 +688,7 @@ for y in [1950, 1960, 1970, 1980, 1990, 2000] + [y for y in range(2006, 2025) if
     for samp, wh in (("all", "true"), ("household", "not gq")):
         g = duckdb.sql(f"""with g as (select a,i,sum(w) m,sum(w*e::int) e,sum(w*w) w2 from t where {wh} group by 1,2)
             select *, sum(m) over (partition by a order by i)/sum(m) over (partition by a) hi, m/sum(m) over (partition by a) s from g""").df()
-        for dec in (1, 5, 10):
+        for dec in range(1, 11):
             lo, hi = (dec - 1) / 10, dec / 10
             f = ((np.minimum(g.hi, hi) - np.maximum(g.hi - g.s, lo)).clip(lower=0) / g.s)
             W = (f * g.m).sum(); p = (f * g.e).sum() / W; se = np.sqrt(p * (1 - p) * (f * g.w2).sum() / W ** 2)
@@ -741,7 +743,7 @@ H = Path(__file__).resolve().parent; NOTES = Path.home() / "Desktop/Recent Proje
 pb.apply()
 d = pd.read_csv(H / "bottom_decile.csv"); d = d[d.men == "all"]
 fig = plt.figure(figsize=(10.5, 7.2)); ax = fig.add_axes([.075, .2, .75, .59])
-for dec, c, lab in ((10, pb.NAVY, "Richest tenth"), (5, pb.GRAYS[0], "Just below the\nmedian (5th tenth)"), (1, pb.RED, "Poorest tenth")):
+for dec, c, lab in ((10, pb.NAVY, "Richest tenth"), (5, pb.GRAYS[0], "Just below the\nmedian"), (1, pb.RED, "Poorest tenth")):
     t = d[d.decile == dec].set_index("year"); v = t.ever_married * 100
     ax.fill_between(t.index, t.lo * 100, t.hi * 100, color=c, alpha=.14, lw=0)
     ax.plot(v.index, v, color=c, lw=2.6)
@@ -754,8 +756,8 @@ assert round(p[1][1950]) == 77 and round(p[1][2024]) == 50
 ax.set(xlim=(1947, 2025), ylim=(40, 104)); ax.set_yticks(range(40, 101, 20)); ax.set_yticklabels([f"{x}%" for x in range(40, 101, 20)])
 T = [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2024]
 ax.set_xticks(T); ax.set_xticklabels([f"{y}\nborn\n{y-44}–{str(y-40)[2:]}" for y in T]); ax.tick_params(labelsize=10.5)
-fig.text(.035, .93, "Half of the poorest men now never marry, up from a quarter in 1950", fontsize=20.5, fontweight="bold")
-fig.text(.035, .85, f"US men aged 40–44 who have ever married, by income rank among men the same age. The gap between the\nrichest and poorest tenths doubled, from {p[10][1950]-p[1][1950]:.0f} points in 1950 to {p[10][2024]-p[1][2024]:.0f} in 2024.", fontsize=12, color=pb.INK2, linespacing=1.35)
+fig.text(.035, .93, "Half of the poorest men now reach their 40s never married", fontsize=20.5, fontweight="bold")
+fig.text(.035, .85, f"US men aged 40–44 who have ever married, by income rank among men the same age. In 1950 it was about\na quarter. The gap between richest and poorest tenths nearly doubled, from {p[10][1950]-p[1][1950]:.0f} points to {p[10][2024]-p[1][2024]:.0f}.", fontsize=12, color=pb.INK2, linespacing=1.35)
 fig.text(.035, .025, "Source: decennial census 1950–2000 and American Community Survey 2006–2024 (IPUMS, Census Bureau). Vertical axis starts at 40%.\n"
          "Income is current personal income, and marriage itself can raise men's earnings. Shading: 95% interval. Includes men in institutions;\n"
          "without them the poorest tenth goes from 81% to 54%.", fontsize=9, color=pb.MUTED, linespacing=1.45)
@@ -780,7 +782,7 @@ sys.path.insert(0, str(Path.home() / "_watermark"))
 import pb_style as pb
 H = Path(__file__).resolve().parent
 pb.apply()
-q = pd.read_csv(H / "marriage_by_decile.csv"); q = q[(q.a == 40) & (q.sex == 1) & (q.trait == "inc")].pivot(index="dec", columns="year", values="ever") * 100
+q = pd.read_csv(H / "bottom_decile.csv"); q = q[q.men == "all"].pivot(index="decile", columns="year", values="ever_married") * 100
 g = pd.read_csv(H / "marriage_gradient.csv"); g = g[(g.a == 40) & (g.sex == 1) & (g.samp == "all") & (g.fit == "ever")].pivot(index="year", columns="trait", values="S").sort_index()
 m = pd.read_csv(H / "match_logodds.csv"); m = m[(m.htrait == "h_inc") & (m.wq > 0)].pivot(index="wq", columns="year", values="never") * 100
 fig = plt.figure(figsize=(14, 7.2)); ax = [fig.add_axes([x, .19, .26, .5]) for x in (.045, .375, .7)]
@@ -810,7 +812,7 @@ fig.text(.02, .93, "Marriage now selects men on income about 3.6 times as strong
 fig.text(.02, .85, "Marriage fell at every rank, but most in the bottom half, and that wider retreat accounts for the rise. Less-educated women\n"
          "dropped out most, so this is not mainly high-status women turning down average men.", fontsize=12.5, color=pb.INK2, linespacing=1.35)
 fig.text(.02, .03, "Source: decennial census 1940–2000 and American Community Survey 2006–2024 (IPUMS, Census Bureau). Panel A's axis starts at 40%. Income is current income, so part of its level reflects\n"
-         "marriage raising men's earnings; pre-marriage earnings and youth test scores in the NLSY79 and NLSY97 cohorts also show selection rising. Ties in rank are split at random.", fontsize=9, color=pb.MUTED, linespacing=1.45)
+         "marriage raising men's earnings; pre-marriage earnings and youth test scores in the NLSY79 and NLSY97 cohorts also show selection rising.", fontsize=9, color=pb.MUTED, linespacing=1.45)
 NOTES = Path.home() / "Desktop/Recent Projects/Substack Notes"
 out = NOTES / "Unwatermarked graphs/marriage_selection.png"; fig.savefig(out, dpi=170)
 subprocess.run([sys.executable, str(Path.home() / "_watermark/watermark.py"), "7", str(out), str(NOTES / "marriage_selection_wm.png")], check=True)
