@@ -3,6 +3,7 @@
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
 - [US total divorce rate, 2008-2024: when it was last around 50%](total-divorce-rate/) (2026-12-23)
+- [How strongly marriage selects men on income and education, US 1940-2024](marriage-selection/) (2026-12-23)
 - [Who founds companies: entrepreneur parents, elite colleges and state universities](founder-multipliers/) (2026-12-21)
 - [What PMC parents can do to raise degree odds, under a strict study-quality filter](pmc-attainment-filter/) (2026-12-21)
 - [Big-family vs high-libido spouse: effect on your children and childlessness (GSS, Natsal-3 + model)](spouse-paths/) (2026-12-21)

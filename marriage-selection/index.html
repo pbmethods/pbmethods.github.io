@@ -1,0 +1,1639 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How strongly marriage selects men on income and education, US 1940-2024</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>How strongly marriage selects men on income and education, US 1940-2024</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-23.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/marriage-selection/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>load.py</code></h3>
+<pre><code class="language-text">Loader for the marriage-selection analysis: one tidy person file per survey year (census 1940-2000, ACS 2006-2024).
+
+Columns: serial, pern, sex (1 man, 2 woman), age, w, never (never married), curmar, cohab (unmarried partner in the
+household, householder couples only), inc (total personal income, NaN if not asked), edu (1-6), native, gq, sploc.
+edu: 1 = 8th grade or less, 2 = 9th-12th without diploma (1940-80: grades 9-11), 3 = high school, 4 = some college or
+associate, 5 = bachelor's (4 years), 6 = graduate (5+ years).
+</code></pre>
+<h3><code>gradient_data.py</code></h3>
+<pre><code class="language-text">Selection gradient for marriage on SES, by birth cohort. Run:
+  uv run --no-project --with duckdb,pandas,numpy,scipy python gradient_data.py YEAR [YEAR ...]   (parts/, one per year)
+
+For each year, sex, five-year age band and SES trait (total personal income rank; education rank), with rank z-scored
+as a normal score inside single year of age x sex:
+  p      share ever married
+  S      selection differential = mean z of the ever-married minus mean z of everyone (equals the univariate
+         Lande-Arnold gradient, because z has unit variance and relative fitness = married / share married)
+  Smax   the S you would get if the same number married but strictly from the top of the SES order down
+  rho    S / Smax: how much of the available selection is used
+  b      logit slope of ever-married on z: does not move just because fewer people marry
+Plus ever-married / currently partnered shares by SES decile (ties broken at random), and the woman-side table:
+women by own education quintile x husband's income (or education) quintile among ALL men of his age, or never married.
+</code></pre>
+<h3><code>match_model.py</code></h3>
+<pre><code class="language-text">Matching with an opt-out (Choo &amp; Siow 2006), read from the woman's side. Uses parts/match_YEAR.csv.
+
+Women 35-44, by own education quintile (ranked in single year of age). Each woman is never married, married to a husband
+in income (or education) quintile h among ALL men his age, or other (formerly married / spouse absent). Every male
+quintile holds 20% of men by construction, so ln(married to h / never married) = ln(mu_hj / mu_0j) is the Choo-Siow
+net return to a type-j woman from marrying an h-man rather than staying single, up to supply. Its change over time by h
+says WHICH men women stopped marrying. Outputs match_logodds.csv.
+</code></pre>
+<h3><code>decompose.py</code></h3>
+<pre><code class="language-text">Split the rise in S (men's income) into 'fewer men marry' vs 'marriage is more tied to income'.
+
+Logit model P(ever married | z) = L(a + b z), z ~ N(0,1), fitted to each year's (p, b). Counterfactual S from moving p
+with b held fixed and vice versa, averaged over both orders (Shapley). Also the shift-share test of fixed standards:
+take 1980's ever-married rate by men's income relative to the median woman's income (then by relative-to-median-man
+income) and apply it to 2024's men; if women's bar were a fixed multiple of their own income this reproduces 2024.
+</code></pre>
+<h3><code>nlsy_extract.py</code></h3>
+<pre><code class="language-text">Pull the pre-marriage SES columns from the full NLSY79 or NLSY97 zip. Run: uv run --no-project --with pandas,pyarrow python nlsy_extract.py 79|97
+Writes us_public_data/nlsy/nlsy{79,97}_premarital_extract.parquet, columns named TAG|YEAR.
+</code></pre>
+<h3><code>nlsy_premarital.py</code></h3>
+<pre><code class="language-text">Does the SES gradient hold with SES measured BEFORE marriage, and did it steepen? NLSY79 (born 1957-64) vs NLSY97 (born 1980-84).
+
+Test 1: youth test score (AFQT / ASVAB math-verbal percentile) and parents' income in the first interview, against ever
+  married by the last interview at age 38+. Normal-score ranks within birth year x sex, weighted.
+Test 2: discrete-time hazard. Never-married people aged 23-37 at interview year t, ranked by earnings in calendar year
+  t-1 among never-married people of the same sex, age and cohort (zeros kept); outcome = married by the end of t+2.
+  Logit with single-year age dummies, SEs clustered by person. Earnings come before the wedding, so the marriage wage
+  premium cannot create the gradient (anticipation still can).
+Limits: NLSY79 earnings are top-coded, both by rank so it hardly matters; NLSY79 uses wages only from 1982 on.
+</code></pre>
+<h3><code>bottom_decile_data.py</code></h3>
+<pre><code class="language-text">Share of US men aged 40-44 who have ever married, by income decile, 1950-2024 (bottom, fifth and top tenth).
+
+Run: uv run --no-project --with duckdb,pandas python bottom_decile_data.py   -&gt; bottom_decile.csv
+Men are ranked on total personal income within single year of age and survey year, so the bottom tenth is always the
+poorest 10% of same-age men. Income ties (mostly zeros) straddling a decile edge are split proportionally, i.e. the
+expected value of breaking ties at random. Computed for all men and for men outside group quarters (prisons, mental
+hospitals, barracks etc.), re-ranked. 95% intervals use Kish's effective sample size.
+Sources: decennial census 1950-2000 (IPUMS), ACS 1-year 2006-2024 (no 2020). In 1950 income was asked of one
+sample-line person per household, so weights are multiplied by household size.
+</code></pre>
+<h3><code>benchmarks.py</code></h3>
+<pre><code class="language-text">Benchmarks for the size of S. Run: uv run --no-project --with scipy,numpy,pandas python benchmarks.py -&gt; benchmarks.csv
+
+1. Cull equivalent: if only the lowest-ranked share c of a normal trait were excluded, S = pdf(cut) / (1 - c). Solve for c.
+2. Breeding: strict selection of the top share p gives S = i(p) (standard selection intensity).
+3. Dairy: US Holstein milk per lactation rose from 12,949 lb (cows born 1957) to 26,331 lb (born 2003), about 55% of it
+   genetic (University of Kentucky extension). ASSUMED, not sourced: 5-6 years per generation and a phenotypic SD of 20%
+   of the mean at the start or at the midpoint. Heritability 0.25-0.30 (USDA evaluation values). The implied S is what
+   selecting parents on their own records would need: S = gain per generation in SD / heritability.
+</code></pre>
+<h3><code>bottom_decile_chart.py</code></h3>
+<pre><code class="language-text">Time series: share of US men 40-44 ever married, poorest / middle / richest tenth by income, 1950-2024.
+
+Run: uv run --with matplotlib,pillow,fonttools,pandas python bottom_decile_chart.py   (data: bottom_decile_data.py)
+Decades are census points joined by straight lines; 2006-2024 is annual ACS (no 2020 file).
+</code></pre>
+<h3><code>marriage_selection_chart.py</code></h3>
+<pre><code class="language-text">Summary chart: who drops out of marriage, and how strong selection on SES has become (ages 40-44, US).
+
+Run: uv run --with matplotlib,pillow,fonttools,pandas python marriage_selection_chart.py
+A: ever-married share by men's own income decile, 1980 census vs 2024 ACS. B: selection differential S for men, 1950/
+1940-2024 (see gradient_data.py). C: never-married share of women 35-44 by their own education quintile (match_model.py).
+</code></pre>
+<h2>Results</h2>
+<h3><code>bottom_decile.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>year</th>
+<th>men</th>
+<th>decile</th>
+<th>ever_married</th>
+<th>lo</th>
+<th>hi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1950</td>
+<td>all</td>
+<td>1</td>
+<td>0.766</td>
+<td>0.744</td>
+<td>0.788</td>
+</tr>
+<tr>
+<td>1950</td>
+<td>household</td>
+<td>1</td>
+<td>0.812</td>
+<td>0.792</td>
+<td>0.832</td>
+</tr>
+<tr>
+<td>1960</td>
+<td>all</td>
+<td>1</td>
+<td>0.749</td>
+<td>0.744</td>
+<td>0.754</td>
+</tr>
+<tr>
+<td>1960</td>
+<td>household</td>
+<td>1</td>
+<td>0.797</td>
+<td>0.792</td>
+<td>0.801</td>
+</tr>
+<tr>
+<td>1970</td>
+<td>all</td>
+<td>1</td>
+<td>0.743</td>
+<td>0.736</td>
+<td>0.749</td>
+</tr>
+<tr>
+<td>1970</td>
+<td>household</td>
+<td>1</td>
+<td>0.782</td>
+<td>0.776</td>
+<td>0.788</td>
+</tr>
+<tr>
+<td>1980</td>
+<td>all</td>
+<td>1</td>
+<td>0.789</td>
+<td>0.784</td>
+<td>0.794</td>
+</tr>
+<tr>
+<td>1980</td>
+<td>household</td>
+<td>1</td>
+<td>0.816</td>
+<td>0.812</td>
+<td>0.821</td>
+</tr>
+<tr>
+<td>1990</td>
+<td>all</td>
+<td>1</td>
+<td>0.743</td>
+<td>0.739</td>
+<td>0.748</td>
+</tr>
+<tr>
+<td>1990</td>
+<td>household</td>
+<td>1</td>
+<td>0.765</td>
+<td>0.760</td>
+<td>0.769</td>
+</tr>
+<tr>
+<td>2000</td>
+<td>all</td>
+<td>1</td>
+<td>0.680</td>
+<td>0.676</td>
+<td>0.685</td>
+</tr>
+<tr>
+<td>2000</td>
+<td>household</td>
+<td>1</td>
+<td>0.673</td>
+<td>0.668</td>
+<td>0.677</td>
+</tr>
+<tr>
+<td>2006</td>
+<td>all</td>
+<td>1</td>
+<td>0.592</td>
+<td>0.580</td>
+<td>0.603</td>
+</tr>
+<tr>
+<td>2006</td>
+<td>household</td>
+<td>1</td>
+<td>0.612</td>
+<td>0.600</td>
+<td>0.624</td>
+</tr>
+<tr>
+<td>2007</td>
+<td>all</td>
+<td>1</td>
+<td>0.592</td>
+<td>0.580</td>
+<td>0.604</td>
+</tr>
+<tr>
+<td>2007</td>
+<td>household</td>
+<td>1</td>
+<td>0.610</td>
+<td>0.598</td>
+<td>0.623</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>all</td>
+<td>1</td>
+<td>0.578</td>
+<td>0.565</td>
+<td>0.590</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>household</td>
+<td>1</td>
+<td>0.595</td>
+<td>0.582</td>
+<td>0.607</td>
+</tr>
+<tr>
+<td>2009</td>
+<td>all</td>
+<td>1</td>
+<td>0.589</td>
+<td>0.577</td>
+<td>0.602</td>
+</tr>
+<tr>
+<td>2009</td>
+<td>household</td>
+<td>1</td>
+<td>0.615</td>
+<td>0.602</td>
+<td>0.627</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>all</td>
+<td>1</td>
+<td>0.598</td>
+<td>0.586</td>
+<td>0.610</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>household</td>
+<td>1</td>
+<td>0.630</td>
+<td>0.618</td>
+<td>0.643</td>
+</tr>
+<tr>
+<td>2011</td>
+<td>all</td>
+<td>1</td>
+<td>0.575</td>
+<td>0.563</td>
+<td>0.587</td>
+</tr>
+<tr>
+<td>2011</td>
+<td>household</td>
+<td>1</td>
+<td>0.605</td>
+<td>0.591</td>
+<td>0.618</td>
+</tr>
+<tr>
+<td>2012</td>
+<td>all</td>
+<td>1</td>
+<td>0.578</td>
+<td>0.565</td>
+<td>0.590</td>
+</tr>
+<tr>
+<td>2012</td>
+<td>household</td>
+<td>1</td>
+<td>0.606</td>
+<td>0.593</td>
+<td>0.619</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>all</td>
+<td>1</td>
+<td>0.577</td>
+<td>0.565</td>
+<td>0.589</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>household</td>
+<td>1</td>
+<td>0.606</td>
+<td>0.593</td>
+<td>0.620</td>
+</tr>
+<tr>
+<td>2014</td>
+<td>all</td>
+<td>1</td>
+<td>0.581</td>
+<td>0.568</td>
+<td>0.593</td>
+</tr>
+<tr>
+<td>2014</td>
+<td>household</td>
+<td>1</td>
+<td>0.609</td>
+<td>0.595</td>
+<td>0.622</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>all</td>
+<td>1</td>
+<td>0.564</td>
+<td>0.551</td>
+<td>0.576</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>household</td>
+<td>1</td>
+<td>0.584</td>
+<td>0.570</td>
+<td>0.598</td>
+</tr>
+<tr>
+<td>2016</td>
+<td>all</td>
+<td>1</td>
+<td>0.572</td>
+<td>0.558</td>
+<td>0.585</td>
+</tr>
+<tr>
+<td>2016</td>
+<td>household</td>
+<td>1</td>
+<td>0.595</td>
+<td>0.581</td>
+<td>0.609</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>all</td>
+<td>1</td>
+<td>0.543</td>
+<td>0.530</td>
+<td>0.556</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>household</td>
+<td>1</td>
+<td>0.556</td>
+<td>0.542</td>
+<td>0.570</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>all</td>
+<td>1</td>
+<td>0.536</td>
+<td>0.523</td>
+<td>0.550</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>household</td>
+<td>1</td>
+<td>0.558</td>
+<td>0.543</td>
+<td>0.572</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>all</td>
+<td>1</td>
+<td>0.522</td>
+<td>0.509</td>
+<td>0.535</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>household</td>
+<td>1</td>
+<td>0.541</td>
+<td>0.526</td>
+<td>0.555</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>all</td>
+<td>1</td>
+<td>0.541</td>
+<td>0.528</td>
+<td>0.553</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>household</td>
+<td>1</td>
+<td>0.575</td>
+<td>0.561</td>
+<td>0.589</td>
+</tr>
+<tr>
+<td>2022</td>
+<td>all</td>
+<td>1</td>
+<td>0.534</td>
+<td>0.522</td>
+<td>0.547</td>
+</tr>
+<tr>
+<td>2022</td>
+<td>household</td>
+<td>1</td>
+<td>0.570</td>
+<td>0.557</td>
+<td>0.584</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>all</td>
+<td>1</td>
+<td>0.510</td>
+<td>0.497</td>
+<td>0.522</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>household</td>
+<td>1</td>
+<td>0.546</td>
+<td>0.532</td>
+<td>0.559</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>all</td>
+<td>1</td>
+<td>0.504</td>
+<td>0.491</td>
+<td>0.516</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>household</td>
+<td>1</td>
+<td>0.537</td>
+<td>0.523</td>
+<td>0.551</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 3th row of 144 shown; full file: <a href="bottom_decile.csv">bottom_decile.csv</a>.</em></p>
+<h3><code>decomposition.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>trait</th>
+<th>sex</th>
+<th>y0</th>
+<th>y1</th>
+<th>S0</th>
+<th>S1</th>
+<th>model0</th>
+<th>model1</th>
+<th>only_fewer_marry</th>
+<th>only_steeper</th>
+<th>from_fewer</th>
+<th>from_steeper</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>inc</td>
+<td>1</td>
+<td>1980</td>
+<td>2024</td>
+<td>0.048</td>
+<td>0.173</td>
+<td>0.048</td>
+<td>0.175</td>
+<td>0.181</td>
+<td>0.046</td>
+<td>0.131</td>
+<td>-0.004</td>
+</tr>
+<tr>
+<td>inc</td>
+<td>1</td>
+<td>1980</td>
+<td>2000</td>
+<td>0.048</td>
+<td>0.085</td>
+<td>0.048</td>
+<td>0.086</td>
+<td>0.107</td>
+<td>0.038</td>
+<td>0.053</td>
+<td>-0.015</td>
+</tr>
+<tr>
+<td>inc</td>
+<td>1</td>
+<td>2000</td>
+<td>2024</td>
+<td>0.085</td>
+<td>0.173</td>
+<td>0.086</td>
+<td>0.175</td>
+<td>0.148</td>
+<td>0.102</td>
+<td>0.067</td>
+<td>0.021</td>
+</tr>
+<tr>
+<td>inc</td>
+<td>2</td>
+<td>1980</td>
+<td>2024</td>
+<td>-0.031</td>
+<td>0.015</td>
+<td>-0.029</td>
+<td>0.015</td>
+<td>-0.114</td>
+<td>0.004</td>
+<td>-0.037</td>
+<td>0.081</td>
+</tr>
+<tr>
+<td>inc</td>
+<td>2</td>
+<td>1980</td>
+<td>2000</td>
+<td>-0.031</td>
+<td>-0.025</td>
+<td>-0.029</td>
+<td>-0.025</td>
+<td>-0.063</td>
+<td>-0.011</td>
+<td>-0.024</td>
+<td>0.028</td>
+</tr>
+<tr>
+<td>inc</td>
+<td>2</td>
+<td>2000</td>
+<td>2024</td>
+<td>-0.025</td>
+<td>0.015</td>
+<td>-0.025</td>
+<td>0.015</td>
+<td>-0.046</td>
+<td>0.008</td>
+<td>-0.007</td>
+<td>0.047</td>
+</tr>
+<tr>
+<td>edu</td>
+<td>1</td>
+<td>1980</td>
+<td>2024</td>
+<td>0.010</td>
+<td>0.098</td>
+<td>0.010</td>
+<td>0.097</td>
+<td>0.038</td>
+<td>0.025</td>
+<td>0.051</td>
+<td>0.037</td>
+</tr>
+<tr>
+<td>edu</td>
+<td>1</td>
+<td>1980</td>
+<td>2000</td>
+<td>0.010</td>
+<td>0.023</td>
+<td>0.010</td>
+<td>0.023</td>
+<td>0.022</td>
+<td>0.010</td>
+<td>0.013</td>
+<td>0.001</td>
+</tr>
+<tr>
+<td>edu</td>
+<td>1</td>
+<td>2000</td>
+<td>2024</td>
+<td>0.023</td>
+<td>0.098</td>
+<td>0.023</td>
+<td>0.097</td>
+<td>0.041</td>
+<td>0.056</td>
+<td>0.029</td>
+<td>0.044</td>
+</tr>
+<tr>
+<td>edu</td>
+<td>2</td>
+<td>1980</td>
+<td>2024</td>
+<td>-0.006</td>
+<td>0.060</td>
+<td>-0.006</td>
+<td>0.059</td>
+<td>-0.026</td>
+<td>0.015</td>
+<td>0.012</td>
+<td>0.053</td>
+</tr>
+<tr>
+<td>edu</td>
+<td>2</td>
+<td>1980</td>
+<td>2000</td>
+<td>-0.006</td>
+<td>-0.001</td>
+<td>-0.006</td>
+<td>-0.001</td>
+<td>-0.014</td>
+<td>-0.001</td>
+<td>-0.004</td>
+<td>0.009</td>
+</tr>
+<tr>
+<td>edu</td>
+<td>2</td>
+<td>2000</td>
+<td>2024</td>
+<td>-0.001</td>
+<td>0.060</td>
+<td>-0.001</td>
+<td>0.059</td>
+<td>-0.002</td>
+<td>0.032</td>
+<td>0.013</td>
+<td>0.048</td>
+</tr>
+</tbody>
+</table>
+<h3><code>nlsy_youth_ses.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>study</th>
+<th>sex</th>
+<th>trait</th>
+<th>n</th>
+<th>p</th>
+<th>S</th>
+<th>S_se</th>
+<th>b</th>
+<th>b_se</th>
+<th>q1</th>
+<th>q2</th>
+<th>q3</th>
+<th>q4</th>
+<th>q5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NLSY79</td>
+<td>1</td>
+<td>test</td>
+<td>4064</td>
+<td>0.837</td>
+<td>0.057</td>
+<td>0.020</td>
+<td>0.356</td>
+<td>0.053</td>
+<td>0.711</td>
+<td>0.796</td>
+<td>0.856</td>
+<td>0.876</td>
+<td>0.868</td>
+</tr>
+<tr>
+<td>NLSY79</td>
+<td>1</td>
+<td>par</td>
+<td>3482</td>
+<td>0.836</td>
+<td>0.036</td>
+<td>0.022</td>
+<td>0.221</td>
+<td>0.055</td>
+<td>0.745</td>
+<td>0.813</td>
+<td>0.843</td>
+<td>0.859</td>
+<td>0.857</td>
+</tr>
+<tr>
+<td>NLSY79</td>
+<td>2</td>
+<td>test</td>
+<td>4246</td>
+<td>0.895</td>
+<td>0.033</td>
+<td>0.019</td>
+<td>0.313</td>
+<td>0.063</td>
+<td>0.791</td>
+<td>0.879</td>
+<td>0.912</td>
+<td>0.915</td>
+<td>0.915</td>
+</tr>
+<tr>
+<td>NLSY79</td>
+<td>2</td>
+<td>par</td>
+<td>3507</td>
+<td>0.894</td>
+<td>0.041</td>
+<td>0.021</td>
+<td>0.398</td>
+<td>0.066</td>
+<td>0.790</td>
+<td>0.853</td>
+<td>0.902</td>
+<td>0.937</td>
+<td>0.919</td>
+</tr>
+<tr>
+<td>NLSY97</td>
+<td>1</td>
+<td>test</td>
+<td>2839</td>
+<td>0.663</td>
+<td>0.122</td>
+<td>0.024</td>
+<td>0.374</td>
+<td>0.044</td>
+<td>0.514</td>
+<td>0.612</td>
+<td>0.655</td>
+<td>0.702</td>
+<td>0.763</td>
+</tr>
+<tr>
+<td>NLSY97</td>
+<td>1</td>
+<td>par</td>
+<td>2616</td>
+<td>0.656</td>
+<td>0.084</td>
+<td>0.025</td>
+<td>0.247</td>
+<td>0.044</td>
+<td>0.539</td>
+<td>0.619</td>
+<td>0.639</td>
+<td>0.737</td>
+<td>0.691</td>
+</tr>
+<tr>
+<td>NLSY97</td>
+<td>2</td>
+<td>test</td>
+<td>2942</td>
+<td>0.731</td>
+<td>0.091</td>
+<td>0.023</td>
+<td>0.345</td>
+<td>0.047</td>
+<td>0.582</td>
+<td>0.689</td>
+<td>0.727</td>
+<td>0.787</td>
+<td>0.798</td>
+</tr>
+<tr>
+<td>NLSY97</td>
+<td>2</td>
+<td>par</td>
+<td>2682</td>
+<td>0.735</td>
+<td>0.095</td>
+<td>0.024</td>
+<td>0.368</td>
+<td>0.049</td>
+<td>0.597</td>
+<td>0.683</td>
+<td>0.738</td>
+<td>0.782</td>
+<td>0.808</td>
+</tr>
+</tbody>
+</table>
+<h3><code>nlsy_hazard.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>study</th>
+<th>sex</th>
+<th>ages</th>
+<th>person_years</th>
+<th>people</th>
+<th>rate</th>
+<th>b</th>
+<th>b_se</th>
+<th>low</th>
+<th>mid</th>
+<th>high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NLSY79</td>
+<td>1</td>
+<td>23-37</td>
+<td>23348</td>
+<td>3705</td>
+<td>0.164</td>
+<td>0.305</td>
+<td>0.030</td>
+<td>0.115</td>
+<td>0.154</td>
+<td>0.207</td>
+</tr>
+<tr>
+<td>NLSY79</td>
+<td>1</td>
+<td>23-29</td>
+<td>16438</td>
+<td>3695</td>
+<td>0.183</td>
+<td>0.245</td>
+<td>0.034</td>
+<td>0.140</td>
+<td>0.173</td>
+<td>0.222</td>
+</tr>
+<tr>
+<td>NLSY79</td>
+<td>1</td>
+<td>30-37</td>
+<td>6910</td>
+<td>1651</td>
+<td>0.120</td>
+<td>0.515</td>
+<td>0.060</td>
+<td>0.056</td>
+<td>0.107</td>
+<td>0.171</td>
+</tr>
+<tr>
+<td>NLSY79</td>
+<td>2</td>
+<td>23-37</td>
+<td>17731</td>
+<td>2740</td>
+<td>0.178</td>
+<td>0.383</td>
+<td>0.035</td>
+<td>0.100</td>
+<td>0.164</td>
+<td>0.237</td>
+</tr>
+<tr>
+<td>NLSY79</td>
+<td>2</td>
+<td>23-29</td>
+<td>12242</td>
+<td>2738</td>
+<td>0.207</td>
+<td>0.414</td>
+<td>0.039</td>
+<td>0.117</td>
+<td>0.183</td>
+<td>0.281</td>
+</tr>
+<tr>
+<td>NLSY79</td>
+<td>2</td>
+<td>30-37</td>
+<td>5489</td>
+<td>1217</td>
+<td>0.110</td>
+<td>0.262</td>
+<td>0.066</td>
+<td>0.066</td>
+<td>0.116</td>
+<td>0.133</td>
+</tr>
+<tr>
+<td>NLSY97</td>
+<td>1</td>
+<td>23-37</td>
+<td>23659</td>
+<td>3485</td>
+<td>0.102</td>
+<td>0.402</td>
+<td>0.029</td>
+<td>0.062</td>
+<td>0.092</td>
+<td>0.144</td>
+</tr>
+<tr>
+<td>NLSY97</td>
+<td>1</td>
+<td>23-29</td>
+<td>17104</td>
+<td>3454</td>
+<td>0.109</td>
+<td>0.366</td>
+<td>0.035</td>
+<td>0.068</td>
+<td>0.101</td>
+<td>0.149</td>
+</tr>
+<tr>
+<td>NLSY97</td>
+<td>1</td>
+<td>30-37</td>
+<td>6555</td>
+<td>2085</td>
+<td>0.084</td>
+<td>0.528</td>
+<td>0.051</td>
+<td>0.044</td>
+<td>0.069</td>
+<td>0.131</td>
+</tr>
+<tr>
+<td>NLSY97</td>
+<td>2</td>
+<td>23-37</td>
+<td>20729</td>
+<td>2990</td>
+<td>0.116</td>
+<td>0.338</td>
+<td>0.031</td>
+<td>0.074</td>
+<td>0.108</td>
+<td>0.157</td>
+</tr>
+<tr>
+<td>NLSY97</td>
+<td>2</td>
+<td>23-29</td>
+<td>14897</td>
+<td>2964</td>
+<td>0.129</td>
+<td>0.332</td>
+<td>0.035</td>
+<td>0.083</td>
+<td>0.120</td>
+<td>0.174</td>
+</tr>
+<tr>
+<td>NLSY97</td>
+<td>2</td>
+<td>30-37</td>
+<td>5832</td>
+<td>1752</td>
+<td>0.080</td>
+<td>0.364</td>
+<td>0.060</td>
+<td>0.050</td>
+<td>0.074</td>
+<td>0.110</td>
+</tr>
+</tbody>
+</table>
+<h3><code>benchmarks.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>item</th>
+<th>value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cull bottom share giving S=0.048</td>
+<td>0.019</td>
+</tr>
+<tr>
+<td>cull bottom share giving S=0.059</td>
+<td>0.025</td>
+</tr>
+<tr>
+<td>cull bottom share giving S=0.098</td>
+<td>0.044</td>
+</tr>
+<tr>
+<td>cull bottom share giving S=0.173</td>
+<td>0.087</td>
+</tr>
+<tr>
+<td>S if only top 80% breed</td>
+<td>0.350</td>
+</tr>
+<tr>
+<td>S if only top 50% breed</td>
+<td>0.798</td>
+</tr>
+<tr>
+<td>S if only top 20% breed</td>
+<td>1.400</td>
+</tr>
+<tr>
+<td>S if only top 10% breed</td>
+<td>1.755</td>
+</tr>
+<tr>
+<td>S if only top 5% breed</td>
+<td>2.063</td>
+</tr>
+<tr>
+<td>S if only top 1% breed</td>
+<td>2.665</td>
+</tr>
+<tr>
+<td>dairy generations low</td>
+<td>7.667</td>
+</tr>
+<tr>
+<td>dairy generations high</td>
+<td>9.200</td>
+</tr>
+<tr>
+<td>dairy genetic gain per generation, SD low</td>
+<td>0.204</td>
+</tr>
+<tr>
+<td>dairy genetic gain per generation, SD high</td>
+<td>0.371</td>
+</tr>
+<tr>
+<td>dairy implied S per generation low</td>
+<td>0.679</td>
+</tr>
+<tr>
+<td>dairy implied S per generation high</td>
+<td>1.483</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Marriage selection on SES: results and caveats</h1>
+<p>Selection differential S = mean SES z-score of people ever married by 40-44 minus everyone's (equals the univariate
+Lande-Arnold gradient). Methods are in the docstrings of gradient_data.py, decompose.py, match_model.py, nlsy_premarital.py.</p>
+<p>Run order: gradient_data.py YEAR... (rebuilds the combined CSVs; run once more with no years if years ran in parallel) -&gt;
+match_model.py -&gt; decompose.py -&gt; nlsy_extract.py 79|97 -&gt; nlsy_premarital.py -&gt; marriage_selection_chart.py</p>
+<ul>
+<li><strong>Volume vs steepness.</strong> S rises mechanically when fewer people marry. The logit slope does not. For men's income all of
+  the 1980-2024 rise is volume (slope 0.75 -&gt; 0.72); for education about 58% volume, 42% steeper slope (0.15 -&gt; 0.37).</li>
+<li><strong>1980 is the low point.</strong> Income S was about 0.06 in 1950-1970, so the multiple from those years is ~2.8x, not 3.6x.</li>
+<li><strong>Income is current income at 40-44</strong>, so marriage raising earnings (or men earning more once married) inflates its level.
+  NLSY hazards use earnings from before the wedding: men's slope 0.31 -&gt; 0.40 (difference about 2.3 SE).</li>
+<li><strong>The data cannot say who refused whom.</strong> Choo-Siow net returns mix women's and men's preferences. "Women opt out" is
+  one reading; men opting out or being unavailable (prison, disability) fits the same counts.</li>
+<li><strong>Fixed-bar test</strong> (28% of men's decline) uses the median woman's income, itself affected by marriage and work.</li>
+<li>Education has six levels; ranks are mid-ranks for S and random tie-splits for deciles and quintiles.</li>
+<li>1950 income/education come from sample-line persons, reweighted by household size. 1940 has no total income.</li>
+<li>Institutions included; dropping them, or the foreign-born, leaves the pattern (marriage_gradient.csv, samp column).</li>
+<li>Woman-side table uses current husbands; formerly married women have no husband observed.</li>
+<li>NLSY97 has no post-1997 immigrants and shows lower ever-married shares than the ACS.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>load.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Loader for the marriage-selection analysis: one tidy person file per survey year (census 1940-2000, ACS 2006-2024).
+
+Columns: serial, pern, sex (1 man, 2 woman), age, w, never (never married), curmar, cohab (unmarried partner in the
+household, householder couples only), inc (total personal income, NaN if not asked), edu (1-6), native, gq, sploc.
+edu: 1 = 8th grade or less, 2 = 9th-12th without diploma (1940-80: grades 9-11), 3 = high school, 4 = some college or
+associate, 5 = bachelor's (4 years), 6 = graduate (5+ years).
+&quot;&quot;&quot;
+from pathlib import Path
+import duckdb, numpy as np, pandas as pd
+
+D = Path(__file__).resolve().parent.parent / &quot;us_public_data&quot;
+CENSUS = [1940, 1950, 1960, 1970, 1980, 1990, 2000]
+ACS = [y for y in range(2006, 2025) if y != 2020]
+
+
+def census(y):
+    # INCTOT is sample-line only in 1950 (one person per dwelling, so PERWT is multiplied by the number of people
+    # in the unit to undo the unequal chance of selection); 1940 asked wages only.
+    q = f&quot;&quot;&quot;select SAMPLE*100000000::HUGEINT+SERIAL serial, PERNUM pern, SEX sex, AGE age, PERWT w, MARST=6 never,
+      MARST in (1,2) curmar, RELATED=1114 cohab_p, RELATE relate, INCTOT inc, EDUC educ, BPL&lt;100 native,
+      GQ in (3,4) gq, SPLOC sploc,
+      count(*) over (partition by SAMPLE,SERIAL) nper
+      from read_parquet('{D}/ipums/usa_00006/YEAR={y}/*.parquet')&quot;&quot;&quot;
+    d = duckdb.sql(f&quot;select * from ({q}) where age between 15 and 79&quot;).df()
+    d[&quot;inc&quot;] = d.inc.astype(float).where(d.inc &lt; 9999998)
+    if y == 1940:
+        d[&quot;inc&quot;] = np.nan
+    d[&quot;winc&quot;] = d.w * (d.nper if y == 1950 else 1)
+    e = d.educ
+    d[&quot;edu&quot;] = np.select([e &lt;= 2, e &lt;= 5, e == 6, e &lt;= 9, e == 10, e == 11], [1, 2, 3, 4, 5, 6], np.nan)
+    if y == 1950:
+        d[&quot;edu&quot;] = d.edu.where(d.inc.notna())  # education is sample-line only too
+    has = d.groupby(&quot;serial&quot;).cohab_p.transform(&quot;max&quot;)
+    d[&quot;cohab&quot;] = has &amp; (d.cohab_p | (d.relate == 1)) &amp; ~d.curmar
+    return d
+
+
+def acs(y):
+    cols = {r[0] for r in duckdb.sql(f&quot;describe select * from read_parquet('{D}/acs_full/persons/year={y}/*.parquet')&quot;).fetchall()}
+    rel = &quot;RELSHIPP&quot; if &quot;RELSHIPP&quot; in cols else (&quot;RELP&quot; if &quot;RELP&quot; in cols else &quot;REL&quot;)
+    i = lambda c: f&quot;try_cast({c} as integer)&quot;
+    ps = f&quot;{i('SPORDER')}&quot; if &quot;SPORDER&quot; in cols else &quot;row_number() over ()&quot;
+    nat = &quot;NATIVITY&quot; if &quot;NATIVITY&quot; in cols else &quot;CIT&quot;
+    d = duckdb.sql(f&quot;&quot;&quot;select cast(SERIALNO as varchar) serial, {ps} pern, {i('SEX')} sex, {i('AGEP')} age,
+      try_cast(PWGTP as double) w, {i('MAR')} mar, {i(rel)} rel, try_cast(PINCP as double) inc, {i('SCHL')} s,
+      {i(nat)} nat from read_parquet('{D}/acs_full/persons/year={y}/*.parquet')
+      where {i('AGEP')} between 15 and 79&quot;&quot;&quot;).df()
+    d[&quot;never&quot;], d[&quot;curmar&quot;] = d.mar == 5, d.mar == 1
+    # relationship codes: householder, spouse, unmarried partner, group quarters
+    if rel == &quot;RELSHIPP&quot;:
+        H, S, P, G = [20], [21, 23], [22, 24], [37, 38]
+    elif y &gt;= 2008:  # 0-17 codes from 2008 on, even where the 2008 file still calls the column REL
+        H, S, P, G = [0], [1], [13], [16, 17]
+    else:
+        H, S, P, G = [0], [1], [10], [13, 14]
+    d[&quot;is_h&quot;], d[&quot;is_s&quot;] = d.rel.isin(H), d.rel.isin(S)
+    d[&quot;gq&quot;] = d.rel.isin(G)
+    p = d.rel.isin(P)
+    d[&quot;cohab&quot;] = p.groupby(d.serial).transform(&quot;max&quot;) &amp; (p | d.is_h) &amp; ~d.curmar
+    s = d.s
+    cut = [8 + 3, 15, 17, 20, 21, 24] if y &gt;= 2008 else [4, 8, 9, 12, 13, 16]
+    d[&quot;edu&quot;] = np.select([s &lt;= c for c in cut], [1, 2, 3, 4, 5, 6], np.nan)
+    d[&quot;native&quot;] = d.nat == 1 if nat == &quot;NATIVITY&quot; else d.nat &lt;= 3
+    d[&quot;winc&quot;] = d.w
+    return d
+
+
+def load(y):
+    return census(y) if y &lt;= 2000 else acs(y)
+
+
+def midrank(d, col, w):
+    &quot;&quot;&quot;Weighted mid-rank (0-1) of col within single year of age x sex; ties share a rank.&quot;&quot;&quot;
+    g = d.groupby([&quot;sex&quot;, &quot;age&quot;, col], observed=True)[w].sum().rename(&quot;m&quot;).reset_index().sort_values([&quot;sex&quot;, &quot;age&quot;, col])
+    c = g.groupby([&quot;sex&quot;, &quot;age&quot;]).m
+    g[&quot;r&quot;] = (c.cumsum() - g.m / 2) / c.transform(&quot;sum&quot;)
+    return d[[&quot;sex&quot;, &quot;age&quot;, col]].merge(g, on=[&quot;sex&quot;, &quot;age&quot;, col], how=&quot;left&quot;).r.to_numpy()
+
+
+def splitrank(d, col, w, rng):
+    &quot;&quot;&quot;Like midrank but ties are broken at random, so quantile groups are exactly equal-sized.&quot;&quot;&quot;
+    t = pd.DataFrame({&quot;sex&quot;: d.sex.to_numpy(), &quot;age&quot;: d.age.to_numpy(), &quot;v&quot;: d[col].to_numpy(), &quot;w&quot;: d[w].to_numpy(),
+                      &quot;u&quot;: rng.random(len(d))}).sort_values([&quot;sex&quot;, &quot;age&quot;, &quot;v&quot;, &quot;u&quot;])
+    c = t.groupby([&quot;sex&quot;, &quot;age&quot;]).w
+    t[&quot;r&quot;] = (c.cumsum() - t.w / 2) / c.transform(&quot;sum&quot;)
+    return t.r.sort_index().to_numpy()
+</code></pre>
+<h3><code>gradient_data.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Selection gradient for marriage on SES, by birth cohort. Run:
+  uv run --no-project --with duckdb,pandas,numpy,scipy python gradient_data.py YEAR [YEAR ...]   (parts/, one per year)
+
+For each year, sex, five-year age band and SES trait (total personal income rank; education rank), with rank z-scored
+as a normal score inside single year of age x sex:
+  p      share ever married
+  S      selection differential = mean z of the ever-married minus mean z of everyone (equals the univariate
+         Lande-Arnold gradient, because z has unit variance and relative fitness = married / share married)
+  Smax   the S you would get if the same number married but strictly from the top of the SES order down
+  rho    S / Smax: how much of the available selection is used
+  b      logit slope of ever-married on z: does not move just because fewer people marry
+Plus ever-married / currently partnered shares by SES decile (ties broken at random), and the woman-side table:
+women by own education quintile x husband's income (or education) quintile among ALL men of his age, or never married.
+&quot;&quot;&quot;
+import sys
+from pathlib import Path
+import numpy as np, pandas as pd
+from scipy.special import ndtri
+from load import load, midrank, splitrank
+
+OUT = Path(__file__).resolve().parent / &quot;parts&quot;
+OUT.mkdir(exist_ok=True)
+BANDS = [(25, 29), (30, 34), (35, 39), (40, 44), (45, 49)]
+
+
+def logit(z, y, w):
+    X = np.column_stack([np.ones_like(z), z]); b = np.zeros(2)
+    for _ in range(30):
+        p = 1 / (1 + np.exp(-X @ b)); g = X.T @ (w * (y - p)); H = (X * (w * p * (1 - p))[:, None]).T @ X
+        step = np.linalg.solve(H, g); b += step
+        if abs(step).max() &lt; 1e-9: break
+    n_eff = w.sum() ** 2 / (w ** 2).sum()
+    return b[1], np.sqrt(np.linalg.inv(H)[1, 1] * w.sum() / n_eff)
+
+
+def stats(z, y, w):
+    z = (z - np.average(z, weights=w)); z /= np.sqrt(np.average(z ** 2, weights=w))
+    p = np.average(y, weights=w); S = np.average(z, weights=w * y)
+    o = np.argsort(-z, kind=&quot;stable&quot;); c = np.cumsum(w[o]); k = c &lt;= p * c[-1]
+    Smax = np.average(z[o][k], weights=w[o][k])
+    e = (y / p) * (z - S); n_eff = w.sum() ** 2 / (w ** 2).sum()
+    se = np.sqrt(np.average(e ** 2, weights=w) / n_eff)
+    b, bse = logit(z, y.astype(float), w)
+    return dict(p=p, S=S, S_se=se, Smax=Smax, rho=S / Smax, b=b, b_se=bse, n=len(z))
+
+
+for y in map(int, sys.argv[1:]):
+    rng = np.random.default_rng(y)
+    d = load(y); G, Q = [], []
+    d[&quot;part&quot;] = d.curmar | d.cohab
+    if y &gt;= 1950: d[&quot;never&quot;] = d.never.astype(bool)
+    for trait in (&quot;inc&quot;, &quot;edu&quot;):
+        s = d[d[trait].notna()].reset_index(drop=True)
+        if s.empty: continue
+        wt = &quot;winc&quot; if y == 1950 else &quot;w&quot;
+        s[&quot;z&quot;] = ndtri(np.clip(midrank(s, trait, wt), 1e-5, 1 - 1e-5)); s[&quot;r&quot;] = splitrank(s, trait, wt, rng)
+        for a, b in BANDS:
+            for sex in (1, 2):
+                k = s[s.age.between(a, b) &amp; (s.sex == sex)]
+                for samp, m in ((&quot;all&quot;, slice(None)), (&quot;native&quot;, k.native), (&quot;nogq&quot;, ~k.gq)):
+                    j = k[m] if samp != &quot;all&quot; else k
+                    G.append(dict(year=y, sex=sex, a=a, trait=trait, samp=samp, fit=&quot;ever&quot;, **stats(j.z.to_numpy(), (~j.never).to_numpy(), j[wt].to_numpy())))
+                G.append(dict(year=y, sex=sex, a=a, trait=trait, samp=&quot;all&quot;, fit=&quot;partnered&quot;, **stats(k.z.to_numpy(), k.part.to_numpy(), k[wt].to_numpy())))
+                dec = np.minimum((k.r * 10).astype(int), 9)
+                for q, j in k.groupby(dec):
+                    ww = j[wt]
+                    Q.append(dict(year=y, sex=sex, a=a, trait=trait, dec=q + 1, n=len(j), ever=np.average(~j.never, weights=ww),
+                                  cur=np.average(j.curmar, weights=ww), part=np.average(j.part, weights=ww), inc_med=j.inc.median()))
+        d[f&quot;r_{trait}&quot;] = pd.Series(s.r.to_numpy(), index=d.index[d[trait].notna()])
+    pd.DataFrame(G).to_csv(OUT / f&quot;grad_{y}.csv&quot;, index=False)
+    pd.DataFrame(Q).to_csv(OUT / f&quot;dec_{y}.csv&quot;, index=False)
+
+    # woman-side table (needs both spouses' traits, so not 1940/1950)
+    if y &gt;= 1960:
+        men = d[(d.sex == 1) &amp; d.curmar]; wom = d[(d.sex == 2) &amp; d.age.between(35, 44)].copy()
+        if y &lt;= 2000:
+            h = men[[&quot;serial&quot;, &quot;pern&quot;, &quot;r_inc&quot;, &quot;r_edu&quot;]].rename(columns={&quot;pern&quot;: &quot;sploc&quot;, &quot;r_inc&quot;: &quot;h_inc&quot;, &quot;r_edu&quot;: &quot;h_edu&quot;})
+            wom = wom.merge(h, on=[&quot;serial&quot;, &quot;sploc&quot;], how=&quot;left&quot;)
+        else:
+            h = men[men.is_h | men.is_s].drop_duplicates(&quot;serial&quot;)[[&quot;serial&quot;, &quot;r_inc&quot;, &quot;r_edu&quot;]].rename(columns={&quot;r_inc&quot;: &quot;h_inc&quot;, &quot;r_edu&quot;: &quot;h_edu&quot;})
+            wom = wom.merge(h, on=&quot;serial&quot;, how=&quot;left&quot;)
+            wom.loc[~(wom.curmar &amp; (wom.is_h | wom.is_s)), [&quot;h_inc&quot;, &quot;h_edu&quot;]] = np.nan
+        wom[&quot;wq&quot;] = np.minimum((wom.r_edu * 5).astype(int), 4) + 1
+        T = []
+        for ht in (&quot;h_inc&quot;, &quot;h_edu&quot;):
+            lab = np.where(wom.never, &quot;never&quot;, np.where(wom[ht].notna(), &quot;q&quot; + (np.minimum((wom[ht].fillna(0) * 5).astype(int), 4) + 1).astype(str),
+                           np.where(wom.curmar, &quot;married_unlinked&quot;, &quot;formerly&quot;)))
+            t = wom.groupby([&quot;wq&quot;, lab]).w.agg([&quot;sum&quot;, &quot;size&quot;]).reset_index().set_axis([&quot;wq&quot;, &quot;state&quot;, &quot;w&quot;, &quot;n&quot;], axis=1)
+            T.append(t.assign(year=y, htrait=ht))
+        pd.concat(T).to_csv(OUT / f&quot;match_{y}.csv&quot;, index=False)
+    print(y, &quot;done&quot;, flush=True)
+
+# always rebuild the combined tables from whatever years are in parts/
+for stem, name in ((&quot;grad&quot;, &quot;marriage_gradient&quot;), (&quot;dec&quot;, &quot;marriage_by_decile&quot;)):
+    pd.concat(map(pd.read_csv, sorted(OUT.glob(f&quot;{stem}_*.csv&quot;)))).to_csv(OUT.parent / f&quot;{name}.csv&quot;, index=False)
+</code></pre>
+<h3><code>match_model.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Matching with an opt-out (Choo &amp; Siow 2006), read from the woman's side. Uses parts/match_YEAR.csv.
+
+Women 35-44, by own education quintile (ranked in single year of age). Each woman is never married, married to a husband
+in income (or education) quintile h among ALL men his age, or other (formerly married / spouse absent). Every male
+quintile holds 20% of men by construction, so ln(married to h / never married) = ln(mu_hj / mu_0j) is the Choo-Siow
+net return to a type-j woman from marrying an h-man rather than staying single, up to supply. Its change over time by h
+says WHICH men women stopped marrying. Outputs match_logodds.csv.
+&quot;&quot;&quot;
+import glob
+import numpy as np, pandas as pd
+m = pd.concat(map(pd.read_csv, sorted(glob.glob(&quot;parts/match_*.csv&quot;))))
+allw = m.groupby([&quot;year&quot;, &quot;htrait&quot;, &quot;state&quot;]).w.sum().reset_index().assign(wq=0)
+m = pd.concat([m, allw])
+t = m.pivot_table(index=[&quot;htrait&quot;, &quot;wq&quot;, &quot;year&quot;], columns=&quot;state&quot;, values=&quot;w&quot;, aggfunc=&quot;sum&quot;)
+sh = t.div(t.sum(axis=1), axis=0)
+lo = np.log(sh[[f&quot;q{i}&quot; for i in range(1, 6)]].div(sh[&quot;never&quot;], axis=0)).add_prefix(&quot;lo_&quot;)
+out = sh.join(lo).reset_index(); out.to_csv(&quot;match_logodds.csv&quot;, index=False)
+if __name__ == &quot;__main__&quot;:
+    pd.set_option(&quot;display.width&quot;, 220)
+    for h in (&quot;h_inc&quot;, &quot;h_edu&quot;):
+        print(h); print(out[(out.htrait == h) &amp; out.year.isin([1960, 1970, 1980, 1990, 2000, 2010, 2024])].round(3).to_string(index=False))
+</code></pre>
+<h3><code>decompose.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Split the rise in S (men's income) into 'fewer men marry' vs 'marriage is more tied to income'.
+
+Logit model P(ever married | z) = L(a + b z), z ~ N(0,1), fitted to each year's (p, b). Counterfactual S from moving p
+with b held fixed and vice versa, averaged over both orders (Shapley). Also the shift-share test of fixed standards:
+take 1980's ever-married rate by men's income relative to the median woman's income (then by relative-to-median-man
+income) and apply it to 2024's men; if women's bar were a fixed multiple of their own income this reproduces 2024.
+&quot;&quot;&quot;
+import numpy as np, pandas as pd
+from scipy.optimize import brentq
+from load import load
+z = np.linspace(-5, 5, 2001); f = np.exp(-z ** 2 / 2); f /= f.sum()
+L = lambda x: 1 / (1 + np.exp(-x))
+def S(p, b):
+    a = brentq(lambda a: (L(a + b * z) * f).sum() - p, -15, 15); return (z * L(a + b * z) * f).sum() / p
+g = pd.read_csv(&quot;marriage_gradient.csv&quot;); g = g[(g.a == 40) &amp; (g.samp == &quot;all&quot;) &amp; (g.fit == &quot;ever&quot;)]
+R = []
+for t in (&quot;inc&quot;, &quot;edu&quot;):
+    for s in (1, 2):
+        k = g[(g.trait == t) &amp; (g.sex == s)].set_index(&quot;year&quot;)
+        for y0, y1 in ((1980, 2024), (1980, 2000), (2000, 2024)):
+            p0, b0, p1, b1 = *k.loc[y0, [&quot;p&quot;, &quot;b&quot;]], *k.loc[y1, [&quot;p&quot;, &quot;b&quot;]]
+            s00, s10, s01, s11 = S(p0, b0), S(p1, b0), S(p0, b1), S(p1, b1)
+            R.append(dict(trait=t, sex=s, y0=y0, y1=y1, S0=k.S[y0], S1=k.S[y1], model0=s00, model1=s11, only_fewer_marry=s10, only_steeper=s01,
+                          from_fewer=(s10 - s00 + s11 - s01) / 2, from_steeper=(s01 - s00 + s11 - s10) / 2))
+R = pd.DataFrame(R); R.to_csv(&quot;decomposition.csv&quot;, index=False); print(R.round(3).to_string(index=False))
+def band(y):
+    d = load(y); d = d[d.age.between(40, 44) &amp; d.inc.notna()]
+    m, w = d[d.sex == 1], d[d.sex == 2]
+    med = lambda k: np.interp(.5, (k.sort_values(&quot;inc&quot;).w.cumsum() / k.w.sum()), np.sort(k.inc))
+    return m, med(w), med(m)
+m0, w0, h0 = band(1980); m1, w1, h1 = band(2024)
+print(&quot;median man / median woman income:&quot;, h0 / w0, h1 / w1)
+for nm, d0, d1 in ((&quot;vs median woman&quot;, w0, w1), (&quot;vs median man&quot;, h0, h1)):
+    e = np.quantile(m0.inc / d0, np.linspace(0, 1, 41)); e = np.unique(e); e[0], e[-1] = -np.inf, np.inf
+    b0, b1 = pd.cut(m0.inc / d0, e, labels=False), pd.cut(m1.inc / d1, e, labels=False)
+    r = (~m0.never * m0.w).groupby(b0).sum() / m0.w.groupby(b0).sum()
+    print(nm, &quot;1980 actual&quot;, round(np.average(~m0.never, weights=m0.w), 3), &quot;2024 men at 1980 rates&quot;, round(np.average(b1.map(r), weights=m1.w), 3), &quot;2024 actual&quot;, round(np.average(~m1.never, weights=m1.w), 3))
+</code></pre>
+<h3><code>nlsy_extract.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Pull the pre-marriage SES columns from the full NLSY79 or NLSY97 zip. Run: uv run --no-project --with pandas,pyarrow python nlsy_extract.py 79|97
+Writes us_public_data/nlsy/nlsy{79,97}_premarital_extract.parquet, columns named TAG|YEAR.&quot;&quot;&quot;
+import re, subprocess, sys
+from pathlib import Path
+import pandas as pd, pyarrow as pa, pyarrow.csv as pc
+N = Path(__file__).resolve().parents[1] / &quot;us_public_data&quot; / &quot;nlsy&quot;
+W = {&quot;79&quot;: (r&quot;CASEID|SAMPLE_ID|SAMPLE_SEX|SAMPLE_RACE|SAMPWEIGHT|Q1-3_A~Y|AFQT-3|TNFI_TRUNC|HGC-MOTHER|HGC-FATHER|MARSTAT-KEY|Q13-5_TRUNC|Q13-5_TRUNC_REVISED|YRBG1M|CURDATE~Y&quot;, &quot;nlsy79_all_1979-2022&quot;),
+     &quot;97&quot;: (r&quot;PUBID|KEY!SEX|KEY!BDATE_Y|KEY!RACE_ETHNICITY|CV_SAMPLE_TYPE|SAMPLING_WEIGHT_CC|ASVAB_MATH_VERBAL_SCORE_PCT|CV_INCOME_GROSS_YR|CV_MARSTAT_COLLAPSED|YINC-1400|YINC-1700|YINC-1800|CV_INTERVIEW_DATE[~_]Y&quot;, &quot;nlsy97_all_1997-2023&quot;)}
+pat, stem = W[sys.argv[1]]
+cdb = subprocess.run([&quot;unzip&quot;, &quot;-p&quot;, str(N / f&quot;{stem}.zip&quot;), f&quot;{stem}.cdb&quot;], capture_output=True).stdout.decode(&quot;latin-1&quot;)
+meta = {}
+for l in cdb.splitlines():
+    m = re.match(r&quot;^([A-Z])(\d{5})\.(\d{2})\s+\[(\S+)\]\s+Survey Year: (\S+)&quot;, l)
+    if m and re.fullmatch(pat, m[4]):
+        meta.setdefault((m[4], m[5]), m[1] + m[2] + m[3])
+cols = {v: f&quot;{t}|{y}&quot; for (t, y), v in meta.items()}
+print(len(cols), &quot;columns&quot;, flush=True)
+src = subprocess.Popen([&quot;unzip&quot;, &quot;-p&quot;, str(N / f&quot;{stem}.zip&quot;), f&quot;{stem}.csv&quot;], stdout=subprocess.PIPE).stdout
+df = pc.read_csv(src, read_options=pc.ReadOptions(block_size=256 &lt;&lt; 20), convert_options=pc.ConvertOptions(
+    include_columns=list(cols), column_types={c: pa.float64() for c in cols})).to_pandas().rename(columns=cols)
+df.to_parquet(N / f&quot;nlsy{sys.argv[1]}_premarital_extract.parquet&quot;, index=False); print(df.shape)
+</code></pre>
+<h3><code>nlsy_premarital.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Does the SES gradient hold with SES measured BEFORE marriage, and did it steepen? NLSY79 (born 1957-64) vs NLSY97 (born 1980-84).
+
+Test 1: youth test score (AFQT / ASVAB math-verbal percentile) and parents' income in the first interview, against ever
+  married by the last interview at age 38+. Normal-score ranks within birth year x sex, weighted.
+Test 2: discrete-time hazard. Never-married people aged 23-37 at interview year t, ranked by earnings in calendar year
+  t-1 among never-married people of the same sex, age and cohort (zeros kept); outcome = married by the end of t+2.
+  Logit with single-year age dummies, SEs clustered by person. Earnings come before the wedding, so the marriage wage
+  premium cannot create the gradient (anticipation still can).
+Limits: NLSY79 earnings are top-coded, both by rank so it hardly matters; NLSY79 uses wages only from 1982 on.
+&quot;&quot;&quot;
+from pathlib import Path
+import numpy as np, pandas as pd
+from scipy.special import ndtri
+N = Path(__file__).resolve().parents[1] / &quot;us_public_data&quot; / &quot;nlsy&quot;
+
+def tidy79():
+    d = pd.read_parquet(N / &quot;nlsy79_premarital_extract.parquet&quot;); d = d.where(d &gt;= 0)
+    b = 1900 + d[&quot;Q1-3_A~Y|1979&quot;]; ym = d[&quot;YRBG1M|XRND&quot;]
+    ym = ym.where(ym &gt; 1900); P, st = [], {}
+    for y in [*range(1982, 1995), *range(1996, 2024, 2)]:
+        c = f&quot;MARSTAT-KEY|{y}&quot;
+        if c in d: st[y] = d[c]
+        e = d.get(f&quot;Q13-5_TRUNC_REVISED|{y}&quot;, d.get(f&quot;Q13-5_TRUNC|{y}&quot;))
+        if e is not None and y in st: P.append(pd.DataFrame(dict(id=d[&quot;CASEID|1979&quot;], t=y, earn=e, ms=st[y])))
+    base = pd.DataFrame(dict(id=d[&quot;CASEID|1979&quot;], sex=d[&quot;SAMPLE_SEX|1979&quot;], by=b, w=d[&quot;SAMPWEIGHT|1979&quot;], test=d[&quot;AFQT-3|1981&quot;], par=d[&quot;TNFI_TRUNC|1979&quot;], ym=ym))
+    return base, pd.concat(P), {1: &quot;never code&quot;}
+
+def tidy97():
+    d = pd.read_parquet(N / &quot;nlsy97_premarital_extract.parquet&quot;); d = d.where(d &gt;= 0)
+    P = []
+    for y in [*range(1998, 2012), *range(2013, 2024, 2)]:
+        c = f&quot;CV_MARSTAT_COLLAPSED|{y}&quot;
+        if c not in d: print(&quot;no&quot;, c); continue
+        e = d[f&quot;YINC-1700|{y}&quot;].fillna(d[f&quot;YINC-1800|{y}&quot;].map({1: 2500, 2: 7500, 3: 17500, 4: 37500, 5: 75000, 6: 175000, 7: 300000}))
+        e = e.where(d.get(f&quot;YINC-1400|{y}&quot;) != 0, 0)
+        P.append(pd.DataFrame(dict(id=d[&quot;PUBID|1997&quot;], t=y, earn=e, ms=d[c])))
+    base = pd.DataFrame(dict(id=d[&quot;PUBID|1997&quot;], sex=d[&quot;KEY!SEX|1997&quot;], by=d[&quot;KEY!BDATE_Y|1997&quot;], w=d[&quot;SAMPLING_WEIGHT_CC|1997&quot;], test=d[&quot;ASVAB_MATH_VERBAL_SCORE_PCT|XRND&quot;], par=d[&quot;CV_INCOME_GROSS_YR|1997&quot;], ym=np.nan))
+    return base, pd.concat(P), None
+
+def nz(d, col, by):
+    t = d[[*by, col, &quot;w&quot;]].copy(); t[&quot;i&quot;] = np.arange(len(t))
+    g = t.groupby([*by, col]).w.sum().rename(&quot;m&quot;).reset_index().sort_values([*by, col]); c = g.groupby(by).m
+    g[&quot;r&quot;] = (c.cumsum() - g.m / 2) / c.transform(&quot;sum&quot;)
+    return ndtri(np.clip(t.merge(g, on=[*by, col], how=&quot;left&quot;).sort_values(&quot;i&quot;).r.to_numpy(), 1e-4, 1 - 1e-4))
+
+def clogit(X, y, w, cl):
+    b = np.zeros(X.shape[1]); w = w / w.mean()
+    for _ in range(40):
+        p = 1 / (1 + np.exp(-X @ b)); H = (X * (w * p * (1 - p))[:, None]).T @ X; s = np.linalg.solve(H, X.T @ (w * (y - p))); b += s
+        if abs(s).max() &lt; 1e-9: break
+    U = pd.DataFrame(X * (w * (y - p))[:, None]).groupby(np.asarray(cl)).sum().to_numpy(); Hi = np.linalg.inv(H)
+    return b[0], np.sqrt((Hi @ (U.T @ U) @ Hi)[0, 0])
+
+R, HZ = [], []
+for nm, (b, p, _) in ((&quot;NLSY79&quot;, tidy79()), (&quot;NLSY97&quot;, tidy97())):
+    p = p.merge(b, on=&quot;id&quot;); p[&quot;age&quot;] = p.t - p.by
+    never = 0                      # both studies: MARSTAT-KEY / MARSTAT_COLLAPSED 0 = never married
+    p = p[p.ms.notna() &amp; (p.w &gt; 0)].sort_values([&quot;id&quot;, &quot;t&quot;]); print(nm, p.ms.value_counts().to_dict())
+    p[&quot;ever&quot;] = (p.ms != never) | ((p.ym &lt;= p.t) if nm == &quot;NLSY79&quot; else False); p[&quot;ever&quot;] = p.groupby(&quot;id&quot;).ever.cummax()
+    last = p[p.age.between(38, 44)].groupby(&quot;id&quot;).tail(1)
+    first = p[p.ever].groupby(&quot;id&quot;).t.min(); lastt = p.groupby(&quot;id&quot;).t.max()
+    for s in (1, 2):
+        for c in (&quot;test&quot;, &quot;par&quot;):
+            k = last[(last.sex == s) &amp; last[c].notna()].copy(); z = nz(k, c, [&quot;by&quot;]); w = k.w.to_numpy(); y = k.ever.to_numpy().astype(float)
+            z = (z - np.average(z, weights=w)); z /= np.sqrt(np.average(z ** 2, weights=w)); pr = np.average(y, weights=w); S = np.average(z, weights=w * y)
+            neff = w.sum() ** 2 / (w ** 2).sum(); se = np.sqrt(np.average(((y / pr) * (z - S)) ** 2, weights=w) / neff)
+            bb, bs = clogit(np.column_stack([z, np.ones(len(z))]), y, w, k.id)
+            q = pd.Series(y * w).groupby(np.clip((pd.Series(z).rank(pct=True) * 5).astype(int), 0, 4).to_numpy()).sum() / pd.Series(w).groupby(np.clip((pd.Series(z).rank(pct=True) * 5).astype(int), 0, 4).to_numpy()).sum()
+            R.append(dict(study=nm, sex=s, trait=c, n=len(k), p=pr, S=S, S_se=se, b=bb, b_se=bs, **{f&quot;q{i+1}&quot;: v for i, v in q.items()}))
+        h = p[(p.sex == s) &amp; ~p.ever &amp; p.age.between(23, 37) &amp; p.earn.notna()].copy()
+        h[&quot;m&quot;] = h.id.map(first); h[&quot;last&quot;] = h.id.map(lastt)
+        h[&quot;y&quot;] = (h.m &lt;= h.t + 2).astype(float); h = h[(h.y == 1) | (h[&quot;last&quot;] &gt;= h.t + 2)]
+        h[&quot;z&quot;] = nz(h, &quot;earn&quot;, [&quot;age&quot;])
+        for a0, a1 in ((23, 37), (23, 29), (30, 37)):
+            k = h[h.age.between(a0, a1)]; A = pd.get_dummies(k.age).to_numpy(float)
+            bb, bs = clogit(np.column_stack([k.z, A]), k.y.to_numpy(), k.w.to_numpy(), k.id)
+            q = np.clip((k.z.rank(pct=True) * 3).astype(int), 0, 2); r = (k.y * k.w).groupby(q).sum() / k.w.groupby(q).sum()
+            HZ.append(dict(study=nm, sex=s, ages=f&quot;{a0}-{a1}&quot;, person_years=len(k), people=k.id.nunique(), rate=np.average(k.y, weights=k.w), b=bb, b_se=bs, low=r[0], mid=r[1], high=r[2]))
+R, HZ = pd.DataFrame(R), pd.DataFrame(HZ); R.to_csv(&quot;nlsy_youth_ses.csv&quot;, index=False); HZ.to_csv(&quot;nlsy_hazard.csv&quot;, index=False)
+pd.set_option(&quot;display.width&quot;, 220); print(R.round(3).to_string(index=False)); print(HZ.round(3).to_string(index=False))
+</code></pre>
+<h3><code>bottom_decile_data.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Share of US men aged 40-44 who have ever married, by income decile, 1950-2024 (bottom, fifth and top tenth).
+
+Run: uv run --no-project --with duckdb,pandas python bottom_decile_data.py   -&gt; bottom_decile.csv
+Men are ranked on total personal income within single year of age and survey year, so the bottom tenth is always the
+poorest 10% of same-age men. Income ties (mostly zeros) straddling a decile edge are split proportionally, i.e. the
+expected value of breaking ties at random. Computed for all men and for men outside group quarters (prisons, mental
+hospitals, barracks etc.), re-ranked. 95% intervals use Kish's effective sample size.
+Sources: decennial census 1950-2000 (IPUMS), ACS 1-year 2006-2024 (no 2020). In 1950 income was asked of one
+sample-line person per household, so weights are multiplied by household size.
+&quot;&quot;&quot;
+from pathlib import Path
+import duckdb, numpy as np, pandas as pd
+H = Path(__file__).resolve().parent; D = H.parent / &quot;us_public_data&quot;
+def src(y):
+    if y &lt;= 2000:
+        p = f&quot;read_parquet('{D}/ipums/usa_00006/YEAR={y}/*.parquet')&quot;
+        if y == 1950: p = f&quot;(select *, count(*) over (partition by SAMPLE,SERIAL) n from {p})&quot;
+        return f&quot;&quot;&quot;select AGE a, PERWT{'*n' if y == 1950 else ''} w, INCTOT i, MARST&lt;&gt;6 e, GQ in (3,4) gq from {p}
+                   where SEX=1 and AGE between 40 and 44 and INCTOT&lt;9999998&quot;&quot;&quot;
+    cols = {r[0] for r in duckdb.sql(f&quot;describe select * from read_parquet('{D}/acs_full/persons/year={y}/*.parquet')&quot;).fetchall()}
+    rel = next(c for c in (&quot;RELSHIPP&quot;, &quot;RELP&quot;, &quot;REL&quot;) if c in cols)  # codes follow the year, not the column name
+    codes = &quot;37,38&quot; if rel == &quot;RELSHIPP&quot; else &quot;16,17&quot; if y &gt;= 2008 else &quot;13,14&quot;
+    return f&quot;&quot;&quot;select try_cast(AGEP as int) a, try_cast(PWGTP as double) w, try_cast(PINCP as double) i, try_cast(MAR as int)&lt;&gt;5 e,
+        try_cast({rel} as int) in ({codes}) gq from read_parquet('{D}/acs_full/persons/year={y}/*.parquet')
+        where try_cast(SEX as int)=1 and try_cast(AGEP as int) between 40 and 44&quot;&quot;&quot;
+R = []
+for y in [1950, 1960, 1970, 1980, 1990, 2000] + [y for y in range(2006, 2025) if y != 2020]:
+    duckdb.sql(f&quot;create or replace temp table t as {src(y)}&quot;)
+    for samp, wh in ((&quot;all&quot;, &quot;true&quot;), (&quot;household&quot;, &quot;not gq&quot;)):
+        g = duckdb.sql(f&quot;&quot;&quot;with g as (select a,i,sum(w) m,sum(w*e::int) e,sum(w*w) w2 from t where {wh} group by 1,2)
+            select *, sum(m) over (partition by a order by i)/sum(m) over (partition by a) hi, m/sum(m) over (partition by a) s from g&quot;&quot;&quot;).df()
+        for dec in (1, 5, 10):
+            lo, hi = (dec - 1) / 10, dec / 10
+            f = ((np.minimum(g.hi, hi) - np.maximum(g.hi - g.s, lo)).clip(lower=0) / g.s)
+            W = (f * g.m).sum(); p = (f * g.e).sum() / W; se = np.sqrt(p * (1 - p) * (f * g.w2).sum() / W ** 2)
+            R.append(dict(year=y, men=samp, decile=dec, ever_married=p, lo=p - 1.96 * se, hi=p + 1.96 * se))
+R = pd.DataFrame(R); R.to_csv(H / &quot;bottom_decile.csv&quot;, index=False)
+print(R.pivot(index=&quot;year&quot;, columns=[&quot;men&quot;, &quot;decile&quot;], values=&quot;ever_married&quot;).round(3).to_string()); print(R[(R.year == 1950)].round(3).to_string())
+</code></pre>
+<h3><code>benchmarks.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Benchmarks for the size of S. Run: uv run --no-project --with scipy,numpy,pandas python benchmarks.py -&gt; benchmarks.csv
+
+1. Cull equivalent: if only the lowest-ranked share c of a normal trait were excluded, S = pdf(cut) / (1 - c). Solve for c.
+2. Breeding: strict selection of the top share p gives S = i(p) (standard selection intensity).
+3. Dairy: US Holstein milk per lactation rose from 12,949 lb (cows born 1957) to 26,331 lb (born 2003), about 55% of it
+   genetic (University of Kentucky extension). ASSUMED, not sourced: 5-6 years per generation and a phenotypic SD of 20%
+   of the mean at the start or at the midpoint. Heritability 0.25-0.30 (USDA evaluation values). The implied S is what
+   selecting parents on their own records would need: S = gain per generation in SD / heritability.
+&quot;&quot;&quot;
+import numpy as np, pandas as pd
+from scipy.stats import norm
+from scipy.optimize import brentq
+S = lambda p: norm.pdf(norm.ppf(1 - p)) / p
+R = [dict(item=f&quot;cull bottom share giving S={s}&quot;, value=1 - brentq(lambda p: S(p) - s, .3, .9999)) for s in (.048, .059, .098, .173)]
+R += [dict(item=f&quot;S if only top {p:.0%} breed&quot;, value=S(p)) for p in (.8, .5, .2, .1, .05, .01)]
+g = .55 * (26331 - 12949); v = []
+for L in (5, 6):
+    for sd in (.2 * 12949, .2 * (12949 + 26331) / 2):
+        for h in (.25, .30): v.append((46 / L, g / (46 / L) / sd, g / (46 / L) / sd / h))
+v = np.array(v)
+for i, n in enumerate((&quot;dairy generations&quot;, &quot;dairy genetic gain per generation, SD&quot;, &quot;dairy implied S per generation&quot;)):
+    R += [dict(item=n + &quot; low&quot;, value=v[:, i].min()), dict(item=n + &quot; high&quot;, value=v[:, i].max())]
+pd.DataFrame(R).round(4).to_csv(&quot;benchmarks.csv&quot;, index=False); print(pd.DataFrame(R).round(3).to_string())
+</code></pre>
+<h3><code>bottom_decile_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Time series: share of US men 40-44 ever married, poorest / middle / richest tenth by income, 1950-2024.
+
+Run: uv run --with matplotlib,pillow,fonttools,pandas python bottom_decile_chart.py   (data: bottom_decile_data.py)
+Decades are census points joined by straight lines; 2006-2024 is annual ACS (no 2020 file).
+&quot;&quot;&quot;
+import subprocess, sys
+from pathlib import Path
+import matplotlib; matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt, pandas as pd
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+H = Path(__file__).resolve().parent; NOTES = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;; NAME = &quot;poorest_men_ever_married&quot;
+pb.apply()
+d = pd.read_csv(H / &quot;bottom_decile.csv&quot;); d = d[d.men == &quot;all&quot;]
+fig = plt.figure(figsize=(10.5, 7.2)); ax = fig.add_axes([.075, .2, .75, .59])
+for dec, c, lab in ((10, pb.NAVY, &quot;Richest tenth&quot;), (5, pb.GRAYS[0], &quot;Just below the\nmedian (5th tenth)&quot;), (1, pb.RED, &quot;Poorest tenth&quot;)):
+    t = d[d.decile == dec].set_index(&quot;year&quot;); v = t.ever_married * 100
+    ax.fill_between(t.index, t.lo * 100, t.hi * 100, color=c, alpha=.14, lw=0)
+    ax.plot(v.index, v, color=c, lw=2.6)
+    k = [1950, 1960, 1970, 1980, 1990, 2000, 2024]; ax.plot(k, v[k], &quot;o&quot;, ms=7, color=c, mec=pb.SURFACE, mew=1.3)
+    for y in (1950, 1980, 2000): ax.annotate(f&quot;{v[y]:.0f}%&quot;, (y, v[y]), (0, 9 if dec == 10 else -20), textcoords=&quot;offset points&quot;, ha=&quot;center&quot;, fontsize=12, fontweight=&quot;bold&quot;)
+    ax.annotate(f&quot;{v[2024]:.0f}%&quot;, (2024, v[2024]), (10, 0), textcoords=&quot;offset points&quot;, va=&quot;center&quot;, fontsize=14, fontweight=&quot;bold&quot;)
+    ax.annotate(lab, (2024, v[2024]), (50, 0), textcoords=&quot;offset points&quot;, va=&quot;center&quot;, fontsize=11.5, color=pb.INK2)
+p = d.pivot(index=&quot;year&quot;, columns=&quot;decile&quot;, values=&quot;ever_married&quot;) * 100
+assert round(p[1][1950]) == 77 and round(p[1][2024]) == 50
+ax.set(xlim=(1947, 2025), ylim=(40, 104)); ax.set_yticks(range(40, 101, 20)); ax.set_yticklabels([f&quot;{x}%&quot; for x in range(40, 101, 20)])
+T = [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2024]
+ax.set_xticks(T); ax.set_xticklabels([f&quot;{y}\nborn\n{y-44}–{str(y-40)[2:]}&quot; for y in T]); ax.tick_params(labelsize=10.5)
+fig.text(.035, .93, &quot;Half of the poorest men now never marry, up from a quarter in 1950&quot;, fontsize=20.5, fontweight=&quot;bold&quot;)
+fig.text(.035, .85, f&quot;US men aged 40–44 who have ever married, by income rank among men the same age. The gap between the\nrichest and poorest tenths doubled, from {p[10][1950]-p[1][1950]:.0f} points in 1950 to {p[10][2024]-p[1][2024]:.0f} in 2024.&quot;, fontsize=12, color=pb.INK2, linespacing=1.35)
+fig.text(.035, .025, &quot;Source: decennial census 1950–2000 and American Community Survey 2006–2024 (IPUMS, Census Bureau). Vertical axis starts at 40%.\n&quot;
+         &quot;Income is current personal income, and marriage itself can raise men's earnings. Shading: 95% interval. Includes men in institutions;\n&quot;
+         &quot;without them the poorest tenth goes from 81% to 54%.&quot;, fontsize=9, color=pb.MUTED, linespacing=1.45)
+out, wm = NOTES / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;, NOTES / f&quot;{NAME}_wm.png&quot;
+fig.savefig(out, dpi=190); subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(out), str(wm)], check=True)
+</code></pre>
+<h3><code>marriage_selection_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Summary chart: who drops out of marriage, and how strong selection on SES has become (ages 40-44, US).
+
+Run: uv run --with matplotlib,pillow,fonttools,pandas python marriage_selection_chart.py
+A: ever-married share by men's own income decile, 1980 census vs 2024 ACS. B: selection differential S for men, 1950/
+1940-2024 (see gradient_data.py). C: never-married share of women 35-44 by their own education quintile (match_model.py).
+&quot;&quot;&quot;
+import subprocess, sys
+from pathlib import Path
+import matplotlib; matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt, pandas as pd
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+H = Path(__file__).resolve().parent
+pb.apply()
+q = pd.read_csv(H / &quot;marriage_by_decile.csv&quot;); q = q[(q.a == 40) &amp; (q.sex == 1) &amp; (q.trait == &quot;inc&quot;)].pivot(index=&quot;dec&quot;, columns=&quot;year&quot;, values=&quot;ever&quot;) * 100
+g = pd.read_csv(H / &quot;marriage_gradient.csv&quot;); g = g[(g.a == 40) &amp; (g.sex == 1) &amp; (g.samp == &quot;all&quot;) &amp; (g.fit == &quot;ever&quot;)].pivot(index=&quot;year&quot;, columns=&quot;trait&quot;, values=&quot;S&quot;).sort_index()
+m = pd.read_csv(H / &quot;match_logodds.csv&quot;); m = m[(m.htrait == &quot;h_inc&quot;) &amp; (m.wq &gt; 0)].pivot(index=&quot;wq&quot;, columns=&quot;year&quot;, values=&quot;never&quot;) * 100
+fig = plt.figure(figsize=(14, 7.2)); ax = [fig.add_axes([x, .19, .26, .5]) for x in (.045, .375, .7)]
+for y, c in ((1980, pb.NAVY), (2024, pb.RED)):
+    ax[0].plot(q.index, q[y], color=c, marker=&quot;o&quot;, ms=7, mec=pb.SURFACE, mew=1.3)
+    ax[2].plot(m.index, m[y], color=c, marker=&quot;o&quot;, ms=7, mec=pb.SURFACE, mew=1.3)
+    for d in (1, 5, 10): ax[0].annotate(f&quot;{q[y][d]:.0f}%&quot;, (d, q[y][d]), (-4 if (y, d) == (1980, 1) else 12 if (y, d) == (2024, 5) else 0, 9 if (y, d) in ((1980, 5), (1980, 10)) else -20), textcoords=&quot;offset points&quot;, ha=&quot;center&quot;, fontweight=&quot;bold&quot;, fontsize=11.5)
+    for d in (1, 3, 5): ax[2].annotate(f&quot;{m[y][d]:.0f}%&quot;, (d, m[y][d]), (0, 9 if y == 2024 else -19), textcoords=&quot;offset points&quot;, ha=&quot;center&quot;, fontweight=&quot;bold&quot;, fontsize=11.5)
+ax[0].text(5.6, 91, &quot;1980 (born 1936–40)&quot;, fontsize=11, color=pb.INK2); ax[0].text(6.2, 70.5, &quot;2024 (born 1980–84)&quot;, fontsize=11, color=pb.INK2)
+ax[2].text(2.1, 31.5, &quot;2024&quot;, fontsize=11, color=pb.INK2); ax[2].text(3.4, 6.7, &quot;1980&quot;, fontsize=11, color=pb.INK2)
+ax[0].set(ylim=(40, 104), xticks=[1, 5, 10]); ax[0].set_xticklabels([&quot;Lowest\n10%&quot;, &quot;Just below\nmedian&quot;, &quot;Highest\n10%&quot;])
+ax[0].set_yticks(range(40, 101, 20)); ax[0].set_yticklabels([f&quot;{v}%&quot; for v in range(40, 101, 20)])
+ax[2].set(ylim=(0, 40), xticks=[1, 3, 5]); ax[2].set_xticklabels([&quot;Least educated\nfifth&quot;, &quot;Middle\nfifth&quot;, &quot;Most educated\nfifth&quot;])
+ax[2].set_yticks(range(0, 41, 10)); ax[2].set_yticklabels([f&quot;{v}%&quot; for v in range(0, 41, 10)])
+for t, c, lab, dy in ((&quot;inc&quot;, pb.RED, &quot;Income&quot;, 9), (&quot;edu&quot;, pb.GRAYS[0], &quot;Education&quot;, 9)):
+    s = g[t].dropna(); ax[1].plot(s.index, s, color=c, lw=2.4)
+    for y in (1980, 2024):
+        ax[1].plot(y, s[y], &quot;o&quot;, ms=7, color=c, mec=pb.SURFACE, mew=1.3); ax[1].annotate(f&quot;{s[y]:.2f}&quot;, (y, s[y]), (-3, dy if y == 2024 or t == &quot;edu&quot; else -20), textcoords=&quot;offset points&quot;, ha=&quot;center&quot;, fontweight=&quot;bold&quot;, fontsize=11.5)
+ax[1].text(1988, .112, &quot;Men's income&quot;, ha=&quot;center&quot;, fontsize=11, color=pb.INK2); ax[1].text(2015, .015, &quot;Men's education&quot;, ha=&quot;center&quot;, fontsize=11, color=pb.INK2)
+ax[1].set(ylim=(0, .2), xlim=(1938, 2028), xticks=[1940, 1960, 1980, 2000, 2024], yticks=[0, .05, .1, .15, .2])
+for a, t, s in zip(ax, (&quot;A  Men ever married by 40–44&quot;, &quot;B  Strength of selection on men&quot;, &quot;C  Women never married, 35–44&quot;),
+                   (&quot;By own income rank among same-age men&quot;, &quot;Average SES rank of men who ever marry,\nminus all men (standard deviations)&quot;, &quot;By own education rank among same-age women&quot;)):
+    a.tick_params(labelsize=10.5); x = a.get_position().x0 - .025
+    fig.text(x, .775, t, fontsize=14, fontweight=&quot;bold&quot;); fig.text(x, .757, s, fontsize=10.5, color=pb.INK2, va=&quot;top&quot;, linespacing=1.3)
+r = g.inc[2024] / g.inc[1980]; assert 3.4 &lt; r &lt; 3.8
+fig.text(.02, .93, &quot;Marriage now selects men on income about 3.6 times as strongly as in 1980&quot;, fontsize=21, fontweight=&quot;bold&quot;)
+fig.text(.02, .85, &quot;Marriage fell at every rank, but most in the bottom half, and that wider retreat accounts for the rise. Less-educated women\n&quot;
+         &quot;dropped out most, so this is not mainly high-status women turning down average men.&quot;, fontsize=12.5, color=pb.INK2, linespacing=1.35)
+fig.text(.02, .03, &quot;Source: decennial census 1940–2000 and American Community Survey 2006–2024 (IPUMS, Census Bureau). Panel A's axis starts at 40%. Income is current income, so part of its level reflects\n&quot;
+         &quot;marriage raising men's earnings; pre-marriage earnings and youth test scores in the NLSY79 and NLSY97 cohorts also show selection rising. Ties in rank are split at random.&quot;, fontsize=9, color=pb.MUTED, linespacing=1.45)
+NOTES = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+out = NOTES / &quot;Unwatermarked graphs/marriage_selection.png&quot;; fig.savefig(out, dpi=170)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(out), str(NOTES / &quot;marriage_selection_wm.png&quot;)], check=True)
+</code></pre>
+</main></body></html>

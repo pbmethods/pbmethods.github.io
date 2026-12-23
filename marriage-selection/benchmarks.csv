@@ -1,0 +1,17 @@
+item,value
+cull bottom share giving S=0.048,0.0193
+cull bottom share giving S=0.059,0.0245
+cull bottom share giving S=0.098,0.0443
+cull bottom share giving S=0.173,0.0867
+S if only top 80% breed,0.35
+S if only top 50% breed,0.7979
+S if only top 20% breed,1.3998
+S if only top 10% breed,1.755
+S if only top 5% breed,2.0627
+S if only top 1% breed,2.6652
+dairy generations low,7.6667
+dairy generations high,9.2
+"dairy genetic gain per generation, SD low",0.2037
+"dairy genetic gain per generation, SD high",0.3707
+dairy implied S per generation low,0.6789
+dairy implied S per generation high,1.4828
