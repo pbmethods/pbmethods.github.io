@@ -291,7 +291,7 @@ def main():
     ax.annotate(f"{last}: {v[last]:.0f}%", (last, v[last]), (10, 12), textcoords="offset points", fontsize=13,
                 fontweight="bold")
     ax.text(last + 0.27, v[last] + 1.75, "Last year above half", fontsize=11, color=pb.INK2)
-    for y, dy in ((2008, 12), (2012, 12), (2019, 12), (2021, -21), (2024, 12)):
+    for y, dy in ((2008, 12), (2012, 12), (2019, 20), (2021, -28), (2024, 20)):
         ax.annotate(f"{v[y]:.0f}%", (y, v[y]), (0, dy), textcoords="offset points", ha="center", fontsize=12,
                     fontweight="bold")
     ax.set_xlim(2007.5, 2024.5); ax.set_ylim(40, 56)
