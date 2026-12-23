@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>US total divorce rate, 2008-2024: when it was last around 50%</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>US total divorce rate, 2008-2024: when it was last around 50%</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-23.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/total-divorce-rate/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>total_divorce_rate_data.py</code></h3>
+<pre><code class="language-text">Period total divorce rate from the American Community Survey, 2008-2024.
+
+Question: if a new marriage lived its whole life under one year's divorce (and widowhood) rates, what is the chance
+it would end in divorce? This is the figure behind &quot;half of marriages end in divorce&quot;.
+
+Data: ACS 1-year PUMS person files, 2008-2019 and 2021-2024. 2008 is the first year with the marital-history
+questions. 2020 is left out: the Census Bureau released only an experimental file, because the pandemic disrupted
+collection. All persons 15+, both sexes, all marriages (first and later), weighted with PWGTP.
+
+Method (multiple-decrement marriage life table, separately for each survey year Y):
+  1. Marriage duration d = Y minus year of last marriage (MARHYP), d = 0..60 (60 = 60 or more).
+  2. D(d) = people who divorced in the past 12 months (MARHD = 1) and are still divorced (MAR = 3).
+     W(d) = people widowed in the past 12 months (MARHW = 1) and still widowed (MAR = 2).
+     M(d) = people now married or separated (MAR = 1 or 4).
+     People who divorced or were widowed in the past 12 months and have ALREADY remarried report the year of the new
+     marriage, so the old marriage's duration is unknown. D(d) and W(d) are scaled up in proportion to include them.
+  3. Annual chance of divorce q(d) = D(d) / (M(d) + D(d) + W(d)); widowhood w(d) likewise.
+     Duration 0 is halved: an average survey date is mid-year, so only about half the year's weddings are visible.
+  4. Start with 1 marriage, apply q(d) and w(d) at each duration, and add up the divorces: the total divorce rate.
+Also computed: the same with widowhood switched off (every marriage lasts until divorce); the simple sum of q(d)
+(no survivorship, which overstates the risk); first marriages only (MARHT = 1); a version dropping people whose
+divorce or marriage-year answer was imputed (FMARHDP, FMARHYP); men and women separately; and the refined divorce rate
+(women's divorces per 1,000 married women), used to check against published figures.
+Uncertainty: 80 ACS replicate weights, SE = sqrt(4/80 * sum((replicate - estimate)^2)); 95% interval = 1.96 SE.
+</code></pre>
+<h3><code>total_divorce_rate_chart.py</code></h3>
+<pre><code class="language-text">Chart: US total divorce rate by year, ACS 2008-2024, against the 50% line.
+
+Reads total_divorce_rate.csv (built by total_divorce_rate_data.py, whose docstring gives the full method). Plots
+the `tdr` column: the share of marriages that would end in divorce under that year's divorce and widowhood rates, with
+95% intervals from the ACS replicate weights. The last year at or above 50% is marked in red. The vertical axis runs
+from 40% to 56%, not from zero. The line is dashed across 2020, when no standard ACS file was released.
+</code></pre>
+<h2>Results</h2>
+<h3><code>total_divorce_rate.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>year</th>
+<th>n_divorces</th>
+<th>tdr</th>
+<th>tdr_se</th>
+<th>tdr_no_widowhood</th>
+<th>tdr_no_widowhood_se</th>
+<th>sum_of_rates</th>
+<th>sum_of_rates_se</th>
+<th>tdr_first</th>
+<th>tdr_first_se</th>
+<th>tdr_not_imputed</th>
+<th>tdr_not_imputed_se</th>
+<th>tdr_men</th>
+<th>tdr_men_se</th>
+<th>tdr_women</th>
+<th>tdr_women_se</th>
+<th>refined_rate_women</th>
+<th>imputed_share_of_divorces</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2008</td>
+<td>22451</td>
+<td>0.536</td>
+<td>0.003</td>
+<td>0.573</td>
+<td>0.003</td>
+<td>0.842</td>
+<td>0.007</td>
+<td>0.516</td>
+<td>0.004</td>
+<td>0.501</td>
+<td>0.003</td>
+<td>0.527</td>
+<td>0.004</td>
+<td>0.543</td>
+<td>0.004</td>
+<td>20.952</td>
+<td>0.176</td>
+</tr>
+<tr>
+<td>2009</td>
+<td>21810</td>
+<td>0.511</td>
+<td>0.003</td>
+<td>0.544</td>
+<td>0.003</td>
+<td>0.777</td>
+<td>0.006</td>
+<td>0.491</td>
+<td>0.004</td>
+<td>0.478</td>
+<td>0.003</td>
+<td>0.503</td>
+<td>0.004</td>
+<td>0.517</td>
+<td>0.004</td>
+<td>19.431</td>
+<td>0.157</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>22185</td>
+<td>0.522</td>
+<td>0.003</td>
+<td>0.555</td>
+<td>0.003</td>
+<td>0.801</td>
+<td>0.007</td>
+<td>0.502</td>
+<td>0.004</td>
+<td>0.489</td>
+<td>0.003</td>
+<td>0.512</td>
+<td>0.004</td>
+<td>0.529</td>
+<td>0.004</td>
+<td>19.792</td>
+<td>0.168</td>
+</tr>
+<tr>
+<td>2011</td>
+<td>22299</td>
+<td>0.528</td>
+<td>0.003</td>
+<td>0.563</td>
+<td>0.003</td>
+<td>0.819</td>
+<td>0.007</td>
+<td>0.506</td>
+<td>0.004</td>
+<td>0.494</td>
+<td>0.003</td>
+<td>0.525</td>
+<td>0.004</td>
+<td>0.530</td>
+<td>0.004</td>
+<td>19.830</td>
+<td>0.169</td>
+</tr>
+<tr>
+<td>2012</td>
+<td>22316</td>
+<td>0.535</td>
+<td>0.003</td>
+<td>0.572</td>
+<td>0.003</td>
+<td>0.839</td>
+<td>0.007</td>
+<td>0.516</td>
+<td>0.004</td>
+<td>0.499</td>
+<td>0.003</td>
+<td>0.532</td>
+<td>0.004</td>
+<td>0.537</td>
+<td>0.004</td>
+<td>19.991</td>
+<td>0.179</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>20770</td>
+<td>0.510</td>
+<td>0.003</td>
+<td>0.547</td>
+<td>0.003</td>
+<td>0.783</td>
+<td>0.007</td>
+<td>0.489</td>
+<td>0.003</td>
+<td>0.480</td>
+<td>0.003</td>
+<td>0.501</td>
+<td>0.005</td>
+<td>0.518</td>
+<td>0.004</td>
+<td>18.532</td>
+<td>0.184</td>
+</tr>
+<tr>
+<td>2014</td>
+<td>19993</td>
+<td>0.496</td>
+<td>0.003</td>
+<td>0.532</td>
+<td>0.003</td>
+<td>0.753</td>
+<td>0.007</td>
+<td>0.472</td>
+<td>0.004</td>
+<td>0.467</td>
+<td>0.003</td>
+<td>0.487</td>
+<td>0.004</td>
+<td>0.504</td>
+<td>0.005</td>
+<td>17.829</td>
+<td>0.185</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>19542</td>
+<td>0.492</td>
+<td>0.003</td>
+<td>0.530</td>
+<td>0.003</td>
+<td>0.748</td>
+<td>0.007</td>
+<td>0.472</td>
+<td>0.003</td>
+<td>0.464</td>
+<td>0.003</td>
+<td>0.491</td>
+<td>0.004</td>
+<td>0.492</td>
+<td>0.004</td>
+<td>17.102</td>
+<td>0.185</td>
+</tr>
+<tr>
+<td>2016</td>
+<td>19646</td>
+<td>0.489</td>
+<td>0.003</td>
+<td>0.528</td>
+<td>0.003</td>
+<td>0.743</td>
+<td>0.007</td>
+<td>0.470</td>
+<td>0.004</td>
+<td>0.462</td>
+<td>0.003</td>
+<td>0.482</td>
+<td>0.004</td>
+<td>0.496</td>
+<td>0.004</td>
+<td>17.226</td>
+<td>0.185</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>19328</td>
+<td>0.481</td>
+<td>0.003</td>
+<td>0.520</td>
+<td>0.003</td>
+<td>0.727</td>
+<td>0.007</td>
+<td>0.462</td>
+<td>0.004</td>
+<td>0.455</td>
+<td>0.004</td>
+<td>0.474</td>
+<td>0.004</td>
+<td>0.486</td>
+<td>0.004</td>
+<td>16.524</td>
+<td>0.184</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>19092</td>
+<td>0.472</td>
+<td>0.004</td>
+<td>0.512</td>
+<td>0.004</td>
+<td>0.711</td>
+<td>0.008</td>
+<td>0.452</td>
+<td>0.004</td>
+<td>0.440</td>
+<td>0.004</td>
+<td>0.466</td>
+<td>0.004</td>
+<td>0.476</td>
+<td>0.005</td>
+<td>15.958</td>
+<td>0.199</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>18794</td>
+<td>0.464</td>
+<td>0.003</td>
+<td>0.503</td>
+<td>0.003</td>
+<td>0.693</td>
+<td>0.007</td>
+<td>0.449</td>
+<td>0.004</td>
+<td>0.437</td>
+<td>0.004</td>
+<td>0.455</td>
+<td>0.005</td>
+<td>0.470</td>
+<td>0.004</td>
+<td>15.718</td>
+<td>0.195</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>16901</td>
+<td>0.430</td>
+<td>0.003</td>
+<td>0.472</td>
+<td>0.004</td>
+<td>0.634</td>
+<td>0.007</td>
+<td>0.417</td>
+<td>0.004</td>
+<td>0.411</td>
+<td>0.004</td>
+<td>0.427</td>
+<td>0.004</td>
+<td>0.431</td>
+<td>0.005</td>
+<td>14.217</td>
+<td>0.197</td>
+</tr>
+<tr>
+<td>2022</td>
+<td>18004</td>
+<td>0.435</td>
+<td>0.004</td>
+<td>0.479</td>
+<td>0.004</td>
+<td>0.647</td>
+<td>0.008</td>
+<td>0.418</td>
+<td>0.004</td>
+<td>0.418</td>
+<td>0.004</td>
+<td>0.424</td>
+<td>0.005</td>
+<td>0.443</td>
+<td>0.004</td>
+<td>14.786</td>
+<td>0.187</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>17828</td>
+<td>0.440</td>
+<td>0.003</td>
+<td>0.482</td>
+<td>0.003</td>
+<td>0.653</td>
+<td>0.006</td>
+<td>0.422</td>
+<td>0.004</td>
+<td>0.420</td>
+<td>0.004</td>
+<td>0.425</td>
+<td>0.005</td>
+<td>0.452</td>
+<td>0.004</td>
+<td>14.932</td>
+<td>0.193</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>17749</td>
+<td>0.436</td>
+<td>0.004</td>
+<td>0.478</td>
+<td>0.004</td>
+<td>0.645</td>
+<td>0.007</td>
+<td>0.422</td>
+<td>0.004</td>
+<td>0.419</td>
+<td>0.004</td>
+<td>0.428</td>
+<td>0.005</td>
+<td>0.442</td>
+<td>0.005</td>
+<td>14.376</td>
+<td>0.190</td>
+</tr>
+</tbody>
+</table>
+<h3><code>divorce_rate_by_duration.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>year</th>
+<th>duration</th>
+<th>divorce_rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2008</td>
+<td>0</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>24</td>
+<td>0.016</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>48</td>
+<td>0.005</td>
+</tr>
+<tr>
+<td>2009</td>
+<td>11</td>
+<td>0.026</td>
+</tr>
+<tr>
+<td>2009</td>
+<td>35</td>
+<td>0.008</td>
+</tr>
+<tr>
+<td>2009</td>
+<td>59</td>
+<td>0.002</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>22</td>
+<td>0.017</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>46</td>
+<td>0.004</td>
+</tr>
+<tr>
+<td>2011</td>
+<td>9</td>
+<td>0.029</td>
+</tr>
+<tr>
+<td>2011</td>
+<td>33</td>
+<td>0.008</td>
+</tr>
+<tr>
+<td>2011</td>
+<td>57</td>
+<td>0.004</td>
+</tr>
+<tr>
+<td>2012</td>
+<td>20</td>
+<td>0.019</td>
+</tr>
+<tr>
+<td>2012</td>
+<td>44</td>
+<td>0.004</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>7</td>
+<td>0.029</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>31</td>
+<td>0.011</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>55</td>
+<td>0.001</td>
+</tr>
+<tr>
+<td>2014</td>
+<td>18</td>
+<td>0.018</td>
+</tr>
+<tr>
+<td>2014</td>
+<td>42</td>
+<td>0.005</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>5</td>
+<td>0.028</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>29</td>
+<td>0.012</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>53</td>
+<td>0.003</td>
+</tr>
+<tr>
+<td>2016</td>
+<td>16</td>
+<td>0.023</td>
+</tr>
+<tr>
+<td>2016</td>
+<td>40</td>
+<td>0.005</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>3</td>
+<td>0.021</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>27</td>
+<td>0.015</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>51</td>
+<td>0.003</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>14</td>
+<td>0.021</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>38</td>
+<td>0.008</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>1</td>
+<td>0.024</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>25</td>
+<td>0.015</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>49</td>
+<td>0.005</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>12</td>
+<td>0.020</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>36</td>
+<td>0.007</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>60</td>
+<td>0.002</td>
+</tr>
+<tr>
+<td>2022</td>
+<td>23</td>
+<td>0.013</td>
+</tr>
+<tr>
+<td>2022</td>
+<td>47</td>
+<td>0.004</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>10</td>
+<td>0.020</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>34</td>
+<td>0.007</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>58</td>
+<td>0.001</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>21</td>
+<td>0.015</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>45</td>
+<td>0.005</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 24th row of 976 shown; full file: <a href="divorce_rate_by_duration.csv">divorce_rate_by_duration.csv</a>.</em></p>
+<h2>Notes and caveats</h2>
+<h1>Caveats</h1>
+<ul>
+<li><strong>A projection from one year's rates, not a forecast or a cohort's record.</strong> The total divorce rate asks what would
+  happen to a marriage exposed to one year's divorce and widowhood rates at every duration. Today's newlyweds may do
+  better or worse.</li>
+<li><strong>"Around 50%" depends on the definition.</strong> All marriages, counting widowhood: last above 50% in 2013 (51.0%), and
+  2014 (49.6%, 95% interval 49.0-50.3%) cannot be told apart from 50%. If no marriage ended in widowhood: last above
+  50% in 2019 (50.3%). First marriages only: last above 50% in 2012 (51.6%).</li>
+<li><strong>Imputed answers matter.</strong> About 16-20% of recent divorces have an imputed divorce or marriage-year answer. Dropping
+  those people (and married people with imputed answers) lowers the rate by about 2-4 points: 50.1% in 2008, and
+  below 50% in every later year. The decline is the same; the date it crossed 50% is not. The headline
+  keeps imputed answers, as the Census Bureau's published counts do.</li>
+<li><strong>2020 is missing</strong> because no standard 1-year file was released. Part of the 2019-2021 drop may be the pandemic
+  (delayed divorces, lower survey response); rates have been roughly flat since.</li>
+<li><strong>Starts in 2008</strong>, when the ACS first asked about divorce in the past year. It cannot show the peak around 1980.</li>
+<li>Marriage duration is in calendar years (survey year minus year married). Recent divorcees who had already remarried
+  have unknown duration for the old marriage and are allocated in proportion.</li>
+<li>Divorce is self-reported. Separations that never become legal divorces are not counted.</li>
+<li>Check: averaging 2010-2012 gives 52.8%; Philip Cohen's published life table for the same years gives 52.7%
+  (familyinequality.wordpress.com, 8 June 2016). The 2024 count of women divorcing is 986,508 here, against 986,810
+  in NCFMR Family Profile FP-25-31.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>total_divorce_rate_data.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Period total divorce rate from the American Community Survey, 2008-2024.
+
+Question: if a new marriage lived its whole life under one year's divorce (and widowhood) rates, what is the chance
+it would end in divorce? This is the figure behind &quot;half of marriages end in divorce&quot;.
+
+Data: ACS 1-year PUMS person files, 2008-2019 and 2021-2024. 2008 is the first year with the marital-history
+questions. 2020 is left out: the Census Bureau released only an experimental file, because the pandemic disrupted
+collection. All persons 15+, both sexes, all marriages (first and later), weighted with PWGTP.
+
+Method (multiple-decrement marriage life table, separately for each survey year Y):
+  1. Marriage duration d = Y minus year of last marriage (MARHYP), d = 0..60 (60 = 60 or more).
+  2. D(d) = people who divorced in the past 12 months (MARHD = 1) and are still divorced (MAR = 3).
+     W(d) = people widowed in the past 12 months (MARHW = 1) and still widowed (MAR = 2).
+     M(d) = people now married or separated (MAR = 1 or 4).
+     People who divorced or were widowed in the past 12 months and have ALREADY remarried report the year of the new
+     marriage, so the old marriage's duration is unknown. D(d) and W(d) are scaled up in proportion to include them.
+  3. Annual chance of divorce q(d) = D(d) / (M(d) + D(d) + W(d)); widowhood w(d) likewise.
+     Duration 0 is halved: an average survey date is mid-year, so only about half the year's weddings are visible.
+  4. Start with 1 marriage, apply q(d) and w(d) at each duration, and add up the divorces: the total divorce rate.
+Also computed: the same with widowhood switched off (every marriage lasts until divorce); the simple sum of q(d)
+(no survivorship, which overstates the risk); first marriages only (MARHT = 1); a version dropping people whose
+divorce or marriage-year answer was imputed (FMARHDP, FMARHYP); men and women separately; and the refined divorce rate
+(women's divorces per 1,000 married women), used to check against published figures.
+Uncertainty: 80 ACS replicate weights, SE = sqrt(4/80 * sum((replicate - estimate)^2)); 95% interval = 1.96 SE.
+&quot;&quot;&quot;
+from pathlib import Path
+import duckdb, numpy as np, pandas as pd
+
+HERE = Path(__file__).resolve().parent
+P = HERE.parent / &quot;us_public_data/acs_full/persons&quot;
+YEARS = [y for y in range(2008, 2025) if y != 2020]
+W = [&quot;PWGTP&quot;] + [f&quot;PWGTP{i}&quot; for i in range(1, 81)]
+K = 60
+
+
+def life_table(t):
+    &quot;&quot;&quot;t: rows with d, st (M/D/W), re (remarried since) and weight columns. Returns arrays over the 81 weights.&quot;&quot;&quot;
+    def by_d(mask):
+        return t[mask].groupby(&quot;d&quot;)[W].sum().reindex(range(K + 1), fill_value=0).to_numpy(float)
+    M = by_d(t.st == &quot;M&quot;)
+    out = {}
+    for s, flag in ((&quot;D&quot;, &quot;div&quot;), (&quot;W&quot;, &quot;wid&quot;)):
+        x = by_d(t.st == s)
+        again = t.loc[(t.st == &quot;M&quot;) &amp; (t[flag] == 1), W].sum().to_numpy(float)
+        out[s] = x * (1 + again / x.sum(0))
+    D, Wd = out[&quot;D&quot;], out[&quot;W&quot;]
+    n = M + D + Wd
+    q, w = D / n, Wd / n
+    q[0] /= 2; w[0] /= 2
+    surv = np.vstack([np.ones(81), np.cumprod(1 - q - w, 0)[:-1]])
+    return {&quot;tdr&quot;: (surv * q).sum(0), &quot;tdr_no_widowhood&quot;: 1 - np.prod(1 - q, 0), &quot;sum_of_rates&quot;: q.sum(0)}, q[:, 0]
+
+
+def summarise(v):
+    return v[0], np.sqrt(4 / 80 * ((v[1:] - v[0]) ** 2).sum())
+
+
+def main():
+    con = duckdb.connect()
+    rows, haz = [], []
+    for y in YEARS:
+        sums = &quot;, &quot;.join(f&quot;sum({w}) as {w}&quot; for w in W)
+        t = con.execute(f&quot;&quot;&quot;
+            select least({y} - cast(MARHYP as int), {K}) as d, cast(SEX as int) as sex,
+              case when cast(MAR as int) in (1,4) then 'M' when cast(MAR as int)=3 then 'D' else 'W' end as st,
+              (cast(MARHD as int)=1)::int as div, (cast(MARHW as int)=1)::int as wid,
+              (cast(MARHT as int)=1)::int as first,
+              (coalesce(cast(FMARHDP as int),0)=1 or coalesce(cast(FMARHYP as int),0)=1)::int as imputed,
+              count(*) as n, {sums}
+            from read_parquet('{P}/year={y}/*.parquet')
+            where AGEP &gt;= 15 and MARHYP is not null and (cast(MAR as int) in (1,4)
+              or (cast(MAR as int)=3 and cast(MARHD as int)=1) or (cast(MAR as int)=2 and cast(MARHW as int)=1))
+            group by all&quot;&quot;&quot;).df()
+        assert t.d.min() &gt;= 0
+        r = dict(year=y, n_divorces=int(t.loc[t[&quot;div&quot;] == 1, &quot;n&quot;].sum()))
+        res, q = life_table(t)
+        for k, v in res.items():
+            r[k], r[k + &quot;_se&quot;] = summarise(v)
+        for name, sub in dict(first=t[t[&quot;first&quot;] == 1], not_imputed=t[t.imputed == 0], men=t[t.sex == 1],
+                              women=t[t.sex == 2]).items():
+            r[&quot;tdr_&quot; + name], r[f&quot;tdr_{name}_se&quot;] = summarise(life_table(sub)[0][&quot;tdr&quot;])
+        f = t[t.sex == 2]
+        r[&quot;refined_rate_women&quot;] = 1000 * f.loc[f[&quot;div&quot;] == 1, &quot;PWGTP&quot;].sum() / f.loc[f.st == &quot;M&quot;, &quot;PWGTP&quot;].sum()
+        r[&quot;imputed_share_of_divorces&quot;] = t.loc[(t[&quot;div&quot;] == 1) &amp; (t.imputed == 1), &quot;PWGTP&quot;].sum() / t.loc[t[&quot;div&quot;] == 1, &quot;PWGTP&quot;].sum()
+        rows.append(r)
+        haz += [dict(year=y, duration=d, divorce_rate=x) for d, x in enumerate(q)]
+    df = pd.DataFrame(rows).round(5)
+    df.to_csv(HERE / &quot;total_divorce_rate.csv&quot;, index=False)
+    pd.DataFrame(haz).round(6).to_csv(HERE / &quot;divorce_rate_by_duration.csv&quot;, index=False)
+    pd.set_option(&quot;display.width&quot;, 250, &quot;display.max_columns&quot;, 40)
+    print(df.drop(columns=[c for c in df if c.endswith(&quot;_se&quot;) and c != &quot;tdr_se&quot;]).round(4).to_string())
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<h3><code>total_divorce_rate_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart: US total divorce rate by year, ACS 2008-2024, against the 50% line.
+
+Reads total_divorce_rate.csv (built by total_divorce_rate_data.py, whose docstring gives the full method). Plots
+the `tdr` column: the share of marriages that would end in divorce under that year's divorce and widowhood rates, with
+95% intervals from the ACS replicate weights. The last year at or above 50% is marked in red. The vertical axis runs
+from 40% to 56%, not from zero. The line is dashed across 2020, when no standard ACS file was released.
+&quot;&quot;&quot;
+import subprocess, sys
+from pathlib import Path
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+import pandas as pd
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+NAME = &quot;total_divorce_rate&quot;
+
+
+def main():
+    pb.apply()
+    t = pd.read_csv(HERE / &quot;total_divorce_rate.csv&quot;).set_index(&quot;year&quot;)
+    v, e = t.tdr * 100, t.tdr_se * 196
+    last = v[v &gt;= 50].index.max()
+    assert last == 2013 and (v.loc[2014:] &lt; 50).all()  # the title states this
+
+    fig = plt.figure(figsize=(10, 6.8))
+    ax = fig.add_axes([0.075, 0.2, 0.88, 0.6])
+    ax.axhline(50, color=pb.INK, lw=1.1, zorder=1)
+    ax.text(2024.4, 50.2, &quot;50%: half of marriages&quot;, ha=&quot;right&quot;, va=&quot;bottom&quot;, fontsize=11, color=pb.INK2)
+    for part in (v.loc[:2019], v.loc[2021:]):
+        i = part.index
+        ax.fill_between(i, part - e[i], part + e[i], color=pb.NAVY, alpha=0.15, lw=0, zorder=2)
+        ax.plot(i, part, color=pb.NAVY, lw=2.4, marker=&quot;o&quot;, ms=6, mec=pb.SURFACE, mew=1.2, zorder=3)
+    ax.plot([2019, 2021], v[[2019, 2021]], color=pb.NAVY, lw=1.4, ls=(0, (3, 3)), zorder=2)
+    ax.plot(last, v[last], &quot;o&quot;, ms=12, color=pb.RED, mec=pb.SURFACE, mew=1.5, zorder=5)
+    ax.annotate(f&quot;{last}: {v[last]:.0f}%&quot;, (last, v[last]), (10, 12), textcoords=&quot;offset points&quot;, fontsize=13,
+                fontweight=&quot;bold&quot;)
+    ax.text(last + 0.27, v[last] + 1.75, &quot;Last year above half&quot;, fontsize=11, color=pb.INK2)
+    for y, dy in ((2008, 12), (2012, 12), (2019, 12), (2021, -21), (2024, 12)):
+        ax.annotate(f&quot;{v[y]:.0f}%&quot;, (y, v[y]), (0, dy), textcoords=&quot;offset points&quot;, ha=&quot;center&quot;, fontsize=12,
+                    fontweight=&quot;bold&quot;)
+    ax.set_xlim(2007.5, 2024.5); ax.set_ylim(40, 56)
+    ax.set_xticks(range(2008, 2025, 2))
+    ax.set_yticks(range(40, 57, 5)); ax.set_yticklabels([f&quot;{x}%&quot; for x in range(40, 57, 5)])
+    ax.tick_params(labelsize=11)
+    fig.text(0.035, 0.935, &quot;Half of US marriages were on track to end in divorce as recently as 2013&quot;,
+             fontsize=18.5, fontweight=&quot;bold&quot;)
+    fig.text(0.035, 0.855, &quot;Total divorce rate: share of marriages that would end in divorce if that year's divorce and &quot;
+             &quot;widowhood rates\nlasted for the whole marriage. All marriages, first and later. Shading: 95% interval.&quot;,
+             fontsize=11.5, color=pb.INK2, linespacing=1.4)
+    fig.text(0.035, 0.03, &quot;Source: American Community Survey 1-year microdata, 2008–2024 (divorce questions began in 2008; &quot;
+             &quot;no standard 2020 file). Vertical axis starts at 40%.\nA projection from one year's rates, not a forecast. &quot;
+             &quot;Ignoring widowhood, the rate was last above 50% in 2019; for first marriages only, in 2012.\n&quot;
+             &quot;Leaving out imputed answers lowers every year by about 2–4 points.&quot;,
+             fontsize=9, color=pb.MUTED, linespacing=1.45)
+    orig, wm = NOTES / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;, NOTES / f&quot;{NAME}_wm.png&quot;
+    fig.savefig(orig, dpi=200)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(orig), str(wm)], check=True)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>
