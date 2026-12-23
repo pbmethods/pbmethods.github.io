@@ -757,7 +757,7 @@ ax.set(xlim=(1947, 2025), ylim=(40, 104)); ax.set_yticks(range(40, 101, 20)); ax
 T = [1950, 1960, 1970, 1980, 1990, 2000, 2010, 2024]
 ax.set_xticks(T); ax.set_xticklabels([f"{y}\nborn\n{y-44}–{str(y-40)[2:]}" for y in T]); ax.tick_params(labelsize=10.5)
 fig.text(.035, .93, "Half of the poorest men now reach their 40s never married", fontsize=20.5, fontweight="bold")
-fig.text(.035, .85, f"US men aged 40–44 who have ever married, by income rank among men the same age. In 1950 it was about\na quarter. The gap between richest and poorest tenths nearly doubled, from {p[10][1950]-p[1][1950]:.0f} points to {p[10][2024]-p[1][2024]:.0f}.", fontsize=12, color=pb.INK2, linespacing=1.35)
+fig.text(.035, .85, f"US men aged 40–44 who have ever married, by income rank among men the same age. In 1950 about a quarter\nof the poorest tenth had never married. The gap between richest and poorest tenths has nearly doubled, from {p[10][1950]-p[1][1950]:.0f} points to {p[10][2024]-p[1][2024]:.0f}.", fontsize=12, color=pb.INK2, linespacing=1.35)
 fig.text(.035, .025, "Source: decennial census 1950–2000 and American Community Survey 2006–2024 (IPUMS, Census Bureau). Vertical axis starts at 40%.\n"
          "Income is current personal income, and marriage itself can raise men's earnings. Shading: 95% interval. Includes men in institutions;\n"
          "without them the poorest tenth goes from 81% to 54%.", fontsize=9, color=pb.MUTED, linespacing=1.45)
