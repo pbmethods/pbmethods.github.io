@@ -18,7 +18,8 @@ per-child figures, listed with sources and assumptions in costs.csv and turned i
 Central = middle cost / estimate. Best case = low cost / top of the effect's 95% interval. Worst case = high cost / bottom
 of the interval; there is no worst case if that is zero or below, because the program may do nothing. Embryo selection
 uses the range from the earlier simulation (attainment_cost_model.py). The Ivy row buys a different thing, a point of
-top-1% income odds, and is shown apart. Dollars per point times 100 is dollars per extra degree. A sensitivity compounds
+top-1% income odds, and is shown apart. This is an average price across many children, not a dial: spending ten times as much on one
+child would not buy ten times the points. A sensitivity compounds
 costs at 3% real to age 18, because money spent at birth is dearer than the same money spent at 18.
 ```
 
@@ -40,9 +41,9 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 | fouryear | Switching from a 2-year to a 4-year college | taxpayers and family | promising | 41 | 13.100 |  |  | 2979 | 5713 | 13543 | 2005 | 18 | Zimmerman 2014 Table 7 | Extra college cost comes from Florida and the effect on switchers from Georgia (Goodman 2017 Table 4). Low = family tuition only; high = top of the cost interval |
 | pell | Extra Pell money in year one (Texas) | taxpayers | mixed | 3.300 | 0.970 |  |  | 653 | 1163 | 1163 | 2013 | 18 | Denning Marx Turner IZA 11792 Tables 2 and 6 | $653 bump in year one and $1163 in total; SE scaled from the per-$1000 estimate |
 | fsag | State grant, $1,300 a year (Florida) | taxpayers | mixed | 4.600 | 2.000 |  |  | 1300 | 2600 | 5200 | 2000 | 18 | Castleman and Long 2016 | 1 or 2 or 4 years of the grant; years received are assumed |
-| advising | Intensive college advising (Bottom Line) | donors | promising | 7.600 | 2.200 |  |  | 3000 | 4000 | 5000 | 2016 | 17 | Barr and Castleman 2018 draft; evidencebasedprograms.org | About $4000 per student offered; 25% either way and the dollar year are assumed |
+| advising | Intensive college advising (Bottom Line) | donors | promising | 7.600 | 2.200 |  |  | 4000 | 5993 | 8957 | 2016 | 17 | Bottom Line 2016 annual report and Form 990 (FY2016); Barr and Castleman 2018 draft | Fully loaded: $9906686 total spending over 4959 students = $1998 per student-year, times 3 years (senior year for all plus about 4 college years for the half who continue; assumed). Low = the authors' $4000 per student offered. High = all spending divided by the 1106 high school seniors |
 | charter | Urban charter school (Massachusetts) | taxpayers | mixed | 4.200 | 2.100 |  |  | 589 | 2356 | 3534 | 2014 | 14 | Pineda 2025 Table 2.1 | Spending gap of $589 a year against urban district schools for 1 or 4 or 6 years |
-| headstart | Head Start | taxpayers | mixed | 12 |  | 6.700 | 19 | 810 | 1265 | 2530 | 1970 | 4 | Bailey Sun Timpe 2021 | $326M over 257700 full-year children in 1970; overstated because summer programs are in the total. Low = $5400 per child per Brookings with an assumed dollar year of 2020; high = two years |
+| headstart | Head Start | taxpayers | mixed | 12 |  | 6.700 | 19 | 810 | 1581 | 4876 | 1970 | 4 | Bailey Sun Timpe 2021 | $326M over 257700 full-year children in 1970; divided by 0.8 to add an assumed 20% local match; overstated because summer programs are in the total. Low = $5400 per child per Brookings with an assumed dollar year of 2020; high = today's $15752 federal cost (2024) plus match for two years |
 | asap | CUNY-style support (Ohio) | taxpayers and donors | mixed | 6.200 | 1.800 |  |  | 5521 | 8030 | 8030 | 2018 | 20 | MDRC via evidencebasedprograms.org and CCDaily | Low = direct cost only; middle includes teaching the extra credits |
 | nebraska | Full scholarship (Nebraska) | donors | mixed | 8.100 | 1.600 |  |  | 32250 | 32250 | 32250 | 2015 | 18 | Angrist Autor Pallais 2022 | Dollar year assumed |
 | embryo5 | Embryo selection, already doing IVF (5 embryos) | family | promising | 3.425 |  | 2.787 | 4.099 |  | 39070 |  | 2025 | 0 | pmc_filter_results.csv es_ivf5_ea4 | Modeled; range from the earlier simulation |
@@ -57,10 +58,10 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 |---|---|---|---|---|---|---|---|---|---|
 | fouryear | Switching from a 2-year to a 4-year college | taxpayers and family | promising | 41 | 9420 | 73.670 | 229.800 | 1457 | 229.800 |
 | pell | Extra Pell money in year one (Texas) | taxpayers | mixed | 3.300 | 1607 | 173.500 | 487.100 | 1149 | 487.100 |
-| advising | Intensive college advising (Bottom Line) | donors | promising | 7.600 | 5366 | 337.800 | 706 | 2040 | 727.200 |
 | charter | Urban charter school (Massachusetts) | taxpayers | mixed | 4.200 | 3204 | 96.330 | 763 | 57220.000 | 858.700 |
-| headstart | Head Start | taxpayers | mixed | 12 | 10490.000 | 353.400 | 873.800 | 3130 | 1322 |
 | fsag | State grant, $1,300 a year (Florida) | taxpayers | mixed | 4.600 | 4861 | 285.300 | 1057 | 14300.000 | 1057 |
+| advising | Intensive college advising (Bottom Line) | donors | promising | 7.600 | 8039 | 450.500 | 1058 | 3654 | 1090 |
+| headstart | Head Start | taxpayers | mixed | 12 | 13100.000 | 353.400 | 1092 | 6032 | 1652 |
 | asap | CUNY-style support (Ohio) | taxpayers and donors | mixed | 6.200 | 10300.000 | 727.700 | 1661 | 3853 | 1661 |
 | nebraska | Full scholarship (Nebraska) | donors | mixed | 8.100 | 43810.000 | 3899 | 5409 | 8826 | 5409 |
 | wisconsin | Grant, $3,500 a year (Wisconsin) | donors | mixed | 1.400 | 12400.000 | 1102 | 8858 | inf | 8858 |
@@ -81,9 +82,18 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
   is the price.
 - **The four-year college row joins two states.** The effect on switchers (+41 points) is from Georgia and the extra cost is from
   Florida. Using only Florida, the price is about $390 a point instead of $230, and its degree gain is not statistically clear (p = 0.13).
-- **Assumed inputs:** years of grant received in Florida and Wisconsin; the 25% range and 2016 dollar year around the $4,000
-  advising cost; the dollar year of the Nebraska award; and the low cost for Head Start. The $4,000 comes from the study's
-  2018 draft and an evidence review, not the published article.
+- **Assumed inputs:** years of grant received in Florida and Wisconsin; three years of advising per student; the dollar year of the Nebraska award; and the low cost for Head Start. Head Start also assumes a 20%
+  local match on top of federal money.
+- **Correction, 2026-12-24.** The first version priced advising at the study authors' $4,000 per student, or $710 a point. The
+  charity's own spending in the trial years ($9.9 million on 4,959 students, about $2,000 per student-year, overhead
+  included) gives about $6,000 per student in 2016 dollars, or about $1,100 a point. The headline gap fell from 16 times to 11.
+- **These are averages, not a dial.** Advising moved graduation from about 47% to 55%. Nobody has shown that more of it, or
+  stacking programs, keeps adding points. Single studies also tend to overstate effects. Halving the advising effect
+  doubles its price to about $2,100.
+- **The Texas Pell price is probably too good.** Barr and Castleman find that most studied aid programs add less than half a
+  point per $1,000, which means over $2,000 a point.
+- **Head Start prices the 1960s and 1970s program,** which is what the study measured. Today's program costs about $20,000 a
+  year per child with the match, and whether it raises degrees is untested.
 - **Embryo selection is modeled,** and its cost includes a company fee of about $35,000 and genetic testing of embryos.
 - **Timing.** Compounding costs at 3% a year to age 18 raises embryo selection by about 70% and Head Start by about 50%.
 - **The Ivy row is not a price you can choose to pay.** It is what a full-price family pays if the child gets in. Harvard's 2025-26
@@ -112,7 +122,8 @@ per-child figures, listed with sources and assumptions in costs.csv and turned i
 Central = middle cost / estimate. Best case = low cost / top of the effect's 95% interval. Worst case = high cost / bottom
 of the interval; there is no worst case if that is zero or below, because the program may do nothing. Embryo selection
 uses the range from the earlier simulation (attainment_cost_model.py). The Ivy row buys a different thing, a point of
-top-1% income odds, and is shown apart. Dollars per point times 100 is dollars per extra degree. A sensitivity compounds
+top-1% income odds, and is shown apart. This is an average price across many children, not a dial: spending ten times as much on one
+child would not buy ten times the points. A sensitivity compounds
 costs at 3% real to age 18, because money spent at birth is dearer than the same money spent at 18.
 """
 from pathlib import Path
@@ -189,7 +200,7 @@ def draw(ax, t):
         ax.plot(r.central, y, "o", ms=10, mfc=pb.SURFACE if open_end else c, mec=c, mew=2)
         ax.text(r.central, y - .3, money(r.central), ha="center", va="bottom", fontsize=11, fontweight="bold")
         ax.text(-.012, y - .13, r.label, transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=11.5)
-        ax.text(-.012, y + .22, f"{r.verdict.capitalize()} · paid by {r.who_pays}", transform=ax.get_yaxis_transform(),
+        ax.text(-.012, y + .22, f"{r.verdict.capitalize()} · {money(r.cost_2025)} per child for +{r.effect:.1f} points · {r.who_pays}", transform=ax.get_yaxis_transform(),
                 ha="right", va="center", fontsize=9, color=pb.MUTED)
     ax.set_xscale("log"); ax.set_xlim(60, XMAX); ax.set_ylim(len(t) - .45, -.75)
     ax.set_yticks([]); ax.grid(axis="y", visible=False)
@@ -205,13 +216,13 @@ def main():
     draw(a, t[t.key != "ivy"].reset_index(drop=True)); draw(b, t[t.key == "ivy"].reset_index(drop=True))
     fig.text(.03, .873, "A  Cost for one more point of finishing a bachelor's degree", fontsize=13, fontweight="bold")
     fig.text(.03, .232, "B  Cost for one more point of reaching a top 1% income", fontsize=13, fontweight="bold")
-    fig.text(.03, .972, "Raising college odds can be cheap for poor kids.\nWhat rich parents can buy costs about 16 times more",
+    fig.text(.03, .972, "Per point of college odds, advising poor kids costs\nabout a tenth of what embryo selection costs",
              fontsize=19, fontweight="bold", va="top", linespacing=1.2)
-    fig.text(.03, .912, "Program cost per child for each extra percentage point, 2025 dollars, log scale. Multiply by 100 for the cost "
-             "of one extra degree.", fontsize=11, color=pb.INK2, va="top")
+    fig.text(.03, .912, "Cost per child divided by the points gained, 2025 dollars, log scale. An average, not a dial: "
+             "spending 10 times more on one\nchild would not buy 10 times the points.", fontsize=11, color=pb.INK2, va="top")
     fig.text(.03, .118,
-             "16 times = embryo selection for a couple already doing IVF against intensive advising. Dot = middle cost over best estimate. Line = best to worst case. Hollow dot and arrow =\n"
-             "the program may do nothing, so there is no upper limit. Embryo selection is modeled, never measured in selected children. Most other rows were tested on low-income students.\n"
+             "A tenth = advising against embryo selection for a couple already doing IVF. Advising includes the charity's overhead. Dot = middle cost over best estimate. Line = best to worst case.\nHollow dot and arrow = "
+             "the program may do nothing, so no upper limit. Embryo selection is modeled, never measured in selected children. Most other rows were tested on low-income students.\n"
              "The four-year row pairs Florida costs with Georgia results. Ivy row: four years at Harvard's full price minus an in-state public college; families earning under $100,000 pay\n"
              "Harvard nothing. Not priced: new small high schools (NYC) and suburban charters, which cost about the same or less than the schools they replace; rules such as\n"
              "guaranteed admission; and programs with no proven degree effect. Money spent at birth is not marked up for time; doing so raises embryo selection by about 70%.",

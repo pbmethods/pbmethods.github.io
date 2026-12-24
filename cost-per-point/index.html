@@ -36,7 +36,8 @@ per-child figures, listed with sources and assumptions in costs.csv and turned i
 Central = middle cost / estimate. Best case = low cost / top of the effect's 95% interval. Worst case = high cost / bottom
 of the interval; there is no worst case if that is zero or below, because the program may do nothing. Embryo selection
 uses the range from the earlier simulation (attainment_cost_model.py). The Ivy row buys a different thing, a point of
-top-1% income odds, and is shown apart. Dollars per point times 100 is dollars per extra degree. A sensitivity compounds
+top-1% income odds, and is shown apart. This is an average price across many children, not a dial: spending ten times as much on one
+child would not buy ten times the points. A sensitivity compounds
 costs at 3% real to age 18, because money spent at birth is dearer than the same money spent at 18.
 </code></pre>
 <h3><code>cost_chart.py</code></h3>
@@ -128,13 +129,13 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 <td>2.200</td>
 <td></td>
 <td></td>
-<td>3000</td>
 <td>4000</td>
-<td>5000</td>
+<td>5993</td>
+<td>8957</td>
 <td>2016</td>
 <td>17</td>
-<td>Barr and Castleman 2018 draft; evidencebasedprograms.org</td>
-<td>About $4000 per student offered; 25% either way and the dollar year are assumed</td>
+<td>Bottom Line 2016 annual report and Form 990 (FY2016); Barr and Castleman 2018 draft</td>
+<td>Fully loaded: $9906686 total spending over 4959 students = $1998 per student-year, times 3 years (senior year for all plus about 4 college years for the half who continue; assumed). Low = the authors' $4000 per student offered. High = all spending divided by the 1106 high school seniors</td>
 </tr>
 <tr>
 <td>charter</td>
@@ -163,12 +164,12 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 <td>6.700</td>
 <td>19</td>
 <td>810</td>
-<td>1265</td>
-<td>2530</td>
+<td>1581</td>
+<td>4876</td>
 <td>1970</td>
 <td>4</td>
 <td>Bailey Sun Timpe 2021</td>
-<td>$326M over 257700 full-year children in 1970; overstated because summer programs are in the total. Low = $5400 per child per Brookings with an assumed dollar year of 2020; high = two years</td>
+<td>$326M over 257700 full-year children in 1970; divided by 0.8 to add an assumed 20% local match; overstated because summer programs are in the total. Low = $5400 per child per Brookings with an assumed dollar year of 2020; high = today's $15752 federal cost (2024) plus match for two years</td>
 </tr>
 <tr>
 <td>asap</td>
@@ -333,18 +334,6 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 <td>487.100</td>
 </tr>
 <tr>
-<td>advising</td>
-<td>Intensive college advising (Bottom Line)</td>
-<td>donors</td>
-<td>promising</td>
-<td>7.600</td>
-<td>5366</td>
-<td>337.800</td>
-<td>706</td>
-<td>2040</td>
-<td>727.200</td>
-</tr>
-<tr>
 <td>charter</td>
 <td>Urban charter school (Massachusetts)</td>
 <td>taxpayers</td>
@@ -357,18 +346,6 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 <td>858.700</td>
 </tr>
 <tr>
-<td>headstart</td>
-<td>Head Start</td>
-<td>taxpayers</td>
-<td>mixed</td>
-<td>12</td>
-<td>10490.000</td>
-<td>353.400</td>
-<td>873.800</td>
-<td>3130</td>
-<td>1322</td>
-</tr>
-<tr>
 <td>fsag</td>
 <td>State grant, $1,300 a year (Florida)</td>
 <td>taxpayers</td>
@@ -379,6 +356,30 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 <td>1057</td>
 <td>14300.000</td>
 <td>1057</td>
+</tr>
+<tr>
+<td>advising</td>
+<td>Intensive college advising (Bottom Line)</td>
+<td>donors</td>
+<td>promising</td>
+<td>7.600</td>
+<td>8039</td>
+<td>450.500</td>
+<td>1058</td>
+<td>3654</td>
+<td>1090</td>
+</tr>
+<tr>
+<td>headstart</td>
+<td>Head Start</td>
+<td>taxpayers</td>
+<td>mixed</td>
+<td>12</td>
+<td>13100.000</td>
+<td>353.400</td>
+<td>1092</td>
+<td>6032</td>
+<td>1652</td>
 </tr>
 <tr>
 <td>asap</td>
@@ -478,9 +479,18 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
   is the price.</li>
 <li><strong>The four-year college row joins two states.</strong> The effect on switchers (+41 points) is from Georgia and the extra cost is from
   Florida. Using only Florida, the price is about $390 a point instead of $230, and its degree gain is not statistically clear (p = 0.13).</li>
-<li><strong>Assumed inputs:</strong> years of grant received in Florida and Wisconsin; the 25% range and 2016 dollar year around the $4,000
-  advising cost; the dollar year of the Nebraska award; and the low cost for Head Start. The $4,000 comes from the study's
-  2018 draft and an evidence review, not the published article.</li>
+<li><strong>Assumed inputs:</strong> years of grant received in Florida and Wisconsin; three years of advising per student; the dollar year of the Nebraska award; and the low cost for Head Start. Head Start also assumes a 20%
+  local match on top of federal money.</li>
+<li><strong>Correction, 2026-12-24.</strong> The first version priced advising at the study authors' $4,000 per student, or $710 a point. The
+  charity's own spending in the trial years ($9.9 million on 4,959 students, about $2,000 per student-year, overhead
+  included) gives about $6,000 per student in 2016 dollars, or about $1,100 a point. The headline gap fell from 16 times to 11.</li>
+<li><strong>These are averages, not a dial.</strong> Advising moved graduation from about 47% to 55%. Nobody has shown that more of it, or
+  stacking programs, keeps adding points. Single studies also tend to overstate effects. Halving the advising effect
+  doubles its price to about $2,100.</li>
+<li><strong>The Texas Pell price is probably too good.</strong> Barr and Castleman find that most studied aid programs add less than half a
+  point per $1,000, which means over $2,000 a point.</li>
+<li><strong>Head Start prices the 1960s and 1970s program,</strong> which is what the study measured. Today's program costs about $20,000 a
+  year per child with the match, and whether it raises degrees is untested.</li>
 <li><strong>Embryo selection is modeled,</strong> and its cost includes a company fee of about $35,000 and genetic testing of embryos.</li>
 <li><strong>Timing.</strong> Compounding costs at 3% a year to age 18 raises embryo selection by about 70% and Head Start by about 50%.</li>
 <li><strong>The Ivy row is not a price you can choose to pay.</strong> It is what a full-price family pays if the child gets in. Harvard's 2025-26
@@ -505,7 +515,8 @@ per-child figures, listed with sources and assumptions in costs.csv and turned i
 Central = middle cost / estimate. Best case = low cost / top of the effect's 95% interval. Worst case = high cost / bottom
 of the interval; there is no worst case if that is zero or below, because the program may do nothing. Embryo selection
 uses the range from the earlier simulation (attainment_cost_model.py). The Ivy row buys a different thing, a point of
-top-1% income odds, and is shown apart. Dollars per point times 100 is dollars per extra degree. A sensitivity compounds
+top-1% income odds, and is shown apart. This is an average price across many children, not a dial: spending ten times as much on one
+child would not buy ten times the points. A sensitivity compounds
 costs at 3% real to age 18, because money spent at birth is dearer than the same money spent at 18.
 &quot;&quot;&quot;
 from pathlib import Path
@@ -579,7 +590,7 @@ def draw(ax, t):
         ax.plot(r.central, y, &quot;o&quot;, ms=10, mfc=pb.SURFACE if open_end else c, mec=c, mew=2)
         ax.text(r.central, y - .3, money(r.central), ha=&quot;center&quot;, va=&quot;bottom&quot;, fontsize=11, fontweight=&quot;bold&quot;)
         ax.text(-.012, y - .13, r.label, transform=ax.get_yaxis_transform(), ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=11.5)
-        ax.text(-.012, y + .22, f&quot;{r.verdict.capitalize()} · paid by {r.who_pays}&quot;, transform=ax.get_yaxis_transform(),
+        ax.text(-.012, y + .22, f&quot;{r.verdict.capitalize()} · {money(r.cost_2025)} per child for +{r.effect:.1f} points · {r.who_pays}&quot;, transform=ax.get_yaxis_transform(),
                 ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=9, color=pb.MUTED)
     ax.set_xscale(&quot;log&quot;); ax.set_xlim(60, XMAX); ax.set_ylim(len(t) - .45, -.75)
     ax.set_yticks([]); ax.grid(axis=&quot;y&quot;, visible=False)
@@ -595,13 +606,13 @@ def main():
     draw(a, t[t.key != &quot;ivy&quot;].reset_index(drop=True)); draw(b, t[t.key == &quot;ivy&quot;].reset_index(drop=True))
     fig.text(.03, .873, &quot;A  Cost for one more point of finishing a bachelor's degree&quot;, fontsize=13, fontweight=&quot;bold&quot;)
     fig.text(.03, .232, &quot;B  Cost for one more point of reaching a top 1% income&quot;, fontsize=13, fontweight=&quot;bold&quot;)
-    fig.text(.03, .972, &quot;Raising college odds can be cheap for poor kids.\nWhat rich parents can buy costs about 16 times more&quot;,
+    fig.text(.03, .972, &quot;Per point of college odds, advising poor kids costs\nabout a tenth of what embryo selection costs&quot;,
              fontsize=19, fontweight=&quot;bold&quot;, va=&quot;top&quot;, linespacing=1.2)
-    fig.text(.03, .912, &quot;Program cost per child for each extra percentage point, 2025 dollars, log scale. Multiply by 100 for the cost &quot;
-             &quot;of one extra degree.&quot;, fontsize=11, color=pb.INK2, va=&quot;top&quot;)
+    fig.text(.03, .912, &quot;Cost per child divided by the points gained, 2025 dollars, log scale. An average, not a dial: &quot;
+             &quot;spending 10 times more on one\nchild would not buy 10 times the points.&quot;, fontsize=11, color=pb.INK2, va=&quot;top&quot;)
     fig.text(.03, .118,
-             &quot;16 times = embryo selection for a couple already doing IVF against intensive advising. Dot = middle cost over best estimate. Line = best to worst case. Hollow dot and arrow =\n&quot;
-             &quot;the program may do nothing, so there is no upper limit. Embryo selection is modeled, never measured in selected children. Most other rows were tested on low-income students.\n&quot;
+             &quot;A tenth = advising against embryo selection for a couple already doing IVF. Advising includes the charity's overhead. Dot = middle cost over best estimate. Line = best to worst case.\nHollow dot and arrow = &quot;
+             &quot;the program may do nothing, so no upper limit. Embryo selection is modeled, never measured in selected children. Most other rows were tested on low-income students.\n&quot;
              &quot;The four-year row pairs Florida costs with Georgia results. Ivy row: four years at Harvard's full price minus an in-state public college; families earning under $100,000 pay\n&quot;
              &quot;Harvard nothing. Not priced: new small high schools (NYC) and suburban charters, which cost about the same or less than the schools they replace; rules such as\n&quot;
              &quot;guaranteed admission; and programs with no proven degree effect. Money spent at birth is not marked up for time; doing so raises embryo selection by about 70%.&quot;,
