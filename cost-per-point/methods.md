@@ -218,8 +218,8 @@ def main():
     fig.text(.03, .232, "B  Cost for one more point of reaching a top 1% income", fontsize=13, fontweight="bold")
     fig.text(.03, .972, "Per point of college odds, advising poor kids costs\nabout a tenth of what embryo selection costs",
              fontsize=19, fontweight="bold", va="top", linespacing=1.2)
-    fig.text(.03, .912, "Cost per child divided by the points gained, 2025 dollars, log scale. An average, not a dial: "
-             "spending 10 times more on one\nchild would not buy 10 times the points.", fontsize=11, color=pb.INK2, va="top")
+    fig.text(.03, .912, "Cost per child divided by the points gained, 2025 dollars, log scale. Spending 10 times "
+             "more would not buy 10 times the points.", fontsize=11, color=pb.INK2, va="top")
     fig.text(.03, .118,
              "A tenth = advising against embryo selection for a couple already doing IVF. Advising includes the charity's overhead. Dot = middle cost over best estimate. Line = best to worst case.\nHollow dot and arrow = "
              "the program may do nothing, so no upper limit. Embryo selection is modeled, never measured in selected children. Most other rows were tested on low-income students.\n"
