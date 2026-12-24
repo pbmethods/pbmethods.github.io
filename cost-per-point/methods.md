@@ -84,7 +84,7 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
   program and divide by the 15% who attended. That assumes nobody else in those counties changed. It also implies attenders
   gained 12 points of finishing college but only 5 points of attending it. Pages and others (2019) reran the best-known
   sibling study with later-born children and found no average benefit.
-  New York's own version of the community
+- **CUNY-style support:** Ohio's lottery found +6.2 points. New York's own version of the community
   college program cost about $13,800 per student (2019 dollars) and showed no gain in bachelor's degrees after 14 years.
 - **Cost means the program's own cost.** It leaves out the extra public and family spending when more students stay in college,
   and leaves out savings and higher earnings later. The four-year college row is the exception: there the extra college cost
@@ -201,7 +201,7 @@ if __name__ == "__main__":
 Red marks what a well-off family can buy for a degree (embryo selection). Navy is "promising", gray is "mixed". A hollow dot
 means the effect may be zero, so the line has no upper end (arrow). Panel B is a different outcome, top-1% income.
 """
-import math, subprocess, sys
+import math, subprocess, sys, textwrap
 from pathlib import Path
 import matplotlib.pyplot as plt
 sys.path.insert(0, str(Path.home() / "_watermark"))
@@ -249,11 +249,16 @@ def main():
     fig.text(.03, .912, "Cost per child divided by the points gained, 2025 dollars, log scale. Spending 10 times "
              "more would not buy 10 times the points.", fontsize=11, color=pb.INK2, va="top")
     fig.text(.03, .118,
-             "A tenth = advising against embryo selection for a couple already doing IVF. Advising includes the charity's overhead. Dot = middle cost over best estimate. Line = best to worst case.\nHollow dot and arrow = "
-             "the program may do nothing, so no upper limit. Where two good studies conflict, the points are their average. Embryo selection is modeled, never measured in selected children.\n"
-             "Most other rows were tested on low-income students. The four-year row pairs Florida costs with Georgia results. Ivy row: four years at Harvard's full price minus an in-state public college; families earning under $100,000 pay\n"
-             "Harvard nothing. Not priced: new small high schools (NYC) and suburban charters, which cost about the same or less than the schools they replace; rules such as\n"
-             "guaranteed admission; and programs with no proven degree effect. Money spent at birth is not marked up for time; doing so raises embryo selection by about 70%.",
+             textwrap.fill("A tenth = advising against embryo selection for a couple already doing IVF. Advising includes the "
+             "charity's overhead. Dot = middle cost over best estimate. Line = best to worst case. Hollow dot and "
+             "arrow = the program may do nothing, so no upper limit. Where two good studies conflict, the points "
+             "are their average. Embryo selection is modeled, never measured in selected children. Most other rows "
+             "were tested on low-income students. The four-year row pairs Florida costs with Georgia results. Ivy "
+             "row: four years at Harvard's full price minus an in-state public college; families earning under "
+             "$100,000 pay Harvard nothing. Not priced: new small high schools (NYC) and suburban charters, which "
+             "cost about the same or less than the schools they replace; rules such as guaranteed admission; and "
+             "programs with no proven degree effect. Money spent at birth is not marked up for time; doing so "
+             "raises embryo selection by about 70%. ", 165),
              fontsize=8, color=pb.MUTED, va="top", linespacing=1.4)
     raw, wm = OUT / "Unwatermarked graphs/cost_per_point.png", OUT / "cost_per_point_wm.png"
     fig.savefig(raw, dpi=190)
