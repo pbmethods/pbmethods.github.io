@@ -162,13 +162,13 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 <td></td>
 <td>6.700</td>
 <td>19</td>
-<td>814</td>
+<td>810</td>
 <td>1265</td>
 <td>2530</td>
 <td>1970</td>
 <td>4</td>
 <td>Bailey Sun Timpe 2021</td>
-<td>$326M over 257700 full-year children in 1970; overstated because summer programs are in the total. Low = $5400 per child per Brookings with an assumed dollar year of 2016; high = two years</td>
+<td>$326M over 257700 full-year children in 1970; overstated because summer programs are in the total. Low = $5400 per child per Brookings with an assumed dollar year of 2020; high = two years</td>
 </tr>
 <tr>
 <td>asap</td>
@@ -363,7 +363,7 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 <td>mixed</td>
 <td>12</td>
 <td>10490.000</td>
-<td>355.100</td>
+<td>353.400</td>
 <td>873.800</td>
 <td>3130</td>
 <td>1322</td>
@@ -477,7 +477,7 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
   and leaves out savings and higher earnings later. The four-year college row is the exception: there the extra college cost
   is the price.</li>
 <li><strong>The four-year college row joins two states.</strong> The effect on switchers (+41 points) is from Georgia and the extra cost is from
-  Florida. Florida's own numbers give about $390 a point instead of $230.</li>
+  Florida. Using only Florida, the price is about $390 a point instead of $230, and its degree gain is not statistically clear (p = 0.13).</li>
 <li><strong>Assumed inputs:</strong> years of grant received in Florida and Wisconsin; the 25% range and 2016 dollar year around the $4,000
   advising cost; the dollar year of the Nebraska award; and the low cost for Head Start. The $4,000 comes from the study's
   2018 draft and an evidence review, not the published article.</li>
@@ -595,7 +595,7 @@ def main():
     draw(a, t[t.key != &quot;ivy&quot;].reset_index(drop=True)); draw(b, t[t.key == &quot;ivy&quot;].reset_index(drop=True))
     fig.text(.03, .873, &quot;A  Cost for one more point of finishing a bachelor's degree&quot;, fontsize=13, fontweight=&quot;bold&quot;)
     fig.text(.03, .232, &quot;B  Cost for one more point of reaching a top 1% income&quot;, fontsize=13, fontweight=&quot;bold&quot;)
-    fig.text(.03, .972, &quot;Raising college odds is cheap for poor kids.\nWhat rich parents can buy costs about 16 times more&quot;,
+    fig.text(.03, .972, &quot;Raising college odds can be cheap for poor kids.\nWhat rich parents can buy costs about 16 times more&quot;,
              fontsize=19, fontweight=&quot;bold&quot;, va=&quot;top&quot;, linespacing=1.2)
     fig.text(.03, .912, &quot;Program cost per child for each extra percentage point, 2025 dollars, log scale. Multiply by 100 for the cost &quot;
              &quot;of one extra degree.&quot;, fontsize=11, color=pb.INK2, va=&quot;top&quot;)

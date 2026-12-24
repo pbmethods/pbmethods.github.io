@@ -42,7 +42,7 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 | fsag | State grant, $1,300 a year (Florida) | taxpayers | mixed | 4.600 | 2.000 |  |  | 1300 | 2600 | 5200 | 2000 | 18 | Castleman and Long 2016 | 1 or 2 or 4 years of the grant; years received are assumed |
 | advising | Intensive college advising (Bottom Line) | donors | promising | 7.600 | 2.200 |  |  | 3000 | 4000 | 5000 | 2016 | 17 | Barr and Castleman 2018 draft; evidencebasedprograms.org | About $4000 per student offered; 25% either way and the dollar year are assumed |
 | charter | Urban charter school (Massachusetts) | taxpayers | mixed | 4.200 | 2.100 |  |  | 589 | 2356 | 3534 | 2014 | 14 | Pineda 2025 Table 2.1 | Spending gap of $589 a year against urban district schools for 1 or 4 or 6 years |
-| headstart | Head Start | taxpayers | mixed | 12 |  | 6.700 | 19 | 814 | 1265 | 2530 | 1970 | 4 | Bailey Sun Timpe 2021 | $326M over 257700 full-year children in 1970; overstated because summer programs are in the total. Low = $5400 per child per Brookings with an assumed dollar year of 2016; high = two years |
+| headstart | Head Start | taxpayers | mixed | 12 |  | 6.700 | 19 | 810 | 1265 | 2530 | 1970 | 4 | Bailey Sun Timpe 2021 | $326M over 257700 full-year children in 1970; overstated because summer programs are in the total. Low = $5400 per child per Brookings with an assumed dollar year of 2020; high = two years |
 | asap | CUNY-style support (Ohio) | taxpayers and donors | mixed | 6.200 | 1.800 |  |  | 5521 | 8030 | 8030 | 2018 | 20 | MDRC via evidencebasedprograms.org and CCDaily | Low = direct cost only; middle includes teaching the extra credits |
 | nebraska | Full scholarship (Nebraska) | donors | mixed | 8.100 | 1.600 |  |  | 32250 | 32250 | 32250 | 2015 | 18 | Angrist Autor Pallais 2022 | Dollar year assumed |
 | embryo5 | Embryo selection, already doing IVF (5 embryos) | family | promising | 3.425 |  | 2.787 | 4.099 |  | 39070 |  | 2025 | 0 | pmc_filter_results.csv es_ivf5_ea4 | Modeled; range from the earlier simulation |
@@ -59,7 +59,7 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 | pell | Extra Pell money in year one (Texas) | taxpayers | mixed | 3.300 | 1607 | 173.500 | 487.100 | 1149 | 487.100 |
 | advising | Intensive college advising (Bottom Line) | donors | promising | 7.600 | 5366 | 337.800 | 706 | 2040 | 727.200 |
 | charter | Urban charter school (Massachusetts) | taxpayers | mixed | 4.200 | 3204 | 96.330 | 763 | 57220.000 | 858.700 |
-| headstart | Head Start | taxpayers | mixed | 12 | 10490.000 | 355.100 | 873.800 | 3130 | 1322 |
+| headstart | Head Start | taxpayers | mixed | 12 | 10490.000 | 353.400 | 873.800 | 3130 | 1322 |
 | fsag | State grant, $1,300 a year (Florida) | taxpayers | mixed | 4.600 | 4861 | 285.300 | 1057 | 14300.000 | 1057 |
 | asap | CUNY-style support (Ohio) | taxpayers and donors | mixed | 6.200 | 10300.000 | 727.700 | 1661 | 3853 | 1661 |
 | nebraska | Full scholarship (Nebraska) | donors | mixed | 8.100 | 43810.000 | 3899 | 5409 | 8826 | 5409 |
@@ -80,7 +80,7 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
   and leaves out savings and higher earnings later. The four-year college row is the exception: there the extra college cost
   is the price.
 - **The four-year college row joins two states.** The effect on switchers (+41 points) is from Georgia and the extra cost is from
-  Florida. Florida's own numbers give about $390 a point instead of $230.
+  Florida. Using only Florida, the price is about $390 a point instead of $230, and its degree gain is not statistically clear (p = 0.13).
 - **Assumed inputs:** years of grant received in Florida and Wisconsin; the 25% range and 2016 dollar year around the $4,000
   advising cost; the dollar year of the Nebraska award; and the low cost for Head Start. The $4,000 comes from the study's
   2018 draft and an evidence review, not the published article.
@@ -205,7 +205,7 @@ def main():
     draw(a, t[t.key != "ivy"].reset_index(drop=True)); draw(b, t[t.key == "ivy"].reset_index(drop=True))
     fig.text(.03, .873, "A  Cost for one more point of finishing a bachelor's degree", fontsize=13, fontweight="bold")
     fig.text(.03, .232, "B  Cost for one more point of reaching a top 1% income", fontsize=13, fontweight="bold")
-    fig.text(.03, .972, "Raising college odds is cheap for poor kids.\nWhat rich parents can buy costs about 16 times more",
+    fig.text(.03, .972, "Raising college odds can be cheap for poor kids.\nWhat rich parents can buy costs about 16 times more",
              fontsize=19, fontweight="bold", va="top", linespacing=1.2)
     fig.text(.03, .912, "Program cost per child for each extra percentage point, 2025 dollars, log scale. Multiply by 100 for the cost "
              "of one extra degree.", fontsize=11, color=pb.INK2, va="top")

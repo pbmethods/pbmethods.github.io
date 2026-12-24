@@ -2,8 +2,8 @@
 
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
-- [What raises a child's odds of a degree or elite success, under strict and fairer evidence gates](two-gates/) (2026-12-24)
 - [What one more point of college odds costs, by program](cost-per-point/) (2026-12-24)
+- [What raises a child's odds of a degree or elite success, under strict and fairer evidence gates](two-gates/) (2026-12-24)
 - [How strongly marriage selects men on income and education, US 1940-2024](marriage-selection/) (2026-12-23)
 - [US total divorce rate, 2008-2024: when it was last around 50%](total-divorce-rate/) (2026-12-23)
 - [Who founds companies: entrepreneur parents, elite colleges and state universities](founder-multipliers/) (2026-12-21)
