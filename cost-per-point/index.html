@@ -34,7 +34,9 @@ li{margin:.2rem 0}
 Effects are the ones graded in grade.py (published lottery, cutoff or matched-comparison estimates). Costs are published
 per-child figures, listed with sources and assumptions in costs.csv and turned into 2025 dollars with CPI-U.
 Central = middle cost / estimate. Best case = low cost / top of the effect's 95% interval. Worst case = high cost / bottom
-of the interval; there is no worst case if that is zero or below, because the program may do nothing. Embryo selection
+of the interval; there is no worst case if that is zero or below, because the program may do nothing. Where two
+good studies of the same program disagree (Head Start, charters, CUNY-style support) the effect is their random-effects
+average (DerSimonian-Laird), not the favorable one. Embryo selection
 uses the range from the earlier simulation (attainment_cost_model.py). The Ivy row buys a different thing, a point of
 top-1% income odds, and is shown apart. This is an average price across many children, not a dial: spending ten times as much on one
 child would not buy ten times the points. A sensitivity compounds
@@ -139,7 +141,7 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 </tr>
 <tr>
 <td>charter</td>
-<td>Urban charter school (Massachusetts)</td>
+<td>Urban charter school</td>
 <td>taxpayers</td>
 <td>mixed</td>
 <td>4.200</td>
@@ -173,7 +175,7 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 </tr>
 <tr>
 <td>asap</td>
-<td>CUNY-style support (Ohio)</td>
+<td>CUNY-style college support</td>
 <td>taxpayers and donors</td>
 <td>mixed</td>
 <td>6.200</td>
@@ -334,18 +336,6 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 <td>487.100</td>
 </tr>
 <tr>
-<td>charter</td>
-<td>Urban charter school (Massachusetts)</td>
-<td>taxpayers</td>
-<td>mixed</td>
-<td>4.200</td>
-<td>3204</td>
-<td>96.330</td>
-<td>763</td>
-<td>57220.000</td>
-<td>858.700</td>
-</tr>
-<tr>
 <td>fsag</td>
 <td>State grant, $1,300 a year (Florida)</td>
 <td>taxpayers</td>
@@ -374,24 +364,36 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 <td>Head Start</td>
 <td>taxpayers</td>
 <td>mixed</td>
-<td>12</td>
+<td>5.135</td>
 <td>13100.000</td>
-<td>353.400</td>
-<td>1092</td>
-<td>6032</td>
-<td>1652</td>
+<td>363.700</td>
+<td>2552</td>
+<td>inf</td>
+<td>3860</td>
+</tr>
+<tr>
+<td>charter</td>
+<td>Urban charter school</td>
+<td>taxpayers</td>
+<td>mixed</td>
+<td>0.712</td>
+<td>3204</td>
+<td>92.530</td>
+<td>4503</td>
+<td>inf</td>
+<td>5068</td>
 </tr>
 <tr>
 <td>asap</td>
-<td>CUNY-style support (Ohio)</td>
+<td>CUNY-style college support</td>
 <td>taxpayers and donors</td>
 <td>mixed</td>
-<td>6.200</td>
+<td>2.241</td>
 <td>10300.000</td>
-<td>727.700</td>
-<td>1661</td>
-<td>3853</td>
-<td>1661</td>
+<td>659.600</td>
+<td>4594</td>
+<td>inf</td>
+<td>4594</td>
 </tr>
 <tr>
 <td>nebraska</td>
@@ -471,8 +473,15 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 <ul>
 <li><strong>The prices are for different children.</strong> Most cheap programs were tested on low-income students. Nothing here shows that
   college advising would raise degrees for a well-off child, who is likely to finish college anyway.</li>
-<li><strong>"Mixed" programs may be worse than they look.</strong> Each price uses the study that found a gain. For grants, Head Start,
-  urban charters and CUNY-style support, another good study found little or none. New York's own version of the community
+<li><strong>Conflicting studies are averaged.</strong> For Head Start, urban charters and CUNY-style support, one good study found a gain and
+  another found nothing, so the price uses their average and has no upper limit. The first two versions of this page used only
+  the favorable study, which made these three look two to six times cheaper. Grants are shown one study at a time: the two
+  lotteries (Nebraska, Wisconsin) give $5,400 and $8,900 a point; the two cheap ones (Texas, Florida) are cutoff studies.</li>
+<li><strong>Head Start's +12 is not directly measured.</strong> Bailey, Sun and Timpe find +1.7 points for everyone in counties that got the
+  program and divide by the 15% who attended. That assumes nobody else in those counties changed. It also implies attenders
+  gained 12 points of finishing college but only 5 points of attending it. Pages and others (2019) reran the best-known
+  sibling study with later-born children and found no average benefit.
+  New York's own version of the community
   college program cost about $13,800 per student (2019 dollars) and showed no gain in bachelor's degrees after 14 years.</li>
 <li><strong>Cost means the program's own cost.</strong> It leaves out the extra public and family spending when more students stay in college,
   and leaves out savings and higher earnings later. The four-year college row is the exception: there the extra college cost
@@ -513,7 +522,9 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 Effects are the ones graded in grade.py (published lottery, cutoff or matched-comparison estimates). Costs are published
 per-child figures, listed with sources and assumptions in costs.csv and turned into 2025 dollars with CPI-U.
 Central = middle cost / estimate. Best case = low cost / top of the effect's 95% interval. Worst case = high cost / bottom
-of the interval; there is no worst case if that is zero or below, because the program may do nothing. Embryo selection
+of the interval; there is no worst case if that is zero or below, because the program may do nothing. Where two
+good studies of the same program disagree (Head Start, charters, CUNY-style support) the effect is their random-effects
+average (DerSimonian-Laird), not the favorable one. Embryo selection
 uses the range from the earlier simulation (attainment_cost_model.py). The Ivy row buys a different thing, a point of
 top-1% income odds, and is shown apart. This is an average price across many children, not a dial: spending ten times as much on one
 child would not buy ten times the points. A sensitivity compounds
@@ -526,6 +537,8 @@ import pandas as pd
 HERE = Path(__file__).parent
 CPI = {1970: 38.842, 2000: 172.192, 2005: 195.267, 2010: 218.076, 2013: 232.952, 2014: 236.715, 2015: 237.002,
        2016: 240.005, 2018: 251.099, 2025: 321.962}
+# the equally good study that found nothing: estimate, SE (estimates.csv); and the SE of the positive study
+RIVAL = {&quot;headstart&quot;: (-1.6, 2.8, 3.1), &quot;charter&quot;: (-4, 3.8, 2.1), &quot;asap&quot;: (-2.5, 3.17, 1.8)}
 SIM = {&quot;embryo5&quot;: &quot;es_ivf5_ea4&quot;, &quot;embryo6&quot;: &quot;es_fertile6_ea4&quot;}
 
 
@@ -533,11 +546,26 @@ def price(cost_lo, cost_mid, cost_hi, lo, mid, hi):
     return cost_lo / hi, cost_mid / mid, cost_hi / lo if lo &gt; 0 else math.inf
 
 
+def pool(x1, s1, x2, s2):
+    &quot;&quot;&quot;DerSimonian-Laird random-effects average of two estimates: mean, SE.&quot;&quot;&quot;
+    a, b = 1 / s1**2, 1 / s2**2
+    m = (a * x1 + b * x2) / (a + b)
+    q = a * (x1 - m)**2 + b * (x2 - m)**2
+    tau2 = max(0, (q - 1) / (a + b - (a**2 + b**2) / (a + b)))
+    a, b = 1 / (s1**2 + tau2), 1 / (s2**2 + tau2)
+    return (a * x1 + b * x2) / (a + b), (a + b)**-.5
+
+
 def build():
     d = pd.read_csv(HERE / &quot;costs.csv&quot;)
     sim = pd.read_csv(HERE.parent / &quot;attainment_cost/pmc_filter_results.csv&quot;).set_index(&quot;key&quot;)
+    d[&quot;effect&quot;] = d.effect.astype(float)
     d[&quot;eff_lo&quot;] = d.eff_lo.fillna(d.effect - 1.96 * d.eff_se)
     d[&quot;eff_hi&quot;] = d.eff_hi.fillna(d.effect + 1.96 * d.eff_se)
+    for key, (x2, s2, s1) in RIVAL.items():
+        i = d.index[d.key == key][0]
+        m, se = pool(d.effect[i], s1, x2, s2)
+        d.loc[i, [&quot;effect&quot;, &quot;eff_lo&quot;, &quot;eff_hi&quot;]] = [m, m - 1.96 * se, m + 1.96 * se]
     out = []
     for r in d.itertuples():
         k = CPI[2025] / CPI[r.dollar_year]
@@ -612,8 +640,8 @@ def main():
              &quot;more would not buy 10 times the points.&quot;, fontsize=11, color=pb.INK2, va=&quot;top&quot;)
     fig.text(.03, .118,
              &quot;A tenth = advising against embryo selection for a couple already doing IVF. Advising includes the charity's overhead. Dot = middle cost over best estimate. Line = best to worst case.\nHollow dot and arrow = &quot;
-             &quot;the program may do nothing, so no upper limit. Embryo selection is modeled, never measured in selected children. Most other rows were tested on low-income students.\n&quot;
-             &quot;The four-year row pairs Florida costs with Georgia results. Ivy row: four years at Harvard's full price minus an in-state public college; families earning under $100,000 pay\n&quot;
+             &quot;the program may do nothing, so no upper limit. Where two good studies conflict, the points are their average. Embryo selection is modeled, never measured in selected children.\n&quot;
+             &quot;Most other rows were tested on low-income students. The four-year row pairs Florida costs with Georgia results. Ivy row: four years at Harvard's full price minus an in-state public college; families earning under $100,000 pay\n&quot;
              &quot;Harvard nothing. Not priced: new small high schools (NYC) and suburban charters, which cost about the same or less than the schools they replace; rules such as\n&quot;
              &quot;guaranteed admission; and programs with no proven degree effect. Money spent at birth is not marked up for time; doing so raises embryo selection by about 70%.&quot;,
              fontsize=8, color=pb.MUTED, va=&quot;top&quot;, linespacing=1.4)

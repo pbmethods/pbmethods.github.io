@@ -16,7 +16,9 @@ Cost per child for one extra percentage point of bachelor's degree completion, f
 Effects are the ones graded in grade.py (published lottery, cutoff or matched-comparison estimates). Costs are published
 per-child figures, listed with sources and assumptions in costs.csv and turned into 2025 dollars with CPI-U.
 Central = middle cost / estimate. Best case = low cost / top of the effect's 95% interval. Worst case = high cost / bottom
-of the interval; there is no worst case if that is zero or below, because the program may do nothing. Embryo selection
+of the interval; there is no worst case if that is zero or below, because the program may do nothing. Where two
+good studies of the same program disagree (Head Start, charters, CUNY-style support) the effect is their random-effects
+average (DerSimonian-Laird), not the favorable one. Embryo selection
 uses the range from the earlier simulation (attainment_cost_model.py). The Ivy row buys a different thing, a point of
 top-1% income odds, and is shown apart. This is an average price across many children, not a dial: spending ten times as much on one
 child would not buy ten times the points. A sensitivity compounds
@@ -42,9 +44,9 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 | pell | Extra Pell money in year one (Texas) | taxpayers | mixed | 3.300 | 0.970 |  |  | 653 | 1163 | 1163 | 2013 | 18 | Denning Marx Turner IZA 11792 Tables 2 and 6 | $653 bump in year one and $1163 in total; SE scaled from the per-$1000 estimate |
 | fsag | State grant, $1,300 a year (Florida) | taxpayers | mixed | 4.600 | 2.000 |  |  | 1300 | 2600 | 5200 | 2000 | 18 | Castleman and Long 2016 | 1 or 2 or 4 years of the grant; years received are assumed |
 | advising | Intensive college advising (Bottom Line) | donors | promising | 7.600 | 2.200 |  |  | 4000 | 5993 | 8957 | 2016 | 17 | Bottom Line 2016 annual report and Form 990 (FY2016); Barr and Castleman 2018 draft | Fully loaded: $9906686 total spending over 4959 students = $1998 per student-year, times 3 years (senior year for all plus about 4 college years for the half who continue; assumed). Low = the authors' $4000 per student offered. High = all spending divided by the 1106 high school seniors |
-| charter | Urban charter school (Massachusetts) | taxpayers | mixed | 4.200 | 2.100 |  |  | 589 | 2356 | 3534 | 2014 | 14 | Pineda 2025 Table 2.1 | Spending gap of $589 a year against urban district schools for 1 or 4 or 6 years |
+| charter | Urban charter school | taxpayers | mixed | 4.200 | 2.100 |  |  | 589 | 2356 | 3534 | 2014 | 14 | Pineda 2025 Table 2.1 | Spending gap of $589 a year against urban district schools for 1 or 4 or 6 years |
 | headstart | Head Start | taxpayers | mixed | 12 |  | 6.700 | 19 | 810 | 1581 | 4876 | 1970 | 4 | Bailey Sun Timpe 2021 | $326M over 257700 full-year children in 1970; divided by 0.8 to add an assumed 20% local match; overstated because summer programs are in the total. Low = $5400 per child per Brookings with an assumed dollar year of 2020; high = today's $15752 federal cost (2024) plus match for two years |
-| asap | CUNY-style support (Ohio) | taxpayers and donors | mixed | 6.200 | 1.800 |  |  | 5521 | 8030 | 8030 | 2018 | 20 | MDRC via evidencebasedprograms.org and CCDaily | Low = direct cost only; middle includes teaching the extra credits |
+| asap | CUNY-style college support | taxpayers and donors | mixed | 6.200 | 1.800 |  |  | 5521 | 8030 | 8030 | 2018 | 20 | MDRC via evidencebasedprograms.org and CCDaily | Low = direct cost only; middle includes teaching the extra credits |
 | nebraska | Full scholarship (Nebraska) | donors | mixed | 8.100 | 1.600 |  |  | 32250 | 32250 | 32250 | 2015 | 18 | Angrist Autor Pallais 2022 | Dollar year assumed |
 | embryo5 | Embryo selection, already doing IVF (5 embryos) | family | promising | 3.425 |  | 2.787 | 4.099 |  | 39070 |  | 2025 | 0 | pmc_filter_results.csv es_ivf5_ea4 | Modeled; range from the earlier simulation |
 | embryo6 | Embryo selection, IVF just for this (6 embryos) | family | promising | 4.021 |  | 3.276 | 4.747 |  | 94520 |  | 2025 | 0 | pmc_filter_results.csv es_fertile6_ea4 | Modeled; range from the earlier simulation |
@@ -58,11 +60,11 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 |---|---|---|---|---|---|---|---|---|---|
 | fouryear | Switching from a 2-year to a 4-year college | taxpayers and family | promising | 41 | 9420 | 73.670 | 229.800 | 1457 | 229.800 |
 | pell | Extra Pell money in year one (Texas) | taxpayers | mixed | 3.300 | 1607 | 173.500 | 487.100 | 1149 | 487.100 |
-| charter | Urban charter school (Massachusetts) | taxpayers | mixed | 4.200 | 3204 | 96.330 | 763 | 57220.000 | 858.700 |
 | fsag | State grant, $1,300 a year (Florida) | taxpayers | mixed | 4.600 | 4861 | 285.300 | 1057 | 14300.000 | 1057 |
 | advising | Intensive college advising (Bottom Line) | donors | promising | 7.600 | 8039 | 450.500 | 1058 | 3654 | 1090 |
-| headstart | Head Start | taxpayers | mixed | 12 | 13100.000 | 353.400 | 1092 | 6032 | 1652 |
-| asap | CUNY-style support (Ohio) | taxpayers and donors | mixed | 6.200 | 10300.000 | 727.700 | 1661 | 3853 | 1661 |
+| headstart | Head Start | taxpayers | mixed | 5.135 | 13100.000 | 363.700 | 2552 | inf | 3860 |
+| charter | Urban charter school | taxpayers | mixed | 0.712 | 3204 | 92.530 | 4503 | inf | 5068 |
+| asap | CUNY-style college support | taxpayers and donors | mixed | 2.241 | 10300.000 | 659.600 | 4594 | inf | 4594 |
 | nebraska | Full scholarship (Nebraska) | donors | mixed | 8.100 | 43810.000 | 3899 | 5409 | 8826 | 5409 |
 | wisconsin | Grant, $3,500 a year (Wisconsin) | donors | mixed | 1.400 | 12400.000 | 1102 | 8858 | inf | 8858 |
 | embryo5 | Embryo selection, already doing IVF (5 embryos) | family | promising | 3.425 | 39070.000 | 8553 | 11440.000 | 15400.000 | 19480.000 |
@@ -74,8 +76,15 @@ means the effect may be zero, so the line has no upper end (arrow). Panel B is a
 
 - **The prices are for different children.** Most cheap programs were tested on low-income students. Nothing here shows that
   college advising would raise degrees for a well-off child, who is likely to finish college anyway.
-- **"Mixed" programs may be worse than they look.** Each price uses the study that found a gain. For grants, Head Start,
-  urban charters and CUNY-style support, another good study found little or none. New York's own version of the community
+- **Conflicting studies are averaged.** For Head Start, urban charters and CUNY-style support, one good study found a gain and
+  another found nothing, so the price uses their average and has no upper limit. The first two versions of this page used only
+  the favorable study, which made these three look two to six times cheaper. Grants are shown one study at a time: the two
+  lotteries (Nebraska, Wisconsin) give $5,400 and $8,900 a point; the two cheap ones (Texas, Florida) are cutoff studies.
+- **Head Start's +12 is not directly measured.** Bailey, Sun and Timpe find +1.7 points for everyone in counties that got the
+  program and divide by the 15% who attended. That assumes nobody else in those counties changed. It also implies attenders
+  gained 12 points of finishing college but only 5 points of attending it. Pages and others (2019) reran the best-known
+  sibling study with later-born children and found no average benefit.
+  New York's own version of the community
   college program cost about $13,800 per student (2019 dollars) and showed no gain in bachelor's degrees after 14 years.
 - **Cost means the program's own cost.** It leaves out the extra public and family spending when more students stay in college,
   and leaves out savings and higher earnings later. The four-year college row is the exception: there the extra college cost
@@ -120,7 +129,9 @@ Run in the order listed. Data paths point at the author's local copies of the pu
 Effects are the ones graded in grade.py (published lottery, cutoff or matched-comparison estimates). Costs are published
 per-child figures, listed with sources and assumptions in costs.csv and turned into 2025 dollars with CPI-U.
 Central = middle cost / estimate. Best case = low cost / top of the effect's 95% interval. Worst case = high cost / bottom
-of the interval; there is no worst case if that is zero or below, because the program may do nothing. Embryo selection
+of the interval; there is no worst case if that is zero or below, because the program may do nothing. Where two
+good studies of the same program disagree (Head Start, charters, CUNY-style support) the effect is their random-effects
+average (DerSimonian-Laird), not the favorable one. Embryo selection
 uses the range from the earlier simulation (attainment_cost_model.py). The Ivy row buys a different thing, a point of
 top-1% income odds, and is shown apart. This is an average price across many children, not a dial: spending ten times as much on one
 child would not buy ten times the points. A sensitivity compounds
@@ -133,6 +144,8 @@ import pandas as pd
 HERE = Path(__file__).parent
 CPI = {1970: 38.842, 2000: 172.192, 2005: 195.267, 2010: 218.076, 2013: 232.952, 2014: 236.715, 2015: 237.002,
        2016: 240.005, 2018: 251.099, 2025: 321.962}
+# the equally good study that found nothing: estimate, SE (estimates.csv); and the SE of the positive study
+RIVAL = {"headstart": (-1.6, 2.8, 3.1), "charter": (-4, 3.8, 2.1), "asap": (-2.5, 3.17, 1.8)}
 SIM = {"embryo5": "es_ivf5_ea4", "embryo6": "es_fertile6_ea4"}
 
 
@@ -140,11 +153,26 @@ def price(cost_lo, cost_mid, cost_hi, lo, mid, hi):
     return cost_lo / hi, cost_mid / mid, cost_hi / lo if lo > 0 else math.inf
 
 
+def pool(x1, s1, x2, s2):
+    """DerSimonian-Laird random-effects average of two estimates: mean, SE."""
+    a, b = 1 / s1**2, 1 / s2**2
+    m = (a * x1 + b * x2) / (a + b)
+    q = a * (x1 - m)**2 + b * (x2 - m)**2
+    tau2 = max(0, (q - 1) / (a + b - (a**2 + b**2) / (a + b)))
+    a, b = 1 / (s1**2 + tau2), 1 / (s2**2 + tau2)
+    return (a * x1 + b * x2) / (a + b), (a + b)**-.5
+
+
 def build():
     d = pd.read_csv(HERE / "costs.csv")
     sim = pd.read_csv(HERE.parent / "attainment_cost/pmc_filter_results.csv").set_index("key")
+    d["effect"] = d.effect.astype(float)
     d["eff_lo"] = d.eff_lo.fillna(d.effect - 1.96 * d.eff_se)
     d["eff_hi"] = d.eff_hi.fillna(d.effect + 1.96 * d.eff_se)
+    for key, (x2, s2, s1) in RIVAL.items():
+        i = d.index[d.key == key][0]
+        m, se = pool(d.effect[i], s1, x2, s2)
+        d.loc[i, ["effect", "eff_lo", "eff_hi"]] = [m, m - 1.96 * se, m + 1.96 * se]
     out = []
     for r in d.itertuples():
         k = CPI[2025] / CPI[r.dollar_year]
@@ -222,8 +250,8 @@ def main():
              "more would not buy 10 times the points.", fontsize=11, color=pb.INK2, va="top")
     fig.text(.03, .118,
              "A tenth = advising against embryo selection for a couple already doing IVF. Advising includes the charity's overhead. Dot = middle cost over best estimate. Line = best to worst case.\nHollow dot and arrow = "
-             "the program may do nothing, so no upper limit. Embryo selection is modeled, never measured in selected children. Most other rows were tested on low-income students.\n"
-             "The four-year row pairs Florida costs with Georgia results. Ivy row: four years at Harvard's full price minus an in-state public college; families earning under $100,000 pay\n"
+             "the program may do nothing, so no upper limit. Where two good studies conflict, the points are their average. Embryo selection is modeled, never measured in selected children.\n"
+             "Most other rows were tested on low-income students. The four-year row pairs Florida costs with Georgia results. Ivy row: four years at Harvard's full price minus an in-state public college; families earning under $100,000 pay\n"
              "Harvard nothing. Not priced: new small high schools (NYC) and suburban charters, which cost about the same or less than the schools they replace; rules such as\n"
              "guaranteed admission; and programs with no proven degree effect. Money spent at birth is not marked up for time; doing so raises embryo selection by about 70%.",
              fontsize=8, color=pb.MUTED, va="top", linespacing=1.4)

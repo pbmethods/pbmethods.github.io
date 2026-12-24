@@ -1,11 +1,11 @@
 key,label,who_pays,verdict,effect,cost_2025,best,central,worst,central_at_18
 fouryear,Switching from a 2-year to a 4-year college,taxpayers and family,promising,41,9420,73.67,229.8,1457,229.8
 pell,Extra Pell money in year one (Texas),taxpayers,mixed,3.3,1607,173.5,487.1,1149,487.1
-charter,Urban charter school (Massachusetts),taxpayers,mixed,4.2,3204,96.33,763,5.722e+04,858.7
 fsag,"State grant, $1,300 a year (Florida)",taxpayers,mixed,4.6,4861,285.3,1057,1.43e+04,1057
 advising,Intensive college advising (Bottom Line),donors,promising,7.6,8039,450.5,1058,3654,1090
-headstart,Head Start,taxpayers,mixed,12,1.31e+04,353.4,1092,6032,1652
-asap,CUNY-style support (Ohio),taxpayers and donors,mixed,6.2,1.03e+04,727.7,1661,3853,1661
+headstart,Head Start,taxpayers,mixed,5.135,1.31e+04,363.7,2552,inf,3860
+charter,Urban charter school,taxpayers,mixed,0.7116,3204,92.53,4503,inf,5068
+asap,CUNY-style college support,taxpayers and donors,mixed,2.241,1.03e+04,659.6,4594,inf,4594
 nebraska,Full scholarship (Nebraska),donors,mixed,8.1,4.381e+04,3899,5409,8826,5409
 wisconsin,"Grant, $3,500 a year (Wisconsin)",donors,mixed,1.4,1.24e+04,1102,8858,inf,8858
 embryo5,"Embryo selection, already doing IVF (5 embryos)",family,promising,3.425,3.907e+04,8553,1.144e+04,1.54e+04,1.948e+04
