@@ -275,6 +275,8 @@ _Every 1th row of 53 shown; full file: [sensitivity.csv](sensitivity.csv)._
   gain was about 41 points (95% interval about 15 to 67). Part of that is mechanical, since two-year colleges mostly do not
   grant bachelor's degrees. A similar Florida study found +5.7 points, not statistically significant.
 - **Sizes are not comparable.** Some are per seat attended, some per offer, one per $1,000 of aid.
+- **Head Start's +12 is scaled up, not measured.** The study finds +1.7 points for everyone in counties that got the program and
+  divides by the 15% who attended. It also implies a bigger gain in finishing college (+12) than in attending it (+5). Treat it as weak.
 
 ## Code
 
