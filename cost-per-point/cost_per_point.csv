@@ -1,0 +1,14 @@
+key,label,who_pays,verdict,effect,cost_2025,best,central,worst,central_at_18
+fouryear,Switching from a 2-year to a 4-year college,taxpayers and family,promising,41,9420,73.67,229.8,1457,229.8
+pell,Extra Pell money in year one (Texas),taxpayers,mixed,3.3,1607,173.5,487.1,1149,487.1
+advising,Intensive college advising (Bottom Line),donors,promising,7.6,5366,337.8,706,2040,727.2
+charter,Urban charter school (Massachusetts),taxpayers,mixed,4.2,3204,96.33,763,5.722e+04,858.7
+headstart,Head Start,taxpayers,mixed,12,1.049e+04,355.1,873.8,3130,1322
+fsag,"State grant, $1,300 a year (Florida)",taxpayers,mixed,4.6,4861,285.3,1057,1.43e+04,1057
+asap,CUNY-style support (Ohio),taxpayers and donors,mixed,6.2,1.03e+04,727.7,1661,3853,1661
+nebraska,Full scholarship (Nebraska),donors,mixed,8.1,4.381e+04,3899,5409,8826,5409
+wisconsin,"Grant, $3,500 a year (Wisconsin)",donors,mixed,1.4,1.24e+04,1102,8858,inf,8858
+embryo5,"Embryo selection, already doing IVF (5 embryos)",family,promising,3.425,3.907e+04,8553,1.144e+04,1.54e+04,1.948e+04
+star,Smaller classes in K-3 (Tennessee),taxpayers,no effect,0.9,1.772e+04,7178,1.969e+04,inf,2.725e+04
+embryo6,"Embryo selection, IVF just for this (6 embryos)",family,promising,4.021,9.452e+04,1.892e+04,2.356e+04,2.988e+04,4.011e+04
+ivy,Ivy-type college at full price,family,works,5.01,2.24e+05,1.9e+04,4.471e+04,9.949e+04,4.471e+04
