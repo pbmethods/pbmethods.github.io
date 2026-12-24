@@ -11,10 +11,10 @@ grants,Need-based college grants,POOR,E1,passes: works,mixed,4,True,8.1,Angrist 
 advising,Intensive college advising,POOR,E1,fails,promising,1,True,7.6,Barr-Castleman 2021 [Bottom Line 5yr] +7.6
 charter,Charter school (lottery),PMC,E1,fails,mixed,2,True,11.9,Cohodes-Pineda 2024 [nonurban] +11.9; Place-Gleason 2019 [federal] -4.0
 charter,Charter school (lottery),POOR,E1,fails,mixed,2,True,4.2,Cohodes-Pineda 2024 [urban] +4.2; Place-Gleason 2019 [federal] -4.0
-small_hs,NYC small high schools,POOR,E1,fails,promising,1,True,2.5,Unterman-Shih 2026 [all] +2.5
+small_hs,New small high schools replacing failing ones (NYC),POOR,E1,fails,promising,1,True,2.5,Unterman-Shih 2026 [all] +2.5
 choice,Lottery out of a low-rated high school,POOR,E1,fails,promising,1,True,14.9,Deming 2014 [low-rated] +14.9
-fouryear,Admission to a 4-year college (vs 2-year),PMC,E1,fails,promising,2,False,0.9,Goodman 2017 [all] +0.9; Zimmerman 2014 [all] +5.7
-fouryear,Admission to a 4-year college (vs 2-year),POOR,E1,fails,promising,2,True,1.5,Goodman 2017 [low income] +1.5; Zimmerman 2014 [all] +5.7
+fouryear,Just clearing the bar for a 4-year college,PMC,E1,fails,promising,2,False,0.9,Goodman 2017 [all] +0.9; Zimmerman 2014 [all] +5.7
+fouryear,Just clearing the bar for a 4-year college,POOR,E1,fails,promising,2,True,1.5,Goodman 2017 [low income] +1.5; Zimmerman 2014 [all] +5.7
 percent_plan,Guaranteed flagship admission (top 10%),PMC,E1,fails,promising,1,False,3.7,Black 2023 [pulled in] +3.7
 percent_plan,Guaranteed flagship admission (top 10%),POOR,E1,fails,promising,1,False,3.7,Black 2023 [pulled in] +3.7
 headstart,Head Start,POOR,E1,fails,mixed,2,True,12.0,Bailey 2021 [ATET] +12.0; Pages 2019 [sibling FE] -1.6
@@ -29,7 +29,7 @@ selective_hs,Test-in public high school,PMC,E2,not counted,no effect,2,True,,Dob
 selective_hs,Test-in public high school,POOR,E2,not counted,harmful,2,True,,Dobbie-Fryer 2014 [Stuyvesant 1400+] +1.8; Dobbie-Fryer 2014 [Bronx Science 1400+] -1.7; Dobbie-Fryer 2014 [Brooklyn Tech 1400+] -0.4; Barrow 2020 [poorest areas] -6.0
 charter,Charter school (lottery),PMC,E2,not counted,mixed,2,True,7.8,Cohodes-Pineda 2024 [nonurban] +7.8; Place-Gleason 2019 [federal] +3.0
 charter,Charter school (lottery),POOR,E2,not counted,unproven,2,True,,Cohodes-Pineda 2024 [urban] +2.3; Place-Gleason 2019 [federal] +3.0
-small_hs,NYC small high schools,POOR,E2,not counted,promising,1,True,0.8,Unterman-Shih 2026 [most competitive] +0.8
+small_hs,New small high schools replacing failing ones (NYC),POOR,E2,not counted,promising,1,True,0.8,Unterman-Shih 2026 [most competitive] +0.8
 entrepreneur,Raised by an entrepreneur (vs born to one),PMC,E2,not counted,promising,1,False,8.4,Lindquist 2012 [adoptive parent] +8.4
 entrepreneur,Raised by an entrepreneur (vs born to one),POOR,E2,not counted,promising,1,False,8.4,Lindquist 2012 [adoptive parent] +8.4
 feeder,Ivy feeder private high school,PMC,E2,not counted,unproven,1,True,,Chetty 2023 [HS fixed effects] +5.2

@@ -24,11 +24,11 @@ advising,Intensive college advising,Barr-Castleman 2021,Bottom Line 5yr,POOR,E1,
 charter,Charter school (lottery),Cohodes-Pineda 2024,urban,POOR,E1,A,11608,4.2,2.1,,,0,1,paper,Pineda 2025 Table 2.3,attending,0
 charter,Charter school (lottery),Cohodes-Pineda 2024,nonurban,PMC,E1,A,3158,11.9,3.7,,,0,1,paper,Pineda 2025 Table 2.3 (13% subsidized lunch),attending,0
 charter,Charter school (lottery),Place-Gleason 2019,federal,GENERAL,E1,A,2466,-4,3.8,,,0,1,derived,"NCEE 2019-4005 Table B.1, bachelor's degree outcome, effect of attending the charter, p=0.288",attending,0
-small_hs,NYC small high schools,Unterman-Shih 2026,all,POOR,E1,A,14646,2.5,1.25,,,0,1,derived,Figure 1 significant at 5%,attending,0
+small_hs,New small high schools replacing failing ones (NYC),Unterman-Shih 2026,all,POOR,E1,A,14646,2.5,1.25,,,0,1,derived,Figure 1 significant at 5%,attending,0
 choice,Lottery out of a low-rated high school,Deming 2014,low-rated,POOR,E1,A,795,14.9,5.5,,,0,1,paper,Table 3 col 5,attending,0
-fouryear,Admission to a 4-year college (vs 2-year),Goodman 2017,low income,POOR,E1,A,51248,1.5,0.4,,,0,1,paper,Table 4B reduced form,offer,0
-fouryear,Admission to a 4-year college (vs 2-year),Goodman 2017,all,GENERAL,E1,A,144676,0.9,0.3,,,0,1,paper,Table 4A reduced form,offer,0
-fouryear,Admission to a 4-year college (vs 2-year),Zimmerman 2014,all,GENERAL,E1,A,6542,5.7,3.76,,,0,1,derived,p.731 p=0.13,offer,0
+fouryear,Just clearing the bar for a 4-year college,Goodman 2017,low income,POOR,E1,A,51248,1.5,0.4,,,0,1,paper,Table 4B reduced form,offer,0
+fouryear,Just clearing the bar for a 4-year college,Goodman 2017,all,GENERAL,E1,A,144676,0.9,0.3,,,0,1,paper,Table 4A reduced form,offer,0
+fouryear,Just clearing the bar for a 4-year college,Zimmerman 2014,all,GENERAL,E1,A,6542,5.7,3.76,,,0,1,derived,p.731 p=0.13,offer,0
 percent_plan,Guaranteed flagship admission (top 10%),Black 2023,pulled in,GENERAL,E1,B,201167,3.7,1.0,,,0,1,paper,CSHE 2.2020 Table 3; pre-trend Fig 10,offer,0
 headstart,Head Start,Bailey 2021,ATET,POOR,E1,B,22480000,12,3.1,6.7,19,0,1,paper,Table 1 bootstrap CI; pre-trend tested,attending,0
 headstart,Head Start,Pages 2019,sibling FE,POOR,E1,A,1251,-1.6,2.8,,,0,1,paper,EdWP 19-27 Table S11,attending,0
@@ -47,7 +47,7 @@ selective_hs,Test-in public high school,Barrow 2020,richest areas,PMC,E2,A,5998,
 charter,Charter school (lottery),Cohodes-Pineda 2024,nonurban,PMC,E2,A,3158,7.8,3.4,,,0,1,paper,Pineda Table 2.3 BA highly competitive,attending,0
 charter,Charter school (lottery),Cohodes-Pineda 2024,urban,POOR,E2,A,11608,2.3,1.4,,,0,1,paper,Pineda Table 2.3 BA highly competitive,attending,0
 charter,Charter school (lottery),Place-Gleason 2019,federal,GENERAL,E2,A,2822,3,2.1,,,0,1,derived,Table B.1 attendance p=0.151,attending,0
-small_hs,NYC small high schools,Unterman-Shih 2026,most competitive,POOR,E2,A,16496,0.8,0.24,,,0,1,derived,Table 1 p=0.001,attending,0
+small_hs,New small high schools replacing failing ones (NYC),Unterman-Shih 2026,most competitive,POOR,E2,A,16496,0.8,0.24,,,0,1,derived,Table 1 p=0.001,attending,0
 entrepreneur,Raised by an entrepreneur (vs born to one),Lindquist 2012,adoptive parent,GENERAL,E2,A,3941,8.4,1.4,,,0,1,paper,IZA 6740 Table 3 col 1 adoptees,attending,0
 feeder,Ivy feeder private high school,Chetty 2023,HS fixed effects,PMC,E2,C,500,5.2,,,,0,1,none,"authors: not causal; N floor, design C so not used",attending,0
 startup,Elite college (founding a startup),PitchBook 2025,per graduate,GENERAL,E2,C,500,,,,,0,1,none,raw counts; design C so not used,attending,0

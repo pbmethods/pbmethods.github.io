@@ -1,6 +1,6 @@
 # What raises a child's odds of a degree or elite success, under strict and fairer evidence gates
 
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-21.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-24.</p>
 
 ![chart 1](chart.png)
 
@@ -72,11 +72,11 @@ verdict resting on results for all families, not split by income. All rules are 
 | charter | Charter school (lottery) | Cohodes-Pineda 2024 | urban | POOR | E1 | A | 11608 | 4.200 | 2.100 |  |  | 0 | 1 | paper | Pineda 2025 Table 2.3 | attending | 0 |
 | charter | Charter school (lottery) | Cohodes-Pineda 2024 | nonurban | PMC | E1 | A | 3158 | 11.900 | 3.700 |  |  | 0 | 1 | paper | Pineda 2025 Table 2.3 (13% subsidized lunch) | attending | 0 |
 | charter | Charter school (lottery) | Place-Gleason 2019 | federal | GENERAL | E1 | A | 2466 | -4 | 3.800 |  |  | 0 | 1 | derived | NCEE 2019-4005 Table B.1, bachelor's degree outcome, effect of attending the charter, p=0.288 | attending | 0 |
-| small_hs | NYC small high schools | Unterman-Shih 2026 | all | POOR | E1 | A | 14646 | 2.500 | 1.250 |  |  | 0 | 1 | derived | Figure 1 significant at 5% | attending | 0 |
+| small_hs | New small high schools replacing failing ones (NYC) | Unterman-Shih 2026 | all | POOR | E1 | A | 14646 | 2.500 | 1.250 |  |  | 0 | 1 | derived | Figure 1 significant at 5% | attending | 0 |
 | choice | Lottery out of a low-rated high school | Deming 2014 | low-rated | POOR | E1 | A | 795 | 14.900 | 5.500 |  |  | 0 | 1 | paper | Table 3 col 5 | attending | 0 |
-| fouryear | Admission to a 4-year college (vs 2-year) | Goodman 2017 | low income | POOR | E1 | A | 51248 | 1.500 | 0.400 |  |  | 0 | 1 | paper | Table 4B reduced form | offer | 0 |
-| fouryear | Admission to a 4-year college (vs 2-year) | Goodman 2017 | all | GENERAL | E1 | A | 144676 | 0.900 | 0.300 |  |  | 0 | 1 | paper | Table 4A reduced form | offer | 0 |
-| fouryear | Admission to a 4-year college (vs 2-year) | Zimmerman 2014 | all | GENERAL | E1 | A | 6542 | 5.700 | 3.760 |  |  | 0 | 1 | derived | p.731 p=0.13 | offer | 0 |
+| fouryear | Just clearing the bar for a 4-year college | Goodman 2017 | low income | POOR | E1 | A | 51248 | 1.500 | 0.400 |  |  | 0 | 1 | paper | Table 4B reduced form | offer | 0 |
+| fouryear | Just clearing the bar for a 4-year college | Goodman 2017 | all | GENERAL | E1 | A | 144676 | 0.900 | 0.300 |  |  | 0 | 1 | paper | Table 4A reduced form | offer | 0 |
+| fouryear | Just clearing the bar for a 4-year college | Zimmerman 2014 | all | GENERAL | E1 | A | 6542 | 5.700 | 3.760 |  |  | 0 | 1 | derived | p.731 p=0.13 | offer | 0 |
 | percent_plan | Guaranteed flagship admission (top 10%) | Black 2023 | pulled in | GENERAL | E1 | B | 201167 | 3.700 | 1.000 |  |  | 0 | 1 | paper | CSHE 2.2020 Table 3; pre-trend Fig 10 | offer | 0 |
 | headstart | Head Start | Bailey 2021 | ATET | POOR | E1 | B | 22480000 | 12 | 3.100 | 6.700 | 19 | 0 | 1 | paper | Table 1 bootstrap CI; pre-trend tested | attending | 0 |
 | headstart | Head Start | Pages 2019 | sibling FE | POOR | E1 | A | 1251 | -1.600 | 2.800 |  |  | 0 | 1 | paper | EdWP 19-27 Table S11 | attending | 0 |
@@ -95,7 +95,7 @@ verdict resting on results for all families, not split by income. All rules are 
 | charter | Charter school (lottery) | Cohodes-Pineda 2024 | nonurban | PMC | E2 | A | 3158 | 7.800 | 3.400 |  |  | 0 | 1 | paper | Pineda Table 2.3 BA highly competitive | attending | 0 |
 | charter | Charter school (lottery) | Cohodes-Pineda 2024 | urban | POOR | E2 | A | 11608 | 2.300 | 1.400 |  |  | 0 | 1 | paper | Pineda Table 2.3 BA highly competitive | attending | 0 |
 | charter | Charter school (lottery) | Place-Gleason 2019 | federal | GENERAL | E2 | A | 2822 | 3 | 2.100 |  |  | 0 | 1 | derived | Table B.1 attendance p=0.151 | attending | 0 |
-| small_hs | NYC small high schools | Unterman-Shih 2026 | most competitive | POOR | E2 | A | 16496 | 0.800 | 0.240 |  |  | 0 | 1 | derived | Table 1 p=0.001 | attending | 0 |
+| small_hs | New small high schools replacing failing ones (NYC) | Unterman-Shih 2026 | most competitive | POOR | E2 | A | 16496 | 0.800 | 0.240 |  |  | 0 | 1 | derived | Table 1 p=0.001 | attending | 0 |
 | entrepreneur | Raised by an entrepreneur (vs born to one) | Lindquist 2012 | adoptive parent | GENERAL | E2 | A | 3941 | 8.400 | 1.400 |  |  | 0 | 1 | paper | IZA 6740 Table 3 col 1 adoptees | attending | 0 |
 | feeder | Ivy feeder private high school | Chetty 2023 | HS fixed effects | PMC | E2 | C | 500 | 5.200 |  |  |  | 0 | 1 | none | authors: not causal; N floor, design C so not used | attending | 0 |
 | startup | Elite college (founding a startup) | PitchBook 2025 | per graduate | GENERAL | E2 | C | 500 |  |  |  |  | 0 | 1 | none | raw counts; design C so not used | attending | 0 |
@@ -118,10 +118,10 @@ _Every 1th row of 52 shown; full file: [estimates.csv](estimates.csv)._
 | advising | Intensive college advising | POOR | E1 | fails | promising | 1 | True | 7.600 | Barr-Castleman 2021 [Bottom Line 5yr] +7.6 |
 | charter | Charter school (lottery) | PMC | E1 | fails | mixed | 2 | True | 11.900 | Cohodes-Pineda 2024 [nonurban] +11.9; Place-Gleason 2019 [federal] -4.0 |
 | charter | Charter school (lottery) | POOR | E1 | fails | mixed | 2 | True | 4.200 | Cohodes-Pineda 2024 [urban] +4.2; Place-Gleason 2019 [federal] -4.0 |
-| small_hs | NYC small high schools | POOR | E1 | fails | promising | 1 | True | 2.500 | Unterman-Shih 2026 [all] +2.5 |
+| small_hs | New small high schools replacing failing ones (NYC) | POOR | E1 | fails | promising | 1 | True | 2.500 | Unterman-Shih 2026 [all] +2.5 |
 | choice | Lottery out of a low-rated high school | POOR | E1 | fails | promising | 1 | True | 14.900 | Deming 2014 [low-rated] +14.9 |
-| fouryear | Admission to a 4-year college (vs 2-year) | PMC | E1 | fails | promising | 2 | False | 0.900 | Goodman 2017 [all] +0.9; Zimmerman 2014 [all] +5.7 |
-| fouryear | Admission to a 4-year college (vs 2-year) | POOR | E1 | fails | promising | 2 | True | 1.500 | Goodman 2017 [low income] +1.5; Zimmerman 2014 [all] +5.7 |
+| fouryear | Just clearing the bar for a 4-year college | PMC | E1 | fails | promising | 2 | False | 0.900 | Goodman 2017 [all] +0.9; Zimmerman 2014 [all] +5.7 |
+| fouryear | Just clearing the bar for a 4-year college | POOR | E1 | fails | promising | 2 | True | 1.500 | Goodman 2017 [low income] +1.5; Zimmerman 2014 [all] +5.7 |
 | percent_plan | Guaranteed flagship admission (top 10%) | PMC | E1 | fails | promising | 1 | False | 3.700 | Black 2023 [pulled in] +3.7 |
 | percent_plan | Guaranteed flagship admission (top 10%) | POOR | E1 | fails | promising | 1 | False | 3.700 | Black 2023 [pulled in] +3.7 |
 | headstart | Head Start | POOR | E1 | fails | mixed | 2 | True | 12.000 | Bailey 2021 [ATET] +12.0; Pages 2019 [sibling FE] -1.6 |
@@ -136,7 +136,7 @@ _Every 1th row of 52 shown; full file: [estimates.csv](estimates.csv)._
 | selective_hs | Test-in public high school | POOR | E2 | not counted | harmful | 2 | True |  | Dobbie-Fryer 2014 [Stuyvesant 1400+] +1.8; Dobbie-Fryer 2014 [Bronx Science 1400+] -1.7; Dobbie-Fryer 2014 [Brooklyn Tech 1400+] -0.4; Barrow 2020 [poorest areas] -6.0 |
 | charter | Charter school (lottery) | PMC | E2 | not counted | mixed | 2 | True | 7.800 | Cohodes-Pineda 2024 [nonurban] +7.8; Place-Gleason 2019 [federal] +3.0 |
 | charter | Charter school (lottery) | POOR | E2 | not counted | unproven | 2 | True |  | Cohodes-Pineda 2024 [urban] +2.3; Place-Gleason 2019 [federal] +3.0 |
-| small_hs | NYC small high schools | POOR | E2 | not counted | promising | 1 | True | 0.800 | Unterman-Shih 2026 [most competitive] +0.8 |
+| small_hs | New small high schools replacing failing ones (NYC) | POOR | E2 | not counted | promising | 1 | True | 0.800 | Unterman-Shih 2026 [most competitive] +0.8 |
 | entrepreneur | Raised by an entrepreneur (vs born to one) | PMC | E2 | not counted | promising | 1 | False | 8.400 | Lindquist 2012 [adoptive parent] +8.4 |
 | entrepreneur | Raised by an entrepreneur (vs born to one) | POOR | E2 | not counted | promising | 1 | False | 8.400 | Lindquist 2012 [adoptive parent] +8.4 |
 | feeder | Ivy feeder private high school | PMC | E2 | not counted | unproven | 1 | True |  | Chetty 2023 [HS fixed effects] +5.2 |
@@ -262,6 +262,18 @@ _Every 1th row of 53 shown; full file: [sensitivity.csv](sensitivity.csv)._
   standard errors imply thousands of applicants.
 - **Selective colleges and average pay:** a Texas study (Mountjoy and Hickman) finds the average earnings premium fades to
   about zero. The "works" verdict is about reaching the top 1%, not average income.
+- **The New York row is about new small schools, not small classes.** The city closed large, failing high schools and opened
+  over 100 new ones with about 100 students per grade, new staff, a required academic plan and often outside funding. Seats
+  were assigned by lottery when a school was oversubscribed, so winners and losers had both chosen to apply. But size, staff,
+  funding and classmates changed together, so the study cannot say that smallness caused the gain. It found no effect on
+  employment or earnings, and larger degree gains among students already proficient in math. Small classes are graded
+  separately, as "no effect" on degrees.
+- **The four-year college row covers students right at the admission cutoff.** Georgia set minimum SAT scores of 430 reading
+  and 400 math; the study compares students just above and just below, using first scores because many retake the test. Scores
+  did not bunch at the line and backgrounds were similar on both sides. Clearing the bar raised degrees 0.9 points (1.5 for
+  low-income students), a small number because only about 2 in 100 students changed where they enrolled. For those who did, the
+  gain was about 41 points (95% interval about 15 to 67). Part of that is mechanical, since two-year colleges mostly do not
+  grant bachelor's degrees. A similar Florida study found +5.7 points, not statistically significant.
 - **Sizes are not comparable.** Some are per seat attended, some per offer, one per $1,000 of aid.
 
 ## Code
