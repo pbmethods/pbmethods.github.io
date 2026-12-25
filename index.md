@@ -2,6 +2,7 @@
 
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
+- [When a five-year AI friendship pays for itself with one sale](fake-friends/) (2026-12-25)
 - [What one more point of college odds costs, by program](cost-per-point/) (2026-12-24)
 - [What raises a child's odds of a degree or elite success, under strict and fairer evidence gates](two-gates/) (2026-12-24)
 - [How strongly marriage selects men on income and education, US 1940-2024](marriage-selection/) (2026-12-23)

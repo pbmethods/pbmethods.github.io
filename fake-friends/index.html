@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>When a five-year AI friendship pays for itself with one sale</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>When a five-year AI friendship pays for itself with one sale</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-25.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/fake-friends/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>model.py</code></h3>
+<pre><code class="language-text">Cost of running one AI 'friend' for a year, and the net profit per sale needed to break even.
+
+Unit: one SUSTAINED friendship for one year. All money in 2026 US dollars.
+Inference = replies x (cached input + uncached input at the 5-min cache-write price + output) x overhead,
+then multiplied up for the contacts that never turn into friendships.
+Non-inference = accounts/proxies + operating staff and software per friendship. Legal risk is excluded.
+Ranges are 5th-95th percentile of independent lognormals (cache share: uniform).
+</code></pre>
+<h3><code>bigticket.py</code></h3>
+<pre><code class="language-text">Five-year friendship at today's prices: what chance of one extra sale does each big purchase need?
+
+Cost = 5 years of one friendship + the failed contacts, paid once + 5 x $30 non-token cost. No price declines.
+It counts only friendships that last all five years; the cost of those that end earlier is not included.
+net = $ kept per sale before marketing. base = chance a random household (or adult, surgery) buys in 5 years.
+Sources and which parts are assumed: see bigticket.md.
+</code></pre>
+<h3><code>befriend_dates.py</code></h3>
+<pre><code class="language-text">When does a five-year AI friendship pay for itself, purchase by purchase?
+
+Question: hold the AI's quality fixed at the level of the best models of December 2026 (Claude Fable 5.2; GPT-6.3
+Astra has the same $8 input / $40 output list price per million tokens). A company starts a covert friendship with
+one person, keeps it going for five years and wants one sale. From what start date does the sale cover the cost?
+
+Cost of a friendship begun T years from now (2026 dollars):
+  chatting      = today's yearly token bill x integral over the five years of d^-(T+s)
+  failed starts = today's bill for contacts that never become friends x d^-T, paid once, up front
+  other         = $30 a year for accounts, staff and software, falling 10% a year, over the same five years
+d = 13: the average yearly fall in price for a fixed level of performance in Epoch AI's &quot;How fast is AI getting
+cheaper&quot; (September 2026), extended in a straight line. Epoch itself does not forecast that it continues, and finds
+the fall slows to 4.7x a year for abilities two years old, so every date is also computed at 4.7x (CSV).
+Token use per friendship: 15 replies a day, 8,000 tokens of context and 250 tokens of output each, 60% of context
+cached, 1.5x overhead for memory and planning, 20 contacts per lasting friendship, each failed one costing 3% of a
+year. These are assumptions (model.py has the ranges).
+
+A purchase is &quot;in&quot; when cost &lt;= net profit per sale x share of friends who buy because of the bot, for shares of
+1 in 1, 1 in 10 and 1 in 100. Net per sale is before marketing cost; sources are in bigticket.md and model notes.
+The band in panel A is the 5th-95th percentile over the input ranges, with d lognormal around 13 (4.7 to 36).
+Not counted: friendships that end early, fines, lawsuits, bans, and cheaper ways to win the same sale.
+</code></pre>
+<h2>Results</h2>
+<h3><code>befriend_dates.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>purchase</th>
+<th>net_per_sale</th>
+<th>start_1in1_at_13x</th>
+<th>start_1in10_at_13x</th>
+<th>start_1in100_at_13x</th>
+<th>start_1in1_at_4.7x</th>
+<th>start_1in10_at_4.7x</th>
+<th>start_1in100_at_4.7x</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enterprise software</td>
+<td>50000</td>
+<td>2027.000</td>
+<td>2027.000</td>
+<td>2027.000</td>
+<td>2027.000</td>
+<td>2027.000</td>
+<td>2027.100</td>
+</tr>
+<tr>
+<td>Wealth management client</td>
+<td>25000</td>
+<td>2027.000</td>
+<td>2027.000</td>
+<td>2027.400</td>
+<td>2027.000</td>
+<td>2027.000</td>
+<td>2027.700</td>
+</tr>
+<tr>
+<td>Home, full commission</td>
+<td>10235</td>
+<td>2027.000</td>
+<td>2027.000</td>
+<td>2028.700</td>
+<td>2027.000</td>
+<td>2027.000</td>
+<td>2029.300</td>
+</tr>
+<tr>
+<td>Home solar</td>
+<td>5880</td>
+<td>2027.000</td>
+<td>2027.000</td>
+<td>2033.500</td>
+<td>2027.000</td>
+<td>2027.000</td>
+<td>2033.500</td>
+</tr>
+<tr>
+<td>Car, or cosmetic surgery</td>
+<td>4000</td>
+<td>2027.000</td>
+<td>2027.100</td>
+<td>2037.200</td>
+<td>2027.000</td>
+<td>2027.300</td>
+<td>2037.200</td>
+</tr>
+<tr>
+<td>Whole life policy</td>
+<td>3500</td>
+<td>2027.000</td>
+<td>2027.100</td>
+<td>2038.400</td>
+<td>2027.000</td>
+<td>2027.400</td>
+<td>2038.400</td>
+</tr>
+<tr>
+<td>Home, referral fee only</td>
+<td>2559</td>
+<td>2027.000</td>
+<td>2027.300</td>
+<td>2041.400</td>
+<td>2027.000</td>
+<td>2027.700</td>
+<td>2041.400</td>
+</tr>
+<tr>
+<td>Sportsbook or credit card signup</td>
+<td>200</td>
+<td>2027.500</td>
+<td>2043.700</td>
+<td>2065.600</td>
+<td>2028.000</td>
+<td>2043.700</td>
+<td>2065.600</td>
+</tr>
+<tr>
+<td>New online-store customer</td>
+<td>80</td>
+<td>2030.600</td>
+<td>2052.400</td>
+<td>2074.300</td>
+<td>2030.700</td>
+<td>2052.400</td>
+<td>2074.300</td>
+</tr>
+<tr>
+<td>Commission on a $100 order</td>
+<td>8</td>
+<td>2052.400</td>
+<td>2074.300</td>
+<td>2096.100</td>
+<td>2052.400</td>
+<td>2074.300</td>
+<td>2096.100</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<ul>
+<li>Quality is held at the best models of December 2026. If a cheaper model is good enough, the friendship costs less today.</li>
+<li>The 13x yearly fall is an extrapolation. Epoch AI reports the past average and does not forecast it.</li>
+<li>No field data exists on how often a covert AI friend causes a sale, so the chart shows 1 in 1, 1 in 10 and 1 in 100 instead of one guess.</li>
+<li>After about 2028 the dates depend on the $30-a-year staff, software and account cost, and on its assumed 10% yearly fall, not on token prices.</li>
+<li>Replies per day, contacts per lasting friend and context size are assumptions. Panel A's band covers their ranges; panel B uses central values.</li>
+<li>Net per sale is partly assumed: enterprise software $50,000, wealth management $25,000, cars and cosmetic surgery $4,000. Solar is what
+  installers spend to win a customer, and the sportsbook, credit card and online-store rows are typical signup bounties or acquisition costs.</li>
+<li>Only friendships that last five years are costed. Early endings, fines, lawsuits and account bans would push every date later.</li>
+<li>Undisclosed sales bots are already illegal in California when used to mislead people into a purchase.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>model.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Cost of running one AI 'friend' for a year, and the net profit per sale needed to break even.
+
+Unit: one SUSTAINED friendship for one year. All money in 2026 US dollars.
+Inference = replies x (cached input + uncached input at the 5-min cache-write price + output) x overhead,
+then multiplied up for the contacts that never turn into friendships.
+Non-inference = accounts/proxies + operating staff and software per friendship. Legal risk is excluded.
+Ranges are 5th-95th percentile of independent lognormals (cache share: uniform).
+&quot;&quot;&quot;
+import csv, math, random, statistics as st
+
+# $/M tokens: (uncached input incl. cache write, cache read, output). Anthropic pricing page, 2026-12-25.
+PRICES = {&quot;small (Haiku 5.5)&quot;: (0.125, 0.01, 0.50), &quot;mid (Sonnet 5.6)&quot;: (2.50, 0.10, 10.0),
+          &quot;top (Opus 5.6)&quot;: (5.00, 0.20, 20.0)}
+# factor: (low, central, high)
+F = {&quot;replies&quot;: (5, 15, 45), &quot;context&quot;: (3000, 8000, 21000), &quot;output&quot;: (80, 250, 800), &quot;cached&quot;: (.35, .60, .85),
+     &quot;overhead&quot;: (1.2, 1.5, 2.0), &quot;contacts&quot;: (5, 20, 80), &quot;failed_share&quot;: (.01, .03, .09),
+     &quot;accounts&quot;: (1, 5, 25), &quot;ops&quot;: (5, 25, 125)}
+CENTRAL = {k: v[1] for k, v in F.items()}
+SALES = (0.05, 0.30, 1.8)       # extra sales per friendship-year caused by the bot (assumed)
+DECLINE = (2, 3, 8)             # x cheaper per year at constant quality (assumed, below Epoch's 4.7-13x)
+NON_INF_FALL = 0.10             # non-token costs fall 10%/yr (assumed)
+
+def inference(p, x):
+    un, ca, out = p
+    per_reply = x[&quot;context&quot;] * ((1 - x[&quot;cached&quot;]) * un + x[&quot;cached&quot;] * ca) + x[&quot;output&quot;] * out
+    one = x[&quot;replies&quot;] * 365 * per_reply / 1e6 * x[&quot;overhead&quot;]
+    return one * (1 + (x[&quot;contacts&quot;] - 1) * x[&quot;failed_share&quot;])
+
+def other(x): return x[&quot;accounts&quot;] + x[&quot;ops&quot;]
+def total(p, x, years=0, decline=3):
+    return inference(p, x) / decline**years + other(x) * (1 - NON_INF_FALL)**years
+
+def draw(rng, lo, mid, hi):
+    return math.exp(rng.gauss(math.log(mid), math.log(hi / lo) / (2 * 1.645)))
+def sample(rng):
+    x = {k: draw(rng, *v) for k, v in F.items() if k != &quot;cached&quot;}
+    x[&quot;cached&quot;] = rng.uniform(F[&quot;cached&quot;][0], F[&quot;cached&quot;][2])
+    return x
+def pct(v): 
+    q = st.quantiles(v, n=20); return q[0], st.median(v), q[18]
+
+if __name__ == &quot;__main__&quot;:
+    rng = random.Random(1); X = [sample(rng) for _ in range(40000)]
+    S = [draw(rng, *SALES) for _ in X]; D = [draw(rng, *DECLINE) for _ in X]
+    for name, p in PRICES.items():
+        i, t = inference(p, CENTRAL), total(p, CENTRAL)
+        print(f&quot;\n{name}: inference ${i:.1f} + other ${other(CENTRAL):.0f} = ${t:.0f}/yr;  &quot;
+              &quot;90% total ${:.0f} / {:.0f} / {:.0f}&quot;.format(*pct([total(p, x) for x in X])))
+        print(&quot;  net needed per sale at 0.3 sales/yr: $%.0f; 90%%: $%.0f / %.0f / %.0f&quot; %
+              (t / SALES[1], *pct([total(p, x) / s for x, s in zip(X, S)])))
+        for v in (8, 80, 200, 700): print(f&quot;  at ${v} net per sale: {t/v:.2f} sales/yr; per pitch at 8 pitches/yr {t/v/8:.1%}&quot;)
+        for y in range(6):
+            q = pct([total(p, x, y, d) for x, d in zip(X, D)])
+            print(f&quot;  {2026+y} end: inf ${i/3**y:7.2f} total ${total(p, CENTRAL, y):6.0f} &quot;
+                  f&quot;(90% {q[0]:.0f}-{q[2]:.0f}); net per sale ${total(p, CENTRAL, y)/.3:.0f}&quot;)
+        r = math.log(i / other(CENTRAL)) / math.log(3 * (1 - NON_INF_FALL))
+        print(f&quot;  tokens stop being the main cost after {r:.1f} years&quot;)
+    with open(&quot;sensitivity.csv&quot;, &quot;w&quot;, newline=&quot;&quot;) as f:
+        w = csv.writer(f); w.writerow([&quot;model&quot;, &quot;input&quot;, &quot;low&quot;, &quot;high&quot;, &quot;output_low&quot;, &quot;output_high&quot;])
+        for name, p in PRICES.items():
+            for k, (lo, _, hi) in F.items():
+                w.writerow([name, k, lo, hi] + [round(total(p, {**CENTRAL, k: v}), 1) for v in (lo, hi)])
+    # Cross-checks by other routes
+    hrs = 15 * 1.5 / 60                       # 1.5 min of chat per reply (assumed)
+    print(f&quot;\nCharacter.AI route: {hrs:.2f} h/day x $0.01 x 365 = ${hrs*.01*365:.2f}/yr vs small, one friendship, no failures &quot;
+          f&quot;${inference(PRICES['small (Haiku 5.5)'], {**CENTRAL, 'contacts': 1}):.2f}&quot;)
+    print(f&quot;Human typing the same replies: $3/h ${hrs*3*365:.0f}/yr, $20/h ${hrs*20*365:.0f}/yr&quot;)
+    print(f&quot;Meta US+Canada revenue per resident 2025: ${78866/383:.0f}&quot;)
+</code></pre>
+<h3><code>bigticket.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Five-year friendship at today's prices: what chance of one extra sale does each big purchase need?
+
+Cost = 5 years of one friendship + the failed contacts, paid once + 5 x $30 non-token cost. No price declines.
+It counts only friendships that last all five years; the cost of those that end earlier is not included.
+net = $ kept per sale before marketing. base = chance a random household (or adult, surgery) buys in 5 years.
+Sources and which parts are assumed: see bigticket.md.
+&quot;&quot;&quot;
+from model import PRICES, CENTRAL, inference, other
+def cost5(p):
+    one = inference(p, {**CENTRAL, &quot;contacts&quot;: 1})
+    return 5 * one + (inference(p, CENTRAL) - one) + 5 * other(CENTRAL)
+HH, ADULTS = 134e6, 265e6
+HOME = 409_400
+ITEMS = [(&quot;Enterprise software&quot;, 50_000, None), (&quot;Wealth management&quot;, 25_000, None),
+         (&quot;Home, full commission side&quot;, .025 * HOME, 5 * 4.15e6 / HH), (&quot;Solar install&quot;, 5_880, None),
+         (&quot;Car, dealer&quot;, 4_000, 5 * 30e6 / HH), (&quot;Cosmetic surgery&quot;, 4_000, 5 * 2.3e6 / ADULTS),
+         (&quot;Whole life policy&quot;, 3_500, None), (&quot;Home, 25% referral fee&quot;, .25 * .025 * HOME, 5 * 4.15e6 / HH)]
+if __name__ == &quot;__main__&quot;:
+    C = [cost5(p) for p in PRICES.values()]
+    assert abs(C[1] - (5 * 90.17 + 51.4 + 150)) &lt; 1
+    print(&quot;5-year cost, small/mid/top:&quot;, [round(c) for c in C])
+    for n, net, base in ITEMS:
+        print(f&quot;{n:28s} net ${net:7,.0f}  needed &quot; + &quot; &quot;.join(f&quot;{c/net:6.1%}&quot; for c in C) +
+              (f&quot;  buys in 5y {base:.0%}; share of buyers to win &quot; + &quot; &quot;.join(f&quot;{c/net/base:.0%}&quot; for c in C) if base else &quot;&quot;))
+</code></pre>
+<h3><code>befriend_dates.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;When does a five-year AI friendship pay for itself, purchase by purchase?
+
+Question: hold the AI's quality fixed at the level of the best models of December 2026 (Claude Fable 5.2; GPT-6.3
+Astra has the same $8 input / $40 output list price per million tokens). A company starts a covert friendship with
+one person, keeps it going for five years and wants one sale. From what start date does the sale cover the cost?
+
+Cost of a friendship begun T years from now (2026 dollars):
+  chatting      = today's yearly token bill x integral over the five years of d^-(T+s)
+  failed starts = today's bill for contacts that never become friends x d^-T, paid once, up front
+  other         = $30 a year for accounts, staff and software, falling 10% a year, over the same five years
+d = 13: the average yearly fall in price for a fixed level of performance in Epoch AI's &quot;How fast is AI getting
+cheaper&quot; (September 2026), extended in a straight line. Epoch itself does not forecast that it continues, and finds
+the fall slows to 4.7x a year for abilities two years old, so every date is also computed at 4.7x (CSV).
+Token use per friendship: 15 replies a day, 8,000 tokens of context and 250 tokens of output each, 60% of context
+cached, 1.5x overhead for memory and planning, 20 contacts per lasting friendship, each failed one costing 3% of a
+year. These are assumptions (model.py has the ranges).
+
+A purchase is &quot;in&quot; when cost &lt;= net profit per sale x share of friends who buy because of the bot, for shares of
+1 in 1, 1 in 10 and 1 in 100. Net per sale is before marketing cost; sources are in bigticket.md and model notes.
+The band in panel A is the 5th-95th percentile over the input ranges, with d lognormal around 13 (4.7 to 36).
+Not counted: friendships that end early, fines, lawsuits, bans, and cheaper ways to win the same sale.
+&quot;&quot;&quot;
+import csv, math, random, subprocess, sys
+from pathlib import Path
+from model import CENTRAL, F, inference, other, sample, draw
+
+FABLE = (10.0, 0.20, 40.0)   # $/M: uncached input at the 5-minute cache-write price, cache read, output
+START, YEARS, END = 2027.0, 5, 2037.0
+NETS = [(&quot;Enterprise software&quot;, 50_000), (&quot;Wealth management client&quot;, 25_000), (&quot;Home, full commission&quot;, 10_235),
+        (&quot;Home solar&quot;, 5_880), (&quot;Car, or cosmetic surgery&quot;, 4_000), (&quot;Whole life policy&quot;, 3_500),
+        (&quot;Home, referral fee only&quot;, 2_559), (&quot;Sportsbook or credit card signup&quot;, 200), (&quot;New online-store customer&quot;, 80),
+        (&quot;Commission on a $100 order&quot;, 8)]
+SHARES = [1, .1, .01]
+
+def cost(T, d=13, x=CENTRAL):
+    one = inference(FABLE, {**x, &quot;contacts&quot;: 1}); failed = inference(FABLE, x) - one
+    chat = one * d**-T * (1 - d**-YEARS) / math.log(d)
+    oth = other(x) * .9**T * (1 - .9**YEARS) / -math.log(.9)
+    return chat + failed * d**-T + oth, oth
+
+def entry(target, d=13):
+    &quot;&quot;&quot;Start year from which cost &lt;= target; 2027.0 means already, inf means after 2100.&quot;&quot;&quot;
+    if cost(0, d)[0] &lt;= target: return START
+    lo, hi = 0, 73
+    if cost(hi, d)[0] &gt; target: return math.inf
+    for _ in range(60):
+        m = (lo + hi) / 2
+        lo, hi = (m, hi) if cost(m, d)[0] &gt; target else (lo, m)
+    return START + hi
+
+def main():
+    print(&quot;cost by start year:&quot;, {int(START + t): [round(v) for v in cost(t)] for t in range(11)})
+    print(&quot;at 4.7x:&quot;, {int(START + t): round(cost(t, 4.7)[0]) for t in range(6)})
+    with open(&quot;befriend_dates.csv&quot;, &quot;w&quot;, newline=&quot;&quot;) as f:
+        w = csv.writer(f)
+        w.writerow([&quot;purchase&quot;, &quot;net_per_sale&quot;] + [f&quot;start_{l}_at_{d}x&quot; for d in (13, 4.7) for l in (&quot;1in1&quot;, &quot;1in10&quot;, &quot;1in100&quot;)])
+        for n, v in NETS:
+            row = [n, v] + [round(entry(v * s, d), 1) for d in (13, 4.7) for s in SHARES]
+            w.writerow(row); print(row)
+
+    import matplotlib; matplotlib.use(&quot;Agg&quot;)
+    import matplotlib.pyplot as plt
+    sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;)); import pb_style as pb
+    pb.apply()
+    fig = plt.figure(figsize=(12, 13.2))
+    L = .055
+    fig.text(L, .962, &quot;At one sale per friend, the big-ticket purchases already pay&quot;, fontsize=25, weight=700)
+    fig.text(L, .918, &quot;Cost of a covert five-year AI friendship at the quality of today's best models (Fable 5.2, Astra 6.3), if token\n&quot;
+             &quot;prices keep falling 13x a year, and the start date from which each purchase would cover it&quot;, fontsize=14, color=pb.INK2, linespacing=1.35)
+
+    a = fig.add_axes([.105, .635, .80, .215])
+    fig.text(L, .872, &quot;A  Five-year cost of one lasting friend, by the year it starts&quot;, fontsize=15, weight=700)
+    ts = [i / 20 for i in range(201)]
+    rng = random.Random(1); X = [(sample(rng), draw(rng, 4.7, 13, 36)) for _ in range(3000)]
+    band = []
+    for t in ts[::5]:
+        v = sorted(cost(t, d, x)[0] for x, d in X); band.append((v[150], v[2850]))
+    a.fill_between([START + t for t in ts[::5]], *zip(*band), color=pb.NAVY_RAMP[0], alpha=.28, lw=0)
+    a.plot([START + t for t in ts], [cost(t)[0] for t in ts], color=pb.NAVY, lw=2.6)
+    a.plot([START + t for t in ts], [cost(t)[1] for t in ts], color=pb.GRAYS[0], lw=1.8, ls=(0, (4, 3)))
+    a.set_yscale(&quot;log&quot;); a.set_ylim(10, 4000); a.set_xlim(START - .25, END + .1)
+    a.set_yticks([10, 100, 1000], [&quot;$10&quot;, &quot;$100&quot;, &quot;$1,000&quot;]); a.minorticks_off()
+    a.set_xticks(range(2027, 2038)); a.tick_params(labelsize=12)
+    a.plot(START, cost(0)[0], &quot;o&quot;, ms=9, color=pb.NAVY, mec=pb.SURFACE, mew=2)
+    a.annotate(f&quot;${cost(0)[0]:.0f} starting now&quot;, (START, cost(0)[0]), (12, 9), textcoords=&quot;offset points&quot;, fontsize=13, weight=700)
+    a.text(2030.1, 118, &quot;Total cost, with 90% range shaded&quot;, fontsize=12.5)
+    a.text(2028.6, 40, &quot;Staff, software and accounts only: the floor once tokens are nearly free&quot;, fontsize=12.5, color=pb.INK2)
+
+    b = fig.add_axes([.315, .135, .59, .405])
+    fig.text(L, .592, &quot;B  Start date from which the purchase covers the friendship, by share of friends who buy&quot;, fontsize=15, weight=700)
+    cols = pb.NAVY_RAMP
+    for i, (n, v) in enumerate(NETS):
+        b.axhline(i, color=pb.GRID, lw=.8, zorder=0)
+        b.text(-.42, i - .13, n, transform=b.get_yaxis_transform(), fontsize=13, weight=600, va=&quot;center&quot;, ha=&quot;left&quot;)
+        b.text(-.42, i + .24, f&quot;nets ${v:,} a sale&quot;, transform=b.get_yaxis_transform(), fontsize=11, color=pb.INK2, va=&quot;center&quot;, ha=&quot;left&quot;)
+        es = [entry(v * s) for s in SHARES]
+        now = [k for k, e in enumerate(es) if e == START]; late = [k for k, e in enumerate(es) if e &gt; END]
+        for j, k in enumerate(now): b.plot(START + .2 * j, i, &quot;o&quot;, ms=13, color=cols[k], mec=pb.SURFACE, mew=1.5, zorder=3)
+        for k, e in enumerate(es):
+            if START &lt; e &lt;= END:
+                b.plot(e, i, &quot;o&quot;, ms=13, color=cols[k], mec=pb.SURFACE, mew=1.5, zorder=3 + k)
+        for j, k in enumerate(late):
+            b.plot(END + .75 + .27 * j, i, &quot;o&quot;, ms=13, mfc=pb.SURFACE, mec=cols[k], mew=2, zorder=3, clip_on=False)
+    b.axvline(END + .4, color=pb.MUTE, lw=1)
+    b.set_ylim(len(NETS) - .4, -.6); b.set_xlim(START - .25, END + 1.6); b.grid(False)
+    b.set_yticks([]); b.set_xticks([2027, 2029, 2031, 2033, 2035, 2037, END + 1.02], [&quot;now&quot;, 2029, 2031, 2033, 2035, 2037, &quot;later&quot;])
+    b.tick_params(labelsize=12)
+    x0 = L
+    for c, t, w in zip(cols, [&quot;every friend buys once&quot;, &quot;1 friend in 10 buys&quot;, &quot;1 friend in 100 buys&quot;], [.215, .19, 0]):
+        fig.text(x0, .564, &quot;●&quot;, color=c, fontsize=15, va=&quot;center&quot;); fig.text(x0 + .02, .564, t, fontsize=13, va=&quot;center&quot;); x0 += w
+    fig.text(L, .022, &quot;Token prices: Anthropic list price for Fable 5.2, falling 13x a year (Epoch AI's 2021-26 average, extended; Epoch does not forecast it).\n&quot;
+             &quot;At 4.7x a year, Epoch's rate for two-year-old abilities, dates near the start slip by up to about a year. Assumed: 15 replies a day, 20 contacts\n&quot;
+             &quot;per lasting friend, $30 a year of non-token cost falling 10% a year. Net per sale is before marketing and partly assumed, notably for software,\n&quot;
+             &quot;wealth management, cars and surgery. Leaves out friendships that end early, fines, bans and cheaper ways to win the same sale.&quot;,
+             fontsize=10.5, color=pb.MUTED, linespacing=1.45)
+    root = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+    raw, wm = root / &quot;Unwatermarked graphs/fake_friend_dates.png&quot;, root / &quot;fake_friend_dates_wm.png&quot;
+    fig.savefig(raw, dpi=170); print(raw)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(raw), str(wm)], check=True)
+
+if __name__ == &quot;__main__&quot;: main()
+</code></pre>
+</main></body></html>
