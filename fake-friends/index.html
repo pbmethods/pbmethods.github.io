@@ -383,7 +383,7 @@ def main():
     a.plot(START, cost(0)[0], &quot;o&quot;, ms=9, color=pb.NAVY, mec=pb.SURFACE, mew=2)
     a.annotate(f&quot;${cost(0)[0]:.0f} starting now&quot;, (START, cost(0)[0]), (12, 9), textcoords=&quot;offset points&quot;, fontsize=13, weight=700)
     a.text(2030.1, 118, &quot;Total cost, with 90% range shaded&quot;, fontsize=12.5)
-    a.text(2028.6, 40, &quot;Staff, software and accounts only: the floor once tokens are nearly free&quot;, fontsize=12.5, color=pb.INK2)
+    a.text(2028.6, 41, &quot;Dashed: staff, software and accounts, the floor&quot;, fontsize=12.5, color=pb.INK2)
 
     b = fig.add_axes([.315, .135, .59, .405])
     fig.text(L, .592, &quot;B  Start date from which the purchase covers the friendship, by share of friends who buy&quot;, fontsize=15, weight=700)
@@ -394,21 +394,21 @@ def main():
         b.text(-.42, i + .24, f&quot;nets ${v:,} a sale&quot;, transform=b.get_yaxis_transform(), fontsize=11, color=pb.INK2, va=&quot;center&quot;, ha=&quot;left&quot;)
         es = [entry(v * s) for s in SHARES]
         now = [k for k, e in enumerate(es) if e == START]; late = [k for k, e in enumerate(es) if e &gt; END]
-        for j, k in enumerate(now): b.plot(START + .2 * j, i, &quot;o&quot;, ms=13, color=cols[k], mec=pb.SURFACE, mew=1.5, zorder=3)
+        for j, k in enumerate(now): b.plot(START - 1.35 + .27 * j, i, &quot;o&quot;, ms=13, color=cols[k], mec=pb.SURFACE, mew=1.5, zorder=3)
         for k, e in enumerate(es):
             if START &lt; e &lt;= END:
                 b.plot(e, i, &quot;o&quot;, ms=13, color=cols[k], mec=pb.SURFACE, mew=1.5, zorder=3 + k)
         for j, k in enumerate(late):
             b.plot(END + .75 + .27 * j, i, &quot;o&quot;, ms=13, mfc=pb.SURFACE, mec=cols[k], mew=2, zorder=3, clip_on=False)
-    b.axvline(END + .4, color=pb.MUTE, lw=1)
-    b.set_ylim(len(NETS) - .4, -.6); b.set_xlim(START - .25, END + 1.6); b.grid(False)
-    b.set_yticks([]); b.set_xticks([2027, 2029, 2031, 2033, 2035, 2037, END + 1.02], [&quot;now&quot;, 2029, 2031, 2033, 2035, 2037, &quot;later&quot;])
+    b.axvline(END + .4, color=pb.MUTE, lw=1); b.axvline(START - .4, color=pb.MUTE, lw=1)
+    b.set_ylim(len(NETS) - .4, -.6); b.set_xlim(START - 1.65, END + 1.6); b.grid(False)
+    b.set_yticks([]); b.set_xticks([START - 1.08, 2027, 2029, 2031, 2033, 2035, 2037, END + 1.02], [&quot;now&quot;, 2027, 2029, 2031, 2033, 2035, 2037, &quot;later&quot;])
     b.tick_params(labelsize=12)
     x0 = L
     for c, t, w in zip(cols, [&quot;every friend buys once&quot;, &quot;1 friend in 10 buys&quot;, &quot;1 friend in 100 buys&quot;], [.215, .19, 0]):
         fig.text(x0, .564, &quot;●&quot;, color=c, fontsize=15, va=&quot;center&quot;); fig.text(x0 + .02, .564, t, fontsize=13, va=&quot;center&quot;); x0 += w
     fig.text(L, .022, &quot;Token prices: Anthropic list price for Fable 5.2, falling 13x a year (Epoch AI's 2021-26 average, extended; Epoch does not forecast it).\n&quot;
-             &quot;At 4.7x a year, Epoch's rate for two-year-old abilities, dates near the start slip by up to about a year. Assumed: 15 replies a day, 20 contacts\n&quot;
+             &quot;At 4.7x a year, Epoch's rate for two-year-old abilities, dates near the start slip by well under a year. Assumed: 15 replies a day, 20 contacts\n&quot;
              &quot;per lasting friend, $30 a year of non-token cost falling 10% a year. Net per sale is before marketing and partly assumed, notably for software,\n&quot;
              &quot;wealth management, cars and surgery. Leaves out friendships that end early, fines, bans and cheaper ways to win the same sale.&quot;,
              fontsize=10.5, color=pb.MUTED, linespacing=1.45)
