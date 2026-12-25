@@ -28,7 +28,7 @@ Five-year friendship at today's prices: what chance of one extra sale does each 
 Cost = 5 years of one friendship + the failed contacts, paid once + 5 x $30 non-token cost. No price declines.
 It counts only friendships that last all five years; the cost of those that end earlier is not included.
 net = $ kept per sale before marketing. base = chance a random household (or adult, surgery) buys in 5 years.
-Sources and which parts are assumed: see bigticket.md.
+Sources and which parts are assumed: see the notes and caveats (bigticket.md).
 ```
 
 ### `befriend_dates.py`
@@ -52,7 +52,7 @@ cached, 1.5x overhead for memory and planning, 20 contacts per lasting friendshi
 year. These are assumptions (model.py has the ranges).
 
 A purchase is "in" when cost <= net profit per sale x share of friends who buy because of the bot, for shares of
-1 in 1, 1 in 10 and 1 in 100. Net per sale is before marketing cost; sources are in bigticket.md and model notes.
+1 in 1, 1 in 10 and 1 in 100. Net per sale is before marketing cost; sources are in the notes and caveats.
 The band in panel A is the 5th-95th percentile over the input ranges, with d lognormal around 13 (4.7 to 36).
 Not counted: friendships that end early, fines, lawsuits, bans, and cheaper ways to win the same sale.
 ```
@@ -85,6 +85,23 @@ Not counted: friendships that end early, fines, lawsuits, bans, and cheaper ways
   installers spend to win a customer, and the sportsbook, credit card and online-store rows are typical signup bounties or acquisition costs.
 - Only friendships that last five years are costed. Early endings, fines, lawsuits and account bans would push every date later.
 - Undisclosed sales bots are already illegal in California when used to mislead people into a purchase.
+
+Net profit per sale, inputs:
+
+- Enterprise software $50,000: assumed (about $67k a year at 75% gross margin, first year only). Reported acquisition cost $11-22k.
+- Wealth management $25,000: assumed ($5k a year, half kept, 10 years). Kitces acquisition cost $2.6-3.8k.
+- Home: NAR November 2026 median $409,400; 2.5% side and 25% referral share assumed. 3.49M existing sales a year (NAR) plus
+  0.66M new homes (assumed).
+- Solar $5,880: what installers spend to win a 7 kW customer (vendor estimate from Wood Mackenzie $0.84/W), not profit.
+- Car $4,000: Haig new-car gross $2,682 (Q3 2026) + F&I $2,627 (Q1 2026) = $5,309; about $1,300 of sales pay and other
+  variable cost assumed. 30M dealer retail sales a year, new and used, assumed.
+- Cosmetic surgery $4,000: assumed, about half to nearly all of ASPS 2020 surgeon fees ($4,516 augmentation, $8,005 facelift).
+  2.3M procedures (ASPS 2020); repeat patients ignored, so 5-year share is overstated.
+- Whole life $3,500: NerdWallet example, 70% of a $5,000 first-year premium.
+- 134M households and 265M adults: assumed, rounded.
+- Sportsbook or credit card $200: reported affiliate bounties ($120-350 sportsbook, $100-300 credit card).
+- New online-store customer $80: reported average acquisition costs of about $70-87. Commission $8: 8.4% median on a $100 order.
+- GPT-6.3 Astra price from third-party price trackers, not checked on OpenAI's own page.
 
 ## Code
 
@@ -171,7 +188,7 @@ if __name__ == "__main__":
 Cost = 5 years of one friendship + the failed contacts, paid once + 5 x $30 non-token cost. No price declines.
 It counts only friendships that last all five years; the cost of those that end earlier is not included.
 net = $ kept per sale before marketing. base = chance a random household (or adult, surgery) buys in 5 years.
-Sources and which parts are assumed: see bigticket.md.
+Sources and which parts are assumed: see the notes and caveats (bigticket.md).
 """
 from model import PRICES, CENTRAL, inference, other
 def cost5(p):
@@ -213,7 +230,7 @@ cached, 1.5x overhead for memory and planning, 20 contacts per lasting friendshi
 year. These are assumptions (model.py has the ranges).
 
 A purchase is "in" when cost <= net profit per sale x share of friends who buy because of the bot, for shares of
-1 in 1, 1 in 10 and 1 in 100. Net per sale is before marketing cost; sources are in bigticket.md and model notes.
+1 in 1, 1 in 10 and 1 in 100. Net per sale is before marketing cost; sources are in the notes and caveats.
 The band in panel A is the 5th-95th percentile over the input ranges, with d lognormal around 13 (4.7 to 36).
 Not counted: friendships that end early, fines, lawsuits, bans, and cheaper ways to win the same sale.
 """
