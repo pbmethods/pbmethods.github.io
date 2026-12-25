@@ -314,7 +314,7 @@ def main():
             if START < e <= END:
                 b.plot(e, i, "o", ms=13, color=cols[k], mec=pb.SURFACE, mew=1.5, zorder=3 + k)
         for j, k in enumerate(late):
-            b.plot(END + .75 + .27 * j, i, "o", ms=13, mfc=pb.SURFACE, mec=cols[k], mew=2, zorder=3, clip_on=False)
+            b.plot(END + .75 + .27 * j, i, "o", ms=13, color=cols[k], mec=pb.SURFACE, mew=1.5, zorder=3, clip_on=False)
     b.axvline(END + .4, color=pb.MUTE, lw=1); b.axvline(START - .4, color=pb.MUTE, lw=1)
     b.set_ylim(len(NETS) - .4, -.6); b.set_xlim(START - 1.65, END + 1.6); b.grid(False)
     b.set_yticks([]); b.set_xticks([START - 1.08, 2027, 2029, 2031, 2033, 2035, 2037, END + 1.02], ["now", 2027, 2029, 2031, 2033, 2035, 2037, "later"])
