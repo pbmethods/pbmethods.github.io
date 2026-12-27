@@ -6,12 +6,12 @@ Hiwi,Hill-Hiwi,1,1,,19,3,15.8,2.68,0.46,28,1,3.6,3.39,0.38
 Hadza,BlurtonJones-Hadza,1,1,,93,17,18.3,5.1,0.7,15,0,0.0,7.0,0.14
 Hadza,Wood-Hadza,0,1,23% of women 45+ at zero vs 0% in other Hadza samples: zeros look like missing data,105,25,23.8,3.1,0.87,131,30,22.9,3.15,0.64
 Hadza,Marlowe-Hadza,0,1,same people,37,3,8.1,4.62,0.44,33,0,0.0,3.36,0.21
-Hadza,Apicella-Hadza,0,1,same people; no childless adults 40+,14,0,0.0,6.07,0.14,10,0,0.0,4.7,0.19
+Hadza,Apicella-Hadza,0,1,same people; no childless adults 40+; 14 men,14,0,0.0,6.07,0.14,10,0,0.0,4.7,0.19
 Aka,Hewlett-Aka,1,1,,40,5,12.5,3.75,0.41,39,3,7.7,3.56,0.24
 BaYaka,Boyette-Bayaka,0,0,couples: men's and women's records identical,12,0,0.0,3.5,0.3,12,0,0.0,3.5,0.3
 Agta,Headland-SIAAgta,1,1,,43,6,14.0,3.72,0.47,172,8,4.7,3.64,0.38
-Agta,Page-Agta1,0,1,same people; no childless men at any age 40+,47,1,2.1,5.23,0.21,37,2,5.4,5.14,0.22
-Agta,Page-Agta0,0,1,same,20,1,5.0,4.85,0.33,11,0,0.0,6.36,0.09
+Agta,Page-Agta1,0,1,"same people. Slightly more men 45+ than Headland (47 vs 43), so the largest-sample rule should have picked it; Headland was used by mistake. Swaps are in sample_swaps.py",47,1,2.1,5.23,0.21,37,2,5.4,5.14,0.22
+Agta,Page-Agta0,0,1,same people; 20 men,20,1,5.0,4.85,0.33,11,0,0.0,6.36,0.09
 Pume,Kramer-Pume,1,1,,18,1,5.6,4.28,0.33,16,1,6.2,4.06,0.1
 Alyawarra,Denham-Alyawarra,1,1,,24,0,0.0,4.54,0.37,18,0,0.0,4.72,0.35
 Wanindiljaugwa,Rose-Wanindiljaugwa,1,1,,16,0,0.0,3.62,0.54,16,0,0.0,3.0,0.24

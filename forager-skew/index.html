@@ -136,7 +136,8 @@ Fit. 1,400 parameter sets were drawn from ranges in the literature and weighted 
   Kraft et al. 2018), allowing for noise in measured skill;
 - polygyny (target 11% of married men), women's family size, and parent-child correlations in family size (target .08).
 They were then multiplied by generation length, selection on Y and mtDNA, clock error and single-tree luck, and weighted by fit to
-the observed 2.5 (90% range 1.8-3.5). Dropping any one people from either pool leaves men's share at 61-62%.
+the observed 2.5 (90% range 1.8-3.5). Dropping any one people from either pool leaves men's share at 61-62%,
+and other choices of samples at 61-63%. The childlessness records set men's share; the hunting data agree but barely move it.
 
 Panel A. Share of people reaching age 15 who had at least one child who also reached 15, in a population of constant size. The top
 row is the fitted model with its 90% interval; other rows are named what-if worlds (typical fitted values except as labelled; 6 runs
@@ -293,7 +294,7 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 <td>Apicella-Hadza</td>
 <td>0</td>
 <td>1</td>
-<td>same people; no childless adults 40+</td>
+<td>same people; no childless adults 40+; 14 men</td>
 <td>14</td>
 <td>0</td>
 <td>0.000</td>
@@ -361,7 +362,7 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 <td>Page-Agta1</td>
 <td>0</td>
 <td>1</td>
-<td>same people; no childless men at any age 40+</td>
+<td>same people. Slightly more men 45+ than Headland (47 vs 43), so the largest-sample rule should have picked it; Headland was used by mistake. Swaps are in sample_swaps.py</td>
 <td>47</td>
 <td>1</td>
 <td>2.100</td>
@@ -378,7 +379,7 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 <td>Page-Agta0</td>
 <td>0</td>
 <td>1</td>
-<td>same</td>
+<td>same people; 20 men</td>
 <td>20</td>
 <td>1</td>
 <td>5.000</td>
@@ -1399,8 +1400,11 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 <li><strong>Why some men stay childless is not modeled.</strong> The refit adds a share of men who never enter the marriage market, more often low-status
   ones. That matches the counts but does not say whether the cause is illness, sterility, exclusion or bad luck.</li>
 <li><strong>Childlessness data vary.</strong> Most samples count living children; some may count births, and some may miss childless men or record
-  unknowns as zero. One sample per people is used. Two other samples, of Hadza and Agta, show 0-2% childless men, and one Hadza sample 24%.
-  A target of 9% instead gives men 64%, and 24% gives 58%.</li>
+  unknowns as zero. One sample per people is used. Other samples of the same peoples run from 0% to 24% childless men. Swapping them in, or adding settled
+  peoples, moves the pooled figure between 12% and 18% and men's share between 61% and 63%. The Agta sample used is not the largest
+  available, contrary to the stated rule; the largest gives 15.1% and 62%.</li>
+<li><strong>The two sources are not independent proof.</strong> The childlessness records set men's share; the hunting data agree but barely move it. The
+  hunting pool counts the Meriam and Lamalera as foragers and the childlessness pool does not. Neither source tests the women's figure.</li>
 <li><strong>Hunting data are small and mostly reputation-based.</strong> The Batek and Kubo show no advantage for better hunters.</li>
 <li><strong>The split in panel B is loose.</strong> Mating differences are about 57% of the (log) gap, with a 90% range of roughly 15-100%, measured
   against strict monogamy where every man can marry. Selection on the Y is an assumed x1-3 range, never measured directly. With no
@@ -1412,6 +1416,8 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 <li><strong>Modern foragers may understate past skew.</strong> The violence rows test that for violence. X-chromosome versus autosome diversity
   implies a female:male ratio of effective sizes near 3 in Africans and near 1 in Europeans. That is not a head count, the two conflict,
   and more than skew affects the measure.</li>
+<li><strong>Men's spread relative to women's</strong> is 1.65x in the model (1.3-2.2). The surveyed peoples run from 0.9x to 5.0x (median 1.5x), so the model does
+  not reproduce the most unequal ones (Hadza, Pumé, Aché).</li>
 <li><strong>Inherited success may be understated.</strong> The target father-son correlation in family size was .08; the fit reaches .057 (and .029 for
   mother-daughter).</li>
 <li><strong>Denominator:</strong> people who reached 15, in a population of constant size. Children beyond two per adult are removed at random, standing in
@@ -1437,9 +1443,9 @@ B = D + &quot;raw/Data/Individual-Level Human Data Sets/&quot;
 S = [  # people, file, use, note
     (&quot;Ache&quot;, &quot;Hill-Ache&quot;, 1, &quot;&quot;), (&quot;Hiwi&quot;, &quot;Hill-Hiwi&quot;, 1, &quot;&quot;), (&quot;!Kung&quot;, &quot;HowellDraper-Kung&quot;, 1, &quot;women's sterility from disease&quot;),
     (&quot;!Kung&quot;, &quot;Marshall-Kung&quot;, 0, &quot;same people&quot;), (&quot;Hadza&quot;, &quot;BlurtonJones-Hadza&quot;, 1, &quot;&quot;), (&quot;Hadza&quot;, &quot;Wood-Hadza&quot;, 0, &quot;23% of women 45+ at zero vs 0% in other Hadza samples: zeros look like missing data&quot;),
-    (&quot;Hadza&quot;, &quot;Marlowe-Hadza&quot;, 0, &quot;same people&quot;), (&quot;Hadza&quot;, &quot;Apicella-Hadza&quot;, 0, &quot;same people; no childless adults 40+&quot;),
+    (&quot;Hadza&quot;, &quot;Marlowe-Hadza&quot;, 0, &quot;same people&quot;), (&quot;Hadza&quot;, &quot;Apicella-Hadza&quot;, 0, &quot;same people; no childless adults 40+; 14 men&quot;),
     (&quot;Aka&quot;, &quot;Hewlett-Aka&quot;, 1, &quot;&quot;), (&quot;BaYaka&quot;, &quot;Boyette-Bayaka&quot;, 0, &quot;couples: men's and women's records identical&quot;),
-    (&quot;Agta&quot;, &quot;Headland-SIAAgta&quot;, 1, &quot;&quot;), (&quot;Agta&quot;, &quot;Page-Agta1&quot;, 0, &quot;same people; no childless men at any age 40+&quot;), (&quot;Agta&quot;, &quot;Page-Agta0&quot;, 0, &quot;same&quot;),
+    (&quot;Agta&quot;, &quot;Headland-SIAAgta&quot;, 1, &quot;&quot;), (&quot;Agta&quot;, &quot;Page-Agta1&quot;, 0, &quot;same people. Slightly more men 45+ than Headland (47 vs 43), so the largest-sample rule should have picked it; Headland was used by mistake. Swaps are in sample_swaps.py&quot;), (&quot;Agta&quot;, &quot;Page-Agta0&quot;, 0, &quot;same people; 20 men&quot;),
     (&quot;Pume&quot;, &quot;Kramer-Pume&quot;, 1, &quot;&quot;), (&quot;Alyawarra&quot;, &quot;Denham-Alyawarra&quot;, 1, &quot;&quot;), (&quot;Wanindiljaugwa&quot;, &quot;Rose-Wanindiljaugwa&quot;, 1, &quot;&quot;),
     (&quot;Ojibwa&quot;, &quot;Rogers-Ojibwa&quot;, 1, &quot;genealogy&quot;), (&quot;Meriam&quot;, &quot;Smith-Meriam&quot;, 1, &quot;modern islanders, part horticultural&quot;),
     (&quot;Toba&quot;, &quot;Valeggia-WesternToba&quot;, 1, &quot;settled&quot;), (&quot;Lamalera&quot;, &quot;Nolin-Lamalera&quot;, 1, &quot;settled whalers&quot;),
@@ -2235,7 +2241,8 @@ Fit. 1,400 parameter sets were drawn from ranges in the literature and weighted 
   Kraft et al. 2018), allowing for noise in measured skill;
 - polygyny (target 11% of married men), women's family size, and parent-child correlations in family size (target .08).
 They were then multiplied by generation length, selection on Y and mtDNA, clock error and single-tree luck, and weighted by fit to
-the observed 2.5 (90% range 1.8-3.5). Dropping any one people from either pool leaves men's share at 61-62%.
+the observed 2.5 (90% range 1.8-3.5). Dropping any one people from either pool leaves men's share at 61-62%,
+and other choices of samples at 61-63%. The childlessness records set men's share; the hunting data agree but barely move it.
 
 Panel A. Share of people reaching age 15 who had at least one child who also reached 15, in a population of constant size. The top
 row is the fitted model with its 90% interval; other rows are named what-if worlds (typical fitted values except as labelled; 6 runs

@@ -157,7 +157,8 @@ Fit. 1,400 parameter sets were drawn from ranges in the literature and weighted 
   Kraft et al. 2018), allowing for noise in measured skill;
 - polygyny (target 11% of married men), women's family size, and parent-child correlations in family size (target .08).
 They were then multiplied by generation length, selection on Y and mtDNA, clock error and single-tree luck, and weighted by fit to
-the observed 2.5 (90% range 1.8-3.5). Dropping any one people from either pool leaves men's share at 61-62%.
+the observed 2.5 (90% range 1.8-3.5). Dropping any one people from either pool leaves men's share at 61-62%,
+and other choices of samples at 61-63%. The childlessness records set men's share; the hunting data agree but barely move it.
 
 Panel A. Share of people reaching age 15 who had at least one child who also reached 15, in a population of constant size. The top
 row is the fitted model with its 90% interval; other rows are named what-if worlds (typical fitted values except as labelled; 6 runs
@@ -181,12 +182,12 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 | Hadza | BlurtonJones-Hadza | 1 | 1 |  | 93 | 17 | 18.300 | 5.100 | 0.700 | 15 | 0 | 0.000 | 7.000 | 0.140 |
 | Hadza | Wood-Hadza | 0 | 1 | 23% of women 45+ at zero vs 0% in other Hadza samples: zeros look like missing data | 105 | 25 | 23.800 | 3.100 | 0.870 | 131 | 30 | 22.900 | 3.150 | 0.640 |
 | Hadza | Marlowe-Hadza | 0 | 1 | same people | 37 | 3 | 8.100 | 4.620 | 0.440 | 33 | 0 | 0.000 | 3.360 | 0.210 |
-| Hadza | Apicella-Hadza | 0 | 1 | same people; no childless adults 40+ | 14 | 0 | 0.000 | 6.070 | 0.140 | 10 | 0 | 0.000 | 4.700 | 0.190 |
+| Hadza | Apicella-Hadza | 0 | 1 | same people; no childless adults 40+; 14 men | 14 | 0 | 0.000 | 6.070 | 0.140 | 10 | 0 | 0.000 | 4.700 | 0.190 |
 | Aka | Hewlett-Aka | 1 | 1 |  | 40 | 5 | 12.500 | 3.750 | 0.410 | 39 | 3 | 7.700 | 3.560 | 0.240 |
 | BaYaka | Boyette-Bayaka | 0 | 0 | couples: men's and women's records identical | 12 | 0 | 0.000 | 3.500 | 0.300 | 12 | 0 | 0.000 | 3.500 | 0.300 |
 | Agta | Headland-SIAAgta | 1 | 1 |  | 43 | 6 | 14.000 | 3.720 | 0.470 | 172 | 8 | 4.700 | 3.640 | 0.380 |
-| Agta | Page-Agta1 | 0 | 1 | same people; no childless men at any age 40+ | 47 | 1 | 2.100 | 5.230 | 0.210 | 37 | 2 | 5.400 | 5.140 | 0.220 |
-| Agta | Page-Agta0 | 0 | 1 | same | 20 | 1 | 5.000 | 4.850 | 0.330 | 11 | 0 | 0.000 | 6.360 | 0.090 |
+| Agta | Page-Agta1 | 0 | 1 | same people. Slightly more men 45+ than Headland (47 vs 43), so the largest-sample rule should have picked it; Headland was used by mistake. Swaps are in sample_swaps.py | 47 | 1 | 2.100 | 5.230 | 0.210 | 37 | 2 | 5.400 | 5.140 | 0.220 |
+| Agta | Page-Agta0 | 0 | 1 | same people; 20 men | 20 | 1 | 5.000 | 4.850 | 0.330 | 11 | 0 | 0.000 | 6.360 | 0.090 |
 | Pume | Kramer-Pume | 1 | 1 |  | 18 | 1 | 5.600 | 4.280 | 0.330 | 16 | 1 | 6.200 | 4.060 | 0.100 |
 | Alyawarra | Denham-Alyawarra | 1 | 1 |  | 24 | 0 | 0.000 | 4.540 | 0.370 | 18 | 0 | 0.000 | 4.720 | 0.350 |
 | Wanindiljaugwa | Rose-Wanindiljaugwa | 1 | 1 |  | 16 | 0 | 0.000 | 3.620 | 0.540 | 16 | 0 | 0.000 | 3.000 | 0.240 |
@@ -295,8 +296,11 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 - **Why some men stay childless is not modeled.** The refit adds a share of men who never enter the marriage market, more often low-status
   ones. That matches the counts but does not say whether the cause is illness, sterility, exclusion or bad luck.
 - **Childlessness data vary.** Most samples count living children; some may count births, and some may miss childless men or record
-  unknowns as zero. One sample per people is used. Two other samples, of Hadza and Agta, show 0-2% childless men, and one Hadza sample 24%.
-  A target of 9% instead gives men 64%, and 24% gives 58%.
+  unknowns as zero. One sample per people is used. Other samples of the same peoples run from 0% to 24% childless men. Swapping them in, or adding settled
+  peoples, moves the pooled figure between 12% and 18% and men's share between 61% and 63%. The Agta sample used is not the largest
+  available, contrary to the stated rule; the largest gives 15.1% and 62%.
+- **The two sources are not independent proof.** The childlessness records set men's share; the hunting data agree but barely move it. The
+  hunting pool counts the Meriam and Lamalera as foragers and the childlessness pool does not. Neither source tests the women's figure.
 - **Hunting data are small and mostly reputation-based.** The Batek and Kubo show no advantage for better hunters.
 - **The split in panel B is loose.** Mating differences are about 57% of the (log) gap, with a 90% range of roughly 15-100%, measured
   against strict monogamy where every man can marry. Selection on the Y is an assumed x1-3 range, never measured directly. With no
@@ -308,6 +312,8 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 - **Modern foragers may understate past skew.** The violence rows test that for violence. X-chromosome versus autosome diversity
   implies a female:male ratio of effective sizes near 3 in Africans and near 1 in Europeans. That is not a head count, the two conflict,
   and more than skew affects the measure.
+- **Men's spread relative to women's** is 1.65x in the model (1.3-2.2). The surveyed peoples run from 0.9x to 5.0x (median 1.5x), so the model does
+  not reproduce the most unequal ones (Hadza, Pumé, Aché).
 - **Inherited success may be understated.** The target father-son correlation in family size was .08; the fit reaches .057 (and .029 for
   mother-daughter).
 - **Denominator:** people who reached 15, in a population of constant size. Children beyond two per adult are removed at random, standing in
@@ -337,9 +343,9 @@ B = D + "raw/Data/Individual-Level Human Data Sets/"
 S = [  # people, file, use, note
     ("Ache", "Hill-Ache", 1, ""), ("Hiwi", "Hill-Hiwi", 1, ""), ("!Kung", "HowellDraper-Kung", 1, "women's sterility from disease"),
     ("!Kung", "Marshall-Kung", 0, "same people"), ("Hadza", "BlurtonJones-Hadza", 1, ""), ("Hadza", "Wood-Hadza", 0, "23% of women 45+ at zero vs 0% in other Hadza samples: zeros look like missing data"),
-    ("Hadza", "Marlowe-Hadza", 0, "same people"), ("Hadza", "Apicella-Hadza", 0, "same people; no childless adults 40+"),
+    ("Hadza", "Marlowe-Hadza", 0, "same people"), ("Hadza", "Apicella-Hadza", 0, "same people; no childless adults 40+; 14 men"),
     ("Aka", "Hewlett-Aka", 1, ""), ("BaYaka", "Boyette-Bayaka", 0, "couples: men's and women's records identical"),
-    ("Agta", "Headland-SIAAgta", 1, ""), ("Agta", "Page-Agta1", 0, "same people; no childless men at any age 40+"), ("Agta", "Page-Agta0", 0, "same"),
+    ("Agta", "Headland-SIAAgta", 1, ""), ("Agta", "Page-Agta1", 0, "same people. Slightly more men 45+ than Headland (47 vs 43), so the largest-sample rule should have picked it; Headland was used by mistake. Swaps are in sample_swaps.py"), ("Agta", "Page-Agta0", 0, "same people; 20 men"),
     ("Pume", "Kramer-Pume", 1, ""), ("Alyawarra", "Denham-Alyawarra", 1, ""), ("Wanindiljaugwa", "Rose-Wanindiljaugwa", 1, ""),
     ("Ojibwa", "Rogers-Ojibwa", 1, "genealogy"), ("Meriam", "Smith-Meriam", 1, "modern islanders, part horticultural"),
     ("Toba", "Valeggia-WesternToba", 1, "settled"), ("Lamalera", "Nolin-Lamalera", 1, "settled whalers"),
@@ -1174,7 +1180,8 @@ Fit. 1,400 parameter sets were drawn from ranges in the literature and weighted 
   Kraft et al. 2018), allowing for noise in measured skill;
 - polygyny (target 11% of married men), women's family size, and parent-child correlations in family size (target .08).
 They were then multiplied by generation length, selection on Y and mtDNA, clock error and single-tree luck, and weighted by fit to
-the observed 2.5 (90% range 1.8-3.5). Dropping any one people from either pool leaves men's share at 61-62%.
+the observed 2.5 (90% range 1.8-3.5). Dropping any one people from either pool leaves men's share at 61-62%,
+and other choices of samples at 61-63%. The childlessness records set men's share; the hunting data agree but barely move it.
 
 Panel A. Share of people reaching age 15 who had at least one child who also reached 15, in a population of constant size. The top
 row is the fitted model with its 90% interval; other rows are named what-if worlds (typical fitted values except as labelled; 6 runs
