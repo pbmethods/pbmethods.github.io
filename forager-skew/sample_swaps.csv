@@ -1,0 +1,9 @@
+choice,childless_men,lo,hi,peoples,hunting_r,men,men_lo,men_hi,women
+main,16.5,13.4,20.1,10,0.221,0.615,0.539,0.659,0.741
+Page Agta (what the rule picks),15.1,11.4,19.7,10,0.221,0.619,0.548,0.665,0.741
+Page Agta + Marlowe Hadza,13.2,9.5,18.2,10,0.221,0.625,0.559,0.672,0.742
+Wood Hadza,17.6,14.1,21.7,10,0.221,0.61,0.534,0.658,0.741
+"+ Meriam and Lamalera, as in the hunting pool",14.2,10.1,19.5,12,0.221,0.622,0.551,0.666,0.742
+all 15 peoples,12.3,9.1,16.4,15,0.221,0.628,0.564,0.675,0.742
+hunting without Meriam and Lamalera,16.5,13.4,20.1,10,0.203,0.615,0.539,0.659,0.741
+excluded men capped at 15%,16.5,13.4,20.1,10,0.221,0.622,0.566,0.663,0.742

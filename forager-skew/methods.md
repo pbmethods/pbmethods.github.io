@@ -4,6 +4,8 @@
 
 ![chart 1](chart.png)
 
+![chart 2](chart2.png)
+
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/forager-skew/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
 ## Method
@@ -169,6 +171,29 @@ the fit: its size has never been measured directly.
 Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/.
 ```
 
+### `forager_fit_charts.py`
+
+```text
+Two charts of the forager simulation's fit: (1) the endpoints it was matched to, group by group, with sources; (2) the plausible
+ranges, the central estimate and what makes up the mtDNA:Y gap.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas,numpy python notebooks/fertility/forager_fit_charts.py
+Data: runs/2026-12-27-y-mtdna-skew-mc/ (survey_childless.csv, survey_hunting.csv, survey.json, summary2.json, split2.csv, prior2.csv,
+posterior_draws2.csv, sample_swaps.csv). The model and fit are described in forager_skew_chart.py.
+
+Chart 1, panel A. Men aged 45+ with no surviving child, from the individual records pooled by Ross et al. 2023; the name beside each people is
+the ethnographer who supplied the records. Whiskers are 95% Wilson intervals. Hollow dots are other samples of the same people, not used.
+Pooled value: random effects on the logit scale. Panel B. Correlation between hunting skill and number of children, one value per people
+(average of its surviving-offspring effects, or fertility if that is all there is); 95% intervals from Fisher's z with n - 3. Pooled value:
+random effects over seven forager peoples. Panel C. Every quantity the fit was weighted toward, with the fitted model's median and 90%
+range. The hunting target is compared after allowing for noise in measured skill (reliability .3-1), so the model's correlation with true
+status is higher.
+Chart 2, panel A. Distribution of men's and women's shares over 400 draws from the fitted model, smoothed; medians and 90% ranges from the full
+weighted set. Panel B. Factors that multiply to the gap: Shapley averages for simulated mechanisms (three replicates of 60 parameter sets),
+fitted means for the rest; whiskers are 90% ranges. Dashed whiskers: run noise is too large to pin the range down.
+Writes forager_endpoints_wm.png and forager_gap_breakdown_wm.png to ~/Desktop/Recent Projects/Substack Notes/, originals to Unwatermarked graphs/.
+```
+
 ## Results
 
 ### `survey_childless.csv`
@@ -283,6 +308,19 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 | 0.050 | 0.200 | 1.630 | 1.660 | 1.620 |
 | 0.050 | 0.600 | 1.690 | 1.600 | 1.730 |
 | 0.100 | 0.600 | 1.850 | 2.270 | 2.500 |
+
+### `sample_swaps.csv`
+
+| choice | childless_men | lo | hi | peoples | hunting_r | men | men_lo | men_hi | women |
+|---|---|---|---|---|---|---|---|---|---|
+| main | 16.500 | 13.400 | 20.100 | 10 | 0.221 | 0.615 | 0.539 | 0.659 | 0.741 |
+| Page Agta (what the rule picks) | 15.100 | 11.400 | 19.700 | 10 | 0.221 | 0.619 | 0.548 | 0.665 | 0.741 |
+| Page Agta + Marlowe Hadza | 13.200 | 9.500 | 18.200 | 10 | 0.221 | 0.625 | 0.559 | 0.672 | 0.742 |
+| Wood Hadza | 17.600 | 14.100 | 21.700 | 10 | 0.221 | 0.610 | 0.534 | 0.658 | 0.741 |
+| + Meriam and Lamalera, as in the hunting pool | 14.200 | 10.100 | 19.500 | 12 | 0.221 | 0.622 | 0.551 | 0.666 | 0.742 |
+| all 15 peoples | 12.300 | 9.100 | 16.400 | 15 | 0.221 | 0.628 | 0.564 | 0.675 | 0.742 |
+| hunting without Meriam and Lamalera | 16.500 | 13.400 | 20.100 | 10 | 0.203 | 0.615 | 0.539 | 0.659 | 0.741 |
+| excluded men capped at 15% | 16.500 | 13.400 | 20.100 | 10 | 0.221 | 0.622 | 0.566 | 0.663 | 0.742 |
 
 ## Notes and caveats
 
@@ -1273,4 +1311,179 @@ def main():
 
 if __name__ == "__main__":
     main()
+```
+
+### `forager_fit_charts.py`
+
+```python
+"""Two charts of the forager simulation's fit: (1) the endpoints it was matched to, group by group, with sources; (2) the plausible
+ranges, the central estimate and what makes up the mtDNA:Y gap.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas,numpy python notebooks/fertility/forager_fit_charts.py
+Data: runs/2026-12-27-y-mtdna-skew-mc/ (survey_childless.csv, survey_hunting.csv, survey.json, summary2.json, split2.csv, prior2.csv,
+posterior_draws2.csv, sample_swaps.csv). The model and fit are described in forager_skew_chart.py.
+
+Chart 1, panel A. Men aged 45+ with no surviving child, from the individual records pooled by Ross et al. 2023; the name beside each people is
+the ethnographer who supplied the records. Whiskers are 95% Wilson intervals. Hollow dots are other samples of the same people, not used.
+Pooled value: random effects on the logit scale. Panel B. Correlation between hunting skill and number of children, one value per people
+(average of its surviving-offspring effects, or fertility if that is all there is); 95% intervals from Fisher's z with n - 3. Pooled value:
+random effects over seven forager peoples. Panel C. Every quantity the fit was weighted toward, with the fitted model's median and 90%
+range. The hunting target is compared after allowing for noise in measured skill (reliability .3-1), so the model's correlation with true
+status is higher.
+Chart 2, panel A. Distribution of men's and women's shares over 400 draws from the fitted model, smoothed; medians and 90% ranges from the full
+weighted set. Panel B. Factors that multiply to the gap: Shapley averages for simulated mechanisms (three replicates of 60 parameter sets),
+fitted means for the rest; whiskers are 90% ranges. Dashed whiskers: run noise is too large to pin the range down.
+Writes forager_endpoints_wm.png and forager_gap_breakdown_wm.png to ~/Desktop/Recent Projects/Substack Notes/, originals to Unwatermarked graphs/.
+"""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+RUN = Path(__file__).resolve().parents[2] / "runs/2026-12-27-y-mtdna-skew-mc"
+NOTES = Path.home() / "Desktop" / "Recent Projects" / "Substack Notes"
+sys.path.insert(0, str(Path.home() / "_watermark"))
+import pb_style as pb  # noqa: E402
+
+pb.apply()
+J, S = json.load(open(RUN / "survey.json")), json.load(open(RUN / "summary2.json"))
+NICE = {"Ache": "Aché", "Pume": "Pumé"}
+D = pd.read_csv(RUN / "posterior_draws2.csv")[["s", "kap"]].merge(pd.read_csv(RUN / "prior2.csv"), on=["s", "kap"], how="left")
+
+
+def save(fig, name):
+    raw = NOTES / "Unwatermarked graphs" / f"{name}.png"
+    fig.savefig(raw, dpi=160); plt.close(fig)
+    subprocess.run([sys.executable, str(Path.home() / "_watermark/watermark.py"), "7", str(raw), str(NOTES / f"{name}_wm.png")], check=True)
+
+
+def wilson(k, n, z=1.96):
+    p = k / n; c = (p + z * z / 2 / n) / (1 + z * z / n); h = z * np.sqrt(p * (1 - p) / n + z * z / 4 / n / n) / (1 + z * z / n)
+    return c - h, c + h
+
+
+def forest(ax, rows, pooled, xt, fmt, value, nx):
+    """rows: (people, source, n, est, lo, hi, [other estimates])"""
+    for y, (p, src, n, e, lo, hi, other) in enumerate(rows):
+        ax.plot([lo, hi], [y, y], color=pb.MUTE, lw=2, zorder=1, solid_capstyle="round")
+        ax.scatter(e, y, s=80, color=pb.NAVY, zorder=3)
+        for o in other: ax.scatter(o, y, s=42, facecolor=pb.SURFACE, edgecolor=pb.MUTED, lw=1.3, zorder=2)
+        ax.text(-.03, y - .17, p, transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=11.5, fontweight="bold")
+        ax.text(-.03, y + .23, src, transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=8.6, color=pb.INK2)
+        ax.text(nx, y, f"{n:,}", transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=10, color=pb.INK2)
+        ax.text(nx + .15, y, value(e), transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=11, fontweight="bold")
+    y = len(rows) + .25; e, lo, hi, n, lab = pooled
+    ax.axhline(y - .75, color=pb.GRID, lw=1); ax.axvspan(lo, hi, color=pb.GRID, alpha=.55, lw=0, zorder=0)
+    ax.fill([lo, e, hi, e], [y, y - .25, y, y + .25], color=pb.RED, zorder=3, lw=0)
+    ax.text(-.03, y, lab, transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=11.5, fontweight="bold")
+    ax.text(nx, y, f"{n:,}", transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=10, color=pb.INK2)
+    ax.text(nx + .15, y, value(e), transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=11, fontweight="bold")
+    ax.text(nx, -.85, "Men", transform=ax.get_yaxis_transform(), ha="right", va="center", fontsize=9, color=pb.INK2)
+    ax.set(ylim=(y + .6, -1), yticks=[], xticks=xt); ax.set_xticklabels([fmt(x) for x in xt]); ax.grid(axis="y", visible=False); ax.grid(axis="x", visible=True)
+
+
+def endpoints():
+    c = pd.read_csv(RUN / "survey_childless.csv"); h = pd.read_csv(RUN / "survey_hunting.csv")
+    fig = plt.figure(figsize=(14, 12.6))
+    fig.text(.03, .968, "What the forager simulation was matched to, and where it comes from", fontsize=22, fontweight="bold", va="center")
+    fig.text(.03, .938, "Two key endpoints, each pooled across many peoples so that no single ethnography decides the answer; the rest are below",
+             fontsize=12.5, color=pb.INK2, va="center")
+    who = {"Ache": "Hill", "Hiwi": "Hill", "!Kung": "Howell & Draper", "Hadza": "Blurton Jones", "Aka": "Hewlett", "Agta": "Headland", "Pume": "Kramer",
+           "Alyawarra": "Denham", "Wanindiljaugwa": "Rose", "Ojibwa": "Rogers"}
+    u = c[(c.use == 1) & (c.core == 1)].sort_values(["mn"], ascending=False); rows = []
+    for _, r in u.iterrows():
+        o = c[(c.people == r.people) & (c.use == 0)]
+        rows.append((NICE.get(r.people, r.people), who[r.people] + "’s records", r.mn, r.m0 / r.mn * 100, *(100 * np.array(wilson(r.m0, r.mn))), list(o.m0 / o.mn * 100)))
+    p = J["core foragers | m"]
+    ax = fig.add_axes([.145, .42, .245, .455]); ax.set_xlim(-1, 45)
+    forest(ax, rows, (p["pooled"] * 100, p["lo"] * 100, p["hi"] * 100, p["n"], "Pooled"), range(0, 41, 10), lambda x: f"{x}%", lambda e: f"{e:.0f}%" if e != p["pooled"] * 100 else f"{e:.1f}%", 1.09)
+    fig.text(.03, .9, "A  Men aged 45+ with no surviving child", fontsize=14, fontweight="bold")
+    src = {"Ache": "Kaplan & Hill 1985;\nHill & Hurtado 1996", "Lamalera": "Alvard & Gillespie 2004", "Dolgan/Nganasan": "Ziker et al. 2016", "Meriam": "Smith et al. 2003",
+           "Hadza": "Marlowe 1999, 2000; Apicella 2014", "!Kung": "Wiessner 2002", "Batek": "Kraft et al. 2018"}
+    f = h[h.forager == 1].sort_values("n", ascending=False); rows = []
+    for _, r in f.iterrows():
+        se = 1.96 / np.sqrt(r.n - 3)
+        rows.append((NICE.get(r.people, r.people), src[r.people].replace("\n", " "), int(r.n), *np.tanh([r.Zr, r.Zr - se, r.Zr + se]), []))
+    q = J["hunting, foragers"]; ax = fig.add_axes([.665, .42, .225, .455]); ax.set_xlim(-.72, .72); ax.axvline(0, color=pb.MUTED, lw=1)
+    forest(ax, rows, (q["r"], q["lo"], q["hi"], q["n"], "Pooled"), [-.5, 0, .5], lambda x: f"{x:+.1f}" if x else "0", lambda e: f"{e:+.2f}".replace("-", "−"), 1.13)
+    fig.text(.515, .9, "B  Correlation of hunting skill with number of children", fontsize=14, fontweight="bold")
+    # C: table
+    fig.text(.03, .362, "C  Everything the fit was weighted toward", fontsize=14, fontweight="bold")
+    X = [.03, .345, .49, .665]; y0 = .334
+    for x, t in zip(X, ["Endpoint", "Literature target", "Fitted model (90% range)", "Source"]): fig.text(x, y0, t, fontsize=10, color=pb.INK2)
+    pct = lambda k: "{1:.0f}%  ({0:.0f}–{2:.0f})".format(*[100 * v for v in S[k]["after"]]); r2 = lambda k: "{1:.2f}  ({0:.2f}–{2:.2f})".format(*S[k]["after"])
+    fam, st = D.wMean.quantile([.05, .5, .95]).values, D.r_stat45.quantile([.05, .5, .95]).values
+    T = [("Childless men, 45+", f"{p['pooled']*100:.1f}%", pct("m0"), "Ross et al. 2023 records, 10 forager peoples (panel A)"),
+         ("Childless women, 45+", f"{J['core foragers | w']['pooled']*100:.1f}%", pct("w0"), "Ross et al. 2023 records, same 10 peoples, 516 women"),
+         ("Hunting skill vs children", f"r = {q['r']:.2f}, measured with noise", "{1:.2f}  ({0:.2f}–{2:.2f}), true status".format(*st), "von Rueden & Jaeggi 2016 dataset; Kraft et al. 2018 (panel B)"),
+         ("Married men with 2+ wives at a time", "11%", pct("polyg"), "Marlowe’s forager sample (median 10%, mean 14%), via Ross 2023"),
+         ("Surviving children per woman, 45+", "3.6", "{1:.1f}  ({0:.1f}–{2:.1f})".format(*fam), "Ross et al. 2023 records, median of the 10 peoples"),
+         ("Father–son family-size correlation", "r = 0.08", r2("r_father_son"), "British, Icelandic, French-Canadian studies; !Kung in Blum 2006"),
+         ("Mother–daughter family-size correlation", "r = 0.08", r2("r_mother_dau"), "!Kung women, in Blum 2006"),
+         ("Women’s ÷ men’s effective population, DNA", "2.5  (1.8–3.5)", "{1:.1f}  ({0:.1f}–{2:.1f})".format(*S["R_total"]["after"]), "Karmin et al. 2015; cross-checked with Poznik et al. 2013")]
+    for i, row in enumerate(T):
+        y = y0 - .027 * (i + 1)
+        fig.add_artist(plt.Line2D([.03, .97], [y + .0185] * 2, color=pb.GRID, lw=1))
+        for j, (x, t) in enumerate(zip(X, row)): fig.text(x, y, t, fontsize=11 if j < 3 else 10, fontweight="bold" if j == 0 else "normal", color=pb.INK if j < 3 else pb.INK2)
+    fig.text(.03, .022, "Dots: each people’s estimate, with 95% range. Hollow dots: other samples of the same people, not used; swapping them in moves the pooled childless figure to 13–18%. Red diamonds and gray bands:\n"
+             "pooled estimate and 95% range. Panel A data all come through Ross et al. 2023. The childlessness records largely set the model’s answer; the hunting data barely move it. Most hunting studies use\n"
+             "reputation, not measured returns. Family-size correlations are the weakest source: small effects from mostly non-forager populations, partly read in extracts.", fontsize=9, color=pb.MUTED, va="bottom", linespacing=1.5)
+    save(fig, "forager_endpoints")
+
+
+def breakdown():
+    sp = pd.read_csv(RUN / "split2.csv").set_index("added"); sw = pd.read_csv(RUN / "sample_swaps.csv"); L = np.log(2.5)
+    fig = plt.figure(figsize=(14, 9.6))
+    fig.text(.03, .955, "About 61% of forager men left surviving children; mating is the largest measured part of the DNA gap", fontsize=19.5, fontweight="bold", va="center")
+    fig.text(.03, .915, "Fitted simulation of forager bands, 150,000–12,000 years ago: central estimates and 90% ranges", fontsize=12.5, color=pb.INK2, va="center")
+    fig.text(.03, .855, "A  Adults with a child who survived to 15", fontsize=14, fontweight="bold")
+    ax = fig.add_axes([.03, .2, .385, .6]); g = np.linspace(15, 85, 700); top = 0
+    for k, col, lab in (("share_men", pb.RED, "Men"), ("share_women", pb.NAVY, "Women")):
+        v = D[k].values * 100; bw = 1.06 * v.std() * len(v) ** -.2; f = np.exp(-.5 * ((g[:, None] - v) / bw) ** 2).mean(1) / bw / np.sqrt(2 * np.pi)
+        lo, mid, hi = [100 * z for z in S[k]["after"]]; m = (g >= lo) & (g <= hi)
+        ax.fill_between(g, f, color=col, alpha=.18, lw=0); ax.fill_between(g[m], f[m], color=col, alpha=.55, lw=0); ax.plot(g, f, color=col, lw=2)
+        h = np.interp(mid, g, f); ax.plot([mid, mid], [0, h], color=pb.SURFACE, lw=2); top = max(top, f.max())
+        x = mid - 2 if lab == "Men" else mid + 1.5
+        ax.text(x, f.max() * 1.05 + .042, lab, ha="center", fontsize=13, fontweight="bold")
+        ax.text(x, f.max() * 1.05 + .021, f"{mid:.0f}%", ha="center", fontsize=19, fontweight="bold")
+        ax.text(x, f.max() * 1.05 + .006, f"range {lo:.0f}–{hi:.0f}%", ha="center", fontsize=10.5, color=pb.INK2)
+    H = top * 1.05 + .062
+    ax.axvspan(20, 40, color=pb.GRID, lw=0, zorder=0); ax.text(30, H * .9, "“20–40%\nof men” claim", ha="center", va="center", fontsize=11, color=pb.INK2)
+    ax.set(xlim=(15, 85), ylim=(0, H), yticks=[], xticks=range(20, 81, 10)); ax.set_xticklabels([f"{x}%" for x in range(20, 81, 10)]); ax.grid(axis="y", visible=False)
+    fig.text(.03, .125, f"Using other samples or definitions of “forager” moves the men’s figure only between {sw.men.min()*100:.0f}% and {sw.men.max()*100:.0f}%.", fontsize=10.5, color=pb.INK2)
+    fig.text(.46, .855, "B  What multiplies up to the 2.5× gap between women’s and men’s DNA lines", fontsize=14, fontweight="bold")
+    ax = fig.add_axes([.635, .2, .235, .6])
+    B = [("Mating differences", "status, extra wives, unmarried men", "skew"), ("Success inherited down family lines", "sons and daughters of large families", "inherit"),
+         ("Bands dying out, founders, movement", "", "movement+groups"), ("Violent deaths of men", "", "violence"),
+         ("Selection on the Y", "assumed ×1–3, never measured", "ysel"), ("Selection on mtDNA", "assumed ×0.6–1", "mtsel"), ("Men’s longer generations", "", "gen"),
+         ("DNA clock error", "", "clock"), ("Luck of a single family tree", "", "luck")]
+    yy = [0, 1, 2, 3, 4.5, 5.5, 6.5, 7.5, 8.5]
+    for y, (lab, sub, k) in zip(yy, B):
+        r = sp.loc[k]; c = pb.RED if k == "skew" else (pb.NAVY if y < 4 else pb.GRAYS[0])
+        ax.barh(y, r.log, height=.5, color=c, zorder=2)
+        ax.plot([r.share_lo * L, r.share_hi * L], [y, y], color=pb.INK, lw=1.6, ls="-" if r.resolved else (0, (2, 2)), zorder=3)
+        if r.resolved: [ax.plot([v * L] * 2, [y - .11, y + .11], color=pb.INK, lw=1.6, zorder=3) for v in (r.share_lo, r.share_hi)]
+        t = ax.get_yaxis_transform()
+        ax.text(-.04, y - (.16 if sub else 0), lab, transform=t, ha="right", va="center", fontsize=11.5, fontweight="bold")
+        if sub: ax.text(-.04, y + .22, sub, transform=t, ha="right", va="center", fontsize=9, color=pb.INK2)
+        ax.text(1.17, y, f"×{np.exp(r.log):.2f}", transform=t, ha="right", va="center", fontsize=12, fontweight="bold")
+        ax.text(1.38, y, f"{r.share*100:+.0f}%".replace("-", "−").replace("+0%", "0%").replace("−0%", "0%"), transform=t, ha="right", va="center", fontsize=11, color=pb.INK2)
+    ax.text(1.17, -.85, "Factor", transform=ax.get_yaxis_transform(), ha="right", fontsize=9.5, color=pb.INK2); ax.text(1.38, -.85, "Share", transform=ax.get_yaxis_transform(), ha="right", fontsize=9.5, color=pb.INK2)
+    ax.axvline(0, color=pb.MUTED, lw=1.2, zorder=1); T = [.5, 1, 2, 3]
+    ax.set(ylim=(9.1, -1.05), xlim=(np.log(.52), np.log(3.1)), yticks=[], xticks=np.log(T[1:] if False else [.6, 1, 1.5, 2.5])); ax.set_xticklabels(["×0.6", "×1", "×1.5", "×2.5"]); ax.grid(axis="y", visible=False)
+    a, b = S["R_demog_noysel"]["after"], sp.loc[[x[2] for x in B], "log"].sum()
+    fig.text(.46, .125, f"Rows multiply to ×{np.exp(b):.1f}. If there was no selection on either, demography alone gives ×{a[1]:.1f} ({a[0]:.1f}–{a[2]:.1f}).", fontsize=10.5, color=pb.INK2)
+    fig.text(.03, .03, "Adults = people who reached 15, in a population of constant size. Panel A: shading darkens inside the 90% range; white line = median. Panel B: share = part of the log of the gap, so shares below zero shrink it.\n"
+             "Lines are 90% ranges; dashed = simulation noise is too large to pin the range down. Mating is measured against strict monogamy in which every man can marry. The DNA gap barely changes panel A.\n"
+             "Sources: Karmin 2015; Ross 2023; von Rueden & Jaeggi 2016; Kraft 2018; Gurven & Kaplan 2007; Hill 2007; Wilson Sayres 2014; Wang 2023; Blum 2006.", fontsize=9, color=pb.MUTED, va="bottom", linespacing=1.5)
+    save(fig, "forager_gap_breakdown")
+
+
+if __name__ == "__main__":
+    endpoints()
+    breakdown()
 ```
