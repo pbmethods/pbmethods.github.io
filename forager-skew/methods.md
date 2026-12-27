@@ -24,6 +24,7 @@ Discrete generations of N men and N women reaching age 15, living in D bands. Ea
     single men remain).
   4. Births that survive to 15: Poisson with a lognormal maternal multiplier (CV cvf), 4% of women sterile.
     A share epp of children are sired by a man other than the husband, drawn by status.
+ 4b. Status also raises surviving children per wife: multiplier exp(bm*q - bm^2/2) (provisioning, kin support).
  5. Band replacement: with probability eps a band dies out and is refounded by half of another band. A share cap of
     its women survive and stay (capture); its men do not. Founders leave as brothers' groups with probability lin.
  6. Next generation: N/D sons and daughters per band drawn from that band's surviving children (local regulation).
@@ -50,13 +51,16 @@ Writes summary.json, posterior_draws.csv, sensitivity.csv.
 
 ```text
 Shapley split of log(Ne ratio) over demographic mechanisms, on draws consistent with the observed ratio.
-Each draw: one random order of switching mechanisms on, plus its reverse. usage: shapley.py N_DRAWS SEED
+Each draw: one random order of switching mechanisms on, plus its reverse. usage: shapley.py N_DRAWS SIM_SEED
+The draws and orders are the same for every SIM_SEED, so two seeds are exact replicates: their covariance across draws is
+the real spread between parameter sets, with run noise removed.
 ```
 
 ### `split.py`
 
 ```text
-Accounting of log(observed ratio): Shapley means over both seeds plus posterior means of the non-demographic factors.
+Accounting of log(2.5): Shapley contributions with 90% intervals (normal, spread = covariance between replicate runs, i.e.
+run noise removed) plus the weighted non-demographic factors. Shares are of log(2.5).
 ```
 
 ### `scenarios.py`
@@ -71,6 +75,12 @@ What would it take for men to breed at half women's rate? Named worlds, 6 replic
 Limiting cases and validation. Each case is one function so they run in parallel: python test_model.py
 ```
 
+### `dispersal.py`
+
+```text
+Does men staying put raise or lower the whole-population mtDNA:Y ratio? Depends on band extinction and refounding.
+```
+
 ### `forager_skew_chart.py`
 
 ```text
@@ -78,14 +88,15 @@ How many forager men left children, and what the mtDNA:Y gap is made of.
 
 Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/fertility/forager_skew_chart.py
 Data: runs/2026-12-27-y-mtdna-skew-mc/ (summary.json, scenarios.csv, split.csv), built in order by ensemble.py, analyze.py,
-shapley.py, scenarios.py and split.py on the simulator in model.py.
+shapley.py, split.py, scenarios.py and dispersal.py (run_all.py runs them all) on the simulator in model.py.
 
 Question. Women's effective population size, read from mtDNA, was about 2.5 times men's, read from the Y chromosome,
 between 150,000 and 12,000 years ago (Karmin et al. 2015; Poznik et al. 2013 get 2.1). How many men had to miss out on
 children to produce that?
 
 Model. An individual-based simulation of men and women living in bands. Men die at natural plus violent rates; women choose
-(or are given) husbands by status, with a limit on extra wives; couples divorce, remarry and have children; status passes
+(or are given) husbands by status, with a limit on extra wives; couples divorce, remarry and have children, more
+per wife for high-status men; status passes
 from father to son and fertility from mother to daughter; people move between bands; bands die out and are refounded. The
 simulation records real family trees and measures how far back pairs of Y and mtDNA lines meet, which is what the DNA
 measures. 1,400 parameter sets were drawn from ranges in the literature and weighted to match forager polygyny (~14% of
@@ -96,9 +107,9 @@ fit to the observed 2.5 (90% range 1.8-3.5).
 Panel A. Share of people reaching age 15 who had at least one child who also reached 15. The top row is the fitted model
 with its 90% interval; other rows are named what-if worlds (typical forager values except as labelled; 6 runs each). Women's
 share barely differs between rows with polygyny, because a killed or passed-over man's would-be wife marries someone else.
-Panel B. The contributions to the logarithm of the ratio, as multipliers: Shapley averages for the simulated mechanisms (80
-parameter sets, 960 runs) and fitted means for the genetic ones. The Y-selection bar is mostly what is left over after the
-rest: its size has never been measured directly.
+Panel B. The contributions to the logarithm of the ratio, as multipliers: Shapley averages for the simulated mechanisms (60
+parameter sets, 1,440 runs) and fitted means for the genetic ones. The Y-selection bar is an assumed x1-3 range updated by
+the fit: its size has never been measured directly.
 Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/.
 ```
 
@@ -106,75 +117,89 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 
 ### `split.csv`
 
-| added | log | sem | factor | share_of_log_total |
-|---|---|---|---|---|
-| base | -0.002 | 0.016 | 0.998 | -0.002 |
-| dispersal | -0.026 | 0.023 | 0.974 | -0.028 |
-| groups | 0.074 | 0.025 | 1.077 | 0.080 |
-| inherit | 0.062 | 0.030 | 1.064 | 0.068 |
-| skew | 0.346 | 0.035 | 1.413 | 0.376 |
-| violence | 0.047 | 0.021 | 1.048 | 0.052 |
-| ysel | 0.736 | 0.000 | 2.088 | 0.801 |
-| mtsel | -0.218 | 0.000 | 0.804 | -0.237 |
-| gen | -0.217 | 0.000 | 0.805 | -0.236 |
-| clock | 0.050 | 0.000 | 1.051 | 0.054 |
-| luck | 0.066 | 0.000 | 1.068 | 0.072 |
+| added | log | sem | factor | share | share_lo | share_hi |
+|---|---|---|---|---|---|---|
+| dispersal | -0.033 | 0.015 | 0.967 | -0.036 | -0.036 | -0.036 |
+| groups | 0.081 | 0.019 | 1.084 | 0.088 | -0.089 | 0.266 |
+| inherit | 0.088 | 0.031 | 1.092 | 0.096 | -0.262 | 0.454 |
+| skew | 0.346 | 0.025 | 1.413 | 0.377 | 0.079 | 0.675 |
+| violence | 0.035 | 0.014 | 1.035 | 0.038 | 0.038 | 0.038 |
+| base | 0.006 | 0.012 | 1.006 | 0.007 | 0.007 | 0.007 |
+| movement+groups | 0.054 | 0.022 | 1.055 | 0.059 | -0.085 | 0.203 |
+| skew+violence | 0.381 | 0.031 | 1.463 | 0.415 | 0.094 | 0.737 |
+| ysel | 0.709 | 0.000 | 2.032 | 0.774 | 0.195 | 1.165 |
+| mtsel | -0.225 | 0.000 | 0.799 | -0.246 | -0.515 | -0.021 |
+| gen | -0.217 | 0.000 | 0.805 | -0.237 | -0.319 | -0.160 |
+| clock | 0.041 | 0.000 | 1.042 | 0.045 | -0.252 | 0.342 |
+| luck | 0.054 | 0.000 | 1.055 | 0.059 | -0.279 | 0.400 |
 
 ### `scenarios.csv`
 
 | world | share_men | share_women | polyg | never_wed | pre_dead | Im | If | R | r_father_son | men_per_woman |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Monogamy, no violence | 0.703 | 0.686 | 0.000 | 0.157 | 0.135 | 0.298 | 0.443 | 0.907 | -0.000 | 1.026 |
-| Typical forager | 0.671 | 0.752 | 0.137 | 0.198 | 0.155 | 0.393 | 0.259 | 1.290 | 0.019 | 0.893 |
-| Typical, no violence | 0.682 | 0.752 | 0.124 | 0.184 | 0.135 | 0.412 | 0.260 | 1.148 | 0.020 | 0.907 |
-| Hiwi/Ache-level violence (45% of adult male deaths) | 0.625 | 0.752 | 0.192 | 0.256 | 0.230 | 0.370 | 0.260 | 1.386 | 0.013 | 0.831 |
-| Constant war (70% of adult male deaths) | 0.525 | 0.751 | 0.310 | 0.381 | 0.369 | 0.444 | 0.270 | 1.990 | 0.004 | 0.699 |
-| Constant war + open polygyny | 0.466 | 0.751 | 0.418 | 0.454 | 0.369 | 0.688 | 0.270 | 2.652 | 0.030 | 0.620 |
-| Constant war + harems (no limit on wives) | 0.277 | 0.751 | 0.554 | 0.676 | 0.369 | 3.100 | 0.270 | 7.626 | 0.070 | 0.369 |
-| Peace + harems | 0.317 | 0.752 | 0.490 | 0.630 | 0.155 | 4.789 | 0.260 | 8.765 | 0.108 | 0.422 |
+| Monogamy, no violence | 0.703 | 0.686 | 0.000 | 0.157 | 0.135 | 0.298 | 0.443 | 0.907 | 0.001 | 1.026 |
+| Typical forager | 0.657 | 0.748 | 0.137 | 0.198 | 0.155 | 0.502 | 0.277 | 1.572 | 0.100 | 0.879 |
+| Typical, no violence | 0.667 | 0.747 | 0.125 | 0.185 | 0.135 | 0.522 | 0.277 | 1.127 | 0.101 | 0.893 |
+| Hiwi/Ache-level violence (45% of adult male deaths) | 0.613 | 0.748 | 0.191 | 0.255 | 0.229 | 0.475 | 0.277 | 1.736 | 0.090 | 0.820 |
+| Constant war (70% of adult male deaths) | 0.516 | 0.748 | 0.310 | 0.380 | 0.369 | 0.529 | 0.288 | 2.442 | 0.055 | 0.691 |
+| Constant war + open polygyny | 0.453 | 0.750 | 0.418 | 0.454 | 0.369 | 0.856 | 0.272 | 2.992 | 0.116 | 0.605 |
+| Constant war + harems (no limit on wives) | 0.269 | 0.753 | 0.554 | 0.675 | 0.369 | 3.778 | 0.243 | 9.374 | 0.121 | 0.357 |
+| Peace + harems | 0.307 | 0.753 | 0.489 | 0.629 | 0.155 | 5.957 | 0.226 | 9.243 | 0.124 | 0.407 |
 
 ### `sensitivity.csv`
 
 | input | low | high | ratio_low | ratio_high | men_low | men_high | rank_r_ratio | rank_r_men |
 |---|---|---|---|---|---|---|---|---|
-| ysel | 1.116 | 2.690 | 0.746 | 1.985 | 0.663 | 0.663 | 0.486 | 0.001 |
-| rf | 0.103 | 0.828 | 1.462 | 0.689 | 0.659 | 0.670 | -0.410 | 0.085 |
-| luck | 0.774 | 1.292 | 0.854 | 1.724 | 0.662 | 0.663 | 0.293 | 0.002 |
-| rm | 0.087 | 0.825 | 1.075 | 1.789 | 0.660 | 0.666 | 0.254 | 0.050 |
-| clock | 0.802 | 1.248 | 0.901 | 1.642 | 0.663 | 0.663 | 0.252 | -0.001 |
-| mtsel | 0.631 | 0.951 | 0.970 | 1.536 | 0.663 | 0.662 | 0.223 | -0.002 |
-| cvf | 0.055 | 0.404 | 1.654 | 1.109 | 0.675 | 0.650 | -0.216 | -0.239 |
-| s | 0.322 | 1.408 | 1.071 | 1.759 | 0.665 | 0.645 | 0.180 | -0.191 |
-| mf | 0.276 | 0.822 | 1.330 | 1.179 | 0.660 | 0.654 | -0.072 | -0.064 |
-| gen | 0.752 | 0.856 | 1.135 | 1.307 | 0.662 | 0.663 | 0.068 | 0.004 |
-| eps | 0.003 | 0.065 | 1.199 | 1.380 | 0.668 | 0.644 | 0.066 | -0.241 |
-| cap | 0.090 | 0.729 | 1.173 | 1.204 | 0.654 | 0.664 | 0.054 | 0.057 |
-| sv | 0.049 | 0.421 | 1.123 | 1.220 | 0.681 | 0.618 | 0.052 | -0.517 |
-| epp | 0.010 | 0.090 | 1.139 | 1.161 | 0.661 | 0.668 | 0.029 | 0.041 |
-| h | 0.116 | 0.173 | 1.193 | 1.300 | 0.687 | 0.645 | 0.025 | -0.489 |
-| cl | 0.110 | 0.913 | 1.359 | 1.282 | 0.667 | 0.659 | -0.024 | -0.011 |
-| mm | 0.174 | 0.731 | 1.224 | 1.258 | 0.664 | 0.660 | 0.020 | -0.034 |
-| kap | 0.004 | 0.135 | 1.063 | 1.215 | 0.673 | 0.642 | 0.016 | -0.276 |
-| dv | 0.128 | 0.547 | 1.266 | 1.277 | 0.655 | 0.659 | -0.014 | 0.061 |
-| lin | 0.059 | 0.542 | 1.156 | 1.306 | 0.664 | 0.663 | 0.004 | -0.012 |
+| ysel | 1.116 | 2.690 | 0.882 | 2.353 | 0.662 | 0.662 | 0.523 | -0.002 |
+| rm | 0.084 | 0.776 | 1.207 | 2.734 | 0.669 | 0.660 | 0.363 | -0.041 |
+| luck | 0.774 | 1.292 | 1.009 | 2.039 | 0.662 | 0.662 | 0.316 | -0.001 |
+| rf | 0.082 | 0.796 | 1.709 | 0.881 | 0.663 | 0.663 | -0.315 | 0.051 |
+| clock | 0.802 | 1.248 | 1.063 | 1.940 | 0.662 | 0.662 | 0.270 | -0.002 |
+| mtsel | 0.631 | 0.951 | 1.142 | 1.817 | 0.662 | 0.662 | 0.239 | 0.002 |
+| s | 0.096 | 1.008 | 1.232 | 1.707 | 0.670 | 0.645 | 0.125 | -0.168 |
+| sv | 0.054 | 0.405 | 1.312 | 1.662 | 0.679 | 0.615 | 0.118 | -0.554 |
+| eps | 0.003 | 0.069 | 1.531 | 1.724 | 0.676 | 0.644 | 0.100 | -0.378 |
+| mm | 0.168 | 0.735 | 1.260 | 1.420 | 0.661 | 0.653 | 0.093 | -0.089 |
+| gen | 0.752 | 0.856 | 1.344 | 1.553 | 0.662 | 0.662 | 0.071 | 0.001 |
+| cap | 0.074 | 0.720 | 1.401 | 1.520 | 0.650 | 0.665 | 0.056 | 0.108 |
+| h | 0.118 | 0.173 | 1.402 | 1.503 | 0.680 | 0.638 | 0.051 | -0.482 |
+| cvf | 0.049 | 0.386 | 1.683 | 1.500 | 0.674 | 0.649 | -0.050 | -0.206 |
+| kap | 0.004 | 0.168 | 1.288 | 1.426 | 0.672 | 0.650 | 0.040 | -0.185 |
+| cl | 0.065 | 0.899 | 1.313 | 1.461 | 0.673 | 0.659 | 0.033 | -0.122 |
+| mf | 0.285 | 0.833 | 1.365 | 1.489 | 0.669 | 0.651 | 0.033 | -0.148 |
+| lin | 0.081 | 0.551 | 1.415 | 1.389 | 0.668 | 0.671 | -0.027 | 0.030 |
+| bm | 0.017 | 0.245 | 1.584 | 1.574 | 0.668 | 0.652 | 0.024 | -0.024 |
+| epp | 0.010 | 0.091 | 1.381 | 1.480 | 0.652 | 0.672 | 0.019 | 0.152 |
+| dv | 0.100 | 0.533 | 1.425 | 1.486 | 0.663 | 0.666 | -0.008 | 0.008 |
 
 ### `robust.csv`
 
 |  | share_men | share_women | polyg | Im | If | r_father_son | R_geomean | R_se_log |
 |---|---|---|---|---|---|---|---|---|
-| 12x25 | 0.649 | 0.745 | 0.143 | 0.392 | 0.262 | 0.021 | 1.499 | 0.068 |
-| 15x40 | 0.654 | 0.747 | 0.134 | 0.366 | 0.263 | 0.024 | 1.563 | 0.089 |
+| 12x25 | 0.662 | 0.746 | 0.135 | 0.407 | 0.257 | 0.051 | 1.523 | 0.058 |
+| 15x40 | 0.668 | 0.747 | 0.125 | 0.379 | 0.257 | 0.057 | 1.601 | 0.058 |
+
+### `dispersal.csv`
+
+| ep | li | both move | mild | strict |
+|---|---|---|---|---|
+| 0.000 | 0.000 | 1.440 | 0.990 | 0.560 |
+| 0.010 | 0.200 | 1.580 | 1.190 | 0.770 |
+| 0.050 | 0.200 | 1.630 | 1.660 | 1.620 |
+| 0.050 | 0.600 | 1.690 | 1.600 | 1.730 |
+| 0.100 | 0.600 | 1.850 | 2.270 | 2.500 |
 
 ## Notes and caveats
 
 # Caveats: forager reproductive skew
 
-- **It is a simulation.** The 60-71% range for men covers uncertainty in the inputs, not in the model's form.
+- **It is a simulation.** The 60-70% range for men covers uncertainty in the inputs, not in the model's form.
 - **The DNA gap does not measure how many men bred.** Fitting the model to it moves the men's share by under a point. The share
   comes from ethnography: polygyny rates, status effects, survival.
-- **The split in panel B is loose.** All demography together could be none or all of the gap. Selection on the Y has never been measured
-  directly, so that bar is mostly what is left over. If success ran mainly down male lines, demography would explain about 90% of
-  the gap, and the men's share would still be about 65%.
+- **The split in panel B is loose.** Mating skew and violence are 42% of the (log) gap, with a 90% range of 9-74%, measured against strict
+  monogamy without violence. Selection on the Y is an assumed x1-3 range, never measured directly. Without selection, all demography
+  together covers about 82% of the gap; if success ran strongly from father to son, about 95%. The men's share stays near 65% in both.
+- **Men staying in their home band** can raise or lower the gap, depending on how often bands died out, which is unknown.
 - **Assumed without data:** band extinction rate, wife capture, divorce, extra-pair paternity, size of Y and mtDNA selection.
 - **Modern foragers may understate past skew.** The violence rows test that for violence. X-chromosome diversity in Africans
   points to larger skew (about three women per man); in Europeans it points to none.
@@ -202,6 +227,7 @@ Discrete generations of N men and N women reaching age 15, living in D bands. Ea
     single men remain).
   4. Births that survive to 15: Poisson with a lognormal maternal multiplier (CV cvf), 4% of women sterile.
     A share epp of children are sired by a man other than the husband, drawn by status.
+ 4b. Status also raises surviving children per wife: multiplier exp(bm*q - bm^2/2) (provisioning, kin support).
  5. Band replacement: with probability eps a band dies out and is refounded by half of another band. A share cap of
     its women survive and stay (capture); its men do not. Founders leave as brothers' groups with probability lin.
  6. Next generation: N/D sons and daughters per band drawn from that band's surviving children (local regulation).
@@ -213,7 +239,7 @@ father-son RS correlation, and Ne of Y and mtDNA = mean pairwise coalescence tim
 import numpy as np
 from numba import njit
 
-NAMES = ["s", "kap", "dv", "epp", "sv", "cl", "h", "cvf", "rm", "rf", "eps", "cap", "lin", "mf", "mm"]
+NAMES = ["s", "kap", "dv", "epp", "sv", "cl", "h", "cvf", "rm", "rf", "eps", "cap", "lin", "mf", "mm", "bm"]
 
 
 @njit(cache=True, nogil=True)
@@ -252,12 +278,12 @@ def run(p, n, D, G, burn, seed, npairs, sw=-1, mm2=0.0, mf2=1.0):
     If sw >= 0, dispersal switches to mm2/mf2 at generation sw and coalescence is measured within bands at the end
     (Guyon et al. 2024 scenario 1); otherwise pairs come from the whole population, as in Karmin's global sample."""
     np.random.seed(seed)
-    s, kap, dv, epp, sv, cl, h, cvf, rm, rf, eps, cap, lin, mf, mm = p
+    s, kap, dv, epp, sv, cl, h, cvf, rm, rf, eps, cap, lin, mf, mm, bm_ = p
     N, K = n * D, 3
     qm, qf = np.random.normal(0, 1, N), np.random.normal(0, 1, N)
     pm, pf = np.zeros((G, N), np.int32), np.zeros((G, N), np.int32)
     fa_prev = np.arange(N).astype(np.int32)                    # each man's father, for grouping brothers
-    rs_prev, rsf_prev = np.zeros(N), np.zeros(N)
+    pr_prev, prf_prev = np.zeros(N), np.zeros(N)
     sg = np.sqrt(np.log(1 + cvf ** 2))
     v = h * sv / (1 - sv)
     M = 60 * n
@@ -332,7 +358,7 @@ def run(p, n, D, G, burn, seed, npairs, sw=-1, mm2=0.0, mf2=1.0):
                         wives[i] += 1
                         ever[i] += 1
                         maxw[i] = max(maxw[i], wives[i])
-                    lam = 0.0 if j % 25 == 24 else 1.25 * np.exp(sg * qf[j] - sg * sg / 2)
+                    lam = 0.0 if j % 25 == 24 else 1.25 * np.exp(sg * qf[j] - sg * sg / 2 + bm_ * qm[hus[j]] - bm_ * bm_ / 2)
                     for _ in range(np.random.poisson(lam)):
                         f = hus[j]
                         if epp > 0 and np.random.random() < epp:
@@ -407,18 +433,18 @@ def run(p, n, D, G, burn, seed, npairs, sw=-1, mm2=0.0, mf2=1.0):
             acc[8] += predead / N
             fs = 0.0
             if g > burn:
-                x, y = rs_prev[pm[g - 1]], rsm
-                if x.std() > 0:
+                x, y = pr_prev[pm[g - 1]][alive], prm[alive]
+                if len(x) > 5 and x.std() > 0 and y.std() > 0:
                     fs = np.corrcoef(x, y)[0, 1]
             acc[9] += fs
             if g > burn:
-                x, y = rsf_prev[pf[g - 1]], rsf
-                if x.std() > 0:
+                x, y = prf_prev[pf[g - 1]][falive], prf[falive]
+                if len(x) > 5 and x.std() > 0 and y.std() > 0:
                     acc[14] += np.corrcoef(x, y)[0, 1]
             acc[10] += rsm.var() / rsm.mean() ** 2
             acc[13] += rsf.var() / rsf.mean() ** 2
-        rs_prev = rsm
-        rsf_prev = rsf
+        pr_prev = prm
+        prf_prev = prf
         fa_prev = pm[g].copy()
         qm, qf = nqm, nqf
     # mean pairwise coalescence time from the recorded genealogies
@@ -471,7 +497,7 @@ L = lambda r, a, b: float(np.exp(r.uniform(np.log(a), np.log(b))))
 PRIOR = dict(  # see assumptions.md for sources
     s=(U, 0, 2.0), kap=(L, .003, .4), dv=(U, .05, .6), epp=(U, 0, .10), sv=(L, .04, .55), cl=(U, 0, 1), h=(U, .11, .18),
     cvf=(U, 0, .45), rm=(U, 0, .9), rf=(U, 0, .9), eps=(L, .002, .10), cap=(U, 0, .8), lin=(U, 0, .6), mf=(U, .2, .9),
-    mm=(U, .1, .8))
+    mm=(U, .1, .8), bm=(U, 0, .45))
 
 
 def one(a):
@@ -570,8 +596,8 @@ def main(src="prior.csv", tag="", variant=""):
     w = calib(d)
     S = {"n": len(d), "ess_calib": round(w.sum() ** 2 / (w ** 2).sum()), "emulator_cv_r2": round(r2, 3),
          "single_run_noise_sd": round(resid, 3)}
-    if variant == "maleline":      # success strongly inherited in men only
-        w = w * norm(d.r_father_son, .08, .02).values * norm(d.r_mother_dau, 0, .02).values
+    if variant == "maleline":      # strong inheritance in men (father-son r near .2), little in women
+        w = w / norm(d.r_father_son, .08, .08).values * norm(d.r_father_son, .20, .05).values * norm(d.r_mother_dau, 0, .03).values
     if variant == "violent":       # violence behind over 30% of adult men's deaths
         w = w * (d.sv > .30).values
     S["ess_calib"] = round(w.sum() ** 2 / (w ** 2).sum())
@@ -598,6 +624,8 @@ def main(src="prior.csv", tag="", variant=""):
     S["P_ratio_below_half_after"] = float((wo * (g.br < .5)).sum() / wo.sum())
     # demographic share of log(total raising the ratio)
     S["demog_share_of_log_ratio"] = q((lR[i] / OBS_MU), wo)
+    S["direct_skew_share_of_log_ratio"] = q(np.log((g.Im_kept + .5) / (g.If_kept + .5)) / OBS_MU, wo)
+    S["factor_shares"] = {k: q(v / OBS_MU, wo) for k, v in F.items()}
     S["mean_log_after"] = {k: round(float((wo * v).sum() / wo.sum()), 3) for k, v in {**F, "demog": lR[i], "total": tot}.items()}
     # sensitivity: rank correlation and low/high-decile means
     rows = []
@@ -627,18 +655,20 @@ if __name__ == "__main__":
 
 ```python
 """Shapley split of log(Ne ratio) over demographic mechanisms, on draws consistent with the observed ratio.
-Each draw: one random order of switching mechanisms on, plus its reverse. usage: shapley.py N_DRAWS SEED"""
+Each draw: one random order of switching mechanisms on, plus its reverse. usage: shapley.py N_DRAWS SIM_SEED
+The draws and orders are the same for every SIM_SEED, so two seeds are exact replicates: their covariance across draws is
+the real spread between parameter sets, with run noise removed."""
 import sys
 import numpy as np, pandas as pd
 import ensemble as e
 
-OFF = {"skew": dict(s=0., kap=0., dv=0., epp=0.), "violence": dict(sv=0.), "inherit": dict(rm=0., rf=0.),
+OFF = {"skew": dict(s=0., kap=0., dv=0., epp=0., bm=0.), "violence": dict(sv=0.), "inherit": dict(rm=0., rf=0.),
        "groups": dict(eps=0., cap=0., lin=0.), "dispersal": None}
 
 if __name__ == "__main__":
     n, seed = int(sys.argv[1]), int(sys.argv[2])
-    r = np.random.default_rng(seed)
-    P = pd.read_csv("posterior_draws.csv").sample(n, random_state=seed).to_dict("records")
+    r = np.random.default_rng(11)
+    P = pd.read_csv("posterior_draws.csv").sample(n, random_state=11).to_dict("records")
     jobs, meta = [], []
     for i, p in enumerate(P):
         o = list(r.permutation(list(OFF)))
@@ -661,16 +691,28 @@ if __name__ == "__main__":
 ### `split.py`
 
 ```python
-"""Accounting of log(observed ratio): Shapley means over both seeds plus posterior means of the non-demographic factors."""
-import json, pandas as pd, numpy as np, glob
-m = pd.concat([pd.read_csv(f).assign(s=f) for f in sorted(glob.glob("shapley_*.csv"))])
-per = m.groupby(["s", "draw", "added"]).dl.mean().unstack()
-g = pd.DataFrame({"log": per.mean(), "sem": per.sem()})
-S = json.load(open("summary.json"))["mean_log_after"]
+"""Accounting of log(2.5): Shapley contributions with 90% intervals (normal, spread = covariance between replicate runs, i.e.
+run noise removed) plus the weighted non-demographic factors. Shares are of log(2.5)."""
+import json
+import numpy as np
+import pandas as pd
+L = np.log(2.5)
+d = [pd.read_csv(f"shapley_{k}.csv").groupby(["draw", "added"]).dl.mean().unstack() for k in (1, 2)]
+d = [x.drop(columns="base").assign(base=x.base) for x in d]
+for x in d:
+    x["movement+groups"] = x.groups + x.dispersal + x.base
+    x["skew+violence"] = x["skew"] + x["violence"]
+rows = []
+for k in d[0]:
+    a, b = d[0][k], d[1][k]
+    mu, sd = (a + b).mean() / 2, np.sqrt(max(0, np.cov(a, b)[0, 1]))
+    rows.append((k, mu, ((a + b) / 2).sem(), np.exp(mu), mu / L, (mu - 1.645 * sd) / L, (mu + 1.645 * sd) / L))
+S = json.load(open("summary.json"))
 for k in ("ysel", "mtsel", "gen", "clock", "luck"):
-    g.loc[k] = [S[k], 0]
-g["factor"] = np.exp(g.log); g["share_of_log_total"] = g.log / g.log.sum()
-g.round(3).to_csv("split.csv"); print(g.round(3)); print("sum", g.log.sum().round(3), "vs posterior total", S["total"], "| demographic: shapley", g.log[:6].sum().round(3), "vs emulator", S["demog"])
+    m, s = S["mean_log_after"][k], S["factor_shares"][k]
+    rows.append((k, m, 0, np.exp(m), m / L, s[0], s[2]))
+t = pd.DataFrame(rows, columns=["added", "log", "sem", "factor", "share", "share_lo", "share_hi"]).set_index("added").round(3)
+t.to_csv("split.csv"); print(t.to_string())
 ```
 
 ### `scenarios.py`
@@ -680,9 +722,9 @@ g.round(3).to_csv("split.csv"); print(g.round(3)); print("sum", g.log.sum().roun
 import pandas as pd
 import ensemble as e
 
-T = dict(s=.9, kap=.03, dv=.3, epp=.04, sv=.14, cl=.5, h=.145, cvf=.25, rm=.4, rf=.3, eps=.01, cap=.4, lin=.2, mf=.55, mm=.45)
+T = dict(s=.9, kap=.03, dv=.3, epp=.04, sv=.14, cl=.5, h=.145, cvf=.25, rm=.4, rf=.3, eps=.01, cap=.4, lin=.2, mf=.55, mm=.45, bm=.2)
 W = {
-    "Monogamy, no violence": dict(s=0., kap=0., sv=0., epp=0., rm=0.),
+    "Monogamy, no violence": dict(s=0., kap=0., sv=0., epp=0., rm=0., bm=0.),
     "Typical forager": {},
     "Typical, no violence": dict(sv=0.),
     "Hiwi/Ache-level violence (45% of adult male deaths)": dict(sv=.45),
@@ -710,7 +752,7 @@ from multiprocessing import Pool
 import numpy as np
 import model as m
 
-Z = dict(s=0., kap=0., dv=0., epp=0., sv=0., cl=0., h=1e-9, cvf=0., rm=0., rf=0., eps=0., cap=0., lin=0., mf=1., mm=1.)
+Z = dict(s=0., kap=0., dv=0., epp=0., sv=0., cl=0., h=1e-9, cvf=0., rm=0., rf=0., eps=0., cap=0., lin=0., mf=1., mm=1., bm=0.)
 
 
 def R(reps=6, n=25, D=12, G=8000, **k):
@@ -812,6 +854,22 @@ if __name__ == "__main__":
     sys.exit(0 if all(r[2] for r in res) else 1)
 ```
 
+### `dispersal.py`
+
+```python
+"""Does men staying put raise or lower the whole-population mtDNA:Y ratio? Depends on band extinction and refounding."""
+import numpy as np, pandas as pd
+import ensemble as e
+from scenarios import T
+if __name__ == "__main__":
+    jobs = [({**T, "eps": ep, "lin": li, "mm": mm, "mf": mf}, (lab, ep, li)) for lab, mm, mf in (("both move", .45, .45), ("mild", .1, .8), ("strict", .02, .9))
+            for ep, li in ((0., 0.), (.01, .2), (.05, .2), (.05, .6), (.1, .6)) for _ in range(8)]
+    d = e.runall([j[0] for j in jobs], seed=91)
+    d["res"], d["ep"], d["li"] = zip(*[j[1] for j in jobs])
+    g = np.exp(np.log(d.R).groupby([d.ep, d.li, d.res]).mean()).unstack()[["both move", "mild", "strict"]]
+    g.round(2).to_csv("dispersal.csv"); print(g.round(2))
+```
+
 ### `forager_skew_chart.py`
 
 ```python
@@ -819,14 +877,15 @@ if __name__ == "__main__":
 
 Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/fertility/forager_skew_chart.py
 Data: runs/2026-12-27-y-mtdna-skew-mc/ (summary.json, scenarios.csv, split.csv), built in order by ensemble.py, analyze.py,
-shapley.py, scenarios.py and split.py on the simulator in model.py.
+shapley.py, split.py, scenarios.py and dispersal.py (run_all.py runs them all) on the simulator in model.py.
 
 Question. Women's effective population size, read from mtDNA, was about 2.5 times men's, read from the Y chromosome,
 between 150,000 and 12,000 years ago (Karmin et al. 2015; Poznik et al. 2013 get 2.1). How many men had to miss out on
 children to produce that?
 
 Model. An individual-based simulation of men and women living in bands. Men die at natural plus violent rates; women choose
-(or are given) husbands by status, with a limit on extra wives; couples divorce, remarry and have children; status passes
+(or are given) husbands by status, with a limit on extra wives; couples divorce, remarry and have children, more
+per wife for high-status men; status passes
 from father to son and fertility from mother to daughter; people move between bands; bands die out and are refounded. The
 simulation records real family trees and measures how far back pairs of Y and mtDNA lines meet, which is what the DNA
 measures. 1,400 parameter sets were drawn from ranges in the literature and weighted to match forager polygyny (~14% of
@@ -837,9 +896,9 @@ fit to the observed 2.5 (90% range 1.8-3.5).
 Panel A. Share of people reaching age 15 who had at least one child who also reached 15. The top row is the fitted model
 with its 90% interval; other rows are named what-if worlds (typical forager values except as labelled; 6 runs each). Women's
 share barely differs between rows with polygyny, because a killed or passed-over man's would-be wife marries someone else.
-Panel B. The contributions to the logarithm of the ratio, as multipliers: Shapley averages for the simulated mechanisms (80
-parameter sets, 960 runs) and fitted means for the genetic ones. The Y-selection bar is mostly what is left over after the
-rest: its size has never been measured directly.
+Panel B. The contributions to the logarithm of the ratio, as multipliers: Shapley averages for the simulated mechanisms (60
+parameter sets, 1,440 runs) and fitted means for the genetic ones. The Y-selection bar is an assumed x1-3 range updated by
+the fit: its size has never been measured directly.
 Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/.
 """
 import json
@@ -902,7 +961,7 @@ def main():
     B = [("Mating: status,\nextra wives", sp["skew"]), ("Violent deaths", sp["violence"]),
          ("Success inherited\ndown family lines", sp["inherit"]),
          ("Bands dying out,\nfounders, movement", sp["groups"] + sp["dispersal"] + sp["base"]),
-         ("Selection on the Y\n(mostly leftover)", sp["ysel"]), ("Selection on\nmtDNA", sp["mtsel"]),
+         ("Selection on the Y\n(assumed range)", sp["ysel"]), ("Selection on\nmtDNA", sp["mtsel"]),
          ("Men's longer\ngenerations", sp["gen"]), ("Clock error, luck", sp["clock"] + sp["luck"])]
     for y, (lab, v) in enumerate(B):
         bx.barh(y, v, height=.6, color=pb.NAVY if v >= 0 else pb.GRAYS[0])
@@ -913,8 +972,8 @@ def main():
     bx.set(xlim=(-.58, 1.05), ylim=(len(B) - .5, -1), yticks=[], xticks=[]); bx.grid(False)
     fig.text(.63, .835, "B  What multiplies up to the DNA gap", fontsize=13, fontweight="bold")
 
-    fig.text(.03, .035, "The DNA gap barely constrains how many men bred: fitting it moves the men's share by under a point. Panel B's split is "
-             "loose: demography could be anywhere from none to all of the gap.\nAdults = people who reached 15. Rows below the first are what-if "
+    fig.text(.03, .035, "The DNA gap barely constrains how many men bred: fitting it moves the men's share by under a point. Panel B is "
+             "loose: mating and violence could be 9–74% of the gap, and selection on the Y is assumed, not measured.\nAdults = people who reached 15. Rows below the first are what-if "
              "worlds, not estimates. Sources: Karmin 2015; Brown 2009; von Rueden & Jaeggi 2016; Marlowe via Ross 2023;\nGurven & Kaplan 2007; "
              "Hill 2007; Wilson Sayres 2014; Wang 2023; Blum 2006.", fontsize=8.8, color=pb.MUTED, va="bottom", linespacing=1.5)
     raw = NOTES / "Unwatermarked graphs" / f"{NAME}.png"
