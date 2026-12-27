@@ -1,10 +1,12 @@
 # Lineage inequality by sex from ancient DNA, by region, 8000 BP to present (AADR v66 + YFull), with per-person Ginis for mid-century and today (GSS, Natsal-3)
 
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-10.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-27.</p>
 
 ![chart 1](chart.png)
 
 ![chart 2](chart2.png)
+
+![chart 3](chart3.png)
 
 <p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/lineage-gini/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
 
@@ -153,6 +155,48 @@ Data: ancient_lineage_window.csv (ancient_lineage_data.py) and modern_children_g
 Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/.
 ```
 
+### `era_gini_compare.py`
+
+```text
+Per-person Gini of number of children, everyone aged 45+ (childless = 0), on one measure: living foragers, farmers and herders vs US/UK.
+
+Run:  uv run --with pandas,numpy,pyreadstat python notebooks/fertility/era_gini_compare.py     Writes era_gini_compare.csv
+Small-scale peoples: individual records from Ross et al. 2023 (github.com/ctross/reproductive_skew), surviving offspring. Foragers = the ten
+peoples in runs/2026-12-27-y-mtdna-skew-mc/survey.py; other groups by Ross's production label, one sample per people name, 25+ men and
+25+ women aged 45+, "Children had" and genealogical samples left out (genealogies drop childless people). Matsigenka and Mestizo not used.
+US: GSS; UK: Natsal-3 (modern_children_gini_data.py). These count births, close to surviving children in modern conditions.
+"beyond" = variance/mean^2 - 1/mean: inequality beyond what equal chances (Poisson luck) would give at that family size. Pooling: random effects.
+```
+
+### `period_gini_data.py`
+
+```text
+Men's and women's Gini by period, EEA to today, on two separate measures. Writes period_gini.csv.
+
+Run:  uv run --with pandas,numpy,pyreadstat python notebooks/fertility/period_gini_data.py
+Measure 1, "children": per-person Gini of number of children, everyone 45+, childless counted as 0.
+  EEA: ten living forager peoples (Ache, Hiwi, !Kung, Hadza, Aka, Agta, Pume, Alyawarra, Wanindiljaugwa, Ojibwa), surviving children, individual
+  records from Ross et al. 2023, random-effects pooled. They stand in for the EEA; nobody has records from the EEA itself.
+  Pre-industrial farmers: Krummhorn (Germany) and Finland, children surviving to 15, same source, mean of the two.
+  Mid-century and today: mean of US (GSS, born 1925-34; 1965-79) and UK (Natsal-3, born 1936-45; 1956-65), children ever born.
+  Ranges are 95% intervals (for the means, from the two samples' own errors, so they do not include differences between countries).
+Measure 2, "lineages": Europe only, ancient_lineage_data.py's lineage Gini in one window per period: how unequally the Y (men) and mtDNA (women)
+  lines alive 3,000 years before the window's midpoint are spread over one person from each of 20 sites; mean and 5th-95th percentile of 500 draws.
+  Hunter-gatherers: people from 12,000-6000 BCE (wide enough to reach 20 male sites; 10,000 BCE gives 18) whose AADR group label marks them as hunter-gatherer, Mesolithic, Palaeolithic or a named culture of those (Epigravettian, Kongemose, Kunda, Azilian, Magdalenian).
+```
+
+### `period_gini_chart.py`
+
+```text
+Bar chart: men's vs women's Gini in each period from the EEA to today, on two separate measures.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/fertility/period_gini_chart.py
+Data: period_gini.csv, built by period_gini_data.py (its docstring is the method) from era_gini_compare.csv and the AADR/YFull files.
+Top row: per-person Gini of number of children. Bottom row: Gini of ancient lineages, Europe. The rows share period columns, not a scale of
+meaning: heights compare within a row only. Columns with no bars have no usable records for that measure.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/.
+```
+
 ## Results
 
 ### `ancient_lineage.csv`
@@ -257,6 +301,66 @@ _Every 6th row of 260 shown; full file: [ancient_lineage.csv](ancient_lineage.cs
 | United Kingdom | today | born 1956-65 | Women | everyone | 1085 | 2.103 | 0.127 | 0.328 | 0.307 | 0.345 |
 | United Kingdom | today | born 1956-65 | Women | parents only | 898 | 2.410 | 0.127 | 0.230 | 0.215 | 0.242 |
 
+### `era_gini_compare.csv`
+
+| era | people | n_m | n_w | gini_m | gse_m | beyond_m | bse_m | mean_m | zero_m | gini_w | gse_w | beyond_w | bse_w | mean_w | zero_w | ratio |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Foragers | Ache | 173 | 120 | 0.423 | 0.025 | 0.323 | 0.061 | 4.208 | 0.179 | 0.244 | 0.019 | 0.001 | 0.023 | 5.425 | 0.017 | 1.737 |
+| Foragers | Hiwi | 19 | 28 | 0.357 | 0.077 | 0.067 | 0.144 | 2.684 | 0.158 | 0.341 | 0.041 | 0.067 | 0.072 | 3.393 | 0.036 | 1.047 |
+| Foragers | !Kung | 54 | 76 | 0.418 | 0.041 | 0.201 | 0.109 | 2.704 | 0.167 | 0.439 | 0.035 | 0.176 | 0.089 | 2.224 | 0.171 | 0.952 |
+| Foragers | Hadza | 93 | 15 | 0.464 | 0.034 | 0.498 | 0.104 | 5.097 | 0.183 | 0.202 | 0.036 | -0.015 | 0.038 | 7.000 | 0.000 | 2.299 |
+| Foragers | Aka | 40 | 39 | 0.357 | 0.045 | 0.134 | 0.086 | 3.750 | 0.125 | 0.265 | 0.043 | -0.051 | 0.056 | 3.564 | 0.077 | 1.348 |
+| Foragers | Agta | 43 | 172 | 0.359 | 0.051 | 0.193 | 0.132 | 3.721 | 0.140 | 0.338 | 0.020 | 0.102 | 0.049 | 3.640 | 0.047 | 1.062 |
+| Foragers | Pume | 18 | 16 | 0.301 | 0.066 | 0.075 | 0.107 | 4.278 | 0.056 | 0.141 | 0.054 | -0.152 | 0.055 | 4.062 | 0.062 | 2.129 |
+| Foragers | Alyawarra | 24 | 18 | 0.337 | 0.044 | 0.135 | 0.083 | 4.542 | 0.000 | 0.327 | 0.046 | 0.121 | 0.085 | 4.722 | 0.000 | 1.028 |
+| Foragers | Wanindiljaugwa | 16 | 16 | 0.366 | 0.057 | 0.227 | 0.183 | 3.625 | 0.000 | 0.260 | 0.039 | -0.111 | 0.065 | 3.000 | 0.000 | 1.407 |
+| Foragers | Ojibwa | 12 | 16 | 0.437 | 0.080 | 0.399 | 0.261 | 3.417 | 0.083 | 0.482 | 0.095 | 0.356 | 0.313 | 2.125 | 0.312 | 0.907 |
+| Horticulturalists | Tsimane | 401 | 371 | 0.346 | 0.013 | 0.205 | 0.028 | 5.778 | 0.090 | 0.312 | 0.013 | 0.130 | 0.021 | 5.871 | 0.065 | 1.110 |
+| Herders and herder-farmers | Kipsigis | 359 | 333 | 0.393 | 0.018 | 0.521 | 0.115 | 9.983 | 0.153 | 0.234 | 0.011 | 0.020 | 0.013 | 6.480 | 0.015 | 1.681 |
+| Horticulturalists | Pimbwe | 194 | 211 | 0.303 | 0.021 | 0.125 | 0.033 | 6.103 | 0.062 | 0.275 | 0.018 | 0.063 | 0.025 | 5.763 | 0.057 | 1.101 |
+| Farmers | Chagga | 33 | 26 | 0.224 | 0.030 | -0.011 | 0.038 | 5.909 | 0.030 | 0.261 | 0.040 | 0.040 | 0.053 | 5.731 | 0.000 | 0.859 |
+| Herders and herder-farmers | Turkana | 87 | 69 | 0.341 | 0.025 | 0.257 | 0.065 | 6.793 | 0.000 | 0.242 | 0.019 | -0.023 | 0.024 | 4.913 | 0.000 | 1.413 |
+| Horticulturalists | Xavante | 62 | 44 | 0.441 | 0.043 | 0.641 | 0.326 | 3.597 | 0.065 | 0.313 | 0.034 | 0.026 | 0.055 | 3.591 | 0.023 | 1.407 |
+| Farmers | Krummhorn | 2864 | 2832 | 0.397 | 0.006 | 0.199 | 0.013 | 3.366 | 0.161 | 0.407 | 0.006 | 0.205 | 0.013 | 3.202 | 0.164 | 0.976 |
+| Horticulturalists | Afrocolombians | 30 | 37 | 0.402 | 0.054 | 0.426 | 0.164 | 5.533 | 0.100 | 0.215 | 0.023 | -0.047 | 0.029 | 5.162 | 0.000 | 1.873 |
+| Farmers | Finnish | 5792 | 5895 | 0.427 | 0.004 | 0.235 | 0.013 | 2.420 | 0.114 | 0.422 | 0.004 | 0.210 | 0.013 | 2.341 | 0.112 | 1.010 |
+| Farmers | ArsiOromo | 63 | 56 | 0.229 | 0.027 | -0.012 | 0.032 | 5.429 | 0.016 | 0.180 | 0.017 | -0.054 | 0.019 | 6.214 | 0.000 | 1.271 |
+| Farmers | Mosuo | 157 | 190 | 0.295 | 0.027 | -0.285 | 0.077 | 1.573 | 0.134 | 0.267 | 0.022 | -0.281 | 0.061 | 1.737 | 0.079 | 1.104 |
+| Horticulturalists | Tanna | 30 | 34 | 0.276 | 0.043 | 0.041 | 0.068 | 4.667 | 0.033 | 0.227 | 0.030 | -0.016 | 0.036 | 5.559 | 0.000 | 1.218 |
+| Horticulturalists | Madagascar | 47 | 29 | 0.365 | 0.037 | 0.182 | 0.074 | 4.234 | 0.106 | 0.318 | 0.037 | 0.105 | 0.063 | 4.621 | 0.034 | 1.148 |
+| Herders and herder-farmers | Sami | 841 | 761 | 0.339 | 0.010 | 0.142 | 0.027 | 4.304 | 0.080 | 0.346 | 0.010 | 0.132 | 0.021 | 4.068 | 0.085 | 0.979 |
+| Farmers | Chugurpampa | 71 | 72 | 0.346 | 0.031 | 0.185 | 0.056 | 5.479 | 0.085 | 0.326 | 0.028 | 0.148 | 0.051 | 5.458 | 0.042 | 1.060 |
+| Farmers | Maya | 39 | 43 | 0.290 | 0.031 | 0.100 | 0.051 | 5.795 | 0.026 | 0.341 | 0.043 | 0.184 | 0.078 | 5.837 | 0.093 | 0.852 |
+| Farmers | Chewa | 226 | 339 | 0.307 | 0.016 | 0.102 | 0.027 | 5.058 | 0.044 | 0.299 | 0.013 | 0.064 | 0.021 | 4.587 | 0.032 | 1.029 |
+| (separate) European royalty | royals, genealogy | 918 | 869 | 0.647 | 0.010 | 1.463 | 0.092 | 3.153 | 0.316 | 0.674 | 0.011 | 1.565 | 0.103 | 2.474 | 0.396 | 0.960 |
+| Modern | United States mid-century | 2240 | 2963 | 0.354 | 0.007 | 0.084 | 0.013 | 3.026 | 0.105 | 0.349 | 0.005 | 0.092 | 0.011 | 3.210 | 0.084 | 1.013 |
+| Modern | United States today | 1353 | 1635 | 0.423 | 0.011 | 0.156 | 0.033 | 2.133 | 0.193 | 0.348 | 0.009 | -0.030 | 0.018 | 2.238 | 0.133 | 1.216 |
+| Modern | United Kingdom mid-century | 606 | 814 | 0.365 | 0.014 | -0.051 | 0.028 | 1.971 | 0.182 | 0.310 | 0.012 | -0.096 | 0.026 | 2.273 | 0.106 | 1.175 |
+| Modern | United Kingdom today | 767 | 1085 | 0.454 | 0.014 | 0.182 | 0.059 | 1.777 | 0.273 | 0.328 | 0.010 | -0.103 | 0.021 | 2.103 | 0.127 | 1.383 |
+
+### `period_gini.csv`
+
+| measure | period | sex | gini | lo | hi | n | units | depth |
+|---|---|---|---|---|---|---|---|---|
+| children | EEA | men | 0.395 | 0.363 | 0.426 | 492 | 10 |  |
+| children | Pre-industrial farmers | men | 0.412 | 0.405 | 0.419 | 8656 | 2 |  |
+| children | Mid-century | men | 0.359 | 0.344 | 0.374 | 2846 | 2 |  |
+| children | Today | men | 0.438 | 0.420 | 0.456 | 2120 | 2 |  |
+| children | EEA | women | 0.297 | 0.244 | 0.349 | 516 | 10 |  |
+| children | Pre-industrial farmers | women | 0.415 | 0.407 | 0.422 | 8727 | 2 |  |
+| children | Mid-century | women | 0.330 | 0.317 | 0.342 | 3777 | 2 |  |
+| children | Today | women | 0.338 | 0.325 | 0.351 | 2720 | 2 |  |
+| lineages | Hunter-gatherers | men | 0.729 | 0.705 | 0.760 | 39 | 21 | 3000.000 |
+| lineages | Hunter-gatherers | women | 0.742 | 0.675 | 0.800 | 153 | 60 | 3000.000 |
+| lineages | Neolithic | men | 0.476 | 0.320 | 0.625 | 201 | 90 | 3000.000 |
+| lineages | Neolithic | women | 0.471 | 0.255 | 0.640 | 1017 | 257 | 3000.000 |
+| lineages | Bronze Age | men | 0.766 | 0.660 | 0.850 | 309 | 157 | 3000.000 |
+| lineages | Bronze Age | women | 0.295 | 0.095 | 0.480 | 484 | 189 | 3000.000 |
+| lineages | Iron Age | men | 0.719 | 0.595 | 0.820 | 332 | 139 | 3000.000 |
+| lineages | Iron Age | women | 0.240 | 0.095 | 0.420 | 374 | 156 | 3000.000 |
+| lineages | Medieval | men | 0.229 | 0.095 | 0.405 | 790 | 220 | 3000.000 |
+| lineages | Medieval | women | 0.163 | 0.000 | 0.335 | 1137 | 250 | 3000.000 |
+
 ## Notes and caveats
 
 # Caveats
@@ -301,6 +405,13 @@ lineages cut at clades alive at 3450 + 3,000 BP, rather than by averaging the 1,
 it). The results match the 1550 BCE bin closely. The window's ratio of men's to women's Gini runs from 1.7
 (East Asia, 0.80 vs 0.46) to 3.0 (West Asia, 0.78 vs 0.26). South Asia and the Americas have fewer than 20
 resolved sites per sex in this window.
+
+**Period chart (EEA to today).** Row A (children per person) and row B (lineages) are different measures and share only their columns. Nobody
+has child counts from the EEA, so ten living forager peoples stand in for it; they are recent, small and mostly marginal populations. There are
+no per-person records for the Neolithic to medieval columns, so the chart cannot show whether individual men's inequality rose with the
+lineage spike. Pre-industrial farmers are two mostly monogamous Christian populations, not a stand-in for ancient empires. Forager and
+pre-industrial figures count surviving children; the modern ones count births. The hunter-gatherer lineage bars pool 6,000 years, because
+narrower windows fall short of 20 male sites; both sexes come out high in every window and cut that could be computed.
 
 ## Code
 
@@ -1020,6 +1131,205 @@ def main():
     subprocess.run([sys.executable, str(Path.home() / "_watermark" / "watermark.py"), "7", str(orig), str(wm)],
                    check=True)
     print(wm)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+### `era_gini_compare.py`
+
+```python
+"""Per-person Gini of number of children, everyone aged 45+ (childless = 0), on one measure: living foragers, farmers and herders vs US/UK.
+
+Run:  uv run --with pandas,numpy,pyreadstat python notebooks/fertility/era_gini_compare.py     Writes era_gini_compare.csv
+Small-scale peoples: individual records from Ross et al. 2023 (github.com/ctross/reproductive_skew), surviving offspring. Foragers = the ten
+peoples in runs/2026-12-27-y-mtdna-skew-mc/survey.py; other groups by Ross's production label, one sample per people name, 25+ men and
+25+ women aged 45+, "Children had" and genealogical samples left out (genealogies drop childless people). Matsigenka and Mestizo not used.
+US: GSS; UK: Natsal-3 (modern_children_gini_data.py). These count births, close to surviving children in modern conditions.
+"beyond" = variance/mean^2 - 1/mean: inequality beyond what equal chances (Poisson luck) would give at that family size. Pooling: random effects.
+"""
+import re, sys, warnings
+from pathlib import Path
+import numpy as np, pandas as pd
+warnings.filterwarnings("ignore")
+H = Path(__file__).resolve().parent; RUN = H.parents[1] / "runs/2026-12-27-y-mtdna-skew-mc"
+sys.path[:0] = [str(RUN), str(H)]
+from survey import load, dl, S as SAMPLES, CORE
+import modern_children_gini_data as M
+rng = np.random.default_rng(1)
+def st(x, w=None):
+    x = np.asarray(x, float); w = np.ones(len(x)) if w is None else np.asarray(w, float); m = np.average(x, weights=w)
+    return M.wgini(x, w), np.average((x - m) ** 2, weights=w) / m**2 - 1 / m, m, np.average(x == 0, weights=w)
+def se(x, w=None):
+    x = np.asarray(x, float); w = np.ones(len(x)) if w is None else np.asarray(w, float); B = []
+    for _ in range(300):
+        i = rng.integers(0, len(x), len(x)); B.append(st(x[i], w[i])[:2])
+    return np.std(B, axis=0)
+def row(era, p, m, f, wm=None, wf=None, cap=99):
+    r = dict(era=era, people=p, n_m=len(m), n_w=len(f))
+    for s, x, w in (("m", m, wm), ("w", f, wf)):
+        x = np.minimum(x, cap); g, b, mu, z = st(x, w); a = se(x, w); r |= {f"gini_{s}": g, f"gse_{s}": a[0], f"beyond_{s}": b, f"bse_{s}": a[1], f"mean_{s}": mu, f"zero_{s}": z}
+    return r
+code = (Path(M.DATA) / "ross_reproductive_skew/raw/Code/EstimationOfM-HumanDatasets-Male.R").read_text()
+files = dict(re.findall(r'(d\w+)\s*=\s*read\.csv\("(.+?)-Male\d?\.csv"\)', code))
+meta = []
+for b in re.split(r"\n\s*(?=Res\[\d+,\])", code)[1:]:
+    h = re.match(r'Res\[\d+,\]\s*=\s*c\("(.+?)","(.+?)","(.+?)",\s*"(.+?)","(.+?)"', b); v = re.search(r"\b(d[A-Z]\w+)\$", b)
+    if h and v: meta.append((v[1], *h.groups()))
+def ages(f, cap=99):
+    m, w = (load(f, s) for s in ("Male", "Female")); return m[m.age >= 45].rs.values, w[w.age >= 45].rs.values
+R = [row("Foragers", p, *ages(f)) for p, f, u, _ in SAMPLES if u and p in CORE]
+alt = [row("Foragers, other samples", f, *ages(f)) for p, f, u, _ in SAMPLES if not u and f != "Boyette-Bayaka"]
+G = {"Horticulture": "Horticulturalists", "Agropastoralism": "Herders and herder-farmers", "Pastoralism": "Herders and herder-farmers", "Agropastoral": "Herders and herder-farmers", "Agriculture": "Farmers", "Agricultural": "Farmers"}
+seen, skip = set(), []
+for v, pop, eth, loc, prod, rs in meta:
+    n = re.sub(r"\[\d\]", "", pop).strip()
+    if prod not in G or n in seen or n in ("Matsigenka", "Mestizo") or "Children" in rs and rs != "Surviving Children" or "Genea" in rs or "Sons" in rs: continue
+    try: m, w = ages(files[v])
+    except Exception as e: skip.append((n, type(e).__name__)); continue
+    if len(m) >= 25 and len(w) >= 25: seen.add(n); R.append(row(G[prod], n, m, w))
+try: R.append(row("(separate) European royalty", "royals, genealogy", *ages("Hamberger-EuropeanRoyalty")))
+except Exception as e: skip.append(("royals", str(e)[:60]))
+for src in (M.gss, M.natsal):
+    L, _ = src()
+    for c, e, d in L: R.append(row("Modern", f"{c} {e}", *sum([[d[d.sex == s].childs.values] for s in ("Men", "Women")], []), *[d[d.sex == s].w.values for s in ("Men", "Women")]))
+D = pd.DataFrame(R); D["ratio"] = D.gini_m / D.gini_w; D.to_csv(H / "era_gini_compare.csv", index=False)
+pd.set_option("display.width", 220); print(D.drop(columns=[c for c in D if "se_" in c]).round(2).to_string(index=False)); print("skipped", skip)
+def pool(d, k, e):
+    a = dl(d[k], d[e] ** 2); return f"{a[0]:.2f} ({a[0]-1.96*a[1]:.2f}-{a[0]+1.96*a[1]:.2f})"
+for e in ["Foragers", "Horticulturalists", "Herders and herder-farmers", "Farmers"]:
+    d = D[D.era == e]; print(f"{e:28} k={len(d):2} men {pool(d,'gini_m','gse_m')} women {pool(d,'gini_w','gse_w')} median ratio {d.ratio.median():.2f} range {d.ratio.min():.2f}-{d.ratio.max():.2f} | beyond luck men {pool(d,'beyond_m','bse_m')} women {pool(d,'beyond_w','bse_w')} | childless men median {d.zero_m.median():.2f}")
+F = D[D.era == "Foragers"]; print("LOO men", [round(dl(x.gini_m, x.gse_m**2)[0], 3) for x in (F[F.people != p] for p in F.people)])
+A = pd.concat([F, pd.DataFrame(alt)]); print("all forager samples: men", pool(A, "gini_m", "gse_m"), "women", pool(A, "gini_w", "gse_w")); print(pd.DataFrame(alt)[["people", "n_m", "gini_m", "gini_w"]].round(2).to_string(index=False))
+C = pd.DataFrame([row("", p, *ages(f), cap=8) for p, f, u, _ in SAMPLES if u and p in CORE]); print("capped at 8 like GSS: men", pool(C, "gini_m", "gse_m"), "women", pool(C, "gini_w", "gse_w"))
+```
+
+### `period_gini_data.py`
+
+```python
+"""Men's and women's Gini by period, EEA to today, on two separate measures. Writes period_gini.csv.
+
+Run:  uv run --with pandas,numpy,pyreadstat python notebooks/fertility/period_gini_data.py
+Measure 1, "children": per-person Gini of number of children, everyone 45+, childless counted as 0.
+  EEA: ten living forager peoples (Ache, Hiwi, !Kung, Hadza, Aka, Agta, Pume, Alyawarra, Wanindiljaugwa, Ojibwa), surviving children, individual
+  records from Ross et al. 2023, random-effects pooled. They stand in for the EEA; nobody has records from the EEA itself.
+  Pre-industrial farmers: Krummhorn (Germany) and Finland, children surviving to 15, same source, mean of the two.
+  Mid-century and today: mean of US (GSS, born 1925-34; 1965-79) and UK (Natsal-3, born 1936-45; 1956-65), children ever born.
+  Ranges are 95% intervals (for the means, from the two samples' own errors, so they do not include differences between countries).
+Measure 2, "lineages": Europe only, ancient_lineage_data.py's lineage Gini in one window per period: how unequally the Y (men) and mtDNA (women)
+  lines alive 3,000 years before the window's midpoint are spread over one person from each of 20 sites; mean and 5th-95th percentile of 500 draws.
+  Hunter-gatherers: people from 12,000-6000 BCE (wide enough to reach 20 male sites; 10,000 BCE gives 18) whose AADR group label marks them as hunter-gatherer, Mesolithic, Palaeolithic or a named culture of those (Epigravettian, Kongemose, Kunda, Azilian, Magdalenian).
+"""
+from pathlib import Path
+import numpy as np, pandas as pd
+import ancient_lineage_data as A
+H = Path(__file__).resolve().parent
+
+
+def dl(y, v):
+    """DerSimonian-Laird random-effects mean and standard error."""
+    y, v = np.asarray(y, float), np.asarray(v, float); w = 1 / v; m = (w * y).sum() / w.sum(); Q = (w * (y - m) ** 2).sum()
+    t2 = max(0, (Q - len(y) + 1) / (w.sum() - (w ** 2).sum() / w.sum())); w = 1 / (v + t2)
+    return (w * y).sum() / w.sum(), w.sum() ** -.5, t2 ** .5
+
+
+P = [("Hunter-gatherers", 7950, 13950), ("Neolithic", 5950, 7950), ("Bronze Age", 2950, 3950), ("Iron Age", 1950, 2750), ("Medieval", 450, 1450)]
+
+
+def lineages(depth=3000, verbose=True):
+    Y, snp = A.load_tree(A.YTREE); M, _ = A.load_tree(A.MTREE); p = A.load_people()
+    g = pd.read_csv(A.ANNO, sep="\t", dtype=str, encoding_errors="replace"); g.columns = [f"c{i+1}" for i in range(g.shape[1])]
+    p["group"] = p.master_id.map(g.drop_duplicates("c3").set_index("c3").c15)
+    p = p[p.region == "Europe"].copy(); out = []
+    p["yn"] = [A.y_node(c, Y, snp) if s == "M" else None for c, s in zip(p.y_call, p.sex)]; p["mn"] = [A.mt_node(c, M) for c in p.mt_call]
+    for name, lo, hi in P:
+        w = p[(p.date > lo) & (p.date <= hi)].copy()
+        if name == "Hunter-gatherers":
+            k = w.group.str.contains("HG|Mesolithic|Paleolithic|Palaeolithic|Epipal|IronGates|Epigravettian|Kongemose|Kunda|Azilian|Magdalenian", case=False, na=False)
+            if verbose: print("HG labels kept", w[k].group.value_counts().head(25).to_dict(), "\ndropped", w[~k].group.value_counts().head(25).to_dict())
+            w = w[k]
+        T = (lo + hi) / 2 + depth; rng = np.random.default_rng(A.SEED)
+        for s, n, t in (("men", "yn", Y), ("women", "mn", M)):
+            w["l"] = [A.lineage_at(x, T, t) if x else None for x in w[n]]; c = A.cell(w, "l", rng)
+            out.append(dict(measure="lineages", period=name, sex=s, gini=c.get("gini"), lo=c.get("lo"), hi=c.get("hi"), n=c["n_people"], units=c["n_sites"], depth=depth))
+    return pd.DataFrame(out)
+
+
+def children():
+    d = pd.read_csv(H / "era_gini_compare.csv"); out = []
+    for s, k in (("men", "m"), ("women", "w")):
+        f = d[d.era == "Foragers"]; m, se, _ = dl(f[f"gini_{k}"], f[f"gse_{k}"] ** 2)
+        out.append(("EEA", s, m, se, f[f"n_{k}"].sum(), len(f)))
+        for per, names in (("Pre-industrial farmers", ["Krummhorn", "Finnish"]), ("Mid-century", ["United States mid-century", "United Kingdom mid-century"]), ("Today", ["United States today", "United Kingdom today"])):
+            q = d[d.people.isin(names)]; assert len(q) == 2
+            out.append((per, s, q[f"gini_{k}"].mean(), np.sqrt((q[f"gse_{k}"] ** 2).sum()) / 2, q[f"n_{k}"].sum(), 2))
+    return pd.DataFrame([dict(measure="children", period=p, sex=s, gini=g, lo=g - 1.96 * e, hi=g + 1.96 * e, n=n, units=u) for p, s, g, e, n, u in out])
+
+
+if __name__ == "__main__":
+    L = lineages(); D = pd.concat([children(), L]); D.to_csv(H / "period_gini.csv", index=False); print(D.round(3).to_string(index=False))
+    for dep in (2000, 4000, 5000): print(dep, lineages(dep, False).pivot(index="period", columns="sex", values="gini").round(2).to_dict())
+```
+
+### `period_gini_chart.py`
+
+```python
+"""Bar chart: men's vs women's Gini in each period from the EEA to today, on two separate measures.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/fertility/period_gini_chart.py
+Data: period_gini.csv, built by period_gini_data.py (its docstring is the method) from era_gini_compare.csv and the AADR/YFull files.
+Top row: per-person Gini of number of children. Bottom row: Gini of ancient lineages, Europe. The rows share period columns, not a scale of
+meaning: heights compare within a row only. Columns with no bars have no usable records for that measure.
+Writes the _wm copy to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/.
+"""
+import subprocess, sys
+from pathlib import Path
+import matplotlib.pyplot as plt
+import numpy as np, pandas as pd
+H = Path(__file__).resolve().parent; NOTES = Path.home() / "Desktop/Recent Projects/Substack Notes"; NAME = "period_gini_bars"
+sys.path.insert(0, str(Path.home() / "_watermark"))
+import pb_style as pb  # noqa: E402
+pb.apply()
+COLS = [("EEA", "hunter-gatherers"), ("Neolithic", "6000–4000 BCE"), ("Bronze Age", "2000–1000 BCE"), ("Iron Age", "800 BCE–1 CE"), ("Medieval", "500–1500 CE"),
+        ("Pre-industrial", "farmers"), ("Mid-century", "born 1925–45"), ("Today", "born 1956–79")]
+KEY = {"children": {"EEA": 0, "Pre-industrial farmers": 5, "Mid-century": 6, "Today": 7}, "lineages": {"Hunter-gatherers": 0, "Neolithic": 1, "Bronze Age": 2, "Iron Age": 3, "Medieval": 4}}
+C = {"men": pb.RED, "women": pb.NAVY}; W = .36
+
+
+def row(ax, d, m):
+    d = d[d.measure == m]; have = set()
+    for r in d.itertuples():
+        x = KEY[m][r.period]; have.add(x); xi = x + (-.5 if r.sex == "men" else .5) * (W + .02)
+        ax.bar(xi, r.gini, W, color=C[r.sex], zorder=2); ax.plot([xi] * 2, [r.lo, r.hi], color=pb.INK2, lw=1.5, zorder=3)
+        ax.text(xi, r.hi + .025, f"{r.gini:.2f}", ha="center", fontsize=12, fontweight="bold")
+    gap = sorted(set(range(8)) - have)
+    ax.axvspan(gap[0] - .45, gap[-1] + .45, color=pb.GRID, alpha=.45, lw=0, zorder=0)
+    ax.text((gap[0] + gap[-1]) / 2, .45, "No records of how many children\neach person had" if m == "children" else "Not measured this way", ha="center", va="center", fontsize=11.5, color=pb.INK2)
+    ax.set(xlim=(-.55, 7.55), ylim=(0, 1), yticks=[0, .2, .4, .6, .8, 1], xticks=[]); ax.grid(axis="x", visible=False)
+
+
+def main():
+    d = pd.read_csv(H / "period_gini.csv"); assert d.gini.notna().all()
+    fig = plt.figure(figsize=(13, 11.4)); L, WD = .055, .92
+    fig.text(.03, .965, "Men’s inequality in children today is close to hunter-gatherers’", fontsize=23, fontweight="bold", va="center")
+    fig.text(.03, .925, "The big gap between men and women was in Bronze and Iron Age lineages, which is a different measure.\nGini: 0 = everyone equal, 1 = one person or line has everything. Compare heights within a row, not between rows.", fontsize=12.5, color=pb.INK2, va="center", linespacing=1.45)
+    for x, s in ((.03, "Men"), (.095, "Women")):
+        fig.add_artist(plt.Rectangle((x, .871), .013, .0135, color=C[s.lower()], transform=fig.transFigure)); fig.text(x + .018, .8775, s, fontsize=12, va="center")
+    fig.text(.03, .838, "A  Children per person", fontsize=14.5, fontweight="bold"); fig.text(.215, .838, "everyone 45+, childless count as 0; EEA = ten living forager peoples as a stand-in", fontsize=11, color=pb.INK2)
+    a = fig.add_axes([L, .54, WD, .28]); row(a, d, "children")
+    for i, (t, s) in enumerate(COLS):
+        a.text(i, -.075, t, ha="center", va="center", fontsize=12.5, fontweight="bold"); a.text(i, -.145, s, ha="center", va="center", fontsize=10, color=pb.INK2)
+    fig.text(.03, .455, "B  Ancestral lineages in Europe", fontsize=14.5, fontweight="bold"); fig.text(.285, .455, "how unequally the father-lines (Y) and mother-lines (mtDNA) of 3,000 years earlier are spread", fontsize=11, color=pb.INK2)
+    b = fig.add_axes([L, .155, WD, .28]); row(b, d, "lineages")
+    for i, (t, s) in enumerate(COLS[:5]):
+        b.text(i, -.075, t, ha="center", va="center", fontsize=12.5, fontweight="bold"); b.text(i, -.145, "12,000–6000 BCE" if i == 0 else s, ha="center", va="center", fontsize=10, color=pb.INK2)
+    fig.text(.03, .018, "Row A: foragers from Ross et al. 2023 (492 men, 516 women; surviving children); pre-industrial = Krummhörn, Germany and Finland (same source); mid-century and today = average of US (GSS) and UK\n"
+             "(Natsal-3). Lines are 95% intervals. Row B: Allen Ancient DNA Resource v66.p1 and YFull, one person per site; lines are 5th–95th percentile of draws. Lineage inequality also rises when whole clans\n"
+             "win or die out, or migrants replace locals, without any one man having many children. Hunter-gatherer Europe is high for both sexes, as expected if small groups resettled it after the Ice Age.\n"
+             "The medieval figure depends on the cut: men are at 0.59–0.68 if lines are traced 4,000–5,000 years back.", fontsize=8.8, color=pb.MUTED, va="bottom", linespacing=1.5)
+    raw = NOTES / "Unwatermarked graphs" / f"{NAME}.png"; fig.savefig(raw, dpi=160)
+    subprocess.run([sys.executable, str(Path.home() / "_watermark/watermark.py"), "7", str(raw), str(NOTES / f"{NAME}_wm.png")], check=True)
 
 
 if __name__ == "__main__":

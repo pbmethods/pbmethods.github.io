@@ -3,6 +3,7 @@
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
 - [How many forager men left children, and what the mtDNA:Y gap is made of (individual-based simulation)](forager-skew/) (2026-12-27)
+- [Lineage inequality by sex from ancient DNA, by region, 8000 BP to present (AADR v66 + YFull), with per-person Ginis for mid-century and today (GSS, Natsal-3)](lineage-gini/) (2026-12-27)
 - [When a five-year AI friendship pays for itself with one sale](fake-friends/) (2026-12-25)
 - [What one more point of college odds costs, by program](cost-per-point/) (2026-12-24)
 - [What raises a child's odds of a degree or elite success, under strict and fairer evidence gates](two-gates/) (2026-12-24)
@@ -29,7 +30,6 @@ Methodology, results and code behind charts from <a href="https://performativeba
 - [Federal RICO and VICAR prosecutions by fiscal year, FY1996-2026 (FJC Integrated Database)](rico-prosecutions/) (2026-12-14)
 - [Men who pay for sex: GSS 1991-2024 and Natsal 1990-2010](paid-sex/) (2026-12-12)
 - [Who pays in more than they cost? Lifetime taxes vs public spending, men and women](fiscal-neutrality/) (2026-12-10)
-- [Lineage inequality by sex from ancient DNA, by region, 8000 BP to present (AADR v66 + YFull), with per-person Ginis for mid-century and today (GSS, Natsal-3)](lineage-gini/) (2026-12-10)
 - [Pro-natal income tax cut for top earners: GDP added vs the government's net gain](pronatal-gdp/) (2026-12-10)
 - [Pro-natal income tax cut: what top-earning families keep vs what their extra kids pay back](pronatal-savings/) (2026-12-10)
 - [Same-sex vs straight couples: years from dating to wedding, and breakups 2017-2022 (HCMST)](same-sex-marriage-timing/) (2026-12-10)
