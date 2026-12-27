@@ -1262,7 +1262,7 @@ def main():
     bx.set(xlim=(-.58, 1.05), ylim=(len(B) - .5, -1), yticks=[], xticks=[]); bx.grid(False)
     fig.text(.63, .835, "B  What multiplies up to the DNA gap", fontsize=13, fontweight="bold")
 
-    fig.text(.03, .035, "The DNA gap barely constrains how many men bred: fitting it moves the men's share by under a point. Panel B is "
+    fig.text(.03, .035, "The DNA gap barely constrains how many men bred: records of childless older men set the estimate. Panel B is "
              "loose: mating differences could be 15–100% of the gap, and\nselection on the Y is assumed, not measured. Adults = people who reached 15. Rows below the first are what-if "
              "worlds, not estimates. Sources: Karmin 2015; Ross 2023; von Rueden & Jaeggi 2016;\nKraft 2018; Gurven & Kaplan 2007; "
              "Hill 2007; Wilson Sayres 2014; Wang 2023; Blum 2006.", fontsize=8.8, color=pb.MUTED, va="bottom", linespacing=1.5)
