@@ -2287,7 +2287,8 @@ has child counts from the EEA, so ten living forager peoples stand in for it; th
 no per-person records for the Neolithic to medieval columns, so the chart cannot show whether individual men's inequality rose with the
 lineage spike. Pre-industrial farmers are two mostly monogamous Christian populations, not a stand-in for ancient empires. Forager and
 pre-industrial figures count surviving children; the modern ones count births. The hunter-gatherer lineage bars pool 6,000 years, because
-narrower windows fall short of 20 male sites; both sexes come out high in every window and cut that could be computed.</p>
+narrower windows fall short of 20 male sites; both sexes come out high in every window and cut that could be computed.
+The Bronze Age sex gap holds at every cut from 2,000 to 5,000 years; the Iron Age one does not (men .16 at 2,000 years), and medieval men rise to .59-.68 at 4,000-5,000.</p>
 <h2>Code</h2>
 <p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
 <h3><code>ancient_lineage_data.py</code></h3>
@@ -3163,7 +3164,7 @@ def main():
     d = pd.read_csv(H / &quot;period_gini.csv&quot;); assert d.gini.notna().all()
     fig = plt.figure(figsize=(13, 11.4)); L, WD = .055, .92
     fig.text(.03, .965, &quot;Men’s inequality in children today is close to hunter-gatherers’&quot;, fontsize=23, fontweight=&quot;bold&quot;, va=&quot;center&quot;)
-    fig.text(.03, .925, &quot;The big gap between men and women was in Bronze and Iron Age lineages, which is a different measure.\nGini: 0 = everyone equal, 1 = one person or line has everything. Compare heights within a row, not between rows.&quot;, fontsize=12.5, color=pb.INK2, va=&quot;center&quot;, linespacing=1.45)
+    fig.text(.03, .925, &quot;The big gap between men and women was in Bronze Age lineages, which is a different measure.\nGini: 0 = everyone equal, 1 = one person or line has everything. Compare heights within a row, not between rows.&quot;, fontsize=12.5, color=pb.INK2, va=&quot;center&quot;, linespacing=1.45)
     for x, s in ((.03, &quot;Men&quot;), (.095, &quot;Women&quot;)):
         fig.add_artist(plt.Rectangle((x, .871), .013, .0135, color=C[s.lower()], transform=fig.transFigure)); fig.text(x + .018, .8775, s, fontsize=12, va=&quot;center&quot;)
     fig.text(.03, .838, &quot;A  Children per person&quot;, fontsize=14.5, fontweight=&quot;bold&quot;); fig.text(.215, .838, &quot;everyone 45+, childless count as 0; EEA = ten living forager peoples as a stand-in&quot;, fontsize=11, color=pb.INK2)
@@ -3177,7 +3178,7 @@ def main():
     fig.text(.03, .018, &quot;Row A: foragers from Ross et al. 2023 (492 men, 516 women; surviving children); pre-industrial = Krummhörn, Germany and Finland (same source); mid-century and today = average of US (GSS) and UK\n&quot;
              &quot;(Natsal-3). Lines are 95% intervals. Row B: Allen Ancient DNA Resource v66.p1 and YFull, one person per site; lines are 5th–95th percentile of draws. Lineage inequality also rises when whole clans\n&quot;
              &quot;win or die out, or migrants replace locals, without any one man having many children. Hunter-gatherer Europe is high for both sexes, as expected if small groups resettled it after the Ice Age.\n&quot;
-             &quot;The medieval figure depends on the cut: men are at 0.59–0.68 if lines are traced 4,000–5,000 years back.&quot;, fontsize=8.8, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.5)
+             &quot;The Bronze Age gap holds however far back lines are traced (2,000–5,000 years). Later ones don’t: Iron Age men drop to 0.16 at 2,000 years, and medieval men rise to 0.59–0.68 at 4,000–5,000.&quot;, fontsize=8.8, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.5)
     raw = NOTES / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;; fig.savefig(raw, dpi=160)
     subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(raw), str(NOTES / f&quot;{NAME}_wm.png&quot;)], check=True)
 

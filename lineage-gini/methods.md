@@ -412,6 +412,7 @@ no per-person records for the Neolithic to medieval columns, so the chart cannot
 lineage spike. Pre-industrial farmers are two mostly monogamous Christian populations, not a stand-in for ancient empires. Forager and
 pre-industrial figures count surviving children; the modern ones count births. The hunter-gatherer lineage bars pool 6,000 years, because
 narrower windows fall short of 20 male sites; both sexes come out high in every window and cut that could be computed.
+The Bronze Age sex gap holds at every cut from 2,000 to 5,000 years; the Iron Age one does not (men .16 at 2,000 years), and medieval men rise to .59-.68 at 4,000-5,000.
 
 ## Code
 
@@ -1313,7 +1314,7 @@ def main():
     d = pd.read_csv(H / "period_gini.csv"); assert d.gini.notna().all()
     fig = plt.figure(figsize=(13, 11.4)); L, WD = .055, .92
     fig.text(.03, .965, "Men’s inequality in children today is close to hunter-gatherers’", fontsize=23, fontweight="bold", va="center")
-    fig.text(.03, .925, "The big gap between men and women was in Bronze and Iron Age lineages, which is a different measure.\nGini: 0 = everyone equal, 1 = one person or line has everything. Compare heights within a row, not between rows.", fontsize=12.5, color=pb.INK2, va="center", linespacing=1.45)
+    fig.text(.03, .925, "The big gap between men and women was in Bronze Age lineages, which is a different measure.\nGini: 0 = everyone equal, 1 = one person or line has everything. Compare heights within a row, not between rows.", fontsize=12.5, color=pb.INK2, va="center", linespacing=1.45)
     for x, s in ((.03, "Men"), (.095, "Women")):
         fig.add_artist(plt.Rectangle((x, .871), .013, .0135, color=C[s.lower()], transform=fig.transFigure)); fig.text(x + .018, .8775, s, fontsize=12, va="center")
     fig.text(.03, .838, "A  Children per person", fontsize=14.5, fontweight="bold"); fig.text(.215, .838, "everyone 45+, childless count as 0; EEA = ten living forager peoples as a stand-in", fontsize=11, color=pb.INK2)
@@ -1327,7 +1328,7 @@ def main():
     fig.text(.03, .018, "Row A: foragers from Ross et al. 2023 (492 men, 516 women; surviving children); pre-industrial = Krummhörn, Germany and Finland (same source); mid-century and today = average of US (GSS) and UK\n"
              "(Natsal-3). Lines are 95% intervals. Row B: Allen Ancient DNA Resource v66.p1 and YFull, one person per site; lines are 5th–95th percentile of draws. Lineage inequality also rises when whole clans\n"
              "win or die out, or migrants replace locals, without any one man having many children. Hunter-gatherer Europe is high for both sexes, as expected if small groups resettled it after the Ice Age.\n"
-             "The medieval figure depends on the cut: men are at 0.59–0.68 if lines are traced 4,000–5,000 years back.", fontsize=8.8, color=pb.MUTED, va="bottom", linespacing=1.5)
+             "The Bronze Age gap holds however far back lines are traced (2,000–5,000 years). Later ones don’t: Iron Age men drop to 0.16 at 2,000 years, and medieval men rise to 0.59–0.68 at 4,000–5,000.", fontsize=8.8, color=pb.MUTED, va="bottom", linespacing=1.5)
     raw = NOTES / "Unwatermarked graphs" / f"{NAME}.png"; fig.savefig(raw, dpi=160)
     subprocess.run([sys.executable, str(Path.home() / "_watermark/watermark.py"), "7", str(raw), str(NOTES / f"{NAME}_wm.png")], check=True)
 
