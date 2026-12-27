@@ -343,7 +343,7 @@ Writes forager_endpoints_wm.png and forager_gap_breakdown_wm.png to ~/Desktop/Re
 - **The two sources are not independent proof.** The childlessness records set men's share; the hunting data agree but barely move it. The
   hunting pool counts the Meriam and Lamalera as foragers and the childlessness pool does not. Neither source tests the women's figure.
 - **Hunting data are small and mostly reputation-based.** The Batek and Kubo show no advantage for better hunters.
-- **The split in panel B is loose.** Mating differences are about 57% of the (log) gap, with a 90% range of roughly 15-100%, measured
+- **The split in panel B is loose.** Mating differences are about 56% of the (log) gap, with a 90% range of roughly 15-100%, measured
   against strict monogamy where every man can marry. Selection on the Y is an assumed x1-3 range, never measured directly. With no
   selection on either locus, all demography together covers about 106% of the gap (43-158%).
 - **Family sizes are slightly too unequal in the model.** The spread (variance over mean squared) for older men is .66 against a median of
