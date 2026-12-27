@@ -945,8 +945,8 @@ def main():
         ax.plot([a * 100, b * 100], [y, y], color=pb.MUTE, lw=2, zorder=1)
         ax.scatter(b * 100, y, s=130, color=pb.NAVY, zorder=3)
         ax.scatter(a * 100, y, s=130, color=c, zorder=3)
-        ax.text(a * 100 - 3, y, f"{a:.0%}", ha="right", va="center", fontsize=12, fontweight="bold")
-        ax.text(b * 100 + 3, y, f"{b:.0%}", ha="left", va="center", fontsize=12, fontweight="bold")
+        ax.text(a * 100 - 3, y, f"{int(a * 100 + .5)}%", ha="right", va="center", fontsize=12, fontweight="bold")
+        ax.text(b * 100 + 3, y, f"{int(b * 100 + .5)}%", ha="left", va="center", fontsize=12, fontweight="bold")
         ax.text(-3, y, lab, ha="right", va="center", fontsize=11, fontweight="bold" if y == 0 else "normal", color=pb.INK)
     ax.text(m[1] * 100 + 1, -.27, "Men", ha="right", fontsize=11, fontweight="bold")
     ax.text(w[1] * 100 - 1, -.27, "Women", ha="left", fontsize=11, fontweight="bold")
@@ -973,8 +973,8 @@ def main():
     fig.text(.63, .835, "B  What multiplies up to the DNA gap", fontsize=13, fontweight="bold")
 
     fig.text(.03, .035, "The DNA gap barely constrains how many men bred: fitting it moves the men's share by under a point. Panel B is "
-             "loose: mating and violence could be 9–74% of the gap, and selection on the Y is assumed, not measured.\nAdults = people who reached 15. Rows below the first are what-if "
-             "worlds, not estimates. Sources: Karmin 2015; Brown 2009; von Rueden & Jaeggi 2016; Marlowe via Ross 2023;\nGurven & Kaplan 2007; "
+             "loose: mating and violence could be 9–74% of the gap, and\nselection on the Y is assumed, not measured. Adults = people who reached 15. Rows below the first are what-if "
+             "worlds, not estimates. Sources: Karmin 2015; Brown 2009; von Rueden & Jaeggi 2016; Marlowe\nvia Ross 2023; Gurven & Kaplan 2007; "
              "Hill 2007; Wilson Sayres 2014; Wang 2023; Blum 2006.", fontsize=8.8, color=pb.MUTED, va="bottom", linespacing=1.5)
     raw = NOTES / "Unwatermarked graphs" / f"{NAME}.png"
     fig.savefig(raw, dpi=160); plt.close(fig)

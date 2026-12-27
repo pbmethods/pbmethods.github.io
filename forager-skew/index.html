@@ -1429,8 +1429,8 @@ def main():
         ax.plot([a * 100, b * 100], [y, y], color=pb.MUTE, lw=2, zorder=1)
         ax.scatter(b * 100, y, s=130, color=pb.NAVY, zorder=3)
         ax.scatter(a * 100, y, s=130, color=c, zorder=3)
-        ax.text(a * 100 - 3, y, f&quot;{a:.0%}&quot;, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=12, fontweight=&quot;bold&quot;)
-        ax.text(b * 100 + 3, y, f&quot;{b:.0%}&quot;, ha=&quot;left&quot;, va=&quot;center&quot;, fontsize=12, fontweight=&quot;bold&quot;)
+        ax.text(a * 100 - 3, y, f&quot;{int(a * 100 + .5)}%&quot;, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=12, fontweight=&quot;bold&quot;)
+        ax.text(b * 100 + 3, y, f&quot;{int(b * 100 + .5)}%&quot;, ha=&quot;left&quot;, va=&quot;center&quot;, fontsize=12, fontweight=&quot;bold&quot;)
         ax.text(-3, y, lab, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=11, fontweight=&quot;bold&quot; if y == 0 else &quot;normal&quot;, color=pb.INK)
     ax.text(m[1] * 100 + 1, -.27, &quot;Men&quot;, ha=&quot;right&quot;, fontsize=11, fontweight=&quot;bold&quot;)
     ax.text(w[1] * 100 - 1, -.27, &quot;Women&quot;, ha=&quot;left&quot;, fontsize=11, fontweight=&quot;bold&quot;)
@@ -1457,8 +1457,8 @@ def main():
     fig.text(.63, .835, &quot;B  What multiplies up to the DNA gap&quot;, fontsize=13, fontweight=&quot;bold&quot;)
 
     fig.text(.03, .035, &quot;The DNA gap barely constrains how many men bred: fitting it moves the men's share by under a point. Panel B is &quot;
-             &quot;loose: mating and violence could be 9–74% of the gap, and selection on the Y is assumed, not measured.\nAdults = people who reached 15. Rows below the first are what-if &quot;
-             &quot;worlds, not estimates. Sources: Karmin 2015; Brown 2009; von Rueden &amp; Jaeggi 2016; Marlowe via Ross 2023;\nGurven &amp; Kaplan 2007; &quot;
+             &quot;loose: mating and violence could be 9–74% of the gap, and\nselection on the Y is assumed, not measured. Adults = people who reached 15. Rows below the first are what-if &quot;
+             &quot;worlds, not estimates. Sources: Karmin 2015; Brown 2009; von Rueden &amp; Jaeggi 2016; Marlowe\nvia Ross 2023; Gurven &amp; Kaplan 2007; &quot;
              &quot;Hill 2007; Wilson Sayres 2014; Wang 2023; Blum 2006.&quot;, fontsize=8.8, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.5)
     raw = NOTES / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;
     fig.savefig(raw, dpi=160); plt.close(fig)
