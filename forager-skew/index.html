@@ -65,8 +65,10 @@ The draws and orders are the same for every SIM_SEED, so two seeds are exact rep
 the real spread between parameter sets, with run noise removed.
 </code></pre>
 <h3><code>split.py</code></h3>
-<pre><code class="language-text">Accounting of log(2.5): Shapley contributions with 90% intervals (normal, spread = covariance between replicate runs, i.e.
-run noise removed) plus the weighted non-demographic factors. Shares are of log(2.5).
+<pre><code class="language-text">Accounting of log(2.5). Shapley contributions from 6 replicate runs of the same 60 parameter sets; the spread between parameter
+sets is the mean covariance between replicates (run noise cancels). Range = mean +/- 1.645 sd. The endpoints' own uncertainty comes
+from bootstrapping the 60 sets. Where the covariance is not clearly above zero, share_lo/hi use the 95th percentile bootstrap
+spread instead, so a range is an upper bound rather than zero-width (resolved = False). Shares are of log(2.5).
 </code></pre>
 <h3><code>scenarios.py</code></h3>
 <pre><code class="language-text">What would it take for men to breed at half women's rate? Named worlds, 6 replicates each. python scenarios.py
@@ -93,16 +95,17 @@ Model. An individual-based simulation of men and women living in bands. Men die 
 per wife for high-status men; status passes
 from father to son and fertility from mother to daughter; people move between bands; bands die out and are refounded. The
 simulation records real family trees and measures how far back pairs of Y and mtDNA lines meet, which is what the DNA
-measures. 1,400 parameter sets were drawn from ranges in the literature and weighted to match forager polygyny (~14% of
-married men, Marlowe), the status-children correlation (von Rueden &amp; Jaeggi 2016) and parent-child correlations in family
-size, then multiplied by generation length, selection on Y and mtDNA, clock error and single-tree luck, and weighted by
+measures. 1,400 parameter sets were drawn from ranges in the literature and weighted toward forager polygyny (target 11% of
+married men, between Marlowe's median of 10% and mean of 14%), the status-children correlation (von Rueden &amp; Jaeggi 2016) and
+parent-child correlations in family size (target .08; the fit reaches .045 for father-son and .028 for mother-daughter, so the
+share credited to inheritance may be low), then multiplied by generation length, selection on Y and mtDNA, clock error and single-tree luck, and weighted by
 fit to the observed 2.5 (90% range 1.8-3.5).
 
 Panel A. Share of people reaching age 15 who had at least one child who also reached 15. The top row is the fitted model
 with its 90% interval; other rows are named what-if worlds (typical forager values except as labelled; 6 runs each). Women's
 share barely differs between rows with polygyny, because a killed or passed-over man's would-be wife marries someone else.
-Panel B. The contributions to the logarithm of the ratio, as multipliers: Shapley averages for the simulated mechanisms (60
-parameter sets, 1,440 runs) and fitted means for the genetic ones. The Y-selection bar is an assumed x1-3 range updated by
+Panel B. The contributions to the logarithm of the ratio, as multipliers: Shapley averages for the simulated mechanisms (six
+replicates of 60 parameter sets) and fitted means for the genetic ones. The Y-selection bar is an assumed x1-3 range updated by
 the fit: its size has never been measured directly.
 Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/.
 </code></pre>
@@ -118,80 +121,125 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 <th>share</th>
 <th>share_lo</th>
 <th>share_hi</th>
+<th>resolved</th>
+<th>lo_5</th>
+<th>lo_95</th>
+<th>hi_5</th>
+<th>hi_95</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>base</td>
+<td>0.002</td>
+<td>0.008</td>
+<td>1.002</td>
+<td>0.002</td>
+<td>-0.081</td>
+<td>0.086</td>
+<td>False</td>
+<td>-0.086</td>
+<td>0.011</td>
+<td>-0.002</td>
+<td>0.087</td>
+</tr>
+<tr>
 <td>dispersal</td>
-<td>-0.033</td>
-<td>0.015</td>
-<td>0.967</td>
-<td>-0.036</td>
-<td>-0.036</td>
-<td>-0.036</td>
+<td>-0.023</td>
+<td>0.009</td>
+<td>0.978</td>
+<td>-0.025</td>
+<td>-0.098</td>
+<td>0.048</td>
+<td>False</td>
+<td>-0.101</td>
+<td>-0.015</td>
+<td>-0.037</td>
+<td>0.051</td>
 </tr>
 <tr>
 <td>groups</td>
-<td>0.081</td>
-<td>0.019</td>
-<td>1.084</td>
-<td>0.088</td>
-<td>-0.089</td>
-<td>0.266</td>
+<td>0.078</td>
+<td>0.013</td>
+<td>1.081</td>
+<td>0.085</td>
+<td>-0.038</td>
+<td>0.207</td>
+<td>True</td>
+<td>-0.070</td>
+<td>0.012</td>
+<td>0.139</td>
+<td>0.260</td>
 </tr>
 <tr>
 <td>inherit</td>
-<td>0.088</td>
-<td>0.031</td>
-<td>1.092</td>
-<td>0.096</td>
-<td>-0.262</td>
-<td>0.454</td>
+<td>0.080</td>
+<td>0.029</td>
+<td>1.083</td>
+<td>0.087</td>
+<td>-0.296</td>
+<td>0.471</td>
+<td>True</td>
+<td>-0.385</td>
+<td>-0.200</td>
+<td>0.359</td>
+<td>0.567</td>
 </tr>
 <tr>
 <td>skew</td>
-<td>0.346</td>
+<td>0.343</td>
 <td>0.025</td>
-<td>1.413</td>
-<td>0.377</td>
-<td>0.079</td>
-<td>0.675</td>
+<td>1.409</td>
+<td>0.374</td>
+<td>0.053</td>
+<td>0.695</td>
+<td>True</td>
+<td>0.007</td>
+<td>0.111</td>
+<td>0.583</td>
+<td>0.792</td>
 </tr>
 <tr>
 <td>violence</td>
-<td>0.035</td>
-<td>0.014</td>
-<td>1.035</td>
-<td>0.038</td>
-<td>0.038</td>
-<td>0.038</td>
-</tr>
-<tr>
-<td>base</td>
-<td>0.006</td>
-<td>0.012</td>
-<td>1.006</td>
-<td>0.007</td>
-<td>0.007</td>
-<td>0.007</td>
+<td>0.036</td>
+<td>0.009</td>
+<td>1.036</td>
+<td>0.039</td>
+<td>0.018</td>
+<td>0.060</td>
+<td>False</td>
+<td>0.010</td>
+<td>0.054</td>
+<td>0.024</td>
+<td>0.060</td>
 </tr>
 <tr>
 <td>movement+groups</td>
-<td>0.054</td>
-<td>0.022</td>
-<td>1.055</td>
-<td>0.059</td>
-<td>-0.085</td>
-<td>0.203</td>
+<td>0.058</td>
+<td>0.016</td>
+<td>1.059</td>
+<td>0.063</td>
+<td>-0.063</td>
+<td>0.188</td>
+<td>True</td>
+<td>-0.123</td>
+<td>0.042</td>
+<td>0.095</td>
+<td>0.241</td>
 </tr>
 <tr>
 <td>skew+violence</td>
-<td>0.381</td>
-<td>0.031</td>
-<td>1.463</td>
-<td>0.415</td>
+<td>0.379</td>
+<td>0.026</td>
+<td>1.460</td>
+<td>0.413</td>
 <td>0.094</td>
-<td>0.737</td>
+<td>0.732</td>
+<td>True</td>
+<td>0.041</td>
+<td>0.161</td>
+<td>0.610</td>
+<td>0.836</td>
 </tr>
 <tr>
 <td>ysel</td>
@@ -201,6 +249,11 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 <td>0.774</td>
 <td>0.195</td>
 <td>1.165</td>
+<td>True</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 <tr>
 <td>mtsel</td>
@@ -210,6 +263,11 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 <td>-0.246</td>
 <td>-0.515</td>
 <td>-0.021</td>
+<td>True</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 <tr>
 <td>gen</td>
@@ -219,6 +277,11 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 <td>-0.237</td>
 <td>-0.319</td>
 <td>-0.160</td>
+<td>True</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 <tr>
 <td>clock</td>
@@ -228,6 +291,11 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 <td>0.045</td>
 <td>-0.252</td>
 <td>0.342</td>
+<td>True</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 <tr>
 <td>luck</td>
@@ -237,6 +305,11 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 <td>0.059</td>
 <td>-0.279</td>
 <td>0.400</td>
+<td>True</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
 </tr>
 </tbody>
 </table>
@@ -708,13 +781,16 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 <li><strong>It is a simulation.</strong> The 60-70% range for men covers uncertainty in the inputs, not in the model's form.</li>
 <li><strong>The DNA gap does not measure how many men bred.</strong> Fitting the model to it moves the men's share by under a point. The share
   comes from ethnography: polygyny rates, status effects, survival.</li>
-<li><strong>The split in panel B is loose.</strong> Mating skew and violence are 42% of the (log) gap, with a 90% range of 9-74%, measured against strict
+<li><strong>The split in panel B is loose.</strong> Mating skew and violence are about 41% of the (log) gap, with a 90% range of roughly 10-75%, measured against strict
   monogamy without violence. Selection on the Y is an assumed x1-3 range, never measured directly. Without selection, all demography
   together covers about 82% of the gap; if success ran strongly from father to son, about 95%. The men's share stays near 65% in both.</li>
 <li><strong>Men staying in their home band</strong> can raise or lower the gap, depending on how often bands died out, which is unknown.</li>
 <li><strong>Assumed without data:</strong> band extinction rate, wife capture, divorce, extra-pair paternity, size of Y and mtDNA selection.</li>
-<li><strong>Modern foragers may understate past skew.</strong> The violence rows test that for violence. X-chromosome diversity in Africans
-  points to larger skew (about three women per man); in Europeans it points to none.</li>
+<li><strong>Modern foragers may understate past skew.</strong> The violence rows test that for violence. X-chromosome versus autosome diversity
+  implies a female:male ratio of effective sizes near 3 in Africans and near 1 in Europeans. That is not a head count, the two conflict,
+  and more than skew affects the measure.</li>
+<li><strong>Inherited success may be understated.</strong> The target father-son correlation in family size was .08; the fit reaches .045 (and .028 for
+  mother-daughter).</li>
 <li><strong>The Aché do not fit.</strong> Their men's skew was over five times women's (25 women sampled); the model tops out near two.</li>
 <li><strong>Denominator:</strong> people who reached 15. Counting everyone born, about 38% of males and 43% of females left a child who grew up.</li>
 <li><strong>Violent deaths are modeled for men only</strong>, though Hiwi women were killed as often as men.</li>
@@ -1187,28 +1263,48 @@ if __name__ == &quot;__main__&quot;:
     g = m.groupby(&quot;added&quot;).dl.agg([&quot;mean&quot;, &quot;sem&quot;]); g[&quot;factor&quot;] = np.exp(g[&quot;mean&quot;]); print(g.round(3)); print(m.groupby(&quot;added&quot;).dmen.mean().round(3))
 </code></pre>
 <h3><code>split.py</code></h3>
-<pre><code class="language-python">&quot;&quot;&quot;Accounting of log(2.5): Shapley contributions with 90% intervals (normal, spread = covariance between replicate runs, i.e.
-run noise removed) plus the weighted non-demographic factors. Shares are of log(2.5).&quot;&quot;&quot;
+<pre><code class="language-python">&quot;&quot;&quot;Accounting of log(2.5). Shapley contributions from 6 replicate runs of the same 60 parameter sets; the spread between parameter
+sets is the mean covariance between replicates (run noise cancels). Range = mean +/- 1.645 sd. The endpoints' own uncertainty comes
+from bootstrapping the 60 sets. Where the covariance is not clearly above zero, share_lo/hi use the 95th percentile bootstrap
+spread instead, so a range is an upper bound rather than zero-width (resolved = False). Shares are of log(2.5).&quot;&quot;&quot;
+import glob
 import json
 import numpy as np
 import pandas as pd
 L = np.log(2.5)
-d = [pd.read_csv(f&quot;shapley_{k}.csv&quot;).groupby([&quot;draw&quot;, &quot;added&quot;]).dl.mean().unstack() for k in (1, 2)]
-d = [x.drop(columns=&quot;base&quot;).assign(base=x.base) for x in d]
-for x in d:
-    x[&quot;movement+groups&quot;] = x.groups + x.dispersal + x.base
+r = np.random.default_rng(4)
+d = []
+for f in sorted(glob.glob(&quot;shapley_*.csv&quot;)):
+    x = pd.read_csv(f).groupby([&quot;draw&quot;, &quot;added&quot;]).dl.mean().unstack()
+    x[&quot;movement+groups&quot;] = x[&quot;groups&quot;] + x[&quot;dispersal&quot;] + x[&quot;base&quot;]
     x[&quot;skew+violence&quot;] = x[&quot;skew&quot;] + x[&quot;violence&quot;]
+    d.append(x)
+R = len(d)
+
+
+def sd(A):                                   # A: draws x replicates
+    C = np.cov(A.T)
+    return (C.sum() - np.trace(C)) / (R * (R - 1))
+
+
 rows = []
 for k in d[0]:
-    a, b = d[0][k], d[1][k]
-    mu, sd = (a + b).mean() / 2, np.sqrt(max(0, np.cov(a, b)[0, 1]))
-    rows.append((k, mu, ((a + b) / 2).sem(), np.exp(mu), mu / L, (mu - 1.645 * sd) / L, (mu + 1.645 * sd) / L))
+    A = np.column_stack([x[k].values for x in d])
+    m, v = A.mean(), sd(A)
+    b = [(A[i].mean(), sd(A[i])) for i in (r.integers(len(A), size=len(A)) for _ in range(2000))]
+    bv = np.array([z[1] for z in b])
+    ok = np.percentile(bv, 5) &gt; 0
+    s = np.sqrt(v if ok else np.percentile(bv, 95))
+    lo = [(z[0] - 1.645 * np.sqrt(max(z[1], 0))) / L for z in b]; hi = [(z[0] + 1.645 * np.sqrt(max(z[1], 0))) / L for z in b]
+    rows.append((k, m, A.mean(1).std(ddof=1) / len(A) ** .5, np.exp(m), m / L, (m - 1.645 * s) / L, (m + 1.645 * s) / L, ok,
+                 *np.percentile(lo, [5, 95]), *np.percentile(hi, [5, 95])))
 S = json.load(open(&quot;summary.json&quot;))
 for k in (&quot;ysel&quot;, &quot;mtsel&quot;, &quot;gen&quot;, &quot;clock&quot;, &quot;luck&quot;):
     m, s = S[&quot;mean_log_after&quot;][k], S[&quot;factor_shares&quot;][k]
-    rows.append((k, m, 0, np.exp(m), m / L, s[0], s[2]))
-t = pd.DataFrame(rows, columns=[&quot;added&quot;, &quot;log&quot;, &quot;sem&quot;, &quot;factor&quot;, &quot;share&quot;, &quot;share_lo&quot;, &quot;share_hi&quot;]).set_index(&quot;added&quot;).round(3)
-t.to_csv(&quot;split.csv&quot;); print(t.to_string())
+    rows.append((k, m, 0, np.exp(m), m / L, s[0], s[2], True) + (np.nan,) * 4)
+t = pd.DataFrame(rows, columns=[&quot;added&quot;, &quot;log&quot;, &quot;sem&quot;, &quot;factor&quot;, &quot;share&quot;, &quot;share_lo&quot;, &quot;share_hi&quot;, &quot;resolved&quot;, &quot;lo_5&quot;, &quot;lo_95&quot;, &quot;hi_5&quot;,
+                                &quot;hi_95&quot;]).set_index(&quot;added&quot;).round(3)
+t.to_csv(&quot;split.csv&quot;); print(R, &quot;replicates&quot;); print(t.to_string())
 </code></pre>
 <h3><code>scenarios.py</code></h3>
 <pre><code class="language-python">&quot;&quot;&quot;What would it take for men to breed at half women's rate? Named worlds, 6 replicates each. python scenarios.py&quot;&quot;&quot;
@@ -1372,16 +1468,17 @@ Model. An individual-based simulation of men and women living in bands. Men die 
 per wife for high-status men; status passes
 from father to son and fertility from mother to daughter; people move between bands; bands die out and are refounded. The
 simulation records real family trees and measures how far back pairs of Y and mtDNA lines meet, which is what the DNA
-measures. 1,400 parameter sets were drawn from ranges in the literature and weighted to match forager polygyny (~14% of
-married men, Marlowe), the status-children correlation (von Rueden &amp; Jaeggi 2016) and parent-child correlations in family
-size, then multiplied by generation length, selection on Y and mtDNA, clock error and single-tree luck, and weighted by
+measures. 1,400 parameter sets were drawn from ranges in the literature and weighted toward forager polygyny (target 11% of
+married men, between Marlowe's median of 10% and mean of 14%), the status-children correlation (von Rueden &amp; Jaeggi 2016) and
+parent-child correlations in family size (target .08; the fit reaches .045 for father-son and .028 for mother-daughter, so the
+share credited to inheritance may be low), then multiplied by generation length, selection on Y and mtDNA, clock error and single-tree luck, and weighted by
 fit to the observed 2.5 (90% range 1.8-3.5).
 
 Panel A. Share of people reaching age 15 who had at least one child who also reached 15. The top row is the fitted model
 with its 90% interval; other rows are named what-if worlds (typical forager values except as labelled; 6 runs each). Women's
 share barely differs between rows with polygyny, because a killed or passed-over man's would-be wife marries someone else.
-Panel B. The contributions to the logarithm of the ratio, as multipliers: Shapley averages for the simulated mechanisms (60
-parameter sets, 1,440 runs) and fitted means for the genetic ones. The Y-selection bar is an assumed x1-3 range updated by
+Panel B. The contributions to the logarithm of the ratio, as multipliers: Shapley averages for the simulated mechanisms (six
+replicates of 60 parameter sets) and fitted means for the genetic ones. The Y-selection bar is an assumed x1-3 range updated by
 the fit: its size has never been measured directly.
 Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/.
 &quot;&quot;&quot;
@@ -1411,7 +1508,7 @@ def main():
     m, w = S[&quot;share_men&quot;][&quot;after&quot;], S[&quot;share_women&quot;][&quot;after&quot;]
 
     fig = plt.figure(figsize=(12.5, 8))
-    fig.text(.03, .955, &quot;About two in three forager men left children, not 20–40%&quot;, fontsize=21, fontweight=&quot;bold&quot;, va=&quot;center&quot;)
+    fig.text(.03, .955, &quot;In simulation, two in three adult forager men left surviving children&quot;, fontsize=21, fontweight=&quot;bold&quot;, va=&quot;center&quot;)
     fig.text(.03, .905, &quot;Simulated forager bands, fitted to ethnography and to the ~2.5× gap between women's and men's DNA lines, &quot;
              &quot;150,000–12,000 years ago&quot;, fontsize=12, color=pb.INK2, va=&quot;center&quot;)
 
@@ -1457,7 +1554,7 @@ def main():
     fig.text(.63, .835, &quot;B  What multiplies up to the DNA gap&quot;, fontsize=13, fontweight=&quot;bold&quot;)
 
     fig.text(.03, .035, &quot;The DNA gap barely constrains how many men bred: fitting it moves the men's share by under a point. Panel B is &quot;
-             &quot;loose: mating and violence could be 9–74% of the gap, and\nselection on the Y is assumed, not measured. Adults = people who reached 15. Rows below the first are what-if &quot;
+             &quot;loose: mating and violence could be 10–75% of the gap, and\nselection on the Y is assumed, not measured. Adults = people who reached 15. Rows below the first are what-if &quot;
              &quot;worlds, not estimates. Sources: Karmin 2015; Brown 2009; von Rueden &amp; Jaeggi 2016; Marlowe\nvia Ross 2023; Gurven &amp; Kaplan 2007; &quot;
              &quot;Hill 2007; Wilson Sayres 2014; Wang 2023; Blum 2006.&quot;, fontsize=8.8, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.5)
     raw = NOTES / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;
