@@ -83,6 +83,27 @@ Limiting cases and validation. Each case is one function so they run in parallel
 Does men staying put raise or lower the whole-population mtDNA:Y ratio? Depends on band extinction and refounding.
 ```
 
+### `status_check.py`
+
+```text
+Does the fitted model reproduce published gaps in children between high- and low-status men, and where do the
+childless go? Re-runs the simulator on fitted parameter sets with every person's outcome recorded (the random stream is
+untouched, so results match model.py exactly; asserted below).
+Run: uv run --with numba,numpy,pandas,scipy python status_check.py
+
+Counts per person reaching 15:
+  born  = any live birth (children reaching 15 plus unseen deaths, at 57% survival to 15, Gurven & Kaplan 2007)
+  to15  = any child reaching 15 at the model's raw fertility, which is that of modern, growing foragers
+  kept  = any child left after random thinning to a constant population (the published 66% / 75%)
+```
+
+### `status_forced.py`
+
+```text
+Force status effects up to and past the four-group hunter chart (better hunters' children / worse hunters' = 1.56-2.35).
+Run: uv run --with numba,numpy,pandas,scipy python status_forced.py
+```
+
 ### `forager_skew_chart.py`
 
 ```text
@@ -192,6 +213,18 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 | 0.050 | 0.600 | 1.690 | 1.600 | 1.730 |
 | 0.100 | 0.600 | 1.850 | 2.270 | 2.500 |
 
+### `status_forced.csv`
+
+| world | half_1.0 | quart_1.0 | diff | polyg | ever_two_of_wed | men_kept | women_kept | men_old_born | men_old_to15 | m_dead_unwed | m_alive_unwed | top10_share_kept | R |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Status has no effect, monogamy | 0.999 | 1.000 | -0.002 | 0.000 | 0.000 | 0.690 | 0.674 | 0.957 | 0.919 | 0.166 | 0.008 | 0.311 | 0.914 |
+| Status has no effect, polygyny allowed | 1.001 | 1.005 | 0.019 | 0.148 | 0.398 | 0.678 | 0.752 | 0.954 | 0.920 | 0.176 | 0.016 | 0.320 | 1.144 |
+| Hunter gap ~1.5x | 1.473 | 1.864 | 2.633 | 0.128 | 0.342 | 0.676 | 0.750 | 0.953 | 0.920 | 0.172 | 0.016 | 0.324 | 1.118 |
+| Hunter gap ~2x | 1.983 | 3.001 | 4.898 | 0.137 | 0.357 | 0.655 | 0.747 | 0.938 | 0.904 | 0.176 | 0.023 | 0.346 | 1.606 |
+| Hunter gap ~2.4x | 2.507 | 4.388 | 7.001 | 0.147 | 0.370 | 0.633 | 0.741 | 0.926 | 0.890 | 0.179 | 0.028 | 0.371 | 1.727 |
+| Hunter gap ~2.4x, looser polygyny | 2.759 | 5.193 | 7.512 | 0.200 | 0.461 | 0.608 | 0.746 | 0.887 | 0.851 | 0.195 | 0.053 | 0.384 | 1.928 |
+| Same, 45% of men's deaths violent | 2.545 | 4.526 | 8.231 | 0.246 | 0.552 | 0.575 | 0.748 | 0.923 | 0.893 | 0.268 | 0.025 | 0.407 | 2.269 |
+
 ## Notes and caveats
 
 # Caveats: forager reproductive skew
@@ -212,6 +245,13 @@ Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the 
 - **The Aché do not fit.** Their men's skew was over five times women's (25 women sampled); the model tops out near two.
 - **Denominator:** people who reached 15. Counting everyone born, about 38% of males and 43% of females left a child who grew up.
 - **Violent deaths are modeled for men only**, though Hiwi women were killed as often as men.
+- **Constant population.** The model's raw fertility is that of modern, growing foragers. Children are then thinned at random so numbers
+  stay flat (two per adult), standing in for the heavier child mortality a flat population needs. Without that step the shares are
+  about 72% of men and 83% of women. Among people who lived through their childbearing years, about 96% of both sexes have a live birth.
+- **Status effects.** The fitted model gives men in the top half of status 1.4 times the children of the bottom half (90% range 1.2-1.9),
+  below most published hunter comparisons (1.6-2.4). Forcing it to 2.4 lowers men's share only to 61-63%.
+- **Childless older men may be undercounted.** In the model about 4% of men who live through adulthood never father a birth. Among Meriam
+  men aged 30 and over, 20% of turtle hunters and 41% of other men were childless (Smith et al. 2003), though some were still young.
 
 ## Code
 
@@ -894,6 +934,106 @@ if __name__ == "__main__":
     d["res"], d["ep"], d["li"] = zip(*[j[1] for j in jobs])
     g = np.exp(np.log(d.R).groupby([d.ep, d.li, d.res]).mean()).unstack()[["both move", "mild", "strict"]]
     g.round(2).to_csv("dispersal.csv"); print(g.round(2))
+```
+
+### `status_check.py`
+
+```python
+"""Does the fitted model reproduce published gaps in children between high- and low-status men, and where do the
+childless go? Re-runs the simulator on fitted parameter sets with every person's outcome recorded (the random stream is
+untouched, so results match model.py exactly; asserted below).
+Run: uv run --with numba,numpy,pandas,scipy python status_check.py
+
+Counts per person reaching 15:
+  born  = any live birth (children reaching 15 plus unseen deaths, at 57% survival to 15, Gurven & Kaplan 2007)
+  to15  = any child reaching 15 at the model's raw fertility, which is that of modern, growing foragers
+  kept  = any child left after random thinning to a constant population (the published 66% / 75%)
+"""
+import re, sys
+from multiprocessing import Pool
+import numpy as np, pandas as pd
+import model as m, ensemble as e, scenarios as sc
+
+src = open("model.py").read()
+def rep(a, b):
+    global src
+    assert src.count(a) == 1, (src.count(a), a); src = src.replace(a, b)
+rep("    acc = np.zeros(20)\n", "    acc = np.zeros(20)\n    RM, RF = np.zeros((G, N, 7)), np.zeros((G, N, 5))\n")
+rep("        prm, prf = np.zeros(N), np.zeros(N)   # children produced\n", "        prm, prf = np.zeros(N), np.zeros(N)\n        xm, xf = np.zeros(N), np.zeros(N)\n")
+rep("                    for _ in range(np.random.poisson(lam)):", "                    xm[hus[j]] += lam; xf[j] += lam\n                    for _ in range(np.random.poisson(lam)):")
+rep("        if g >= burn:\n            acc[0] += 1\n", "        for i in range(N):\n            RM[g, i] = np.array([qm[i], 1.0 * alive[i], ever[i], maxw[i], prm[i], rsm[i], xm[i]])\n"
+    "            RF[g, i] = np.array([1.0 * (i % 25 == 24), 1.0 * falive[i], prf[i], rsf[i], xf[i]])\n        if g >= burn:\n            acc[0] += 1\n")
+rep("    return out\n\n\nSTATS", "    return out, RM, RF\n\n\nSTATS")
+src = src.replace("cache=True, ", "")
+ns = {"__name__": "mq"}; exec(compile(src, "mq", "exec"), ns)
+N, D, G, B = 25, 12, 300, 60
+
+
+def one(a):
+    p, seed = a
+    v = np.array([p[k] for k in m.NAMES], float)
+    o, RM, RF = ns["run"](v, N, D, G, B, seed, 50)
+    assert np.allclose(o, m.run(v, N, D, G, B, seed, 50), equal_nan=True)
+    r = np.random.default_rng(seed); M, F = RM[B:].reshape(-1, 7), RF[B:].reshape(-1, 5)
+    q, al, ev, mw, pr, kp, ex = M.T; st, fal, fpr, fkp, fex = F.T; al, fal = al > 0, fal > 0
+    bm = pr + r.poisson(ex * .43 / .57); bf = fpr + r.poisson(fex * .43 / .57)
+    x = {}
+    for n, b, t, k, live in (("men", bm, pr, kp, al), ("women", bf, fpr, fkp, fal)):
+        x |= {f"{n}_born": (b > 0).mean(), f"{n}_to15": (t > 0).mean(), f"{n}_kept": (k > 0).mean(), f"{n}_old_born": (b > 0)[live].mean(),
+              f"{n}_old_to15": (t > 0)[live].mean(), f"{n}_old_kept": (k > 0)[live].mean(), f"{n}_mean_births_old": b[live].mean(),
+              f"{n}_mean_to15_old": t[live].mean(), f"{n}_mean_kept": k.mean()}
+    nk, dead1 = kp == 0, (ev == 0) & ~al
+    x |= dict(m_dead_unwed=dead1.mean(), m_alive_unwed=((ev == 0) & al).mean(), m_wed_none=((ev > 0) & (pr == 0)).mean(), m_lost=((pr > 0) & nk).mean(),
+              f_sterile=(st > 0).mean(), f_died_none=((st == 0) & ~fal & (fpr == 0)).mean(), f_lived_none=((st == 0) & fal & (fpr == 0)).mean(),
+              f_lost=((fpr > 0) & (fkp == 0)).mean(), ever_two_wives=(mw >= 2).mean(), ever_two_of_wed=(mw >= 2).sum() / (ev > 0).sum())
+    a = al
+    for rel in (1., .5):      # status seen perfectly, or through a measure with this reliability
+        z = np.sqrt(rel) * q + np.sqrt(1 - rel) * r.normal(size=len(q)); z = z[a]; y = pr[a]
+        c = np.quantile(z, [.25, .5, .75]); g = np.searchsorted(c, z); qq = [y[g == i].mean() for i in range(4)]
+        t = f"_{rel}"
+        x |= {f"q{i+1}{t}": qq[i] / y.mean() for i in range(4)}
+        x |= {f"half{t}": y[g >= 2].mean() / y[g < 2].mean(), f"quart{t}": qq[3] / qq[0], f"r{t}": np.corrcoef(z, y)[0, 1]}
+    s = np.sort(kp)[::-1]; x["top10_share_kept"] = s[:len(s) // 10].sum() / s.sum()
+    x["sd_old"] = pr[a].std()
+    return x
+
+
+if __name__ == "__main__":
+    post = pd.read_csv("posterior_draws.csv").sample(280, random_state=1)
+    ps = post[m.NAMES].to_dict("records")
+    with Pool(7) as pool:
+        d = pd.DataFrame(pool.map(one, [(p, 1000 + i) for i, p in enumerate(ps)], chunksize=5))
+        W = {**sc.W, "Violence typical, monogamy + status off": dict(s=0., kap=0., epp=0., rm=0., bm=0.)}
+        w = pd.DataFrame(pool.map(one, [({**sc.T, **v}, 50 + r) for v in W.values() for r in range(6)]))
+    pd.concat([pd.DataFrame(ps), d], axis=1).to_csv("status_check.csv", index=False)
+    print(d.quantile([.05, .5, .95]).T.round(3).to_string())
+    w["world"] = [k for k in W for _ in range(6)]; w = w.groupby("world", sort=False).mean(); w.to_csv("status_worlds.csv")
+    print(w[["men_kept", "women_kept", "men_to15", "women_to15", "m_dead_unwed", "m_alive_unwed", "m_wed_none", "m_lost", "ever_two_of_wed", "half_1.0", "quart_1.0", "top10_share_kept"]].round(2).to_string())
+```
+
+### `status_forced.py`
+
+```python
+"""Force status effects up to and past the four-group hunter chart (better hunters' children / worse hunters' = 1.56-2.35).
+Run: uv run --with numba,numpy,pandas,scipy python status_forced.py"""
+from multiprocessing import Pool
+import numpy as np, pandas as pd
+import status_check as c, scenarios as sc, ensemble as e
+W = {"Status has no effect, monogamy": dict(s=0., kap=0., epp=0., rm=0., bm=0.),
+     "Status has no effect, polygyny allowed": dict(s=0., bm=0., kap=.12),
+     "Hunter gap ~1.5x": dict(s=.6, bm=.1),
+     "Hunter gap ~2x": dict(s=.9, bm=.22),
+     "Hunter gap ~2.4x": dict(s=1.1, bm=.32),
+     "Hunter gap ~2.4x, looser polygyny": dict(s=1.1, bm=.25, kap=.12),
+     "Same, 45% of men's deaths violent": dict(s=1.1, bm=.25, kap=.12, sv=.45)}
+if __name__ == "__main__":
+    P = [{**sc.T, **v} for v in W.values() for _ in range(6)]; k = [n for n in W for _ in range(6)]
+    with Pool(7) as p: a = pd.DataFrame(p.map(c.one, [(x, 900 + i) for i, x in enumerate(P)]))
+    b = e.runall(P, G=5000, seed=91)
+    a["polyg"], a["R"], a["world"] = b.polyg, np.log(b.R), k
+    a["diff"] = (a["q4_1.0"] - a["q1_1.0"]) * a.men_mean_to15_old
+    g = a.groupby("world", sort=False)[["half_1.0", "quart_1.0", "diff", "polyg", "ever_two_of_wed", "men_kept", "women_kept", "men_old_born", "men_old_to15", "m_dead_unwed", "m_alive_unwed", "top10_share_kept", "R"]].mean()
+    g["R"] = np.exp(g.R); g.to_csv("status_forced.csv"); print(g.round(2).to_string())
 ```
 
 ### `forager_skew_chart.py`
