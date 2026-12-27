@@ -1324,7 +1324,7 @@ def main():
     fig.text(.03, .455, "B  Ancestral lineages in Europe", fontsize=14.5, fontweight="bold"); fig.text(.285, .455, "how unequally the father-lines (Y) and mother-lines (mtDNA) of 3,000 years earlier are spread", fontsize=11, color=pb.INK2)
     b = fig.add_axes([L, .155, WD, .28]); row(b, d, "lineages")
     for i, (t, s) in enumerate(COLS[:5]):
-        b.text(i, -.075, t, ha="center", va="center", fontsize=12.5, fontweight="bold"); b.text(i, -.145, "12,000–6000 BCE" if i == 0 else s, ha="center", va="center", fontsize=10, color=pb.INK2)
+        b.text(i, -.075, "Last foragers" if i == 0 else t, ha="center", va="center", fontsize=12.5, fontweight="bold"); b.text(i, -.145, "12,000–6000 BCE" if i == 0 else s, ha="center", va="center", fontsize=10, color=pb.INK2)
     fig.text(.03, .018, "Row A: foragers from Ross et al. 2023 (492 men, 516 women; surviving children); pre-industrial = Krummhörn, Germany and Finland (same source); mid-century and today = average of US (GSS) and UK\n"
              "(Natsal-3). Lines are 95% intervals. Row B: Allen Ancient DNA Resource v66.p1 and YFull, one person per site; lines are 5th–95th percentile of draws. Lineage inequality also rises when whole clans\n"
              "win or die out, or migrants replace locals, without any one man having many children. Hunter-gatherer Europe is high for both sexes, as expected if small groups resettled it after the Ice Age.\n"
