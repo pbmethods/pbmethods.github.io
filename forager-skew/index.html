@@ -1,0 +1,1329 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How many forager men left children, and what the mtDNA:Y gap is made of (individual-based simulation)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>How many forager men left children, and what the mtDNA:Y gap is made of (individual-based simulation)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-27.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/forager-skew/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>model.py</code></h3>
+<pre><code class="language-text">Individual-based model of forager reproduction with Y and mtDNA genealogies.
+
+Discrete generations of N men and N women reaching age 15, living in D bands. Each generation:
+ 1. Dispersal: each woman/man moves to a random band with probability mf / mm.
+ 2. Mortality: men face one pre-marital period, then both sexes face K=3 childbearing periods (~9 years each).
+    Women die at rate b per period; men at 1-exp(-(h+v)), h = natural hazard, v = violent hazard = h*sv/(1-sv), where
+    sv is the violent share of adult male deaths. A share `cl` of violence is clustered: each band's hazard is
+    multiplied by a gamma draw.
+ 3. Marriage: each period a woman without a living husband (or divorced, prob dv) picks a living man in her band with
+    weight exp(s*q) * kap**(current wives): s = pull of male status q, kap = tolerance of polygyny (0 = monogamy while
+    single men remain).
+  4. Births that survive to 15: Poisson with a lognormal maternal multiplier (CV cvf), 4% of women sterile.
+    A share epp of children are sired by a man other than the husband, drawn by status.
+ 5. Band replacement: with probability eps a band dies out and is refounded by half of another band. A share cap of
+    its women survive and stay (capture); its men do not. Founders leave as brothers' groups with probability lin.
+ 6. Next generation: N/D sons and daughters per band drawn from that band's surviving children (local regulation).
+    Status passes father to son with correlation rm, maternal multiplier mother to daughter with correlation rf.
+
+Outputs: share of men/women with &gt;=1 child reaching adulthood in the next generation, polygyny, status-RS correlation,
+father-son RS correlation, and Ne of Y and mtDNA = mean pairwise coalescence time, found by tracing real genealogies.
+</code></pre>
+<h3><code>ensemble.py</code></h3>
+<pre><code class="language-text">Draw parameters from the literature priors and run the model. usage: ensemble.py N_DRAWS OUT.csv SEED [n D G]
+</code></pre>
+<h3><code>analyze.py</code></h3>
+<pre><code class="language-text">Weight the prior ensemble by the calibration targets, add the non-demographic factors, condition on the observed ratio.
+Writes summary.json, posterior_draws.csv, sensitivity.csv.
+</code></pre>
+<h3><code>shapley.py</code></h3>
+<pre><code class="language-text">Shapley split of log(Ne ratio) over demographic mechanisms, on draws consistent with the observed ratio.
+Each draw: one random order of switching mechanisms on, plus its reverse. usage: shapley.py N_DRAWS SEED
+</code></pre>
+<h3><code>split.py</code></h3>
+<pre><code class="language-text">Accounting of log(observed ratio): Shapley means over both seeds plus posterior means of the non-demographic factors.
+</code></pre>
+<h3><code>scenarios.py</code></h3>
+<pre><code class="language-text">What would it take for men to breed at half women's rate? Named worlds, 6 replicates each. python scenarios.py
+</code></pre>
+<h3><code>test_model.py</code></h3>
+<pre><code class="language-text">Limiting cases and validation. Each case is one function so they run in parallel: python test_model.py
+</code></pre>
+<h3><code>forager_skew_chart.py</code></h3>
+<pre><code class="language-text">How many forager men left children, and what the mtDNA:Y gap is made of.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/fertility/forager_skew_chart.py
+Data: runs/2026-12-27-y-mtdna-skew-mc/ (summary.json, scenarios.csv, split.csv), built in order by ensemble.py, analyze.py,
+shapley.py, scenarios.py and split.py on the simulator in model.py.
+
+Question. Women's effective population size, read from mtDNA, was about 2.5 times men's, read from the Y chromosome,
+between 150,000 and 12,000 years ago (Karmin et al. 2015; Poznik et al. 2013 get 2.1). How many men had to miss out on
+children to produce that?
+
+Model. An individual-based simulation of men and women living in bands. Men die at natural plus violent rates; women choose
+(or are given) husbands by status, with a limit on extra wives; couples divorce, remarry and have children; status passes
+from father to son and fertility from mother to daughter; people move between bands; bands die out and are refounded. The
+simulation records real family trees and measures how far back pairs of Y and mtDNA lines meet, which is what the DNA
+measures. 1,400 parameter sets were drawn from ranges in the literature and weighted to match forager polygyny (~14% of
+married men, Marlowe), the status-children correlation (von Rueden &amp; Jaeggi 2016) and parent-child correlations in family
+size, then multiplied by generation length, selection on Y and mtDNA, clock error and single-tree luck, and weighted by
+fit to the observed 2.5 (90% range 1.8-3.5).
+
+Panel A. Share of people reaching age 15 who had at least one child who also reached 15. The top row is the fitted model
+with its 90% interval; other rows are named what-if worlds (typical forager values except as labelled; 6 runs each). Women's
+share barely differs between rows with polygyny, because a killed or passed-over man's would-be wife marries someone else.
+Panel B. The contributions to the logarithm of the ratio, as multipliers: Shapley averages for the simulated mechanisms (80
+parameter sets, 960 runs) and fitted means for the genetic ones. The Y-selection bar is mostly what is left over after the
+rest: its size has never been measured directly.
+Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/.
+</code></pre>
+<h2>Results</h2>
+<h3><code>split.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>added</th>
+<th>log</th>
+<th>sem</th>
+<th>factor</th>
+<th>share_of_log_total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>base</td>
+<td>-0.002</td>
+<td>0.016</td>
+<td>0.998</td>
+<td>-0.002</td>
+</tr>
+<tr>
+<td>dispersal</td>
+<td>-0.026</td>
+<td>0.023</td>
+<td>0.974</td>
+<td>-0.028</td>
+</tr>
+<tr>
+<td>groups</td>
+<td>0.074</td>
+<td>0.025</td>
+<td>1.077</td>
+<td>0.080</td>
+</tr>
+<tr>
+<td>inherit</td>
+<td>0.062</td>
+<td>0.030</td>
+<td>1.064</td>
+<td>0.068</td>
+</tr>
+<tr>
+<td>skew</td>
+<td>0.346</td>
+<td>0.035</td>
+<td>1.413</td>
+<td>0.376</td>
+</tr>
+<tr>
+<td>violence</td>
+<td>0.047</td>
+<td>0.021</td>
+<td>1.048</td>
+<td>0.052</td>
+</tr>
+<tr>
+<td>ysel</td>
+<td>0.736</td>
+<td>0.000</td>
+<td>2.088</td>
+<td>0.801</td>
+</tr>
+<tr>
+<td>mtsel</td>
+<td>-0.218</td>
+<td>0.000</td>
+<td>0.804</td>
+<td>-0.237</td>
+</tr>
+<tr>
+<td>gen</td>
+<td>-0.217</td>
+<td>0.000</td>
+<td>0.805</td>
+<td>-0.236</td>
+</tr>
+<tr>
+<td>clock</td>
+<td>0.050</td>
+<td>0.000</td>
+<td>1.051</td>
+<td>0.054</td>
+</tr>
+<tr>
+<td>luck</td>
+<td>0.066</td>
+<td>0.000</td>
+<td>1.068</td>
+<td>0.072</td>
+</tr>
+</tbody>
+</table>
+<h3><code>scenarios.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>world</th>
+<th>share_men</th>
+<th>share_women</th>
+<th>polyg</th>
+<th>never_wed</th>
+<th>pre_dead</th>
+<th>Im</th>
+<th>If</th>
+<th>R</th>
+<th>r_father_son</th>
+<th>men_per_woman</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Monogamy, no violence</td>
+<td>0.703</td>
+<td>0.686</td>
+<td>0.000</td>
+<td>0.157</td>
+<td>0.135</td>
+<td>0.298</td>
+<td>0.443</td>
+<td>0.907</td>
+<td>-0.000</td>
+<td>1.026</td>
+</tr>
+<tr>
+<td>Typical forager</td>
+<td>0.671</td>
+<td>0.752</td>
+<td>0.137</td>
+<td>0.198</td>
+<td>0.155</td>
+<td>0.393</td>
+<td>0.259</td>
+<td>1.290</td>
+<td>0.019</td>
+<td>0.893</td>
+</tr>
+<tr>
+<td>Typical, no violence</td>
+<td>0.682</td>
+<td>0.752</td>
+<td>0.124</td>
+<td>0.184</td>
+<td>0.135</td>
+<td>0.412</td>
+<td>0.260</td>
+<td>1.148</td>
+<td>0.020</td>
+<td>0.907</td>
+</tr>
+<tr>
+<td>Hiwi/Ache-level violence (45% of adult male deaths)</td>
+<td>0.625</td>
+<td>0.752</td>
+<td>0.192</td>
+<td>0.256</td>
+<td>0.230</td>
+<td>0.370</td>
+<td>0.260</td>
+<td>1.386</td>
+<td>0.013</td>
+<td>0.831</td>
+</tr>
+<tr>
+<td>Constant war (70% of adult male deaths)</td>
+<td>0.525</td>
+<td>0.751</td>
+<td>0.310</td>
+<td>0.381</td>
+<td>0.369</td>
+<td>0.444</td>
+<td>0.270</td>
+<td>1.990</td>
+<td>0.004</td>
+<td>0.699</td>
+</tr>
+<tr>
+<td>Constant war + open polygyny</td>
+<td>0.466</td>
+<td>0.751</td>
+<td>0.418</td>
+<td>0.454</td>
+<td>0.369</td>
+<td>0.688</td>
+<td>0.270</td>
+<td>2.652</td>
+<td>0.030</td>
+<td>0.620</td>
+</tr>
+<tr>
+<td>Constant war + harems (no limit on wives)</td>
+<td>0.277</td>
+<td>0.751</td>
+<td>0.554</td>
+<td>0.676</td>
+<td>0.369</td>
+<td>3.100</td>
+<td>0.270</td>
+<td>7.626</td>
+<td>0.070</td>
+<td>0.369</td>
+</tr>
+<tr>
+<td>Peace + harems</td>
+<td>0.317</td>
+<td>0.752</td>
+<td>0.490</td>
+<td>0.630</td>
+<td>0.155</td>
+<td>4.789</td>
+<td>0.260</td>
+<td>8.765</td>
+<td>0.108</td>
+<td>0.422</td>
+</tr>
+</tbody>
+</table>
+<h3><code>sensitivity.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>input</th>
+<th>low</th>
+<th>high</th>
+<th>ratio_low</th>
+<th>ratio_high</th>
+<th>men_low</th>
+<th>men_high</th>
+<th>rank_r_ratio</th>
+<th>rank_r_men</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ysel</td>
+<td>1.116</td>
+<td>2.690</td>
+<td>0.746</td>
+<td>1.985</td>
+<td>0.663</td>
+<td>0.663</td>
+<td>0.486</td>
+<td>0.001</td>
+</tr>
+<tr>
+<td>rf</td>
+<td>0.103</td>
+<td>0.828</td>
+<td>1.462</td>
+<td>0.689</td>
+<td>0.659</td>
+<td>0.670</td>
+<td>-0.410</td>
+<td>0.085</td>
+</tr>
+<tr>
+<td>luck</td>
+<td>0.774</td>
+<td>1.292</td>
+<td>0.854</td>
+<td>1.724</td>
+<td>0.662</td>
+<td>0.663</td>
+<td>0.293</td>
+<td>0.002</td>
+</tr>
+<tr>
+<td>rm</td>
+<td>0.087</td>
+<td>0.825</td>
+<td>1.075</td>
+<td>1.789</td>
+<td>0.660</td>
+<td>0.666</td>
+<td>0.254</td>
+<td>0.050</td>
+</tr>
+<tr>
+<td>clock</td>
+<td>0.802</td>
+<td>1.248</td>
+<td>0.901</td>
+<td>1.642</td>
+<td>0.663</td>
+<td>0.663</td>
+<td>0.252</td>
+<td>-0.001</td>
+</tr>
+<tr>
+<td>mtsel</td>
+<td>0.631</td>
+<td>0.951</td>
+<td>0.970</td>
+<td>1.536</td>
+<td>0.663</td>
+<td>0.662</td>
+<td>0.223</td>
+<td>-0.002</td>
+</tr>
+<tr>
+<td>cvf</td>
+<td>0.055</td>
+<td>0.404</td>
+<td>1.654</td>
+<td>1.109</td>
+<td>0.675</td>
+<td>0.650</td>
+<td>-0.216</td>
+<td>-0.239</td>
+</tr>
+<tr>
+<td>s</td>
+<td>0.322</td>
+<td>1.408</td>
+<td>1.071</td>
+<td>1.759</td>
+<td>0.665</td>
+<td>0.645</td>
+<td>0.180</td>
+<td>-0.191</td>
+</tr>
+<tr>
+<td>mf</td>
+<td>0.276</td>
+<td>0.822</td>
+<td>1.330</td>
+<td>1.179</td>
+<td>0.660</td>
+<td>0.654</td>
+<td>-0.072</td>
+<td>-0.064</td>
+</tr>
+<tr>
+<td>gen</td>
+<td>0.752</td>
+<td>0.856</td>
+<td>1.135</td>
+<td>1.307</td>
+<td>0.662</td>
+<td>0.663</td>
+<td>0.068</td>
+<td>0.004</td>
+</tr>
+<tr>
+<td>eps</td>
+<td>0.003</td>
+<td>0.065</td>
+<td>1.199</td>
+<td>1.380</td>
+<td>0.668</td>
+<td>0.644</td>
+<td>0.066</td>
+<td>-0.241</td>
+</tr>
+<tr>
+<td>cap</td>
+<td>0.090</td>
+<td>0.729</td>
+<td>1.173</td>
+<td>1.204</td>
+<td>0.654</td>
+<td>0.664</td>
+<td>0.054</td>
+<td>0.057</td>
+</tr>
+<tr>
+<td>sv</td>
+<td>0.049</td>
+<td>0.421</td>
+<td>1.123</td>
+<td>1.220</td>
+<td>0.681</td>
+<td>0.618</td>
+<td>0.052</td>
+<td>-0.517</td>
+</tr>
+<tr>
+<td>epp</td>
+<td>0.010</td>
+<td>0.090</td>
+<td>1.139</td>
+<td>1.161</td>
+<td>0.661</td>
+<td>0.668</td>
+<td>0.029</td>
+<td>0.041</td>
+</tr>
+<tr>
+<td>h</td>
+<td>0.116</td>
+<td>0.173</td>
+<td>1.193</td>
+<td>1.300</td>
+<td>0.687</td>
+<td>0.645</td>
+<td>0.025</td>
+<td>-0.489</td>
+</tr>
+<tr>
+<td>cl</td>
+<td>0.110</td>
+<td>0.913</td>
+<td>1.359</td>
+<td>1.282</td>
+<td>0.667</td>
+<td>0.659</td>
+<td>-0.024</td>
+<td>-0.011</td>
+</tr>
+<tr>
+<td>mm</td>
+<td>0.174</td>
+<td>0.731</td>
+<td>1.224</td>
+<td>1.258</td>
+<td>0.664</td>
+<td>0.660</td>
+<td>0.020</td>
+<td>-0.034</td>
+</tr>
+<tr>
+<td>kap</td>
+<td>0.004</td>
+<td>0.135</td>
+<td>1.063</td>
+<td>1.215</td>
+<td>0.673</td>
+<td>0.642</td>
+<td>0.016</td>
+<td>-0.276</td>
+</tr>
+<tr>
+<td>dv</td>
+<td>0.128</td>
+<td>0.547</td>
+<td>1.266</td>
+<td>1.277</td>
+<td>0.655</td>
+<td>0.659</td>
+<td>-0.014</td>
+<td>0.061</td>
+</tr>
+<tr>
+<td>lin</td>
+<td>0.059</td>
+<td>0.542</td>
+<td>1.156</td>
+<td>1.306</td>
+<td>0.664</td>
+<td>0.663</td>
+<td>0.004</td>
+<td>-0.012</td>
+</tr>
+</tbody>
+</table>
+<h3><code>robust.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>share_men</th>
+<th>share_women</th>
+<th>polyg</th>
+<th>Im</th>
+<th>If</th>
+<th>r_father_son</th>
+<th>R_geomean</th>
+<th>R_se_log</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>12x25</td>
+<td>0.649</td>
+<td>0.745</td>
+<td>0.143</td>
+<td>0.392</td>
+<td>0.262</td>
+<td>0.021</td>
+<td>1.499</td>
+<td>0.068</td>
+</tr>
+<tr>
+<td>15x40</td>
+<td>0.654</td>
+<td>0.747</td>
+<td>0.134</td>
+<td>0.366</td>
+<td>0.263</td>
+<td>0.024</td>
+<td>1.563</td>
+<td>0.089</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: forager reproductive skew</h1>
+<ul>
+<li><strong>It is a simulation.</strong> The 60-71% range for men covers uncertainty in the inputs, not in the model's form.</li>
+<li><strong>The DNA gap does not measure how many men bred.</strong> Fitting the model to it moves the men's share by under a point. The share
+  comes from ethnography: polygyny rates, status effects, survival.</li>
+<li><strong>The split in panel B is loose.</strong> All demography together could be none or all of the gap. Selection on the Y has never been measured
+  directly, so that bar is mostly what is left over. If success ran mainly down male lines, demography would explain about 90% of
+  the gap, and the men's share would still be about 65%.</li>
+<li><strong>Assumed without data:</strong> band extinction rate, wife capture, divorce, extra-pair paternity, size of Y and mtDNA selection.</li>
+<li><strong>Modern foragers may understate past skew.</strong> The violence rows test that for violence. X-chromosome diversity in Africans
+  points to larger skew (about three women per man); in Europeans it points to none.</li>
+<li><strong>The Aché do not fit.</strong> Their men's skew was over five times women's (25 women sampled); the model tops out near two.</li>
+<li><strong>Denominator:</strong> people who reached 15. Counting everyone born, about 38% of males and 43% of females left a child who grew up.</li>
+<li><strong>Violent deaths are modeled for men only</strong>, though Hiwi women were killed as often as men.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>model.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Individual-based model of forager reproduction with Y and mtDNA genealogies.
+
+Discrete generations of N men and N women reaching age 15, living in D bands. Each generation:
+ 1. Dispersal: each woman/man moves to a random band with probability mf / mm.
+ 2. Mortality: men face one pre-marital period, then both sexes face K=3 childbearing periods (~9 years each).
+    Women die at rate b per period; men at 1-exp(-(h+v)), h = natural hazard, v = violent hazard = h*sv/(1-sv), where
+    sv is the violent share of adult male deaths. A share `cl` of violence is clustered: each band's hazard is
+    multiplied by a gamma draw.
+ 3. Marriage: each period a woman without a living husband (or divorced, prob dv) picks a living man in her band with
+    weight exp(s*q) * kap**(current wives): s = pull of male status q, kap = tolerance of polygyny (0 = monogamy while
+    single men remain).
+  4. Births that survive to 15: Poisson with a lognormal maternal multiplier (CV cvf), 4% of women sterile.
+    A share epp of children are sired by a man other than the husband, drawn by status.
+ 5. Band replacement: with probability eps a band dies out and is refounded by half of another band. A share cap of
+    its women survive and stay (capture); its men do not. Founders leave as brothers' groups with probability lin.
+ 6. Next generation: N/D sons and daughters per band drawn from that band's surviving children (local regulation).
+    Status passes father to son with correlation rm, maternal multiplier mother to daughter with correlation rf.
+
+Outputs: share of men/women with &gt;=1 child reaching adulthood in the next generation, polygyny, status-RS correlation,
+father-son RS correlation, and Ne of Y and mtDNA = mean pairwise coalescence time, found by tracing real genealogies.
+&quot;&quot;&quot;
+import numpy as np
+from numba import njit
+
+NAMES = [&quot;s&quot;, &quot;kap&quot;, &quot;dv&quot;, &quot;epp&quot;, &quot;sv&quot;, &quot;cl&quot;, &quot;h&quot;, &quot;cvf&quot;, &quot;rm&quot;, &quot;rf&quot;, &quot;eps&quot;, &quot;cap&quot;, &quot;lin&quot;, &quot;mf&quot;, &quot;mm&quot;]
+
+
+@njit(cache=True, nogil=True)
+def pick(w, n):
+    t = 0.0
+    for i in range(n):
+        t += w[i]
+    if t &lt;= 0:
+        return -1
+    u = np.random.random() * t
+    for i in range(n):
+        u -= w[i]
+        if u &lt;= 0:
+            return i
+    return n - 1
+
+
+@njit(cache=True, nogil=True)
+def bandsort(b, D):
+    &quot;&quot;&quot;Indices grouped by band, in random order within band (counting sort of a shuffle).&quot;&quot;&quot;
+    N = len(b)
+    c = np.zeros(D + 1, np.int64)
+    for i in range(N):
+        c[b[i] + 1] += 1
+    c = np.cumsum(c)
+    o = np.empty(N, np.int64)
+    for i in np.random.permutation(N):
+        o[c[b[i]]] = i
+        c[b[i]] += 1
+    return o
+
+
+@njit(cache=True, nogil=True)
+def run(p, n, D, G, burn, seed, npairs, sw=-1, mm2=0.0, mf2=1.0):
+    &quot;&quot;&quot;Returns stats vector (see STATS) for parameter vector p.
+    If sw &gt;= 0, dispersal switches to mm2/mf2 at generation sw and coalescence is measured within bands at the end
+    (Guyon et al. 2024 scenario 1); otherwise pairs come from the whole population, as in Karmin's global sample.&quot;&quot;&quot;
+    np.random.seed(seed)
+    s, kap, dv, epp, sv, cl, h, cvf, rm, rf, eps, cap, lin, mf, mm = p
+    N, K = n * D, 3
+    qm, qf = np.random.normal(0, 1, N), np.random.normal(0, 1, N)
+    pm, pf = np.zeros((G, N), np.int32), np.zeros((G, N), np.int32)
+    fa_prev = np.arange(N).astype(np.int32)                    # each man's father, for grouping brothers
+    rs_prev, rsf_prev = np.zeros(N), np.zeros(N)
+    sg = np.sqrt(np.log(1 + cvf ** 2))
+    v = h * sv / (1 - sv)
+    M = 60 * n
+    # children of band b: [sex, b, x]; sex 0 = sons, 1 = daughters
+    cf, cm = np.zeros((2, D, M), np.int32), np.zeros((2, D, M), np.int32)
+    nc = np.zeros((2, D), np.int64)
+    acc = np.zeros(20)
+    w, idx = np.zeros(N), np.zeros(N, np.int32)
+    for g in range(G):
+        if g == sw:
+            mm, mf = mm2, mf2
+        bm, bf = np.zeros(N, np.int32), np.zeros(N, np.int32)
+        for i in range(N):
+            bm[i] = np.random.randint(D) if np.random.random() &lt; mm else i // n
+            bf[i] = np.random.randint(D) if np.random.random() &lt; mf else i // n
+        hz = np.empty(D)
+        for b in range(D):
+            hz[b] = h + v * ((1 - cl) + cl * np.random.gamma(0.5, 2.0))
+        alive, falive = np.ones(N, np.bool_), np.ones(N, np.bool_)
+        wives, ever, maxw = np.zeros(N, np.int32), np.zeros(N, np.int32), np.zeros(N, np.int32)
+        hus = -np.ones(N, np.int32)
+        prm, prf = np.zeros(N), np.zeros(N)   # children produced
+        pull = np.exp(s * qm)
+        nc[:] = 0
+        for i in range(N):                    # pre-marital period, men only (they marry later)
+            if np.random.random() &lt; 1 - np.exp(-hz[bm[i]]):
+                alive[i] = False
+        predead = N - alive.sum()
+        ordm, ordf = bandsort(bm, D), bandsort(bf, D)
+        for k in range(K):
+            for i in range(N):
+                if k &gt; 0 and alive[i] and np.random.random() &lt; 1 - np.exp(-hz[bm[i]]):
+                    alive[i] = False
+            for j in range(N):
+                if falive[j] and np.random.random() &lt; 1 - np.exp(-h * (0.5 if k == 0 else 1.0)):
+                    falive[j] = False
+                    if hus[j] &gt;= 0:
+                        wives[hus[j]] -= 1
+                        hus[j] = -1
+                if falive[j] and hus[j] &gt;= 0 and (not alive[hus[j]] or np.random.random() &lt; dv):
+                    wives[hus[j]] -= 1
+                    hus[j] = -1
+            im = jf = 0
+            if g &gt;= burn and k &gt; 0:             # polygyny as a census would see it: living husbands
+                mar = pol = 0
+                for i in range(N):
+                    if alive[i] and wives[i] &gt;= 1:
+                        mar += 1
+                        pol += wives[i] &gt;= 2
+                acc[3] += pol / max(1, mar) / (K - 1)
+            for b in range(D):
+                c = 0
+                while im &lt; N and bm[ordm[im]] == b:
+                    if alive[ordm[im]]:
+                        idx[c] = ordm[im]
+                        c += 1
+                    im += 1
+                while jf &lt; N and bf[ordf[jf]] == b:
+                    j = ordf[jf]
+                    jf += 1
+                    if c == 0 or not falive[j]:
+                        continue
+                    if hus[j] &lt; 0:
+                        for x in range(c):
+                            i = idx[x]
+                            w[x] = pull[i] if wives[i] == 0 else pull[i] * kap ** wives[i]
+                        x = pick(w, c)
+                        if x &lt; 0:             # strict monogamy and no single man left
+                            continue
+                        i = idx[x]
+                        hus[j] = i
+                        wives[i] += 1
+                        ever[i] += 1
+                        maxw[i] = max(maxw[i], wives[i])
+                    lam = 0.0 if j % 25 == 24 else 1.25 * np.exp(sg * qf[j] - sg * sg / 2)
+                    for _ in range(np.random.poisson(lam)):
+                        f = hus[j]
+                        if epp &gt; 0 and np.random.random() &lt; epp:
+                            for x in range(c):
+                                w[x] = pull[idx[x]]
+                            f = idx[pick(w, c)]
+                        sx = np.random.randint(2)
+                        if nc[sx, b] &lt; M:
+                            cf[sx, b, nc[sx, b]] = f
+                            cm[sx, b, nc[sx, b]] = j
+                            nc[sx, b] += 1
+                        prm[f] += 1
+                        prf[j] += 1
+        # next generation
+        nqm, nqf = np.empty(N), np.empty(N)
+        rsm, rsf = np.zeros(N), np.zeros(N)
+        for b in range(D):
+            empty = nc[0, b] == 0 or nc[1, b] == 0
+            dead = empty or (eps &gt; 0 and np.random.random() &lt; eps)
+            src = b
+            clan = False
+            if dead:
+                while True:
+                    src = np.random.randint(D)
+                    if nc[0, src] &gt; 0 and nc[1, src] &gt; 0 and (src != b or D == 1):
+                        break
+                clan = np.random.random() &lt; lin
+            for sx in range(2):
+                m = nc[sx, src]
+                pool = np.random.permutation(m)
+                lim = m
+                if dead:
+                    lim = max(1, m // 2)      # founders are half the source band's children
+                    if clan and sx == 0:      # a clan split: boys leave grouped by paternal grandfather
+                        key = np.empty(m)
+                        lab = np.random.random(N)
+                        for x in range(m):
+                            key[x] = lab[fa_prev[cf[0, src, x]]] + 1e-7 * np.random.random()
+                        pool = np.argsort(key)
+                sub = pool[:lim][np.random.permutation(lim)]
+                own = np.random.permutation(max(1, nc[sx, b]))
+                for x in range(n):
+                    use, y = src, (sub[x] if x &lt; lim else sub[np.random.randint(lim)])
+                    if dead and not empty and sx == 1 and np.random.random() &lt; cap:
+                        use, y = b, (own[x] if x &lt; nc[1, b] else np.random.randint(nc[1, b]))
+                    f, j = cf[sx, use, y], cm[sx, use, y]
+                    rsm[f] += 1
+                    rsf[j] += 1
+                    if sx == 0:
+                        pm[g, b * n + x] = f
+                        nqm[b * n + x] = rm * qm[f] + np.sqrt(1 - rm * rm) * np.random.normal()
+                    else:
+                        pf[g, b * n + x] = j
+                        nqf[b * n + x] = rf * qf[j] + np.sqrt(1 - rf * rf) * np.random.normal()
+        if g &gt;= burn:
+            acc[0] += 1
+            acc[1] += np.mean(rsm &gt; 0)
+            acc[2] += np.mean(rsf &gt; 0)
+            acc[4] += np.mean(ever == 0)
+            # completed fertility among those who lived through every period (what ethnographers record)
+            a = prm[alive]
+            c2 = prf[falive]
+            if len(a) &gt; 5 and len(c2) &gt; 5 and a.mean() &gt; 0:
+                # rescale from children surviving to 15 to live births: 57% survive (Gurven &amp; Kaplan 2007)
+                acc[5] += a.var() / a.mean() ** 2 - (1 - 0.57) / a.mean()
+                acc[6] += c2.var() / c2.mean() ** 2 - (1 - 0.57) / c2.mean()
+                q = qm[alive]
+                if q.std() &gt; 0 and a.std() &gt; 0:
+                    acc[7] += np.corrcoef(q, a)[0, 1]
+                acc[11] += 1
+                acc[12] += np.mean(a == 0)
+            acc[8] += predead / N
+            fs = 0.0
+            if g &gt; burn:
+                x, y = rs_prev[pm[g - 1]], rsm
+                if x.std() &gt; 0:
+                    fs = np.corrcoef(x, y)[0, 1]
+            acc[9] += fs
+            if g &gt; burn:
+                x, y = rsf_prev[pf[g - 1]], rsf
+                if x.std() &gt; 0:
+                    acc[14] += np.corrcoef(x, y)[0, 1]
+            acc[10] += rsm.var() / rsm.mean() ** 2
+            acc[13] += rsf.var() / rsf.mean() ** 2
+        rs_prev = rsm
+        rsf_prev = rsf
+        fa_prev = pm[g].copy()
+        qm, qf = nqm, nqf
+    # mean pairwise coalescence time from the recorded genealogies
+    T = np.zeros(2)
+    cens = np.zeros(2)
+    for a in range(2):
+        P = pm if a == 0 else pf
+        for _ in range(npairs):
+            t0 = np.random.randint(G // 3, G)
+            i, j = np.random.randint(N), np.random.randint(N)
+            while j == i:
+                j = np.random.randint(N)
+            if sw &gt;= 0:                       # newest generation, two people from the same band
+                t0 = G - 1
+                j = (i // n) * n + np.random.randint(n)
+                while j == i:
+                    j = (i // n) * n + np.random.randint(n)
+            t = 0
+            g = t0
+            while i != j and g &gt;= 0:
+                i, j = P[g, i], P[g, j]
+                g -= 1
+                t += 1
+            cens[a] += i != j
+            T[a] += t
+    out = np.zeros(16)
+    k = acc[0]
+    out[:] = np.array([T[0] / npairs, T[1] / npairs, acc[1] / k, acc[2] / k, acc[3] / k, acc[4] / k,
+                       acc[5] / max(1, acc[11]), acc[6] / max(1, acc[11]), acc[7] / max(1, acc[11]), acc[8] / k,
+                       acc[9] / k, acc[10] / k, cens.max() / npairs, acc[12] / max(1, acc[11]), acc[13] / k, acc[14] / k])
+    return out
+
+
+STATS = [&quot;neY&quot;, &quot;neMt&quot;, &quot;share_men&quot;, &quot;share_women&quot;, &quot;polyg&quot;, &quot;never_wed&quot;, &quot;Im&quot;, &quot;If&quot;, &quot;r_status&quot;, &quot;pre_dead&quot;,
+         &quot;r_father_son&quot;, &quot;Im_kept&quot;, &quot;censored&quot;, &quot;childless_old_men&quot;, &quot;If_kept&quot;, &quot;r_mother_dau&quot;]
+</code></pre>
+<h3><code>ensemble.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Draw parameters from the literature priors and run the model. usage: ensemble.py N_DRAWS OUT.csv SEED [n D G]&quot;&quot;&quot;
+import sys
+from multiprocessing import Pool
+import numpy as np
+import pandas as pd
+import model as m
+
+U = lambda r, a, b: r.uniform(a, b)
+L = lambda r, a, b: float(np.exp(r.uniform(np.log(a), np.log(b))))
+PRIOR = dict(  # see assumptions.md for sources
+    s=(U, 0, 2.0), kap=(L, .003, .4), dv=(U, .05, .6), epp=(U, 0, .10), sv=(L, .04, .55), cl=(U, 0, 1), h=(U, .11, .18),
+    cvf=(U, 0, .45), rm=(U, 0, .9), rf=(U, 0, .9), eps=(L, .002, .10), cap=(U, 0, .8), lin=(U, 0, .6), mf=(U, .2, .9),
+    mm=(U, .1, .8))
+
+
+def one(a):
+    p, seed, n, D, G = a
+    return m.run(np.array([p[k] for k in m.NAMES], float), n, D, G, 200, seed, 4000)
+
+
+def runall(ps, n=25, D=12, G=6000, seed=1, procs=7):
+    with Pool(procs) as pool:
+        o = pool.map(one, [(p, seed * 100003 + i, n, D, G) for i, p in enumerate(ps)], chunksize=8)
+    d = pd.DataFrame(ps).join(pd.DataFrame(np.array(o), columns=m.STATS))
+    d[&quot;R&quot;] = d.neMt / d.neY
+    return d
+
+
+def draw(N, seed):
+    r = np.random.default_rng(seed)
+    return [{k: f(r, a, b) for k, (f, a, b) in PRIOR.items()} for _ in range(N)]
+
+
+if __name__ == &quot;__main__&quot;:
+    N, out, seed = int(sys.argv[1]), sys.argv[2], int(sys.argv[3])
+    dims = [int(x) for x in sys.argv[4:7]] or [25, 12, 6000]
+    runall(draw(N, seed), *dims, seed=seed).to_csv(out, index=False)
+</code></pre>
+<h3><code>analyze.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Weight the prior ensemble by the calibration targets, add the non-demographic factors, condition on the observed ratio.
+Writes summary.json, posterior_draws.csv, sensitivity.csv.&quot;&quot;&quot;
+import json
+import sys
+import numpy as np
+import pandas as pd
+import ensemble as e
+
+M = 300_000
+OBS_MU, OBS_SD = np.log(2.5), np.log(3.5 / 2.5) / 1.645
+r = np.random.default_rng(5)
+P = list(e.PRIOR)
+LOGP = [k for k, v in e.PRIOR.items() if v[0] is e.L]
+
+
+def feats(d):
+    X = d[P].copy()
+    for k in LOGP:
+        X[k] = np.log(X[k])
+    X = (X - X.mean()) / X.std()
+    X[&quot;Im_kept&quot;], X[&quot;If_kept&quot;] = np.log(d.Im_kept), np.log(d.If_kept)
+    X[&quot;fs&quot;], X[&quot;md&quot;] = d.r_father_son, d.r_mother_dau
+    A = X.values
+    q = [A] + [A[:, [i]] * A[:, i:] for i in range(A.shape[1])]
+    return np.column_stack([np.ones(len(A))] + q)
+
+
+def ridge(X, y, lam=20.0):
+    m, s = X[:, 1:].mean(0), X[:, 1:].std(0) + 1e-12
+    Z = (X[:, 1:] - m) / s
+    b = np.linalg.solve(Z.T @ Z + lam * np.eye(Z.shape[1]), Z.T @ (y - y.mean()))
+    return lambda Q: y.mean() + (Q[:, 1:] - m) / s @ b
+
+
+def smooth(d, y):
+    &quot;&quot;&quot;Smoothed values and 10-fold CV R2; a single run's coalescence times are noisy.&quot;&quot;&quot;
+    X, cv = feats(d), np.zeros(len(d))
+    f = r.permutation(len(d)) % 10
+    for k in range(10):
+        cv[f == k] = ridge(X[f != k], y[f != k])(X[f == k])
+    return ridge(X, y)(X), 1 - np.var(y - cv) / np.var(y), np.std(y - cv)
+
+
+def norm(x, m, s):
+    return np.exp(-0.5 * ((x - m) / s) ** 2)
+
+
+def calib(d):
+    w = norm(np.log(d.polyg + 1e-3), np.log(.11), .6)
+    rel = np.linspace(.3, 1, 15)                 # status is measured with error: true r = observed / sqrt(reliability)
+    w = w * np.mean([norm(d.r_status * np.sqrt(x), .18, .07) for x in rel], axis=0)
+    return (w * norm(d.r_father_son, .08, .08) * norm(d.r_mother_dau, .08, .08)).values
+
+
+def q(x, w=None):
+    x = np.asarray(x, float)
+    if w is None:
+        w = np.ones(len(x))
+    o = np.argsort(x); c = np.cumsum(w[o]) / w.sum()
+    return [round(float(x[o][np.searchsorted(c, p)]), 3) for p in (.05, .5, .95)]
+
+
+def main(src=&quot;prior.csv&quot;, tag=&quot;&quot;, variant=&quot;&quot;):
+    d = pd.read_csv(src)
+    lR, r2, resid = smooth(d, np.log(d.neMt / d.neY).values)
+    d[&quot;R_s&quot;] = np.exp(lR)
+    w = calib(d)
+    S = {&quot;n&quot;: len(d), &quot;ess_calib&quot;: round(w.sum() ** 2 / (w ** 2).sum()), &quot;emulator_cv_r2&quot;: round(r2, 3),
+         &quot;single_run_noise_sd&quot;: round(resid, 3)}
+    if variant == &quot;maleline&quot;:      # success strongly inherited in men only
+        w = w * norm(d.r_father_son, .08, .02).values * norm(d.r_mother_dau, 0, .02).values
+    if variant == &quot;violent&quot;:       # violence behind over 30% of adult men's deaths
+        w = w * (d.sv &gt; .30).values
+    S[&quot;ess_calib&quot;] = round(w.sum() ** 2 / (w ** 2).sum())
+    d[&quot;w&quot;] = w
+    i = r.choice(len(d), M, p=w / w.sum())
+    lu = lambda a, b: r.uniform(np.log(a), np.log(b), M)
+    F = {&quot;gen&quot;: lu(.74, .87), &quot;ysel&quot;: lu(1, 3), &quot;mtsel&quot;: lu(.6, 1), &quot;clock&quot;: r.normal(0, np.log(1.33) / 1.645, M),
+         &quot;luck&quot;: r.normal(0, .20, M)}
+    if variant == &quot;noysel&quot;:        # no selection on either single-parent locus
+        F[&quot;ysel&quot;] = F[&quot;mtsel&quot;] = np.zeros(M)
+    tot = lR[i] + sum(F.values())
+    wo = norm(tot, OBS_MU, OBS_SD)
+    S[&quot;ess_obs&quot;] = round(wo.sum() ** 2 / (wo ** 2).sum())
+    g = d.iloc[i].reset_index(drop=True)
+    g[&quot;br&quot;] = g.share_men / g.share_women
+    for name, x in dict(share_men=g.share_men, share_women=g.share_women, men_per_woman=g.br, R_demog=np.exp(lR[i]),
+                        R_total=np.exp(tot), polyg=g.polyg, r_status=g.r_status, r_father_son=g.r_father_son,
+                        r_mother_dau=g.r_mother_dau, never_wed=g.never_wed, pre_dead=g.pre_dead, Im=g.Im, If=g.If,
+                        ImIf=g.Im / g.If, childless_old_men=g.childless_old_men, sv=g.sv, eps=g.eps, rm=g.rm,
+                        ysel=np.exp(F[&quot;ysel&quot;]), mtsel=np.exp(F[&quot;mtsel&quot;]), nongen=np.exp(tot - lR[i])).items():
+        S[name] = {&quot;before&quot;: q(x), &quot;after&quot;: q(x, wo)}
+    S[&quot;direct_skew&quot;] = {&quot;before&quot;: q((g.Im_kept + .5) / (g.If_kept + .5)), &quot;after&quot;: q((g.Im_kept + .5) / (g.If_kept + .5), wo)}
+    S[&quot;P_men_below_40pct_after&quot;] = float((wo * (g.share_men &lt; .4)).sum() / wo.sum())
+    S[&quot;P_ratio_below_half_after&quot;] = float((wo * (g.br &lt; .5)).sum() / wo.sum())
+    # demographic share of log(total raising the ratio)
+    S[&quot;demog_share_of_log_ratio&quot;] = q((lR[i] / OBS_MU), wo)
+    S[&quot;mean_log_after&quot;] = {k: round(float((wo * v).sum() / wo.sum()), 3) for k, v in {**F, &quot;demog&quot;: lR[i], &quot;total&quot;: tot}.items()}
+    # sensitivity: rank correlation and low/high-decile means
+    rows = []
+    X = pd.concat([g[P], pd.DataFrame({k: np.exp(v) for k, v in F.items()})], axis=1)
+    for k in X:
+        lo, hi = np.quantile(X[k], [.1, .9])
+        a, b = X[k] &lt;= lo, X[k] &gt;= hi
+        rows.append(dict(input=k, low=lo, high=hi, ratio_low=np.exp(tot[a].mean()), ratio_high=np.exp(tot[b].mean()),
+                         men_low=g.share_men[a].mean(), men_high=g.share_men[b].mean(),
+                         rank_r_ratio=pd.Series(tot).corr(X[k], method=&quot;spearman&quot;),
+                         rank_r_men=g.share_men.corr(X[k], method=&quot;spearman&quot;)))
+    s = pd.DataFrame(rows).sort_values(&quot;rank_r_ratio&quot;, key=abs, ascending=False)
+    s.round(3).to_csv(f&quot;sensitivity{tag}.csv&quot;, index=False)
+    j = r.choice(M, 400, p=wo / wo.sum())
+    g.loc[j, P].to_csv(f&quot;posterior_draws{tag}.csv&quot;, index=False)
+    json.dump(S, open(f&quot;summary{tag}.json&quot;, &quot;w&quot;), indent=1)
+    for k, v in S.items():
+        print(f&quot;{k:28s}&quot;, v)
+    print(s.round(2).to_string(index=False))
+
+
+if __name__ == &quot;__main__&quot;:
+    main(*sys.argv[1:])
+</code></pre>
+<h3><code>shapley.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Shapley split of log(Ne ratio) over demographic mechanisms, on draws consistent with the observed ratio.
+Each draw: one random order of switching mechanisms on, plus its reverse. usage: shapley.py N_DRAWS SEED&quot;&quot;&quot;
+import sys
+import numpy as np, pandas as pd
+import ensemble as e
+
+OFF = {&quot;skew&quot;: dict(s=0., kap=0., dv=0., epp=0.), &quot;violence&quot;: dict(sv=0.), &quot;inherit&quot;: dict(rm=0., rf=0.),
+       &quot;groups&quot;: dict(eps=0., cap=0., lin=0.), &quot;dispersal&quot;: None}
+
+if __name__ == &quot;__main__&quot;:
+    n, seed = int(sys.argv[1]), int(sys.argv[2])
+    r = np.random.default_rng(seed)
+    P = pd.read_csv(&quot;posterior_draws.csv&quot;).sample(n, random_state=seed).to_dict(&quot;records&quot;)
+    jobs, meta = [], []
+    for i, p in enumerate(P):
+        o = list(r.permutation(list(OFF)))
+        for rev, order in enumerate((o, o[::-1])):
+            for k in range(6):
+                on, q = set(order[:k]), dict(p)
+                for f, z in OFF.items():
+                    if f not in on:
+                        q.update(z if z is not None else dict(mf=(p[&quot;mf&quot;] + p[&quot;mm&quot;]) / 2, mm=(p[&quot;mf&quot;] + p[&quot;mm&quot;]) / 2))
+                jobs.append(q); meta.append((i, rev, k, order[k - 1] if k else &quot;base&quot;))
+    d = e.runall(jobs, seed=seed + 50)
+    m = pd.DataFrame(meta, columns=[&quot;draw&quot;, &quot;rev&quot;, &quot;k&quot;, &quot;added&quot;])
+    m[&quot;lR&quot;] = np.log(d.R); m[&quot;share_men&quot;], m[&quot;share_women&quot;] = d.share_men, d.share_women
+    m[&quot;dl&quot;] = np.where(m.k == 0, m.lR, m.groupby([&quot;draw&quot;, &quot;rev&quot;]).lR.diff())
+    m[&quot;dmen&quot;] = m.groupby([&quot;draw&quot;, &quot;rev&quot;]).share_men.diff()
+    m.to_csv(f&quot;shapley_{seed}.csv&quot;, index=False)
+    g = m.groupby(&quot;added&quot;).dl.agg([&quot;mean&quot;, &quot;sem&quot;]); g[&quot;factor&quot;] = np.exp(g[&quot;mean&quot;]); print(g.round(3)); print(m.groupby(&quot;added&quot;).dmen.mean().round(3))
+</code></pre>
+<h3><code>split.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Accounting of log(observed ratio): Shapley means over both seeds plus posterior means of the non-demographic factors.&quot;&quot;&quot;
+import json, pandas as pd, numpy as np, glob
+m = pd.concat([pd.read_csv(f).assign(s=f) for f in sorted(glob.glob(&quot;shapley_*.csv&quot;))])
+per = m.groupby([&quot;s&quot;, &quot;draw&quot;, &quot;added&quot;]).dl.mean().unstack()
+g = pd.DataFrame({&quot;log&quot;: per.mean(), &quot;sem&quot;: per.sem()})
+S = json.load(open(&quot;summary.json&quot;))[&quot;mean_log_after&quot;]
+for k in (&quot;ysel&quot;, &quot;mtsel&quot;, &quot;gen&quot;, &quot;clock&quot;, &quot;luck&quot;):
+    g.loc[k] = [S[k], 0]
+g[&quot;factor&quot;] = np.exp(g.log); g[&quot;share_of_log_total&quot;] = g.log / g.log.sum()
+g.round(3).to_csv(&quot;split.csv&quot;); print(g.round(3)); print(&quot;sum&quot;, g.log.sum().round(3), &quot;vs posterior total&quot;, S[&quot;total&quot;], &quot;| demographic: shapley&quot;, g.log[:6].sum().round(3), &quot;vs emulator&quot;, S[&quot;demog&quot;])
+</code></pre>
+<h3><code>scenarios.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;What would it take for men to breed at half women's rate? Named worlds, 6 replicates each. python scenarios.py&quot;&quot;&quot;
+import pandas as pd
+import ensemble as e
+
+T = dict(s=.9, kap=.03, dv=.3, epp=.04, sv=.14, cl=.5, h=.145, cvf=.25, rm=.4, rf=.3, eps=.01, cap=.4, lin=.2, mf=.55, mm=.45)
+W = {
+    &quot;Monogamy, no violence&quot;: dict(s=0., kap=0., sv=0., epp=0., rm=0.),
+    &quot;Typical forager&quot;: {},
+    &quot;Typical, no violence&quot;: dict(sv=0.),
+    &quot;Hiwi/Ache-level violence (45% of adult male deaths)&quot;: dict(sv=.45),
+    &quot;Constant war (70% of adult male deaths)&quot;: dict(sv=.70),
+    &quot;Constant war + open polygyny&quot;: dict(sv=.70, kap=.4, s=1.2),
+    &quot;Constant war + harems (no limit on wives)&quot;: dict(sv=.70, kap=1., s=2.),
+    &quot;Peace + harems&quot;: dict(sv=.14, kap=1., s=2.),
+}
+if __name__ == &quot;__main__&quot;:
+    jobs = [({**T, **v}, k) for k, v in W.items() for _ in range(6)]
+    d = e.runall([j[0] for j in jobs], G=5000, seed=77)
+    d[&quot;world&quot;] = [j[1] for j in jobs]
+    d[&quot;killed&quot;] = d.pre_dead
+    g = d.groupby(&quot;world&quot;, sort=False)[[&quot;share_men&quot;, &quot;share_women&quot;, &quot;polyg&quot;, &quot;never_wed&quot;, &quot;pre_dead&quot;, &quot;Im&quot;, &quot;If&quot;, &quot;R&quot;, &quot;r_father_son&quot;]].mean()
+    g[&quot;men_per_woman&quot;] = g.share_men / g.share_women
+    g.to_csv(&quot;scenarios.csv&quot;); print(g.round(2).to_string())
+</code></pre>
+<h3><code>test_model.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Limiting cases and validation. Each case is one function so they run in parallel: python test_model.py&quot;&quot;&quot;
+import sys
+from multiprocessing import Pool
+import numpy as np
+import model as m
+
+Z = dict(s=0., kap=0., dv=0., epp=0., sv=0., cl=0., h=1e-9, cvf=0., rm=0., rf=0., eps=0., cap=0., lin=0., mf=1., mm=1.)
+
+
+def R(reps=6, n=25, D=12, G=8000, **k):
+    q = {**Z, **k}
+    o = np.array([m.run(np.array([q[x] for x in m.NAMES], float), n, D, G, 200, i + 7, 4000) for i in range(reps)])
+    r = np.log(o[:, 1] / o[:, 0])
+    return np.exp(r.mean()), r.std(ddof=1) / reps ** .5, dict(zip(m.STATS, o.mean(0)))
+
+
+def t_mono():
+    r, se, d = R()
+    return &quot;strict monogamy, no mortality: ratio 1&quot;, r, abs(np.log(r)) &lt; max(.12, 3 * se) and abs(d[&quot;share_men&quot;] - d[&quot;share_women&quot;]) &lt; .01
+
+
+def t_theory():
+    r, se, d = R(kap=1.)
+    th = 300 / (d[&quot;Im_kept&quot;] + .5)
+    return &quot;Ne(Y) matches N / Var(sons)&quot;, d[&quot;neY&quot;] / th, abs(np.log(d[&quot;neY&quot;] / th)) &lt; .15
+
+
+def t_ratio_theory():
+    r, se, d = R(kap=1.)
+    th = (d[&quot;Im_kept&quot;] + .5) / (d[&quot;If_kept&quot;] + .5)
+    return &quot;ratio matches variance ratio&quot;, r / th, abs(np.log(r / th)) &lt; .15
+
+
+def t_random_mating():
+    # women pick men at random for life; wives per man ~ Poisson(1): P(no child) = P(no child-bearing wife)
+    r, se, d = R(kap=1., reps=2)
+    return &quot;random polygyny: never-wed men = 1/e&quot;, d[&quot;never_wed&quot;], abs(d[&quot;never_wed&quot;] - np.exp(-1)) &lt; .012
+
+
+def t_polyg_up():
+    a, b = R(kap=.01, s=1., h=.14)[0], R(kap=1., s=1., h=.14)[0]
+    return &quot;more polygyny raises ratio&quot;, b / a, b &gt; a
+
+
+def t_violence():
+    # needs kap &gt; 0: under strict monogamy, killing men leaves women unmarried too
+    a, b = R(sv=0., h=.14, kap=.3, reps=3)[2], R(sv=.5, h=.14, kap=.3, reps=3)[2]
+    th = np.exp(-.14) - np.exp(-.14 / .5)          # extra men dead before marrying, exact
+    got = b[&quot;pre_dead&quot;] - a[&quot;pre_dead&quot;]
+    ok = abs(got - th) &lt; .01 and a[&quot;share_men&quot;] - b[&quot;share_men&quot;] &gt; .02 and abs(a[&quot;share_women&quot;] - b[&quot;share_women&quot;]) &lt; .01
+    return f&quot;violence: extra pre-marital deaths {got:.3f} vs exact {th:.3f}; men's share falls, women's doesn't&quot;, a[&quot;share_men&quot;] - b[&quot;share_men&quot;], ok
+
+
+def t_inherit():
+    a, b = R(s=1.2, kap=.1, rm=0.)[0], R(s=1.2, kap=.1, rm=.8)[0]
+    return &quot;inherited status raises ratio&quot;, b / a, b / a &gt; 1.15
+
+
+def t_island():
+    # whole-population sampling: T = Ne_total + share_between * (D-1)/(2 m_eff) (island model). Structure RAISES Ne(Y).
+    n, D, mm, mf = 25, 12, .02, .9
+    r, se, d = R(kap=0., mf=mf, mm=mm)
+    T = lambda N, m: N + (D - 1) / D * (D - 1) / (2 * m * (D - 1) / D)
+    th = T(n * D / (d[&quot;If_kept&quot;] + .5), mf) / T(n * D / (d[&quot;Im_kept&quot;] + .5), mm)
+    return f&quot;patrilocality, global sample: ratio {r:.2f} vs island theory {th:.2f}&quot;, r / th, abs(np.log(r / th)) &lt; .2
+
+
+def _guyon(seed):
+    q = {**Z, &quot;h&quot;: 1e-9}
+    p = np.array([q[x] for x in m.NAMES], float)
+    o = m.run(p, 150, 5, 4000, 100, seed, 3000, 3900, 0.0, 1.0)
+    return o[0], o[1], o[m.STATS.index(&quot;Im_kept&quot;)]
+
+
+def t_guyon1(res):
+    # Guyon 2024 scenario 1: 100 generations of patrilocality with no male migration, sampled within villages.
+    y, x, I = np.array(res).T
+    r = x.mean() / y.mean()
+    se = r * np.sqrt((x.std() / x.mean()) ** 2 + (y.std() / y.mean()) ** 2) / len(x) ** .5
+    v = I.mean() + .5
+    def theory(growth):
+        t = np.arange(1, 101); N0 = 150 / v
+        haz = 1 / (N0 * np.exp(growth * (100 - t))) if growth else np.full(100, 1 / N0)
+        S = np.concatenate([[1], np.cumprod(1 - haz)])
+        T0 = 750 / v
+        return (T0 + 5) / (S[:-1].sum() + S[-1] * T0)
+    th = theory(0.)
+    return (f&quot;Guyon scenario 1 set-up, within-village sample: {r:.2f} (se {se:.2f}) vs theory {th:.2f}; theory with their 1% &quot;
+            f&quot;growth {theory(.01):.2f} vs their published 1.29&quot;), r / th, abs(r - th) &lt; 2.5 * se and abs(theory(.01) - 1.29) &lt; .15
+
+
+CASES = [t_mono, t_theory, t_ratio_theory, t_random_mating, t_polyg_up, t_violence, t_inherit, t_island]
+
+
+def call(i):
+    return CASES[i]()
+
+
+if __name__ == &quot;__main__&quot;:
+    with Pool(6) as p:
+        g = p.map_async(_guyon, range(48), chunksize=2)
+        res = p.map(call, range(len(CASES)), chunksize=1)
+        res.append(t_guyon1(g.get()))
+    for name, v, ok in res:
+        print(&quot;PASS&quot; if ok else &quot;FAIL&quot;, f&quot;{name}: {v:.3f}&quot;)
+    sys.exit(0 if all(r[2] for r in res) else 1)
+</code></pre>
+<h3><code>forager_skew_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;How many forager men left children, and what the mtDNA:Y gap is made of.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/fertility/forager_skew_chart.py
+Data: runs/2026-12-27-y-mtdna-skew-mc/ (summary.json, scenarios.csv, split.csv), built in order by ensemble.py, analyze.py,
+shapley.py, scenarios.py and split.py on the simulator in model.py.
+
+Question. Women's effective population size, read from mtDNA, was about 2.5 times men's, read from the Y chromosome,
+between 150,000 and 12,000 years ago (Karmin et al. 2015; Poznik et al. 2013 get 2.1). How many men had to miss out on
+children to produce that?
+
+Model. An individual-based simulation of men and women living in bands. Men die at natural plus violent rates; women choose
+(or are given) husbands by status, with a limit on extra wives; couples divorce, remarry and have children; status passes
+from father to son and fertility from mother to daughter; people move between bands; bands die out and are refounded. The
+simulation records real family trees and measures how far back pairs of Y and mtDNA lines meet, which is what the DNA
+measures. 1,400 parameter sets were drawn from ranges in the literature and weighted to match forager polygyny (~14% of
+married men, Marlowe), the status-children correlation (von Rueden &amp; Jaeggi 2016) and parent-child correlations in family
+size, then multiplied by generation length, selection on Y and mtDNA, clock error and single-tree luck, and weighted by
+fit to the observed 2.5 (90% range 1.8-3.5).
+
+Panel A. Share of people reaching age 15 who had at least one child who also reached 15. The top row is the fitted model
+with its 90% interval; other rows are named what-if worlds (typical forager values except as labelled; 6 runs each). Women's
+share barely differs between rows with polygyny, because a killed or passed-over man's would-be wife marries someone else.
+Panel B. The contributions to the logarithm of the ratio, as multipliers: Shapley averages for the simulated mechanisms (80
+parameter sets, 960 runs) and fitted means for the genetic ones. The Y-selection bar is mostly what is left over after the
+rest: its size has never been measured directly.
+Writes forager_skew_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/.
+&quot;&quot;&quot;
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[2]
+RUN = ROOT / &quot;runs/2026-12-27-y-mtdna-skew-mc&quot;
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+NAME = &quot;forager_skew&quot;
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+pb.apply()
+
+
+def main():
+    S = json.load(open(RUN / &quot;summary.json&quot;))
+    sc = pd.read_csv(RUN / &quot;scenarios.csv&quot;).set_index(&quot;world&quot;)
+    sp = pd.read_csv(RUN / &quot;split.csv&quot;).set_index(&quot;added&quot;).log
+    m, w = S[&quot;share_men&quot;][&quot;after&quot;], S[&quot;share_women&quot;][&quot;after&quot;]
+
+    fig = plt.figure(figsize=(12.5, 8))
+    fig.text(.03, .955, &quot;About two in three forager men left children, not 20–40%&quot;, fontsize=21, fontweight=&quot;bold&quot;, va=&quot;center&quot;)
+    fig.text(.03, .905, &quot;Simulated forager bands, fitted to ethnography and to the ~2.5× gap between women's and men's DNA lines, &quot;
+             &quot;150,000–12,000 years ago&quot;, fontsize=12, color=pb.INK2, va=&quot;center&quot;)
+
+    ax = fig.add_axes([.235, .2, .36, .6])
+    rows = [(&quot;Best estimate&quot;, m[1], w[1])] + [
+        (lab, sc.share_men[k], sc.share_women[k]) for lab, k in [
+            (&quot;Violence at Hiwi/Aché levels\n(45% of men's deaths)&quot;, &quot;Hiwi/Ache-level violence (45% of adult male deaths)&quot;),
+            (&quot;Constant war\n(70% of men's deaths)&quot;, &quot;Constant war (70% of adult male deaths)&quot;),
+            (&quot;Constant war,\nloose limits on wives&quot;, &quot;Constant war + open polygyny&quot;),
+            (&quot;Constant war,\nno limit on wives&quot;, &quot;Constant war + harems (no limit on wives)&quot;)]]
+    ax.axvspan(20, 40, color=pb.GRID, zorder=0, lw=0)
+    ax.text(30, -.72, &quot;“20–40%\nof men”\nclaim&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=10, color=pb.INK2)
+    for y, (lab, a, b) in enumerate(rows):
+        c = pb.RED if y == 0 else pb.GRAYS[1]
+        ax.plot([a * 100, b * 100], [y, y], color=pb.MUTE, lw=2, zorder=1)
+        ax.scatter(b * 100, y, s=130, color=pb.NAVY, zorder=3)
+        ax.scatter(a * 100, y, s=130, color=c, zorder=3)
+        ax.text(a * 100 - 3, y, f&quot;{a:.0%}&quot;, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=12, fontweight=&quot;bold&quot;)
+        ax.text(b * 100 + 3, y, f&quot;{b:.0%}&quot;, ha=&quot;left&quot;, va=&quot;center&quot;, fontsize=12, fontweight=&quot;bold&quot;)
+        ax.text(-3, y, lab, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=11, fontweight=&quot;bold&quot; if y == 0 else &quot;normal&quot;, color=pb.INK)
+    ax.text(m[1] * 100 + 1, -.27, &quot;Men&quot;, ha=&quot;right&quot;, fontsize=11, fontweight=&quot;bold&quot;)
+    ax.text(w[1] * 100 - 1, -.27, &quot;Women&quot;, ha=&quot;left&quot;, fontsize=11, fontweight=&quot;bold&quot;)
+    ax.text((m[1] + w[1]) * 50, .3, f&quot;90% ranges: men {m[0]*100:.0f}–{m[2]*100:.0f}, women {w[0]*100:.0f}–{w[2]*100:.0f}&quot;,
+            ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=9, color=pb.INK2)
+    ax.set(xlim=(0, 90), ylim=(len(rows) - .5, -1), yticks=[], xticks=range(0, 81, 20))
+    ax.set_xticklabels([f&quot;{x}%&quot; for x in range(0, 81, 20)])
+    ax.grid(axis=&quot;y&quot;, visible=False); ax.grid(axis=&quot;x&quot;, visible=True)
+    fig.text(.03, .835, &quot;A  Share of adults with a child who survived to 15&quot;, fontsize=13, fontweight=&quot;bold&quot;)
+
+    bx = fig.add_axes([.775, .2, .195, .6])
+    B = [(&quot;Mating: status,\nextra wives&quot;, sp[&quot;skew&quot;]), (&quot;Violent deaths&quot;, sp[&quot;violence&quot;]),
+         (&quot;Success inherited\ndown family lines&quot;, sp[&quot;inherit&quot;]),
+         (&quot;Bands dying out,\nfounders, movement&quot;, sp[&quot;groups&quot;] + sp[&quot;dispersal&quot;] + sp[&quot;base&quot;]),
+         (&quot;Selection on the Y\n(mostly leftover)&quot;, sp[&quot;ysel&quot;]), (&quot;Selection on\nmtDNA&quot;, sp[&quot;mtsel&quot;]),
+         (&quot;Men's longer\ngenerations&quot;, sp[&quot;gen&quot;]), (&quot;Clock error, luck&quot;, sp[&quot;clock&quot;] + sp[&quot;luck&quot;])]
+    for y, (lab, v) in enumerate(B):
+        bx.barh(y, v, height=.6, color=pb.NAVY if v &gt;= 0 else pb.GRAYS[0])
+        bx.text(v + (.03 if v &gt;= 0 else -.03), y, f&quot;×{np.exp(v):.2f}&quot;, va=&quot;center&quot;, ha=&quot;left&quot; if v &gt;= 0 else &quot;right&quot;,
+                fontsize=11, fontweight=&quot;bold&quot;)
+        bx.text(-.62, y, lab, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=10.5)
+    bx.axvline(0, color=pb.MUTED, lw=1)
+    bx.set(xlim=(-.58, 1.05), ylim=(len(B) - .5, -1), yticks=[], xticks=[]); bx.grid(False)
+    fig.text(.63, .835, &quot;B  What multiplies up to the DNA gap&quot;, fontsize=13, fontweight=&quot;bold&quot;)
+
+    fig.text(.03, .035, &quot;The DNA gap barely constrains how many men bred: fitting it moves the men's share by under a point. Panel B's split is &quot;
+             &quot;loose: demography could be anywhere from none to all of the gap.\nAdults = people who reached 15. Rows below the first are what-if &quot;
+             &quot;worlds, not estimates. Sources: Karmin 2015; Brown 2009; von Rueden &amp; Jaeggi 2016; Marlowe via Ross 2023;\nGurven &amp; Kaplan 2007; &quot;
+             &quot;Hill 2007; Wilson Sayres 2014; Wang 2023; Blum 2006.&quot;, fontsize=8.8, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.5)
+    raw = NOTES / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;
+    fig.savefig(raw, dpi=160); plt.close(fig)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(raw), str(NOTES / f&quot;{NAME}_wm.png&quot;)], check=True)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>
