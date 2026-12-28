@@ -935,7 +935,7 @@ ax.set(xlim=(0, .78), ylim=(-.35, 3.8), xticks=[], yticks=[])
 
 ci = lambda f: f"{abs(r[f + '_lo']):.2f}–{abs(r[f + '_hi']):.2f}"
 fig.text(.04, .022,
-         f"Bachelor’s degree or higher (four years of college in 1976): 11% of women in their 40s in 1976, 45% in 2025. “Marrying later” and “opting out” are upper bounds: women who want fewer children do both.\n"
+         f"Bachelor’s degree or higher (four years of college in 1976): 11% of women in their 40s in 1976, 45% in 2025. “Marrying later” and “opting out” are upper bounds: women who want fewer children tend to do both.\n"
          f"A and C: June 1976 CPS (n = {r.n76:.0f}) and SIPP 2025 (n = {r.n25:.0f}). 95% intervals for C: marrying later {ci('later')}, fewer children {ci('fewer')}, never marrying {ci('never')}.\n"
          "B: Geruso, LoPalo & Spears 2023, Fig. A4, read off the figure; wives not using contraception in 62 low- and middle-income countries. First-birth ages: June 1980 CPS (same generation), SIPP 2025.",
          fontsize=9.1, color=pb.MUTED, linespacing=1.5)
