@@ -4,6 +4,7 @@ Methodology, results and code behind charts from <a href="https://performativeba
 
 - [US women's family sizes in 1976 and 2025, for college graduates and all women, and how much marrying later and opting out of marriage account for (CPS, SIPP, Geruso fecundity curve)](marriage-delay/) (2026-12-28)
 - [Solo professional mothers: never-married, unpartnered, college-educated, high-earning mothers 2005-2024 (ACS)](solo-professional-mothers/) (2026-12-28)
+- [Colds per year among US parents by number and age of children (NHIS 2005-2018), with household virus detection (Utah BIG-LoVE) and daycare sick days (Finland)](kids-colds/) (2026-12-28)
 - [How many forager men left children, and what the mtDNA:Y gap is made of (individual-based simulation)](forager-skew/) (2026-12-27)
 - [Lineage inequality by sex from ancient DNA, by region, 8000 BP to present (AADR v66 + YFull), with per-person Ginis for mid-century and today (GSS, Natsal-3)](lineage-gini/) (2026-12-27)
 - [When a five-year AI friendship pays for itself with one sale](fake-friends/) (2026-12-25)

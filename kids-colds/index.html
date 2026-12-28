@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Colds per year among US parents by number and age of children (NHIS 2005-2018), with household virus detection (Utah BIG-LoVE) and daycare sick days (Finland)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Colds per year among US parents by number and age of children (NHIS 2005-2018), with household virus detection (Utah BIG-LoVE) and daycare sick days (Finland)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-28.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/kids-colds/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>nhis_to_parquet.py</code></h3>
+<pre><code class="language-text">National Health Interview Survey (NHIS) 2005-2018, fixed-width public-use files to parquet.
+
+Reads raw/{samadult,personsx,samchild}_YYYY.zip using CDC's own Stata infix layouts (layout/*.do), and links every
+sample adult to their own children (biological, step, adopted, foster, as coded by NHIS mother/father pointers in the
+person file) under 18 living in the same family.
+
+Writes us_public_data/nhis/adults_2005_2018.parquet (one row per sample adult) and children_2005_2018.parquet.
+Source: https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Datasets/NHIS/YYYY/
+</code></pre>
+<h3><code>kids_illness_analysis.py</code></h3>
+<pre><code class="language-text">Do parents catch more colds as they have more kids? NHIS 2005-2018, US adults aged 25-49.
+
+DATA. National Health Interview Survey sample adults, 2005-2018 (built by notebooks/nhis_to_parquet.py). Each adult is
+linked to their own children (biological, step, adopted, foster) under 18 living in the same family, through the mother and
+father pointers in the person file. Parents have at least one; &quot;childless&quot; means no child under 18 of anyone's in the
+household. Adults living only with children who are not their own are left out. n = 172,412.
+
+OUTCOMES. &quot;Did you have a head cold or chest cold that started during those TWO WEEKS?&quot; and the same question for &quot;a stomach
+or intestinal illness with vomiting or diarrhea&quot;. Because the question counts new illnesses in a two-week window and
+interviews run all year, the weighted share saying yes x 26 is new colds per person per year (at most one per window).
+Bed days: days in the past 12 months that illness or injury kept the person in bed more than half of the day.
+
+ESTIMATES. Weighted by the sample-adult weight; 95% intervals from sampling-unit (PSU) totals. Adjusted rate ratios are
+survey-weighted Poisson regressions with PSU-clustered errors, controlling for age, age squared, sex, education, living with
+a partner, smoking, year and quarter. Robustness: kids_illness_robustness.py. Independent check in a second survey (NHANES
+2011-2018, colds that started in the past 30 days): nhanes_check.py.
+</code></pre>
+<h3><code>kids_illness_robustness.py</code></h3>
+<pre><code class="language-text">Robustness checks for kids_illness_analysis.py: does &quot;having a young child matters, the number of kids does not&quot; survive
+other age bands, other comparison groups, each sex, each period, and school-term vs summer? Writes nhis_robustness.csv.
+</code></pre>
+<h3><code>nhanes_check.py</code></h3>
+<pre><code class="language-text">Independent check in NHANES 2011-2018 (the cycles that count children in the household): head/chest cold, and stomach illness, that started in the past 30 days (HSQ500, HSQ510).
+</code></pre>
+<h3><code>kids_illness_chart.py</code></h3>
+<pre><code class="language-text">Chart: more kids means more viruses in the house, but not more colds per parent.
+
+Run after nhis_to_parquet.py and kids_illness_analysis.py:
+  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/kids_illness/kids_illness_chart.py
+
+A. Byington et al. 2015 (Utah BIG-LoVE), Figure 1B: share of weeks in a year in which a nasal swab from ANYONE in the
+   household was positive for a respiratory virus, by number of children. 26 households, 108 people, weekly swabs.
+B. NHIS 2005-2018: new head or chest colds per year for adults 25-49, by number of own children under 18 at home.
+C. The same adults, by the age of their youngest child at home.
+D. Schuez-Havupalo et al. 2017 (Finland, STEPS birth cohort): children's days per month with respiratory symptoms in the
+   month before starting care, two months after starting, and on average over the follow-up in care (9 months). Family
+   daycare is a trained carer's home with at most five children. Home care is the average for children looked after by
+   parents or relatives, over the whole matching age range.
+</code></pre>
+<h2>Results</h2>
+<h3><code>nhis_n_kids_6plus.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>k6</th>
+<th>n</th>
+<th>cold_pct</th>
+<th>cold_yr</th>
+<th>cold_lo</th>
+<th>cold_hi</th>
+<th>gi_pct</th>
+<th>gi_yr</th>
+<th>gi_lo</th>
+<th>gi_hi</th>
+<th>bed</th>
+<th>lost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>80078</td>
+<td>11.680</td>
+<td>3.040</td>
+<td>2.950</td>
+<td>3.120</td>
+<td>5.260</td>
+<td>1.370</td>
+<td>1.310</td>
+<td>1.430</td>
+<td>4.640</td>
+<td>3.940</td>
+</tr>
+<tr>
+<td>1</td>
+<td>33137</td>
+<td>12.060</td>
+<td>3.140</td>
+<td>3.020</td>
+<td>3.260</td>
+<td>4.440</td>
+<td>1.150</td>
+<td>1.080</td>
+<td>1.230</td>
+<td>3.700</td>
+<td>3.780</td>
+</tr>
+<tr>
+<td>2</td>
+<td>36392</td>
+<td>12.510</td>
+<td>3.250</td>
+<td>3.140</td>
+<td>3.360</td>
+<td>4.370</td>
+<td>1.140</td>
+<td>1.070</td>
+<td>1.210</td>
+<td>2.890</td>
+<td>3.290</td>
+</tr>
+<tr>
+<td>3</td>
+<td>15996</td>
+<td>12.350</td>
+<td>3.210</td>
+<td>3.040</td>
+<td>3.380</td>
+<td>4.190</td>
+<td>1.090</td>
+<td>0.990</td>
+<td>1.190</td>
+<td>3.260</td>
+<td>3.600</td>
+</tr>
+<tr>
+<td>4</td>
+<td>5001</td>
+<td>11.500</td>
+<td>2.990</td>
+<td>2.690</td>
+<td>3.300</td>
+<td>4.830</td>
+<td>1.250</td>
+<td>1.070</td>
+<td>1.440</td>
+<td>2.700</td>
+<td>3.060</td>
+</tr>
+<tr>
+<td>5</td>
+<td>1249</td>
+<td>13.140</td>
+<td>3.420</td>
+<td>2.810</td>
+<td>4.020</td>
+<td>4.950</td>
+<td>1.290</td>
+<td>0.890</td>
+<td>1.680</td>
+<td>3.050</td>
+<td>4.420</td>
+</tr>
+<tr>
+<td>6</td>
+<td>559</td>
+<td>12.660</td>
+<td>3.290</td>
+<td>2.470</td>
+<td>4.110</td>
+<td>5.470</td>
+<td>1.420</td>
+<td>0.790</td>
+<td>2.050</td>
+<td>3.000</td>
+<td>3.090</td>
+</tr>
+</tbody>
+</table>
+<h3><code>nhis_youngest.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>yb</th>
+<th>n</th>
+<th>cold_pct</th>
+<th>cold_yr</th>
+<th>cold_lo</th>
+<th>cold_hi</th>
+<th>gi_pct</th>
+<th>gi_yr</th>
+<th>gi_lo</th>
+<th>gi_hi</th>
+<th>bed</th>
+<th>lost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 none</td>
+<td>80078</td>
+<td>11.680</td>
+<td>3.040</td>
+<td>2.950</td>
+<td>3.120</td>
+<td>5.260</td>
+<td>1.370</td>
+<td>1.310</td>
+<td>1.430</td>
+<td>4.640</td>
+<td>3.940</td>
+</tr>
+<tr>
+<td>1 under 2</td>
+<td>17037</td>
+<td>14.270</td>
+<td>3.710</td>
+<td>3.540</td>
+<td>3.880</td>
+<td>4.300</td>
+<td>1.120</td>
+<td>1.020</td>
+<td>1.220</td>
+<td>2.190</td>
+<td>3.020</td>
+</tr>
+<tr>
+<td>2 2-4</td>
+<td>21222</td>
+<td>13.700</td>
+<td>3.560</td>
+<td>3.400</td>
+<td>3.720</td>
+<td>4.520</td>
+<td>1.180</td>
+<td>1.080</td>
+<td>1.270</td>
+<td>2.380</td>
+<td>3.180</td>
+</tr>
+<tr>
+<td>3 5-11</td>
+<td>35506</td>
+<td>11.360</td>
+<td>2.950</td>
+<td>2.840</td>
+<td>3.060</td>
+<td>4.280</td>
+<td>1.110</td>
+<td>1.040</td>
+<td>1.180</td>
+<td>3.590</td>
+<td>3.560</td>
+</tr>
+<tr>
+<td>4 12-17</td>
+<td>18569</td>
+<td>10.510</td>
+<td>2.730</td>
+<td>2.590</td>
+<td>2.880</td>
+<td>4.590</td>
+<td>1.190</td>
+<td>1.100</td>
+<td>1.290</td>
+<td>4.520</td>
+<td>4.270</td>
+</tr>
+</tbody>
+</table>
+<h3><code>nhis_adjusted_rr.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>outcome</th>
+<th>model</th>
+<th>spec</th>
+<th>term</th>
+<th>RR</th>
+<th>lo</th>
+<th>hi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>cold</td>
+<td>kids</td>
+<td>raw</td>
+<td>C(kids)[T.1]</td>
+<td>1.030</td>
+<td>0.990</td>
+<td>1.080</td>
+</tr>
+<tr>
+<td>cold</td>
+<td>kids</td>
+<td>raw</td>
+<td>C(kids)[T.3]</td>
+<td>1.060</td>
+<td>1.000</td>
+<td>1.120</td>
+</tr>
+<tr>
+<td>cold</td>
+<td>kids</td>
+<td>raw</td>
+<td>C(kids)[T.5]</td>
+<td>1.110</td>
+<td>0.960</td>
+<td>1.290</td>
+</tr>
+<tr>
+<td>cold</td>
+<td>kids</td>
+<td>adj</td>
+<td>C(kids)[T.2]</td>
+<td>1.090</td>
+<td>1.040</td>
+<td>1.140</td>
+</tr>
+<tr>
+<td>cold</td>
+<td>kids</td>
+<td>adj</td>
+<td>C(kids)[T.4]</td>
+<td>0.990</td>
+<td>0.890</td>
+<td>1.110</td>
+</tr>
+<tr>
+<td>cold</td>
+<td>youngest</td>
+<td>raw</td>
+<td>C(yb)[T.1 under 2]</td>
+<td>1.220</td>
+<td>1.160</td>
+<td>1.290</td>
+</tr>
+<tr>
+<td>cold</td>
+<td>youngest</td>
+<td>raw</td>
+<td>C(yb)[T.3 5-11]</td>
+<td>0.970</td>
+<td>0.930</td>
+<td>1.020</td>
+</tr>
+<tr>
+<td>cold</td>
+<td>youngest</td>
+<td>adj</td>
+<td>C(yb)[T.1 under 2]</td>
+<td>1.240</td>
+<td>1.170</td>
+<td>1.320</td>
+</tr>
+<tr>
+<td>cold</td>
+<td>youngest</td>
+<td>adj</td>
+<td>C(yb)[T.3 5-11]</td>
+<td>0.990</td>
+<td>0.950</td>
+<td>1.040</td>
+</tr>
+<tr>
+<td>cold</td>
+<td>both</td>
+<td>raw</td>
+<td>C(yb)[T.1 under 2]</td>
+<td>1.250</td>
+<td>1.180</td>
+<td>1.330</td>
+</tr>
+<tr>
+<td>cold</td>
+<td>both</td>
+<td>raw</td>
+<td>C(yb)[T.3 5-11]</td>
+<td>1.000</td>
+<td>0.950</td>
+<td>1.050</td>
+</tr>
+<tr>
+<td>cold</td>
+<td>both</td>
+<td>raw</td>
+<td>I((kids - 1) * (kids &gt; 0))</td>
+<td>0.980</td>
+<td>0.960</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>cold</td>
+<td>both</td>
+<td>adj</td>
+<td>C(yb)[T.2 2-4]</td>
+<td>1.210</td>
+<td>1.140</td>
+<td>1.280</td>
+</tr>
+<tr>
+<td>cold</td>
+<td>both</td>
+<td>adj</td>
+<td>C(yb)[T.4 12-17]</td>
+<td>0.930</td>
+<td>0.880</td>
+<td>0.990</td>
+</tr>
+<tr>
+<td>gi</td>
+<td>kids</td>
+<td>raw</td>
+<td>C(kids)[T.1]</td>
+<td>0.840</td>
+<td>0.780</td>
+<td>0.910</td>
+</tr>
+<tr>
+<td>gi</td>
+<td>kids</td>
+<td>raw</td>
+<td>C(kids)[T.3]</td>
+<td>0.800</td>
+<td>0.720</td>
+<td>0.880</td>
+</tr>
+<tr>
+<td>gi</td>
+<td>kids</td>
+<td>raw</td>
+<td>C(kids)[T.5]</td>
+<td>0.970</td>
+<td>0.750</td>
+<td>1.250</td>
+</tr>
+<tr>
+<td>gi</td>
+<td>kids</td>
+<td>adj</td>
+<td>C(kids)[T.2]</td>
+<td>0.840</td>
+<td>0.780</td>
+<td>0.910</td>
+</tr>
+<tr>
+<td>gi</td>
+<td>kids</td>
+<td>adj</td>
+<td>C(kids)[T.4]</td>
+<td>0.910</td>
+<td>0.780</td>
+<td>1.070</td>
+</tr>
+<tr>
+<td>gi</td>
+<td>youngest</td>
+<td>raw</td>
+<td>C(yb)[T.1 under 2]</td>
+<td>0.820</td>
+<td>0.740</td>
+<td>0.900</td>
+</tr>
+<tr>
+<td>gi</td>
+<td>youngest</td>
+<td>raw</td>
+<td>C(yb)[T.3 5-11]</td>
+<td>0.810</td>
+<td>0.760</td>
+<td>0.870</td>
+</tr>
+<tr>
+<td>gi</td>
+<td>youngest</td>
+<td>adj</td>
+<td>C(yb)[T.1 under 2]</td>
+<td>0.880</td>
+<td>0.790</td>
+<td>0.970</td>
+</tr>
+<tr>
+<td>gi</td>
+<td>youngest</td>
+<td>adj</td>
+<td>C(yb)[T.3 5-11]</td>
+<td>0.800</td>
+<td>0.740</td>
+<td>0.860</td>
+</tr>
+<tr>
+<td>gi</td>
+<td>both</td>
+<td>raw</td>
+<td>C(yb)[T.1 under 2]</td>
+<td>0.800</td>
+<td>0.720</td>
+<td>0.890</td>
+</tr>
+<tr>
+<td>gi</td>
+<td>both</td>
+<td>raw</td>
+<td>C(yb)[T.3 5-11]</td>
+<td>0.800</td>
+<td>0.740</td>
+<td>0.870</td>
+</tr>
+<tr>
+<td>gi</td>
+<td>both</td>
+<td>raw</td>
+<td>I((kids - 1) * (kids &gt; 0))</td>
+<td>1.020</td>
+<td>0.970</td>
+<td>1.060</td>
+</tr>
+<tr>
+<td>gi</td>
+<td>both</td>
+<td>adj</td>
+<td>C(yb)[T.2 2-4]</td>
+<td>0.870</td>
+<td>0.790</td>
+<td>0.970</td>
+</tr>
+<tr>
+<td>gi</td>
+<td>both</td>
+<td>adj</td>
+<td>C(yb)[T.4 12-17]</td>
+<td>0.810</td>
+<td>0.730</td>
+<td>0.880</td>
+</tr>
+<tr>
+<td>bed</td>
+<td>kids</td>
+<td>raw</td>
+<td>C(kids)[T.1]</td>
+<td>0.800</td>
+<td>0.730</td>
+<td>0.870</td>
+</tr>
+<tr>
+<td>bed</td>
+<td>kids</td>
+<td>raw</td>
+<td>C(kids)[T.3]</td>
+<td>0.700</td>
+<td>0.620</td>
+<td>0.800</td>
+</tr>
+<tr>
+<td>bed</td>
+<td>kids</td>
+<td>raw</td>
+<td>C(kids)[T.5]</td>
+<td>0.650</td>
+<td>0.520</td>
+<td>0.830</td>
+</tr>
+<tr>
+<td>bed</td>
+<td>kids</td>
+<td>adj</td>
+<td>C(kids)[T.2]</td>
+<td>0.700</td>
+<td>0.640</td>
+<td>0.760</td>
+</tr>
+<tr>
+<td>bed</td>
+<td>kids</td>
+<td>adj</td>
+<td>C(kids)[T.4]</td>
+<td>0.610</td>
+<td>0.510</td>
+<td>0.720</td>
+</tr>
+<tr>
+<td>bed</td>
+<td>youngest</td>
+<td>raw</td>
+<td>C(yb)[T.1 under 2]</td>
+<td>0.470</td>
+<td>0.430</td>
+<td>0.520</td>
+</tr>
+<tr>
+<td>bed</td>
+<td>youngest</td>
+<td>raw</td>
+<td>C(yb)[T.3 5-11]</td>
+<td>0.770</td>
+<td>0.710</td>
+<td>0.840</td>
+</tr>
+<tr>
+<td>bed</td>
+<td>youngest</td>
+<td>adj</td>
+<td>C(yb)[T.1 under 2]</td>
+<td>0.670</td>
+<td>0.600</td>
+<td>0.750</td>
+</tr>
+<tr>
+<td>bed</td>
+<td>youngest</td>
+<td>adj</td>
+<td>C(yb)[T.3 5-11]</td>
+<td>0.770</td>
+<td>0.700</td>
+<td>0.840</td>
+</tr>
+<tr>
+<td>bed</td>
+<td>both</td>
+<td>raw</td>
+<td>C(yb)[T.1 under 2]</td>
+<td>0.480</td>
+<td>0.430</td>
+<td>0.540</td>
+</tr>
+<tr>
+<td>bed</td>
+<td>both</td>
+<td>raw</td>
+<td>C(yb)[T.3 5-11]</td>
+<td>0.780</td>
+<td>0.710</td>
+<td>0.870</td>
+</tr>
+<tr>
+<td>bed</td>
+<td>both</td>
+<td>raw</td>
+<td>I((kids - 1) * (kids &gt; 0))</td>
+<td>0.990</td>
+<td>0.940</td>
+<td>1.040</td>
+</tr>
+<tr>
+<td>bed</td>
+<td>both</td>
+<td>adj</td>
+<td>C(yb)[T.2 2-4]</td>
+<td>0.650</td>
+<td>0.560</td>
+<td>0.750</td>
+</tr>
+<tr>
+<td>bed</td>
+<td>both</td>
+<td>adj</td>
+<td>C(yb)[T.4 12-17]</td>
+<td>0.810</td>
+<td>0.730</td>
+<td>0.910</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 2th row of 84 shown; full file: <a href="nhis_adjusted_rr.csv">nhis_adjusted_rr.csv</a>.</em></p>
+<h3><code>nhis_robustness.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>sample</th>
+<th>n</th>
+<th>u5</th>
+<th>older</th>
+<th>extra</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>main, 25-49</td>
+<td>172317</td>
+<td>1.22 (1.16-1.28)</td>
+<td>0.98 (0.94-1.02)</td>
+<td>0.99 (0.97-1.01)</td>
+</tr>
+<tr>
+<td>ages 20-54</td>
+<td>233375</td>
+<td>1.16 (1.11-1.21)</td>
+<td>0.96 (0.92-1.00)</td>
+<td>1.00 (0.98-1.02)</td>
+</tr>
+<tr>
+<td>ages 25-39</td>
+<td>104490</td>
+<td>1.21 (1.15-1.29)</td>
+<td>1.03 (0.97-1.09)</td>
+<td>0.99 (0.96-1.01)</td>
+</tr>
+<tr>
+<td>ages 40-49</td>
+<td>67827</td>
+<td>1.32 (1.19-1.47)</td>
+<td>0.95 (0.89-1.02)</td>
+<td>1.00 (0.96-1.04)</td>
+</tr>
+<tr>
+<td>partnered only</td>
+<td>99856</td>
+<td>1.24 (1.16-1.31)</td>
+<td>0.96 (0.91-1.01)</td>
+<td>0.99 (0.96-1.01)</td>
+</tr>
+<tr>
+<td>BA or more</td>
+<td>58338</td>
+<td>1.40 (1.29-1.53)</td>
+<td>1.01 (0.93-1.10)</td>
+<td>1.01 (0.97-1.04)</td>
+</tr>
+<tr>
+<td>fathers vs childless men</td>
+<td>77861</td>
+<td>1.23 (1.13-1.33)</td>
+<td>0.98 (0.90-1.05)</td>
+<td>0.98 (0.95-1.02)</td>
+</tr>
+<tr>
+<td>mothers vs childless women</td>
+<td>94456</td>
+<td>1.19 (1.11-1.27)</td>
+<td>0.97 (0.91-1.02)</td>
+<td>0.99 (0.96-1.02)</td>
+</tr>
+<tr>
+<td>2005-2011</td>
+<td>84020</td>
+<td>1.21 (1.13-1.30)</td>
+<td>0.94 (0.89-1.00)</td>
+<td>0.99 (0.96-1.02)</td>
+</tr>
+<tr>
+<td>2012-2018</td>
+<td>88297</td>
+<td>1.23 (1.14-1.32)</td>
+<td>1.02 (0.96-1.09)</td>
+<td>0.99 (0.95-1.02)</td>
+</tr>
+<tr>
+<td>Oct-Mar</td>
+<td>83950</td>
+<td>1.18 (1.11-1.26)</td>
+<td>0.97 (0.92-1.02)</td>
+<td>1.00 (0.97-1.02)</td>
+</tr>
+<tr>
+<td>Jul-Sep</td>
+<td>42742</td>
+<td>1.44 (1.25-1.65)</td>
+<td>1.05 (0.93-1.19)</td>
+<td>0.97 (0.91-1.03)</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats</h1>
+<ul>
+<li><strong>What the famous graphic measures.</strong> Panel A is the share of weeks in which <em>anyone</em> in the household tested positive, not how often a parent is ill. It rises partly because bigger households have more people to swab. If each of 2 adults were positive in 16% of weeks and each of 6 kids in 25% (the study's own averages), and infections were independent, someone would be positive in 88% of weeks. The same arithmetic overshoots for 1 to 4 kids (48% to 78% expected, 35% to 58% observed), so it is an illustration, not a fitted model.</li>
+<li><strong>Tiny sample.</strong> The Utah study had 26 households from one university community, spread over seven family sizes. It reports that the number of illness episodes was not associated with household size (P = .6), though having any children was (OR 2.29, 95% CI 1.11-5.87).</li>
+<li><strong>Self-report.</strong> NHIS colds are recalled over two weeks. Parents of small children might under-notice or over-notice mild colds. Multiplying by 26 assumes at most one new cold per window.</li>
+<li><strong>Not causal.</strong> Healthier people may be likelier to become parents or to have large families. Adjustment covers age, sex, education, partnership, smoking, year and season only.</li>
+<li><strong>Second survey.</strong> In NHANES 2011-2018, 21.6% of adults 25-49 living with a child under 6 had a cold that started in the past 30 days, against 14.6% with no children at home and 15.5% with only older children. There too the number of children shows no steady rise. The young-child gap is larger than in NHIS (+48% unadjusted, against +19%).</li>
+<li><strong>Stomach bugs.</strong> NHIS parents report fewer than childless adults; NHANES shows no clear difference. The surveys do not support a claim either way.</li>
+<li><strong>Six or more kids.</strong> 559 NHIS parents; interval 2.5 to 4.1 colds a year.</li>
+<li><strong>Before COVID.</strong> All data predate 2020.</li>
+<li><strong>Daycare (panel D)</strong> is about children, not parents, and is observational. Neither survey records childcare type, so the effect of daycare on parents' own colds is not measured here. Average sick days did not differ significantly between family daycare and home care. No study found separates nannies from other home care, or compares homeschool, private and public school on infections.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>nhis_to_parquet.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;National Health Interview Survey (NHIS) 2005-2018, fixed-width public-use files to parquet.
+
+Reads raw/{samadult,personsx,samchild}_YYYY.zip using CDC's own Stata infix layouts (layout/*.do), and links every
+sample adult to their own children (biological, step, adopted, foster, as coded by NHIS mother/father pointers in the
+person file) under 18 living in the same family.
+
+Writes us_public_data/nhis/adults_2005_2018.parquet (one row per sample adult) and children_2005_2018.parquet.
+Source: https://ftp.cdc.gov/pub/Health_Statistics/NCHS/Datasets/NHIS/YYYY/
+&quot;&quot;&quot;
+import io, re, zipfile
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+import pandas as pd
+
+D = Path(__file__).parent / &quot;us_public_data&quot; / &quot;nhis&quot;
+YEARS = range(2005, 2019)
+
+
+def layout(f, y):
+    txt = (D / f&quot;layout/{f}_{y}.do&quot;).read_text(errors=&quot;ignore&quot;)
+    return {m[0].lower(): (int(m[1]) - 1, int(m[2])) for m in re.findall(r&quot;(\w+)\s+(\d+)\s*-\s*(\d+)&quot;, txt)}
+
+
+def read(f, y, want):
+    &quot;&quot;&quot;want: {output name: [candidate names]}&quot;&quot;&quot;
+    lay = layout(f, y)
+    cols = {o: next((c for c in cs if c in lay), None) for o, cs in want.items()}
+    cols = {o: c for o, c in cols.items() if c}
+    with zipfile.ZipFile(D / f&quot;raw/{f}_{y}.zip&quot;) as z:
+        name = next(n for n in z.namelist() if n.lower().endswith(&quot;.dat&quot;))
+        raw = io.BytesIO(z.read(name))
+    names = sorted(cols, key=lambda o: lay[cols[o]])
+    df = pd.read_fwf(raw, colspecs=[lay[cols[o]] for o in names], names=names, dtype=str, header=None)
+    for c in df.columns:
+        if c not in (&quot;hhx&quot;, &quot;fmx&quot;, &quot;fpx&quot;, &quot;mother&quot;, &quot;father&quot;):
+            df[c] = pd.to_numeric(df[c], errors=&quot;coerce&quot;)
+    df[&quot;year&quot;] = y
+    return df
+
+
+KEY = {&quot;hhx&quot;: [&quot;hhx&quot;], &quot;fmx&quot;: [&quot;fmx&quot;], &quot;fpx&quot;: [&quot;fpx&quot;]}
+DES = {&quot;strat&quot;: [&quot;stratum&quot;, &quot;strat_p&quot;, &quot;pstrat&quot;], &quot;psu&quot;: [&quot;psu&quot;, &quot;psu_p&quot;, &quot;ppsu&quot;], &quot;qtr&quot;: [&quot;intv_qrt&quot;],
+       &quot;mon&quot;: [&quot;intv_mon&quot;], &quot;week&quot;: [&quot;assignwk&quot;]}
+
+
+def one(y):
+    k = [&quot;hhx&quot;, &quot;fmx&quot;, &quot;fpx&quot;]
+    p = read(&quot;personsx&quot;, y, {**KEY, &quot;age&quot;: [&quot;age_p&quot;], &quot;sex&quot;: [&quot;sex&quot;], &quot;educ&quot;: [&quot;educ1&quot;], &quot;marital&quot;: [&quot;r_maritl&quot;],
+                             &quot;mother&quot;: [&quot;fmother1&quot;, &quot;fmother&quot;], &quot;father&quot;: [&quot;ffather1&quot;, &quot;ffather&quot;]})
+    kid = p[p.age &lt; 18]
+    long = pd.concat([kid[[&quot;hhx&quot;, &quot;fmx&quot;, &quot;age&quot;, w]].rename(columns={w: &quot;fpx&quot;}) for w in (&quot;mother&quot;, &quot;father&quot;)])
+    long[&quot;fpx&quot;] = long.fpx.str.zfill(2)
+    long = long[~long.fpx.isin([&quot;00&quot;, &quot;96&quot;, &quot;97&quot;, &quot;98&quot;, &quot;99&quot;]) &amp; long.fpx.notna()]
+    g = long.groupby(k).age.agg(n_own=&quot;size&quot;, youngest=&quot;min&quot;, oldest=&quot;max&quot;, n_u5=lambda s: (s &lt; 5).sum()).reset_index()
+    fam = kid.groupby([&quot;hhx&quot;, &quot;fmx&quot;]).size().rename(&quot;n_fam_kids&quot;).reset_index()
+    hh = kid.groupby(&quot;hhx&quot;).size().rename(&quot;n_hh_kids&quot;).reset_index()
+    a = read(&quot;samadult&quot;, y, {**KEY, **DES, &quot;wt&quot;: [&quot;wtfa_sa&quot;], &quot;cold&quot;: [&quot;acold2w&quot;], &quot;gi&quot;: [&quot;aintil2w&quot;],
+                             &quot;bed&quot;: [&quot;beddayr&quot;], &quot;lost&quot;: [&quot;wkdayr&quot;], &quot;smoke&quot;: [&quot;smkstat2&quot;]})
+    a[&quot;fpx&quot;] = a.fpx.str.zfill(2); p[&quot;fpx&quot;] = p.fpx.str.zfill(2)
+    n = len(a)
+    a = (a.merge(p[k + [&quot;age&quot;, &quot;sex&quot;, &quot;educ&quot;, &quot;marital&quot;]], on=k, how=&quot;left&quot;, validate=&quot;1:1&quot;).merge(g, on=k, how=&quot;left&quot;)
+          .merge(fam, on=[&quot;hhx&quot;, &quot;fmx&quot;], how=&quot;left&quot;).merge(hh, on=&quot;hhx&quot;, how=&quot;left&quot;))
+    assert len(a) == n and a.age.notna().all(), y
+    c = read(&quot;samchild&quot;, y, {**KEY, **DES, &quot;wt&quot;: [&quot;wtfa_sc&quot;], &quot;cold&quot;: [&quot;ccold2w&quot;], &quot;gi&quot;: [&quot;cintil2w&quot;]})
+    c[&quot;fpx&quot;] = c.fpx.str.zfill(2)
+    c = c.merge(p[k + [&quot;age&quot;, &quot;sex&quot;]], on=k, how=&quot;left&quot;, validate=&quot;1:1&quot;).merge(hh, on=&quot;hhx&quot;, how=&quot;left&quot;)
+    return a, c
+
+
+if __name__ == &quot;__main__&quot;:
+    with ProcessPoolExecutor(5) as ex:
+        out = list(ex.map(one, YEARS))
+    for i, nm in enumerate([&quot;adults&quot;, &quot;children&quot;]):
+        d = pd.concat([o[i] for o in out], ignore_index=True)
+        for c in (&quot;n_own&quot;, &quot;n_u5&quot;, &quot;n_fam_kids&quot;, &quot;n_hh_kids&quot;):
+            if c in d: d[c] = d[c].fillna(0).astype(int)
+        d.to_parquet(D / f&quot;{nm}_2005_2018.parquet&quot;)
+        print(nm, d.shape); print(d.groupby(&quot;year&quot;).agg(n=(&quot;wt&quot;, &quot;size&quot;), pop=(&quot;wt&quot;, &quot;sum&quot;), cold1=(&quot;cold&quot;, lambda s: (s == 1).mean()),
+              gi1=(&quot;gi&quot;, lambda s: (s == 1).mean()), kids=(&quot;n_hh_kids&quot;, &quot;mean&quot;)).round(3))
+        print(d.cold.value_counts(dropna=False).to_dict(), d.gi.value_counts(dropna=False).to_dict())
+    a = d if i == 0 else pd.concat([o[0] for o in out]); print(a.n_own.value_counts(dropna=False).sort_index()); print(a.isna().mean().round(3).to_dict())
+</code></pre>
+<h3><code>kids_illness_analysis.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Do parents catch more colds as they have more kids? NHIS 2005-2018, US adults aged 25-49.
+
+DATA. National Health Interview Survey sample adults, 2005-2018 (built by notebooks/nhis_to_parquet.py). Each adult is
+linked to their own children (biological, step, adopted, foster) under 18 living in the same family, through the mother and
+father pointers in the person file. Parents have at least one; &quot;childless&quot; means no child under 18 of anyone's in the
+household. Adults living only with children who are not their own are left out. n = 172,412.
+
+OUTCOMES. &quot;Did you have a head cold or chest cold that started during those TWO WEEKS?&quot; and the same question for &quot;a stomach
+or intestinal illness with vomiting or diarrhea&quot;. Because the question counts new illnesses in a two-week window and
+interviews run all year, the weighted share saying yes x 26 is new colds per person per year (at most one per window).
+Bed days: days in the past 12 months that illness or injury kept the person in bed more than half of the day.
+
+ESTIMATES. Weighted by the sample-adult weight; 95% intervals from sampling-unit (PSU) totals. Adjusted rate ratios are
+survey-weighted Poisson regressions with PSU-clustered errors, controlling for age, age squared, sex, education, living with
+a partner, smoking, year and quarter. Robustness: kids_illness_robustness.py. Independent check in a second survey (NHANES
+2011-2018, colds that started in the past 30 days): nhanes_check.py.
+&quot;&quot;&quot;
+import warnings; warnings.filterwarnings(&quot;ignore&quot;)
+from pathlib import Path
+import numpy as np, pandas as pd, patsy
+H = Path(__file__).parent
+a = pd.read_parquet(H.parent / &quot;us_public_data/nhis/adults_2005_2018.parquet&quot;)
+for v in (&quot;cold&quot;, &quot;gi&quot;): a[v] = a[v].map({1: 1.0, 2: 0.0})
+for v in (&quot;bed&quot;, &quot;lost&quot;): a[v] = a[v].where(a[v] &lt;= 366)
+a[&quot;fall_winter&quot;] = a.qtr.isin([1, 4]).astype(int)
+a[&quot;era&quot;] = np.select([a.year &lt; 2006, a.year &lt; 2016], [0, 1], 2)            # sample redesigns
+a[&quot;cl&quot;] = a.era * 10**6 + a.strat * 1000 + a.psu
+a[&quot;ed&quot;] = pd.cut(a.educ.where(a.educ &lt;= 21), [-1, 12, 14, 17, 18, 21], labels=[&quot;lths&quot;, &quot;hs&quot;, &quot;some&quot;, &quot;ba&quot;, &quot;grad&quot;]).astype(object).fillna(&quot;missing&quot;)
+a[&quot;partnered&quot;] = a.marital.isin([1, 2, 3, 8]).astype(int)
+a[&quot;smk&quot;] = a.smoke.astype(int).astype(str)
+s = a[a.age.between(25, 49) &amp; ((a.n_own &gt; 0) | (a.n_hh_kids == 0))].copy()
+s[&quot;kids&quot;] = s.n_own.clip(upper=5)
+s[&quot;k6&quot;] = s.n_own.clip(upper=6)
+s[&quot;yb&quot;] = np.select([s.n_own == 0, s.youngest &lt; 2, s.youngest &lt; 5, s.youngest &lt; 12], [&quot;0 none&quot;, &quot;1 under 2&quot;, &quot;2 2-4&quot;, &quot;3 5-11&quot;], &quot;4 12-17&quot;)
+
+
+def wm(g, v):
+    &quot;&quot;&quot;weighted mean with linearized cluster SE (PSU totals within stratum-less approximation)&quot;&quot;&quot;
+    g = g[g[v].notna()]; m = np.average(g[v], weights=g.wt)
+    u = (g.wt * (g[v] - m)).groupby(g.cl).sum() / g.wt.sum(); k = len(u)
+    return m, np.sqrt(k / (k - 1) * (u**2).sum()), len(g)
+
+
+def table(by, d=s):
+    rows = []
+    for k, g in d.groupby(by):
+        r = dict(zip([by] if isinstance(by, str) else by, [k] if isinstance(by, str) or not isinstance(k, tuple) else k)); r[&quot;n&quot;] = len(g)
+        for v in (&quot;cold&quot;, &quot;gi&quot;):
+            m, se, _ = wm(g, v); r |= {v + &quot;_pct&quot;: 100 * m, v + &quot;_yr&quot;: 26 * m, v + &quot;_lo&quot;: 26 * (m - 1.96 * se), v + &quot;_hi&quot;: 26 * (m + 1.96 * se)}
+        r[&quot;bed&quot;] = wm(g, &quot;bed&quot;)[0]; r[&quot;lost&quot;] = wm(g, &quot;lost&quot;)[0]; rows.append(r)
+    return pd.DataFrame(rows).round(2)
+
+
+def poisson(rhs, d, v):
+    &quot;&quot;&quot;survey-weighted Poisson by Newton steps, with PSU-clustered sandwich errors: yields (term, coef, se)&quot;&quot;&quot;
+    X = patsy.dmatrix(rhs, d, return_type=&quot;dataframe&quot;); assert len(X) == len(d)
+    nm = list(X.columns); X = X.values; sd = np.abs(X).max(0); X = X / sd; y = d[v].values; w = (d.wt / d.wt.mean()).values
+    b = np.zeros(X.shape[1]); b[0] = np.log(np.average(y, weights=w))
+    for _ in range(50):
+        mu = np.exp(X @ b); A = X.T @ (X * (w * mu)[:, None]); st = np.linalg.solve(A, X.T @ (w * (y - mu))); b += st
+        if np.abs(st).max() &lt; 1e-9: break
+    u = pd.DataFrame(X * (w * (y - np.exp(X @ b)))[:, None]).groupby(d.cl.values).sum().values
+    V = np.linalg.inv(A) @ (u.T @ u) @ np.linalg.inv(A)
+    return list(zip(nm, b / sd, np.sqrt(np.diag(V)) / sd))
+
+
+if __name__ == &quot;__main__&quot;:
+    pd.set_option(&quot;display.width&quot;, 220); pd.set_option(&quot;display.max_columns&quot;, 30)
+    out = {}
+    for nm, by, d in [(&quot;n_kids&quot;, &quot;kids&quot;, s), (&quot;n_kids_6plus&quot;, &quot;k6&quot;, s), (&quot;youngest&quot;, &quot;yb&quot;, s), (&quot;sex_kids&quot;, [&quot;sex&quot;, &quot;kids&quot;], s),
+                      (&quot;sex_youngest&quot;, [&quot;sex&quot;, &quot;yb&quot;], s), (&quot;n_kids_under5&quot;, [&quot;kids&quot;], s[(s.n_own == 0) | (s.youngest &lt; 5)]),
+                      (&quot;n_kids_no_under5&quot;, [&quot;kids&quot;], s[(s.n_own == 0) | (s.youngest &gt;= 5)]), (&quot;quarter&quot;, [&quot;yb&quot;, &quot;qtr&quot;], s)]:
+        t = table(by, d); out[nm] = t; print(&quot;\n##&quot;, nm); print(t.to_string(index=False)); t.to_csv(H / f&quot;nhis_{nm}.csv&quot;, index=False)
+    print(&quot;\n## adjusted rate ratios (weighted Poisson, PSU-clustered sandwich)&quot;); rows = []
+    ctl = &quot; + age + I(age**2) + C(sex) + C(ed) + partnered + C(smk) + C(year) + C(qtr)&quot;
+    for v in (&quot;cold&quot;, &quot;gi&quot;, &quot;bed&quot;):
+        d = s[s[v].notna()].reset_index(drop=True)
+        for nm, f in [(&quot;kids&quot;, &quot;C(kids)&quot;), (&quot;youngest&quot;, &quot;C(yb)&quot;), (&quot;both&quot;, &quot;C(yb) + I((kids-1)*(kids&gt;0))&quot;)]:
+            for lab, c in [(&quot;raw&quot;, &quot;&quot;), (&quot;adj&quot;, ctl)]:
+                for t, b, se in poisson(f&quot;{f}{c}&quot;, d, v):
+                    if &quot;kids&quot; in t or &quot;yb&quot; in t: rows.append((v, nm, lab, t, *np.exp([b, b - 1.96 * se, b + 1.96 * se])))
+    r = pd.DataFrame(rows, columns=[&quot;outcome&quot;, &quot;model&quot;, &quot;spec&quot;, &quot;term&quot;, &quot;RR&quot;, &quot;lo&quot;, &quot;hi&quot;]).round(2)
+    print(r.to_string(index=False)); r.to_csv(H / &quot;nhis_adjusted_rr.csv&quot;, index=False)
+    c = pd.read_parquet(H.parent / &quot;us_public_data/nhis/children_2005_2018.parquet&quot;); c[&quot;cl&quot;] = 0
+    for v in (&quot;cold&quot;, &quot;gi&quot;): c[v] = c[v].map({1: 1.0, 2: 0.0})
+    c[&quot;ab&quot;] = pd.cut(c.age, [-1, 1, 4, 11, 17]).astype(str)
+    print(&quot;\n## children&quot;); print(c.groupby(&quot;ab&quot;).apply(lambda g: pd.Series({v: 26 * np.average(g[v][g[v].notna()], weights=g.wt[g[v].notna()]) for v in (&quot;cold&quot;, &quot;gi&quot;)})).round(2))
+</code></pre>
+<h3><code>kids_illness_robustness.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Robustness checks for kids_illness_analysis.py: does &quot;having a young child matters, the number of kids does not&quot; survive
+other age bands, other comparison groups, each sex, each period, and school-term vs summer? Writes nhis_robustness.csv.&quot;&quot;&quot;
+import numpy as np, pandas as pd
+from kids_illness_analysis import a, s, wm, poisson, H
+ctl = &quot; + age + I(age**2) + C(sex) + C(ed) + partnered + C(smk) + C(year) + C(qtr)&quot;
+s[&quot;u5&quot;] = ((s.n_own &gt; 0) &amp; (s.youngest &lt; 5)).astype(int); s[&quot;older&quot;] = ((s.n_own &gt; 0) &amp; (s.youngest &gt;= 5)).astype(int)
+s[&quot;extra&quot;] = (s.n_own - 1).clip(lower=0)
+wide = a[a.age.between(20, 54) &amp; ((a.n_own &gt; 0) | (a.n_hh_kids == 0))].copy()
+wide[&quot;u5&quot;] = ((wide.n_own &gt; 0) &amp; (wide.youngest &lt; 5)).astype(int); wide[&quot;older&quot;] = ((wide.n_own &gt; 0) &amp; (wide.youngest &gt;= 5)).astype(int); wide[&quot;extra&quot;] = (wide.n_own - 1).clip(lower=0)
+rows = []
+for nm, d in [(&quot;main, 25-49&quot;, s), (&quot;ages 20-54&quot;, wide), (&quot;ages 25-39&quot;, s[s.age &lt; 40]), (&quot;ages 40-49&quot;, s[s.age &gt;= 40]), (&quot;partnered only&quot;, s[s.partnered == 1]),
+              (&quot;BA or more&quot;, s[s.ed.isin([&quot;ba&quot;, &quot;grad&quot;])]), (&quot;fathers vs childless men&quot;, s[s.sex == 1]), (&quot;mothers vs childless women&quot;, s[s.sex == 2]),
+              (&quot;2005-2011&quot;, s[s.year &lt; 2012]), (&quot;2012-2018&quot;, s[s.year &gt;= 2012]), (&quot;Oct-Mar&quot;, s[s.fall_winter == 1]), (&quot;Jul-Sep&quot;, s[s.qtr == 3])]:
+    d = d[d.cold.notna()].reset_index(drop=True); c = ctl
+    if d.sex.nunique() == 1: c = c.replace(&quot; + C(sex)&quot;, &quot;&quot;)
+    if d.partnered.nunique() == 1: c = c.replace(&quot; + partnered&quot;, &quot;&quot;)
+    if d.qtr.nunique() == 1: c = c.replace(&quot; + C(qtr)&quot;, &quot;&quot;)
+    r = {&quot;sample&quot;: nm, &quot;n&quot;: len(d)}
+    for t, b, se in poisson(&quot;u5 + older + extra&quot; + c, d, &quot;cold&quot;):
+        if t in (&quot;u5&quot;, &quot;older&quot;, &quot;extra&quot;): r[t] = &quot;%.2f (%.2f-%.2f)&quot; % tuple(np.exp([b, b - 1.96 * se, b + 1.96 * se]))
+    rows.append(r)
+r = pd.DataFrame(rows); print(r.to_string(index=False)); r.to_csv(H / &quot;nhis_robustness.csv&quot;, index=False)
+for nm, g in [(&quot;childless&quot;, s[s.n_own == 0]), (&quot;any under 5&quot;, s[s.u5 == 1]), (&quot;only older&quot;, s[s.older == 1])]:
+    m, se, n = wm(g, &quot;cold&quot;); print(nm, n, &quot;colds/yr %.2f (%.2f-%.2f)&quot; % (26 * m, 26 * (m - 1.96 * se), 26 * (m + 1.96 * se)))
+</code></pre>
+<h3><code>nhanes_check.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Independent check in NHANES 2011-2018 (the cycles that count children in the household): head/chest cold, and stomach illness, that started in the past 30 days (HSQ500, HSQ510).&quot;&quot;&quot;
+import warnings; warnings.filterwarnings(&quot;ignore&quot;)
+from pathlib import Path
+import numpy as np, pandas as pd
+D = Path(__file__).parent.parent / &quot;us_public_data/nhanes/hsq&quot;; fr = []
+for y in range(1999, 2018, 2):
+    d = pd.read_sas(D / f&quot;DEMO_{y}.xpt&quot;).merge(pd.read_sas(D / f&quot;HSQ_{y}.xpt&quot;), on=&quot;SEQN&quot;); d[&quot;y&quot;] = y
+    print(y, len(d), [c for c in (&quot;HSQ500&quot;, &quot;HSQ510&quot;, &quot;DMDHHSZA&quot;, &quot;DMDHHSZB&quot;, &quot;DMDHHSIZ&quot;, &quot;DMDFMSIZ&quot;) if c in d])
+    fr.append(d[[c for c in (&quot;y&quot;, &quot;RIDAGEYR&quot;, &quot;RIAGENDR&quot;, &quot;HSQ500&quot;, &quot;HSQ510&quot;, &quot;DMDHHSZA&quot;, &quot;DMDHHSZB&quot;, &quot;DMDHHSIZ&quot;, &quot;WTINT2YR&quot;, &quot;SDMVSTRA&quot;, &quot;SDMVPSU&quot;) if c in d]])
+a = pd.concat(fr); a = a[a.RIDAGEYR.between(25, 49) &amp; a.DMDHHSZA.notna()]
+a[&quot;kids&quot;] = (a.DMDHHSZA + a.DMDHHSZB).round(); a[&quot;cl&quot;] = a.SDMVSTRA * 10 + a.SDMVPSU
+a[&quot;grp&quot;] = np.select([a.kids == 0, a.DMDHHSZA.round() &gt; 0], [&quot;0 none&quot;, &quot;1 any under 6&quot;], &quot;2 only 6-17&quot;)
+for by in (&quot;kids&quot;, &quot;grp&quot;):
+    for k, g in a.groupby(by):
+        r = []
+        for v in (&quot;HSQ500&quot;, &quot;HSQ510&quot;):
+            h = g[g[v].isin([1, 2])]; x = (h[v] == 1).astype(float); m = np.average(x, weights=h.WTINT2YR)
+            u = (h.WTINT2YR * (x - m)).groupby(h.cl).sum() / h.WTINT2YR.sum(); r += [f&quot;{v} {100*m:.1f}% +-{196*np.sqrt((u**2).sum()):.1f}&quot;]
+        print(by, k, len(g), r)
+</code></pre>
+<h3><code>kids_illness_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart: more kids means more viruses in the house, but not more colds per parent.
+
+Run after nhis_to_parquet.py and kids_illness_analysis.py:
+  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/kids_illness/kids_illness_chart.py
+
+A. Byington et al. 2015 (Utah BIG-LoVE), Figure 1B: share of weeks in a year in which a nasal swab from ANYONE in the
+   household was positive for a respiratory virus, by number of children. 26 households, 108 people, weekly swabs.
+B. NHIS 2005-2018: new head or chest colds per year for adults 25-49, by number of own children under 18 at home.
+C. The same adults, by the age of their youngest child at home.
+D. Schuez-Havupalo et al. 2017 (Finland, STEPS birth cohort): children's days per month with respiratory symptoms in the
+   month before starting care, two months after starting, and on average over the follow-up in care (9 months). Family
+   daycare is a trained carer's home with at most five children. Home care is the average for children looked after by
+   parents or relatives, over the whole matching age range.
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+H = Path(__file__).resolve().parent
+OUT = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+pb.apply()
+k = pd.read_csv(H / &quot;nhis_n_kids_6plus.csv&quot;)
+y = pd.read_csv(H / &quot;nhis_youngest.csv&quot;)
+utah = [7, 35, 56, 55, 58, 65, 87]
+
+fig = plt.figure(figsize=(13, 12), dpi=180)
+fig.text(.04, .963, &quot;More kids means more germs in the house, but not more colds for you&quot;, fontsize=22, fontweight=700, va=&quot;center&quot;)
+fig.text(.04, .929, &quot;Parents with a child under 5 catch about 0.6 more colds a year than childless adults. Having more kids doesn’t add to that.&quot;,
+         fontsize=14, color=pb.INK2, va=&quot;center&quot;)
+
+
+def head(x, yy, t, sub):
+    fig.text(x, yy, t, fontsize=14, fontweight=700)
+    fig.text(x, yy - .021, sub, fontsize=11.5, color=pb.INK2)
+
+
+def clean(ax, top, labs):
+    ax.set(ylim=(0, top), yticks=[], xticks=range(len(labs)), xlim=(-.55, len(labs) - .45))
+    ax.set_xticklabels(labs, fontsize=12.5)
+    ax.grid(False)
+
+
+def colds(ax, d, labs, cols):
+    ax.bar(range(len(d)), d.cold_yr, .68, color=cols)
+    ax.vlines(range(len(d)), d.cold_lo, d.cold_hi, color=pb.INK, lw=1.3)
+    for i, r in enumerate(d.itertuples()):
+        ax.text(i, r.cold_hi + .1, f&quot;{r.cold_yr:.1f}&quot;, ha=&quot;center&quot;, fontsize=13, fontweight=700)
+    clean(ax, 4.8, labs)
+
+
+n = [&quot;None&quot;, &quot;1&quot;, &quot;2&quot;, &quot;3&quot;, &quot;4&quot;, &quot;5&quot;]
+head(.04, .878, &quot;A  A virus somewhere in the house&quot;, &quot;share of weeks when anyone at home tested positive, by number of kids&quot;)
+ax = fig.add_axes([.04, .55, .43, .285])
+ax.bar(range(7), utah, .68, color=[pb.NAVY] + [pb.GRAYS[0]] * 6)
+for i, v in enumerate(utah):
+    ax.text(i, v + 1.5, f&quot;{v}%&quot;, ha=&quot;center&quot;, fontsize=13, fontweight=700)
+clean(ax, 98, n + [&quot;6&quot;])
+ax.set_xlabel(&quot;Children at home&quot;, fontsize=11.5)
+
+head(.53, .878, &quot;B  A parent’s own colds&quot;, &quot;new colds per adult per year, by number of kids&quot;)
+ax = fig.add_axes([.53, .55, .43, .285])
+colds(ax, k, n + [&quot;6+&quot;], [pb.NAVY] + [pb.GRAYS[0]] * 6)
+ax.set_xlabel(&quot;Children at home&quot;, fontsize=11.5)
+
+head(.04, .462, &quot;C  It’s the age of the youngest that counts&quot;, &quot;new colds per adult per year, by age of youngest child&quot;)
+ax = fig.add_axes([.04, .125, .43, .285])
+colds(ax, y, [&quot;No kids&quot;, &quot;Under 2&quot;, &quot;2–4&quot;, &quot;5–11&quot;, &quot;12–17&quot;], [pb.NAVY, pb.RED, pb.RED, pb.MUTE, pb.MUTE])
+
+head(.53, .462, &quot;D  For the kids, daycare is a spike, not a plateau&quot;, &quot;days a month a toddler has cold symptoms, by type of care&quot;)
+ax = fig.add_axes([.53, .125, .43, .285])
+series = [(&quot;At home with family&quot;, pb.NAVY, [(1.73, 4.80)]),
+          (&quot;Carer’s home, up to 5 kids&quot;, pb.GRAYS[0], [(-.135, 3.53), (.865, 8.34), (2, 4.85)]),
+          (&quot;Daycare center&quot;, pb.GRAYS[2], [(.135, 3.79), (1.135, 10.57), (2.27, 5.54)])]
+for lab, col, pts in series:
+    ax.bar([p[0] for p in pts], [p[1] for p in pts], .25, color=col, label=lab)
+    for x, v in pts:
+        ax.text(x, v + .2, f&quot;{v:.1f}&quot;, ha=&quot;center&quot;, fontsize=13, fontweight=700)
+clean(ax, 14.2, [&quot;Month before\nstarting&quot;, &quot;Two months in&quot;, &quot;Average, first\n9 months&quot;])
+ax.legend(frameon=False, fontsize=11.5, loc=&quot;upper left&quot;, handlelength=1, handleheight=1, borderaxespad=0)
+
+fig.text(.04, .022,
+         &quot;A: Byington et al. 2015, Utah, weekly swabs for a year. Only 26 households in all, so each bar rests on a handful of families. More than half of positive person-weeks had no symptoms.\n&quot;
+         f&quot;B, C: National Health Interview Survey 2005–2018, adults 25–49 (n = {k.n.sum():,}, of whom {k.n.iloc[-1]:,} have 6+ kids); own children under 18 at home. Share with a cold that started in the\n&quot;
+         &quot;past two weeks, × 26. Lines are 95% intervals. The pattern holds after adjusting for age, sex, education, smoking and season. D: Schuez-Havupalo et al. 2017, Finland, 894 children.&quot;,
+         fontsize=9.1, color=pb.MUTED, linespacing=1.5)
+
+raw, wm = OUT / &quot;Unwatermarked graphs/kids_parent_colds.png&quot;, OUT / &quot;kids_parent_colds_wm.png&quot;
+fig.savefig(raw)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(raw), str(wm)], check=True)
+</code></pre>
+</main></body></html>
