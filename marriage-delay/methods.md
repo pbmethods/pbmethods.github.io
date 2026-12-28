@@ -635,7 +635,7 @@ print(k76.round(1), k25.round(1))
 
 fig = plt.figure(figsize=(13, 12), dpi=180)
 fig.text(.04, .963, f"Mothers of four or more went from {k76[4:].sum():.0f}% of women to {k25[4:].sum():.0f}%", fontsize=24, fontweight=700, va="center")
-fig.text(.04, .929, "Marrying later accounts for up to a third of the lost children, and never marrying for up to a fifth.",
+fig.text(.04, .929, "Marrying later accounts for up to 36% of the lost children, and never marrying for up to 21%.",
          fontsize=14, color=pb.INK2, va="center")
 
 
