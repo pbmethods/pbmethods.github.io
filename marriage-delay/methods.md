@@ -1,4 +1,4 @@
-# US family sizes in 1976 and 2025, and how much marrying later and never marrying account for (CPS, SIPP, Geruso fecundity curve)
+# College-educated women's family sizes in 1976 and 2025, and how much marrying later and opting out of marriage account for (CPS, SIPP, Geruso fecundity curve)
 
 <p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-28.</p>
 
@@ -83,24 +83,43 @@ The drop in average children is split by the same Shapley rule as marriage_delay
 (never married apart) and once by age at first birth (childless apart).
 ```
 
+### `marriage_delay_grads.py`
+
+```text
+The marriage-delay chart's numbers for women with a bachelor's degree or more (and, for comparison, without one).
+
+Run: uv run --with numpy,pandas,pyarrow python notebooks/fertility/marriage_delay_grads.py
+Writes marriage_delay_grads.csv (one row per education group).
+
+METHOD
+Women 40-49 in the June 1976 CPS and SIPP 2025, as in marriage_delay_data.py, split by schooling: a degree is four or
+more years of college in 1976 (EDUC >= 110) and a bachelor's or higher in 2025 (EEDUC >= 43). For each group: share with
+0, 1, 2, 3, 4, 5+ children ever born, and the four-factor Shapley split of the drop in average children from
+marriage_delay_split.py (marrying later; fewer children at the same marriage age; more women never marrying; change in
+never-married women's children). Intervals: 300 bootstrap resamples of women.
+Median age at first birth, mothers only: the 1976 file records only the latest birth, so the older generation (born
+1927-36) comes from the June 1980 CPS at ages 44-53, as in marriage_delay_firstbirth.py; 2025 from SIPP.
+```
+
 ### `marriage_delay_chart.py`
 
 ```text
-Chart: US family sizes in 1976 vs 2025, and how much marrying later and never marrying account for.
+Chart: college-educated women's family sizes in 1976 vs 2025, and what marrying later and opting out account for.
 
-Run after marriage_delay_data.py and marriage_delay_split.py:
+Run after marriage_delay_data.py, marriage_delay_split.py and marriage_delay_grads.py:
   uv run --with matplotlib,pillow,fonttools,pandas,scipy python notebooks/fertility/marriage_delay_chart.py
 
-A. Number of children ever born, women 40-49, June 1976 CPS vs SIPP 2025 (marriage_delay_orders.csv holds the share
-   with at least k children; differences between neighbours give the share with exactly k).
+All panels are for women with a bachelor's degree (four or more years of college in 1976). Numbers for all women and
+for women without a degree are in marriage_delay_grads.csv.
+A. Number of children ever born, women 40-49, June 1976 CPS vs SIPP 2025.
 B. Geruso et al. (2023) Appendix Fig. A4, monthly probabilities turned into 12-month chances, 1-(1-p)^12. Shaded: the
-   part of the curve between the 1980 and 2023 median ages at first birth (22.6 and 27.9, NCFMR Family Profile
-   FP-25-13, from NCHS birth records), as a share of the whole area from 22.6 to 50, using the monthly rate.
+   part of the curve between the median ages at first birth of the two groups' mothers (24, from the June 1980 CPS for
+   the same generation, born 1927-36; and 30, SIPP 2025), as a share of the whole area from 24 to 50, using the monthly
+   rate. The curve itself is for wives in 62 low- and middle-income countries, not for graduates.
 C. The drop in average children between the two groups in A, split into smaller families among women who marry
    (marrying later, and fewer children at the same marriage age) and opting out of marriage (more women never marrying,
-   partly offset by never-married women having more children than they used to) (Shapley split, see
-   marriage_delay_split.py, which also splits yearly births). Splitting by age at first birth and childlessness instead
-   gives nearly the same parts (marriage_delay_firstbirth.py).
+   partly offset by never-married women having more children than they used to). Shapley split, see
+   marriage_delay_grads.py.
 ```
 
 ## Results
@@ -258,14 +277,26 @@ _Every 3th row of 138 shown; full file: [marriage_delay_sim.csv](marriage_delay_
 | first marriage | 20.000 | 26.000 | 0.044 | 0.188 | 3.050 | 1.934 | 0.226 | 0.409 | 0.481 |
 | first birth | 22.000 | 27.000 | 0.108 | 0.199 | 3.050 | 1.934 | 0.263 | 0.385 | 0.469 |
 
+### `marriage_delay_grads.csv`
+
+| group | n76 | n25 | mean76 | mean25 | drop | never | never_lo | never_hi | later | later_lo | later_hi | fewer | fewer_lo | fewer_hi | never_kids | never_kids_lo | never_kids_hi | k0_76 | k1_76 | k2_76 | k3_76 | k4_76 | k5_76 | p30_76 | never_76 | nkids_76 | afm_76 | k0_25 | k1_25 | k2_25 | k3_25 | k4_25 | k5_25 | p30_25 | never_25 | nkids_25 | afm_25 | afb_80 | afb_25 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| degree | 749 | 788 | 2.547 | 1.615 | 0.933 | 0.170 | 0.094 | 0.232 | 0.307 | 0.224 | 0.397 | 0.507 | 0.351 | 0.666 | -0.051 | -0.072 | -0.034 | 0.167 | 0.089 | 0.247 | 0.246 | 0.133 | 0.118 | 0.084 | 0.061 | 0.000 | 22.417 | 0.229 | 0.200 | 0.374 | 0.145 | 0.039 | 0.014 | 0.289 | 0.149 | 0.484 | 27.000 | 24.000 | 30.000 |
+| no degree | 6240 | 994 | 3.151 | 2.193 | 0.958 | 0.283 | 0.225 | 0.337 | 0.347 | 0.271 | 0.418 | 0.468 | 0.337 | 0.595 | -0.139 | -0.185 | -0.101 | 0.101 | 0.098 | 0.222 | 0.215 | 0.146 | 0.218 | 0.041 | 0.039 | 0.632 | 20.083 | 0.174 | 0.153 | 0.281 | 0.202 | 0.111 | 0.079 | 0.218 | 0.220 | 1.705 | 25.000 | 21.000 | 23.000 |
+| all | 6989 | 1782 | 3.087 | 1.934 | 1.152 | 0.245 | 0.203 | 0.288 | 0.415 | 0.357 | 0.479 | 0.578 | 0.464 | 0.672 | -0.085 | -0.113 | -0.051 | 0.108 | 0.097 | 0.225 | 0.218 | 0.145 | 0.208 | 0.045 | 0.042 | 0.533 | 20.417 | 0.199 | 0.174 | 0.322 | 0.176 | 0.079 | 0.050 | 0.250 | 0.188 | 1.274 | 26.000 | 22.000 | 27.000 |
+
 ## Notes and caveats
 
 # Caveats: later marriage and the US fertility drop
 
+- **The chart covers college graduates only.** 11% of women in their 40s had four years of college in 1976, against 45% with a bachelor's in 2025, so graduates were a more selected group then. The points below marked "all women" are for everyone.
+- **Is the shift stronger among graduates?** For big families, yes: three or more children went from 50% to 20% of graduates (a 60% fall), against 58% to 39% of women without a degree (a 32% fall). In children per woman the drops are about equal (0.93 and 0.96), because graduates started lower. Childlessness rose about as much in both groups (17% to 23%; 10% to 17%).
+- **Graduates' split of the 0.93 drop:** women who marry 0.81 (87%), made of marrying later 0.31 and fewer children at the same marriage age 0.51; opting out 0.12 (13%), made of more women never marrying 0.17, less 0.05 because never-married graduates now average 0.5 children, up from none.
+- **Small groups.** In 1976 only 47 graduates had never married and 63 had married at 30 or older.
 - **The curve is monthly, not yearly.** Geruso's 6% at age 20 is a monthly chance. Over 12 months it is 52%, not 60%; at 30 it is 30%, at 35 it is 19%.
 - **The curve understates couples who are trying.** It covers all wives not using contraception in 62 poorer countries, including couples who are not trying, rarely have sex, or are infertile. Taken literally, only 25% of women starting at 30 and wanting three children would get there. Scaled to healthy couples actively trying, nearly all would. The truth lies between. So biology alone does not show that marrying at 28 forces small families.
 - **Upper bounds.** Women who want fewer children marry later or not at all, and some early marriages followed a pregnancy. The split credits all of that to marriage.
-- **Completed families (the split on the chart), 3.1 to 1.9 children:** women who marry 0.99 (86%), made of marrying later 0.41 and fewer children at the same marriage age 0.58; opting out of marriage 0.16 (14%), made of more women never marrying 0.24, less 0.09 because never-married women now average 1.3 children, up from 0.5.
+- **Completed families, all women, 3.1 to 1.9 children:** women who marry 0.99 (86%), made of marrying later 0.41 and fewer children at the same marriage age 0.58; opting out of marriage 0.16 (14%), made of more women never marrying 0.24, less 0.09 because never-married women now average 1.3 children, up from 0.5.
 - **First birth or first marriage: nearly the same answer.** For the same generation (born 1927-36, first births from the June 1980 CPS) against women in their 40s in 2025, splitting by first marriage gives later 0.41, never marrying 0.23, fewer children 0.48. (Here "fewer children" includes the change among never-married women.) Splitting by first birth gives later 0.39, childless 0.26, fewer children 0.47. The two ages differ more than they used to: 29% of married mothers in 2025 had a first child before the wedding year, against 7% then, and never-married mothers went from 1% to 10% of women.
 - **Births per woman in a year give a different split.** 1970 to 2024 (2.47 to 1.60): marrying later 0.83, never marrying 0.13, everything else -0.08. 2007 to 2024 (2.12 to 1.60): 0.16, 0.03 and 0.33, where the last is mostly lower birth rates among unmarried women (0.32). Yearly rates fall temporarily when births are postponed, which inflates the "later" part.
 - **Never marrying may still be growing.** The yearly split uses the 2024 never-married share at 45-49 (16%). If 30% of today's young women never marry, never marrying rises to 0.30 (since 1970) and 0.14 (since 2007), and marrying later falls to 0.67 and 0.06. Since 2007, then, which of the two is larger depends on that forecast.
@@ -698,24 +729,119 @@ if __name__ == "__main__":
     main()
 ```
 
+### `marriage_delay_grads.py`
+
+```python
+"""The marriage-delay chart's numbers for women with a bachelor's degree or more (and, for comparison, without one).
+
+Run: uv run --with numpy,pandas,pyarrow python notebooks/fertility/marriage_delay_grads.py
+Writes marriage_delay_grads.csv (one row per education group).
+
+METHOD
+Women 40-49 in the June 1976 CPS and SIPP 2025, as in marriage_delay_data.py, split by schooling: a degree is four or
+more years of college in 1976 (EDUC >= 110) and a bachelor's or higher in 2025 (EEDUC >= 43). For each group: share with
+0, 1, 2, 3, 4, 5+ children ever born, and the four-factor Shapley split of the drop in average children from
+marriage_delay_split.py (marrying later; fewer children at the same marriage age; more women never marrying; change in
+never-married women's children). Intervals: 300 bootstrap resamples of women.
+Median age at first birth, mothers only: the 1976 file records only the latest birth, so the older generation (born
+1927-36) comes from the June 1980 CPS at ages 44-53, as in marriage_delay_firstbirth.py; 2025 from SIPP.
+"""
+import numpy as np
+import pandas as pd
+
+import marriage_delay_data as md
+from marriage_delay_firstbirth import wmedian
+from marriage_delay_split import shapley
+
+LABS = md.LABS
+mean = lambda n, mix, k, kn: (1 - n) * (mix * k).sum() + n * kn
+
+
+def cps(year, lo, hi):
+    c = pd.read_parquet(md.PUB / f"ipums/cps_00001/YEAR={year}/part-0.parquet")
+    c = c[(c.SEX == 2) & c.AGE.between(lo, hi) & (c.FREVER < 90)]
+    fb = c.FRBIRTHY1.where(c.FRBIRTHY1.between(1930, year)) if year == 1980 else np.nan
+    return pd.DataFrame(dict(kids=c.FREVER, w=c.FRSUPPWT, never=c.MARST == 6, ba=c.EDUC >= 110, afb=fb - (year - c.AGE),
+                             afm=np.where(c.MHAGEMAR1 < 9000, c.MHAGEMAR1 / 12, np.nan)))
+
+
+def sipp():
+    k = ["SSUID", "PNUM", "SPANEL"]
+    f = pd.read_parquet(md.PUB / "sipp/sipp2025_fert.parquet")
+    f["fb"] = f[[x for x in f if x.startswith("TCBYR")]].min(axis=1)
+    s = (pd.read_parquet(md.PUB / "sipp/sipp2025_marhist.parquet").merge(f[k + ["TCEB", "fb"]], on=k, how="left")
+         .merge(pd.read_parquet(md.PUB / "sipp/sipp2025_educ.parquet"), on=k, how="left"))
+    s = s[(s.ESEX == 2) & s.TAGE.between(40, 49)]
+    by = 2024 - s.TAGE
+    return pd.DataFrame(dict(kids=s.TCEB.fillna(0), w=s.WPFINWGT, never=s.EMS == 6, ba=s.EEDUC >= 43, afb=s.fb - by, afm=s.TMAR1_YR - by))
+
+
+def group(d):
+    g = pd.cut(d.afm, [0, 20, 23, 26, 30, 99], right=False, labels=LABS[:-1]).astype(object)
+    g[d.never] = LABS[-1]
+    return d.assign(g=g).dropna(subset=["g"]).reset_index(drop=True)
+
+
+def fac(d):
+    w = d.groupby("g").w.sum().reindex(LABS).to_numpy()
+    k = (d.w * d.kids).groupby(d.g).sum().reindex(LABS).to_numpy() / w
+    s = w / w.sum()
+    return [s[-1], s[:-1] / s[:-1].sum(), k[:-1], k[-1]]
+
+
+def main():
+    a, a80, b = group(cps(1976, 40, 49)), cps(1980, 44, 53), group(sipp())
+    print("share with a degree", (a.w * a.ba).sum() / a.w.sum(), (b.w * b.ba).sum() / b.w.sum())
+    rng, rows = np.random.default_rng(0), []
+    for name, pick in (("degree", lambda d: d[d.ba]), ("no degree", lambda d: d[~d.ba]), ("all", lambda d: d)):
+        x, y = pick(a).reset_index(drop=True), pick(b).reset_index(drop=True)
+        A, B = fac(x), fac(y)
+        p = shapley(mean, A, B)
+        bs = np.array([shapley(mean, fac(x.iloc[rng.integers(0, len(x), len(x))]), fac(y.iloc[rng.integers(0, len(y), len(y))])) for _ in range(300)])
+        lo, hi = np.nanpercentile(bs, [2.5, 97.5], axis=0)
+        r = dict(group=name, n76=len(x), n25=len(y), mean76=mean(*A), mean25=mean(*B), drop=p.sum())
+        for i, f in enumerate(("never", "later", "fewer", "never_kids")):
+            r.update({f: p[i], f + "_lo": lo[i], f + "_hi": hi[i]})
+        for yr, d, F in (("76", x, A), ("25", y, B)):
+            for k in range(6):
+                r[f"k{k}_{yr}"] = d.w[(d.kids == k) if k < 5 else (d.kids >= 5)].sum() / d.w.sum()
+            r[f"p30_{yr}"], r[f"never_{yr}"] = d.w[d.g == "30+"].sum() / d.w.sum(), F[0]
+            r[f"nkids_{yr}"] = F[3]
+            m = d.dropna(subset=["afm"])
+            r[f"afm_{yr}"] = wmedian(m.afm, m.w)
+        m, q = pick(a80).dropna(subset=["afb"]), y.dropna(subset=["afb"])
+        r["afb_80"], r["afb_25"] = wmedian(m.afb, m.w), wmedian(q.afb, q.w)
+        print(name, "cell n 1976", x.g.value_counts().reindex(LABS).tolist(), "2025", y.g.value_counts().reindex(LABS).tolist(),
+              "kids by marriage age", A[2].round(2), B[2].round(2), "bootstrap nan", int(np.isnan(bs).any(axis=1).sum()))
+        rows.append(r)
+    t = pd.DataFrame(rows)
+    print(t.set_index("group").T.round(3).to_string())
+    t.to_csv(md.HERE / "marriage_delay_grads.csv", index=False)
+
+
+if __name__ == "__main__":
+    main()
+```
+
 ### `marriage_delay_chart.py`
 
 ```python
-"""Chart: US family sizes in 1976 vs 2025, and how much marrying later and never marrying account for.
+"""Chart: college-educated women's family sizes in 1976 vs 2025, and what marrying later and opting out account for.
 
-Run after marriage_delay_data.py and marriage_delay_split.py:
+Run after marriage_delay_data.py, marriage_delay_split.py and marriage_delay_grads.py:
   uv run --with matplotlib,pillow,fonttools,pandas,scipy python notebooks/fertility/marriage_delay_chart.py
 
-A. Number of children ever born, women 40-49, June 1976 CPS vs SIPP 2025 (marriage_delay_orders.csv holds the share
-   with at least k children; differences between neighbours give the share with exactly k).
+All panels are for women with a bachelor's degree (four or more years of college in 1976). Numbers for all women and
+for women without a degree are in marriage_delay_grads.csv.
+A. Number of children ever born, women 40-49, June 1976 CPS vs SIPP 2025.
 B. Geruso et al. (2023) Appendix Fig. A4, monthly probabilities turned into 12-month chances, 1-(1-p)^12. Shaded: the
-   part of the curve between the 1980 and 2023 median ages at first birth (22.6 and 27.9, NCFMR Family Profile
-   FP-25-13, from NCHS birth records), as a share of the whole area from 22.6 to 50, using the monthly rate.
+   part of the curve between the median ages at first birth of the two groups' mothers (24, from the June 1980 CPS for
+   the same generation, born 1927-36; and 30, SIPP 2025), as a share of the whole area from 24 to 50, using the monthly
+   rate. The curve itself is for wives in 62 low- and middle-income countries, not for graduates.
 C. The drop in average children between the two groups in A, split into smaller families among women who marry
    (marrying later, and fewer children at the same marriage age) and opting out of marriage (more women never marrying,
-   partly offset by never-married women having more children than they used to) (Shapley split, see
-   marriage_delay_split.py, which also splits yearly births). Splitting by age at first birth and childlessness instead
-   gives nearly the same parts (marriage_delay_firstbirth.py).
+   partly offset by never-married women having more children than they used to). Shapley split, see
+   marriage_delay_grads.py.
 """
 import subprocess
 import sys
@@ -732,22 +858,16 @@ import pb_style as pb
 HERE = Path(__file__).resolve().parent
 OUT = Path.home() / "Desktop/Recent Projects/Substack Notes"
 NAME = "marriage_delay_fertility"
-M75, M25 = 22.6, 27.9
 
 pb.apply()
 c = pd.read_csv(HERE / "marriage_delay_curve.csv")
-g = pd.read_csv(HERE / "marriage_delay_cohort.csv")
-s = pd.read_csv(HERE / "marriage_delay_split.csv")
-
-o = pd.read_csv(HERE / "marriage_delay_orders.csv")
-r = s[s.test == "completed 1976-2025"].iloc[0]
-exact = lambda k: -np.diff(np.r_[1, o[k][:5], 0]) * 100     # exactly 0, 1, 2, 3, 4, and 5+
-k76, k25 = exact("p76"), exact("p25")
-print(k76.round(1), k25.round(1))
+r = pd.read_csv(HERE / "marriage_delay_grads.csv").set_index("group").loc["degree"]
+k76, k25 = (np.array([r[f"k{k}_{y}"] for k in range(6)]) * 100 for y in ("76", "25"))
+M75, M25 = r.afb_80, r.afb_25
 
 fig = plt.figure(figsize=(13, 12), dpi=180)
-fig.text(.04, .963, f"Mothers of four or more went from {k76[4:].sum():.0f}% of women to {k25[4:].sum():.0f}%", fontsize=24, fontweight=700, va="center")
-fig.text(.04, .929, f"Smaller families among women who marry account for {(r.later + r.marital_rates) / r['drop'] * 100:.0f}% of the lost children, and opting out of marriage for {(r.never + r.unmarried_rates) / r['drop'] * 100:.0f}%.",
+fig.text(.04, .963, f"College-educated women with three or more children: {k76[3:].sum():.0f}% then, {k25[3:].sum():.0f}% now", fontsize=22, fontweight=700, va="center")
+fig.text(.04, .929, f"Women with a bachelor’s degree only. Smaller families among those who marry account for {(r.later + r.fewer) / r['drop'] * 100:.0f}% of the lost children.",
          fontsize=14, color=pb.INK2, va="center")
 
 
@@ -757,14 +877,14 @@ def head(x, y, t, sub):
 
 
 # A
-head(.04, .878, "A  How many children women in their 40s have had",
-     f"share of women aged 40–49; the average fell from {r.old:.1f} to {r.new:.1f}")
+head(.04, .878, "A  How many children college-educated women in their 40s have had",
+     f"share of women aged 40–49; the average fell from {r.mean76:.1f} to {r.mean25:.1f}")
 ax = fig.add_axes([.065, .545, .905, .285])
 for off, v, col, lab in ((-.2, k76, pb.NAVY, "1976"), (.2, k25, pb.GRAYS[0], "2025")):
     ax.bar(np.arange(6) + off, v, .38, color=col, label=lab)
     for i, q in enumerate(v):
         ax.text(i + off, q + .7, f"{q:.0f}%", ha="center", fontsize=13, fontweight=700)
-ax.set(ylim=(0, 36), yticks=[0, 10, 20, 30], xticks=range(6), xlim=(-.5, 5.5))
+ax.set(ylim=(0, 42), yticks=[0, 10, 20, 30], xticks=range(6), xlim=(-.5, 5.5))
 ax.set_yticklabels(["0", "10", "20", "30%"], fontsize=11)
 ax.set_xticklabels(["No children", "1", "2", "3", "4", "5 or more"], fontsize=13)
 ax.legend(frameon=False, fontsize=13, loc="upper right", handlelength=1, handleheight=1)
@@ -779,33 +899,33 @@ m = (x >= M75) & (x <= M25)
 ax.fill_between(x[m], 0, y[m], color=pb.RED, alpha=.85, lw=0)
 q = np.linspace(M75, 49, 3000)
 fm = np.interp(q, c.age, c.monthly)
-ax.text((M75 + M25) / 2, 16, f"{fm[q < M25].sum() / fm.sum() * 100:.0f}% of the\nfertility left\nat 22.6", ha="center", va="center",
-        color="white", fontsize=9, fontweight=700, linespacing=1.25)
+ax.text((M75 + M25) / 2, 16, f"{fm[q < M25].sum() / fm.sum() * 100:.0f}% of the\nfertility left\nat {M75:.0f}", ha="center", va="center",
+        color="white", fontsize=10, fontweight=700, linespacing=1.25)
 for a in (20, 30, 35):
     v = np.interp(a, c.age, c.annual) * 100
     ax.plot(a, v, "o", color=pb.NAVY, ms=7, mec=pb.SURFACE, mew=1.5)
     ax.text(a + 1, v + 1.4, f"{v:.0f}% at {a}", fontsize=11.5, fontweight=700)
 ax.set(xlim=(15, 49), ylim=(0, 62), xticks=[15, M75, M25, 35, 40, 45], yticks=[0, 20, 40, 60])
-ax.set_xticklabels(["15", "22.6\n1980", "27.9\n2023", "35", "40", "45"])
+ax.set_xticklabels(["15", f"{M75:.0f}\n1976 group", f"{M25:.0f}\n2025 group", "35", "40", "45"])
 ax.set_yticklabels(["0", "20", "40", "60%"])
-ax.set_xlabel("Woman’s age (1980, 2023: median age at first birth)", fontsize=11)
+ax.set_xlabel("Woman’s age (24 and 30: median age at first birth of the women in A)", fontsize=11)
 
 # C
-head(.53, .452, f"C  Where the {r['drop']:.1f} lost children per woman went", f"split of the drop in A, from {r.old:.1f} to {r.new:.1f} children")
+head(.53, .452, f"C  Where the {r['drop']:.1f} lost children per woman went", f"split of the drop in A, from {r.mean76:.1f} to {r.mean25:.1f} children")
 ax = fig.add_axes([.53, .118, .44, .292])
-sh = lambda l: (g[g.group == l].share76.iloc[0] * 100, g[g.group == l].share25.iloc[0] * 100)
+sh = lambda k: (r[k + "_76"] * 100, r[k + "_25"] * 100)
 lab = lambda v: f"{v:.2f}  ({v / r['drop'] * 100:.0f}%)".replace("-", "−")
-married = r.later + r.marital_rates
-never = r.never + r.unmarried_rates
+married = r.later + r.fewer
+never = r.never + r.never_kids
 groups = [("Smaller families among women who marry", married, 3.62), ("Opting out of marriage", never, 1.42)]
 for t, v, y0 in groups:
     ax.text(0, y0, t, fontsize=13, fontweight=700, va="center")
     ax.text(.78, y0, lab(v), fontsize=13, fontweight=700, va="center", ha="right")
     ax.plot([0, .78], [y0 - .2] * 2, color=pb.INK2, lw=1)
-rows = [("marrying later (at 30 or older: %.0f%% of women, now %.0f%%)" % sh("30+"), r.later, pb.RED, 3.22),
-        ("fewer children at the same marriage age", r.marital_rates, pb.MUTE, 2.40),
-        ("more women never marrying (%.0f%%, now %.0f%%)" % sh("Never married"), r.never, pb.NAVY, 1.02),
-        ("but never-married women have more children than before", r.unmarried_rates, pb.MUTE, .20)]
+rows = [("marrying later (at 30 or older: %.0f%% of women, now %.0f%%)" % sh("p30"), r.later, pb.RED, 3.22),
+        ("fewer children at the same marriage age", r.fewer, pb.MUTE, 2.40),
+        ("more women never marrying (%.0f%%, now %.0f%%)" % sh("never"), r.never, pb.NAVY, 1.02),
+        ("but never-married women have more children than before", r.never_kids, pb.MUTE, .20)]
 for sub, v, col, y0 in rows:
     ax.text(0, y0, sub, fontsize=11, color=pb.INK2, va="center")
     ax.barh(y0 - .32, abs(v), .3, color=col if v > 0 else pb.SURFACE, edgecolor=col if v > 0 else pb.INK2, lw=0 if v > 0 else 1.2)
@@ -813,11 +933,12 @@ for sub, v, col, y0 in rows:
 ax.grid(False)
 ax.set(xlim=(0, .78), ylim=(-.35, 3.8), xticks=[], yticks=[])
 
+ci = lambda f: f"{abs(r[f + '_lo']):.2f}–{abs(r[f + '_hi']):.2f}"
 fig.text(.04, .022,
-         "Women in their 40s in 1976 had most of their children in the 1950s and 60s. “Marrying later” and “opting out” are upper bounds: women who want fewer children tend to do both.\n"
-         "A and C: June 1976 CPS (n = 6,989) and SIPP 2025 (n = 1,783). 95% intervals for C: marrying later 0.36–0.48, fewer children 0.46–0.69, never marrying 0.20–0.29, offset 0.05–0.12.\n"
-         "B: Geruso, LoPalo & Spears 2023, Fig. A4, read off the figure; wives not using contraception in 62 low- and middle-income countries. First-birth ages: BGSU NCFMR.",
-         fontsize=9.3, color=pb.MUTED, linespacing=1.5)
+         f"Bachelor’s degree or higher (four years of college in 1976): 11% of women in their 40s in 1976, 45% in 2025. “Marrying later” and “opting out” are upper bounds: women who want fewer children do both.\n"
+         f"A and C: June 1976 CPS (n = {r.n76:.0f}) and SIPP 2025 (n = {r.n25:.0f}). 95% intervals for C: marrying later {ci('later')}, fewer children {ci('fewer')}, never marrying {ci('never')}.\n"
+         "B: Geruso, LoPalo & Spears 2023, Fig. A4, read off the figure; wives not using contraception in 62 low- and middle-income countries. First-birth ages: June 1980 CPS (same generation), SIPP 2025.",
+         fontsize=9.1, color=pb.MUTED, linespacing=1.5)
 
 raw = OUT / "Unwatermarked graphs" / f"{NAME}.png"
 fig.savefig(raw)
