@@ -61,17 +61,18 @@ METHOD
    marriage and outside it. Married share here mixes later marriage, never marrying and divorce.
 </code></pre>
 <h3><code>marriage_delay_chart.py</code></h3>
-<pre><code class="language-text">Chart: later marriage and the US fertility drop (Geruso curve, lost larger families, share explained).
+<pre><code class="language-text">Chart: marrying later vs never marrying in the US fertility drop.
 
-Run (after marriage_delay_data.py): uv run --with matplotlib,pillow,fonttools,pandas,scipy python notebooks/fertility/marriage_delay_chart.py
+Run after marriage_delay_data.py and marriage_delay_split.py:
+  uv run --with matplotlib,pillow,fonttools,pandas,scipy python notebooks/fertility/marriage_delay_chart.py
 
 A. Geruso et al. (2023) Appendix Fig. A4, monthly probabilities turned into 12-month chances, 1-(1-p)^12. Shaded: the
    part of the curve between the 1975 and 2025 median ages at first marriage for women (21.1 and 28.4, Census
-   Table MS-2); the percentage is that area over the whole area from 21.1 to 50, using the monthly rate.
-B. Share of women 40-49 with at least k children ever born, June 1976 CPS vs SIPP 2025. The drop in average family size
-   is the sum of the gaps, including gaps beyond the fifth child.
-C. Share of each drop that later or less marriage accounts for (Kitagawa decompositions; see marriage_delay_data.py).
-   Ranges in brackets: the two one-way versions of the split (old marriage pattern with new birth rates, and the reverse).
+   Table MS-2), as a share of the whole area from 21.1 to 50, using the monthly rate.
+B. Women 40-49 in SIPP 2025: share with three or more children, by age at first marriage. Under each bar, that group's
+   share of all women 40-49 in 2025 and in the June 1976 CPS.
+C. Each drop in children per woman split into marrying later, never marrying and everything else (Shapley split, see
+   marriage_delay_split.py). Everything else = birth rates at a given marital status or marriage age, plus divorce.
 </code></pre>
 <h2>Results</h2>
 <h3><code>marriage_delay_curve.csv</code></h3>
@@ -1295,17 +1296,18 @@ if __name__ == &quot;__main__&quot;:
     x.to_csv(HERE / &quot;marriage_delay_explained.csv&quot;, index=False)
 </code></pre>
 <h3><code>marriage_delay_chart.py</code></h3>
-<pre><code class="language-python">&quot;&quot;&quot;Chart: later marriage and the US fertility drop (Geruso curve, lost larger families, share explained).
+<pre><code class="language-python">&quot;&quot;&quot;Chart: marrying later vs never marrying in the US fertility drop.
 
-Run (after marriage_delay_data.py): uv run --with matplotlib,pillow,fonttools,pandas,scipy python notebooks/fertility/marriage_delay_chart.py
+Run after marriage_delay_data.py and marriage_delay_split.py:
+  uv run --with matplotlib,pillow,fonttools,pandas,scipy python notebooks/fertility/marriage_delay_chart.py
 
 A. Geruso et al. (2023) Appendix Fig. A4, monthly probabilities turned into 12-month chances, 1-(1-p)^12. Shaded: the
    part of the curve between the 1975 and 2025 median ages at first marriage for women (21.1 and 28.4, Census
-   Table MS-2); the percentage is that area over the whole area from 21.1 to 50, using the monthly rate.
-B. Share of women 40-49 with at least k children ever born, June 1976 CPS vs SIPP 2025. The drop in average family size
-   is the sum of the gaps, including gaps beyond the fifth child.
-C. Share of each drop that later or less marriage accounts for (Kitagawa decompositions; see marriage_delay_data.py).
-   Ranges in brackets: the two one-way versions of the split (old marriage pattern with new birth rates, and the reverse).
+   Table MS-2), as a share of the whole area from 21.1 to 50, using the monthly rate.
+B. Women 40-49 in SIPP 2025: share with three or more children, by age at first marriage. Under each bar, that group's
+   share of all women 40-49 in 2025 and in the June 1976 CPS.
+C. Each drop in children per woman split into marrying later, never marrying and everything else (Shapley split, see
+   marriage_delay_split.py). Everything else = birth rates at a given marital status or marriage age, plus divorce.
 &quot;&quot;&quot;
 import subprocess
 import sys
@@ -1320,87 +1322,91 @@ sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
 import pb_style as pb
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
 OUT = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
 NAME = &quot;marriage_delay_fertility&quot;
 M75, M25 = 21.1, 28.4
 
 pb.apply()
 c = pd.read_csv(HERE / &quot;marriage_delay_curve.csv&quot;)
-o = pd.read_csv(HERE / &quot;marriage_delay_orders.csv&quot;)
-e = pd.read_csv(HERE / &quot;marriage_delay_explained.csv&quot;)
+g = pd.read_csv(HERE / &quot;marriage_delay_cohort.csv&quot;)
+s = pd.read_csv(HERE / &quot;marriage_delay_split.csv&quot;)
 
-fig = plt.figure(figsize=(13, 8.2), dpi=200)
-fig.text(.04, .945, &quot;Later and less marriage can explain the fall in US births since 1970, but not since 2007&quot;,
-         fontsize=20.5, fontweight=700)
-fig.text(.04, .908, &quot;Women now marry about seven years later than in 1975. That skips their most fertile years, &quot;
-         &quot;and most of the missing children are third or later ones.&quot;, fontsize=13, color=pb.INK2)
+fig = plt.figure(figsize=(13, 12.4), dpi=180)
+fig.text(.04, .966, &quot;Marrying later cut US births more than never marrying did&quot;, fontsize=24, fontweight=700, va=&quot;center&quot;)
+fig.text(.04, .934, &quot;Since 2007, though, most of the drop comes from something else: fewer births to unmarried women.&quot;,
+         fontsize=14, color=pb.INK2, va=&quot;center&quot;)
+
+
+def head(x, y, t, sub):
+    fig.text(x, y, t, fontsize=14, fontweight=700)
+    fig.text(x, y - .02, sub, fontsize=11.5, color=pb.INK2)
+
 
 # A
-ax = fig.add_axes([.04, .20, .30, .56])
-fig.text(.04, .825, &quot;A  Yearly chance of a pregnancy that ends in birth&quot;, fontsize=12.5, fontweight=700)
-fig.text(.04, .798, &quot;wives not using contraception, by age&quot;, fontsize=11, color=pb.INK2)
+head(.04, .885, &quot;A  Waiting skips the most fertile years&quot;, &quot;yearly chance of a pregnancy that ends in birth, wives not using contraception&quot;)
+ax = fig.add_axes([.065, .555, .38, .285])
 x = np.linspace(15, 49, 600)
 y = PchipInterpolator(c.age[::2], c.annual[::2])(x) * 100
 ax.plot(x, y, color=pb.NAVY, lw=2.6)
 m = (x &gt;= M75) &amp; (x &lt;= M25)
 ax.fill_between(x[m], 0, y[m], color=pb.RED, alpha=.85, lw=0)
-g = np.linspace(M75, 49, 3000)
-fm = np.interp(g, c.age, c.monthly)
-lost = fm[g &lt; M25].sum() / fm.sum()
-print(&quot;share of area lost&quot;, lost)
-ax.text((M75 + M25) / 2, 17, f&quot;{lost*100:.0f}% of the\nremaining\nfertility&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, color=&quot;white&quot;,
-        fontsize=10.5, fontweight=700, linespacing=1.25)
-for a, dx in ((20, 1), (30, 1), (35, 1)):
+q = np.linspace(M75, 49, 3000)
+fm = np.interp(q, c.age, c.monthly)
+ax.text((M75 + M25) / 2, 16, f&quot;{fm[q &lt; M25].sum() / fm.sum() * 100:.0f}% of the\nfertility left\nat 21&quot;, ha=&quot;center&quot;, va=&quot;center&quot;,
+        color=&quot;white&quot;, fontsize=11, fontweight=700, linespacing=1.25)
+for a in (20, 30, 35):
     v = np.interp(a, c.age, c.annual) * 100
     ax.plot(a, v, &quot;o&quot;, color=pb.NAVY, ms=7, mec=pb.SURFACE, mew=1.5)
-    ax.text(a + dx, v + 1.4, f&quot;{v:.0f}% at {a}&quot;, fontsize=11.5, fontweight=700)
+    ax.text(a + 1, v + 1.4, f&quot;{v:.0f}% at {a}&quot;, fontsize=11.5, fontweight=700)
 ax.set(xlim=(15, 49), ylim=(0, 62), xticks=[15, M75, M25, 35, 40, 45], yticks=[0, 20, 40, 60])
 ax.set_xticklabels([&quot;15&quot;, &quot;21.1\n1975&quot;, &quot;28.4\n2025&quot;, &quot;35&quot;, &quot;40&quot;, &quot;45&quot;])
 ax.set_yticklabels([&quot;0&quot;, &quot;20&quot;, &quot;40&quot;, &quot;60%&quot;])
-ax.set_xlabel(&quot;Woman's age  (1975, 2025: median first marriage)&quot;, fontsize=11)
+ax.set_xlabel(&quot;Woman’s age (1975, 2025: median age at first marriage)&quot;, fontsize=11)
 
 # B
-ax = fig.add_axes([.40, .20, .26, .56])
-fig.text(.40, .825, &quot;B  Family size of women in their 40s&quot;, fontsize=12.5, fontweight=700)
-late = o[&quot;drop&quot;][2:].sum() / o[&quot;drop&quot;].sum()
-fig.text(.40, .798, f&quot;average 3.1 to 1.9; {late*100:.0f}% of the drop is 3rd+ children&quot;, fontsize=11, color=pb.INK2)
-xs = np.arange(5)
-for off, col, k, lab in ((-.2, pb.NAVY, &quot;p76&quot;, &quot;1976&quot;), (.2, pb.GRAYS[0], &quot;p25&quot;, &quot;2025&quot;)):
-    v = o[k][:5] * 100
-    ax.bar(xs + off, v, .37, color=col, label=lab)
-    for xi, vi in zip(xs, v):
-        ax.text(xi + off, vi + 1.2, f&quot;{vi:.0f}&quot;, ha=&quot;center&quot;, fontsize=11, fontweight=700)
-ax.set(ylim=(0, 100), yticks=[0, 25, 50, 75, 100], xticks=xs)
-ax.set_yticklabels([&quot;0&quot;, &quot;25&quot;, &quot;50&quot;, &quot;75&quot;, &quot;100%&quot;])
-ax.set_xticklabels([&quot;1&quot;, &quot;2&quot;, &quot;3&quot;, &quot;4&quot;, &quot;5&quot;])
-ax.set_xlabel(&quot;At least this many children&quot;, fontsize=11)
-ax.legend(frameon=False, fontsize=11.5, loc=&quot;upper right&quot;, handlelength=1, handleheight=1)
+head(.53, .885, &quot;B  Women who marry at 30+ rarely have big families&quot;, &quot;women aged 40–49 in 2025: share with three or more children&quot;)
+ax = fig.add_axes([.555, .555, .415, .285])
+for i, r in enumerate(g.itertuples()):
+    ax.bar(i, r.p3_25 * 100, .62, color=pb.RED if r.group == &quot;30+&quot; else pb.MUTE)
+    ax.text(i, r.p3_25 * 100 + 1.2, f&quot;{r.p3_25*100:.0f}%&quot;, ha=&quot;center&quot;, fontsize=13, fontweight=700)
+    ax.text(i, -3, r.group.replace(&quot;-&quot;, &quot;–&quot;).replace(&quot;Never married&quot;, &quot;Never&quot;), ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=11.5, fontweight=700)
+    ax.text(i, -7.4, f&quot;{r.share76*100:.0f}% → {r.share25*100:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;top&quot;, fontsize=11, color=pb.INK2)
+ax.set(ylim=(0, 55), yticks=[0, 25, 50], xticks=[], xlim=(-.5, 5.5))
+ax.set_yticklabels([&quot;0&quot;, &quot;25&quot;, &quot;50%&quot;])
+ax.text(2.5, -12.4, &quot;Age at first marriage, and the group’s share of all women in their 40s, 1976 → 2025&quot;, ha=&quot;center&quot;, va=&quot;top&quot;,
+        fontsize=11, color=pb.INK2)
 
 # C
-ax = fig.add_axes([.72, .20, .255, .56])
-fig.text(.72, .825, &quot;C  Share of the drop marriage explains&quot;, fontsize=12.5, fontweight=700)
-fig.text(.72, .798, &quot;an upper bound (range in brackets)&quot;, fontsize=11, color=pb.INK2)
-names = [&quot;Births per woman, 1970–2024&quot;, &quot;Completed families, 1976–2025&quot;, &quot;Births per woman, 2007–2024&quot;]
-subs = [&quot;2.5 to 1.6 children&quot;, &quot;3.1 to 1.9 children&quot;, &quot;2.1 to 1.6 children&quot;]
-for i, r in enumerate(e.itertuples()):
-    y0 = 2 - i
-    ax.barh(y0, r.share * 100, .34, color=pb.RED if i == 2 else pb.NAVY)
-    rng = f&quot;  ({r.lo*100:.0f}–{r.hi*100:.0f}%)&quot; if r.hi - r.lo &gt; .03 else &quot;&quot;
-    ax.text(2.5, y0, f&quot;{r.share*100:.0f}%&quot;, va=&quot;center&quot;, color=&quot;white&quot;, fontsize=15, fontweight=700)
-    ax.text(0, y0 + .37, names[i], fontsize=11.5, fontweight=700, va=&quot;center&quot;)
-    ax.text(0, y0 + .245, subs[i] + rng, fontsize=10.5, color=pb.INK2, va=&quot;center&quot;)
-ax.plot([100, 100], [-.3, 2.2], color=pb.INK, lw=1.2, ls=(0, (4, 3)))
-ax.grid(axis=&quot;y&quot;, visible=False)
-ax.set(xlim=(0, 118), ylim=(-.3, 2.5), xticks=[0, 50, 100], yticks=[])
-ax.set_xticklabels([&quot;0&quot;, &quot;50&quot;, &quot;100%\nall of it&quot;])
-for a in fig.axes:
-    a.tick_params(labelsize=11)
+head(.04, .465, &quot;C  Where the missing children went&quot;, &quot;children per woman lost to each cause; negative = pushed births up&quot;)
+rows = [(&quot;Marrying later&quot;, &quot;later&quot;), (&quot;Never marrying&quot;, &quot;never&quot;), (&quot;Everything else&quot;, &quot;else&quot;)]
+s[&quot;else&quot;] = s[&quot;drop&quot;] - s.later - s.never
+base = lambda t: s[(s.test == t)].iloc[0]
+cols = [(&quot;Completed families, 1976–2025&quot;, &quot;completed 1976-2025&quot;, &quot;women in their 40s&quot;),
+        (&quot;Births per woman, 1970–2024&quot;, &quot;TFR 1970-2024&quot;, &quot;yearly rate&quot;), (&quot;Births per woman, 2007–2024&quot;, &quot;TFR 2007-2024&quot;, &quot;yearly rate&quot;)]
+for j, (t, key, sub) in enumerate(cols):
+    r = base(key)
+    x0 = .17 + j * .275
+    ax = fig.add_axes([x0, .155, .245, .20])
+    fig.text(x0, .393, t, fontsize=12.5, fontweight=700)
+    fig.text(x0, .372, f&quot;{sub}: {r.old:.1f} to {r.new:.1f}, {r['drop']:.2f} fewer&quot;, fontsize=11, color=pb.INK2)
+    for i, (lab, k) in enumerate(rows):
+        v = r[k]
+        ax.barh(2 - i, v, .62, color=[pb.RED, pb.NAVY, pb.MUTE][i])
+        ax.text(max(v, 0) + .02, 2 - i, f&quot;{v:.2f}&quot;.replace(&quot;-&quot;, &quot;−&quot;), va=&quot;center&quot;, fontsize=13, fontweight=700)
+        if j == 0:
+            fig.text(.04, .155 + .20 * (2 - i + .5) / 3, lab, fontsize=12.5, fontweight=700, va=&quot;center&quot;)
+    ax.axvline(0, color=pb.INK2, lw=1)
+    ax.grid(False)
+    ax.set(xlim=(-.12, 1.02), ylim=(-.5, 2.5), xticks=[], yticks=[])
 
-fig.text(.04, .038,
-         &quot;A: Geruso, LoPalo &amp; Spears 2023, Fig. A4 (62 low- and middle-income countries), read off the figure; the red share uses its monthly rates. Marriage ages: Census MS-2.\n&quot;
-         &quot;B: June 1976 CPS and SIPP 2025, women 40–49 (n = 6,989 and 1,783). C: birth rates and marriage held at old vs new levels in turn; bars average the two, brackets show each.\n&quot;
-         &quot;Sources for C: NCHS birth rates by age and marital status, 1970 census, ACS, CPS, SIPP. Upper bound because women who want fewer children also tend to marry later.&quot;,
+hi = s[(s.test == &quot;TFR 1970-2024&quot;) &amp; (s.P2024.round(2) == .70)].iloc[0]
+h7 = s[(s.test == &quot;TFR 2007-2024&quot;) &amp; (s.P2024.round(2) == .70)].iloc[0]
+fig.text(.04, .022,
+         &quot;“Everything else” is birth rates among women of the same marital status or marriage age, plus divorce. Women who want fewer children marry later or not at all, so the marriage bars are upper bounds.\n&quot;
+         &quot;Births per woman counts 16% of women as never marrying, the 2024 figure at ages 45–49. If 30% of today’s young women never marry, never marrying rises to &quot;
+         f&quot;{hi.never:.2f} since 1970 and {h7.never:.2f}\nsince 2007, and marrying later falls to {hi.later:.2f} and {h7.later:.2f}. &quot;
+         &quot;A: Geruso, LoPalo &amp; Spears 2023, Fig. A4, 62 low- and middle-income countries, read off the figure; Census MS-2.\n&quot;
+         &quot;B: SIPP 2025 (n = 1,783) and June 1976 CPS (n = 6,989). C: the same, plus NCHS birth rates by age and marital status, 1970 census and ACS 2007 and 2024.&quot;,
          fontsize=9.3, color=pb.MUTED, linespacing=1.5)
 
 raw = OUT / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;
