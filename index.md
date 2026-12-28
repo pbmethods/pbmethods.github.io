@@ -2,6 +2,7 @@
 
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
+- [Solo professional mothers: never-married, unpartnered, college-educated, high-earning mothers 2005-2024 (ACS)](solo-professional-mothers/) (2026-12-28)
 - [How many forager men left children, and what the mtDNA:Y gap is made of (individual-based simulation)](forager-skew/) (2026-12-27)
 - [Lineage inequality by sex from ancient DNA, by region, 8000 BP to present (AADR v66 + YFull), with per-person Ginis for mid-century and today (GSS, Natsal-3)](lineage-gini/) (2026-12-27)
 - [When a five-year AI friendship pays for itself with one sale](fake-friends/) (2026-12-25)
@@ -17,7 +18,6 @@ Methodology, results and code behind charts from <a href="https://performativeba
 - [US single motherhood 1940-2024: by route, mother's education and poverty (IPUMS census + ACS)](single-motherhood/) (2026-12-19)
 - [What a point of college-degree odds costs: embryo selection vs schooling, aid and enrichment](attainment-cost/) (2026-12-18)
 - [What a VC-backed startup is worth to its founder: replicating and stress-testing Hall & Woodward (2010)](founder-risk/) (2026-12-17)
-- [Solo professional mothers: never-married, unpartnered, college-educated, high-earning mothers 2005-2024 (ACS)](solo-professional-mothers/) (2026-12-17)
 - [How much sex does it take to have ten children? By her age at marriage, with the Geruso fertility curve](ten-children/) (2026-12-17)
 - [Did women's paid work add to US output? Wage bill by sex, a state-decade test of the 'net neutral' claim, and the degree shift, 1959-2024](women-work-gdp/) (2026-12-17)
 - [Men who cheat, by occupation and status: China 1999-2000 (CHFLS) vs United States 1991-2022 (GSS)](boss-cheating/) (2026-12-16)

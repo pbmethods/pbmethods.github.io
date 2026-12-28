@@ -1,6 +1,6 @@
 # Solo professional mothers: never-married, unpartnered, college-educated, high-earning mothers 2005-2024 (ACS)
 
-<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-17.</p>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-28.</p>
 
 ![chart 1](chart.png)
 
@@ -65,6 +65,51 @@ Outputs: Substack Notes/Unwatermarked graphs/solo_professional_mothers.png and t
 Substack Notes/solo_professional_mothers_wm.png.
 ```
 
+### `check_partner_split.py`
+
+```text
+Answers "are the never-married BA+ $75k+ mothers just couples who never married?"
+
+Splits the never-married, bachelor's+, own earnings >= $75k (2024 dollars) mothers aged 18-54 with an own
+child under 18 (ACS 1-year PUMS; the navy wedge on the 2000-2024 chart) into those with an unmarried
+partner in the household and those without. Partner codes, education and earnings as in
+build_solo_professional.py. A partner is seen only if he/she is the householder's partner, so couples in
+subfamilies and couples living apart fall in "no partner". Output: partner_split.csv.
+```
+
+### `natality_solo_fertility.py`
+
+```text
+US births from fertility treatment to unmarried mothers with no acknowledged father, 2014-2025.
+
+A direct check on the "single mothers by choice are growing" claim that does not use income or education.
+
+Data: CDC/NCHS public-use natality files (every registered US birth), us_public_data/natality/raw/: the original
+fixed-width NatYYYYus.zip (from CDC, or NBER's copy) or, for 2023-24, NBER's CSV conversion natalityYYYYus.zip.
+Fixed-width positions from the 2014 and 2024 User Guides: MAGER 75-76, RESTATUS 104, MAR_P 119 (paternity
+acknowledged: Y/N/U/X = not applicable), DMAR 120 (1 married, 2 unmarried, blank = not reported), MEDUC 124
+(6-8 = bachelor's+), FAGECOMB 147-148 (99 = father's age unknown/not stated), RF_INFTR 325 (infertility
+treatment used), RF_FEDRG 326 (fertility drugs, artificial or intrauterine insemination), RF_ARTEC 327 (IVF etc.).
+
+Measures (births to US residents, RESTATUS 1-3)
+  solo_ft    infertility treatment = Y, unmarried, paternity NOT acknowledged (MAR_P = N)
+  part_ft    infertility treatment = Y, unmarried, paternity acknowledged (MAR_P = Y): unmarried couples
+  nofather_ft  infertility treatment = Y and father's age missing, whatever the marital status. This one
+             includes California in every year.
+California stopped releasing marital status in 2017, so its births drop out of solo_ft/part_ft from then on.
+Compare 2017 onward for those, or use the share of births with known marital status.
+
+  solo_ba, solo_ba35, solo_ba40 (and _ft)  ALL births to unmarried bachelor's+ mothers with no acknowledged
+             father (any age, 35+, 40+), and how many report treatment: tests how much of the group is donor-type.
+Limits: infertility treatment is under-reported on birth certificates, and at-home insemination is missed,
+so levels are floors. Unmarried female couples are counted as solo when no second parent is acknowledged.
+Reporting of the item can improve over time, which is why all fertility-treatment births (all_ft) are
+tabulated as a comparison: growth beyond all_ft is not explained by better reporting in general.
+2014 covers the 47 states + DC using the revised certificate (about 96% of births).
+
+Output: natality_solo_fertility.csv
+```
+
 ## Results
 
 ### `solo_professional_stock.csv`
@@ -122,6 +167,41 @@ Substack Notes/solo_professional_mothers_wm.png.
 | 2021-22 | 0.039 | 0.029 | 22463.500 | 337 | 11301 |
 | 2023-24 | 0.036 | 0.036 | 22607.500 | 375 | 12372 |
 
+### `partner_split.csv`
+
+| year | mothers | wedge | with_partner | no_partner | n_no_partner | wedge_pct | no_partner_pct | partner_share |
+|---|---|---|---|---|---|---|---|---|
+| 2005 | 34776579.000 | 101423.000 | 23306.000 | 78117.000 | 688 | 0.292 | 0.225 | 0.230 |
+| 2006 | 33919737.000 | 108585.000 | 24066.000 | 84519.000 | 733 | 0.320 | 0.249 | 0.222 |
+| 2007 | 33905295.000 | 127255.000 | 33083.000 | 94172.000 | 834 | 0.375 | 0.278 | 0.260 |
+| 2008 | 33828331.000 | 108837.000 | 24204.000 | 84633.000 | 764 | 0.322 | 0.250 | 0.222 |
+| 2009 | 34001099.000 | 127465.000 | 28183.000 | 99282.000 | 883 | 0.375 | 0.292 | 0.221 |
+| 2010 | 33960664.000 | 124828.000 | 28803.000 | 96025.000 | 862 | 0.368 | 0.283 | 0.231 |
+| 2011 | 33681552.000 | 138965.000 | 29743.000 | 109222.000 | 869 | 0.413 | 0.324 | 0.214 |
+| 2012 | 33448197.000 | 130720.000 | 32242.000 | 98478.000 | 830 | 0.391 | 0.294 | 0.247 |
+| 2013 | 33265102.000 | 129250.000 | 28296.000 | 100954.000 | 846 | 0.389 | 0.303 | 0.219 |
+| 2014 | 33029144.000 | 144223.000 | 32967.000 | 111256.000 | 900 | 0.437 | 0.337 | 0.229 |
+| 2015 | 32979474.000 | 151033.000 | 34729.000 | 116304.000 | 943 | 0.458 | 0.353 | 0.230 |
+| 2016 | 32788593.000 | 161127.000 | 38841.000 | 122286.000 | 1015 | 0.491 | 0.373 | 0.241 |
+| 2017 | 32705207.000 | 187350.000 | 43828.000 | 143522.000 | 1144 | 0.573 | 0.439 | 0.234 |
+| 2018 | 32495279.000 | 188674.000 | 44523.000 | 144151.000 | 1165 | 0.581 | 0.444 | 0.236 |
+| 2019 | 32110306.000 | 185597.000 | 44952.000 | 140645.000 | 1086 | 0.578 | 0.438 | 0.242 |
+| 2021 | 32310845.000 | 226316.000 | 63954.000 | 162362.000 | 1293 | 0.700 | 0.502 | 0.283 |
+| 2022 | 31984195.000 | 219197.000 | 63889.000 | 155308.000 | 1283 | 0.685 | 0.486 | 0.291 |
+| 2023 | 31959175.000 | 248980.000 | 72968.000 | 176012.000 | 1345 | 0.779 | 0.551 | 0.293 |
+| 2024 | 32101153.000 | 265736.000 | 71838.000 | 193898.000 | 1474 | 0.828 | 0.604 | 0.270 |
+
+### `natality_solo_fertility.csv`
+
+| year | births | births_known_marital | births_known_ft | all_ft | married_ft | unmarried_ft | part_ft | solo_ft | solo_ft_ba | solo_ft_35plus | solo_ft_ivf | solo_ft_drug_iui | nofather_ft | solo_ba | solo_ba35 | solo_ba35_ft | solo_ba40 | solo_ba40_ft |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2014 | 3988076 | 3988076 | 3838389 | 59172 | 54749 | 4423 | 1941 | 2417 | 1587 | 1538 | 1231 | 1082 | 2704 | 22378 | 7081 | 1229 | 2270 | 682 |
+| 2017 | 3855500 | 3383894 | 3851789 | 72120 | 59930 | 4846 | 2607 | 2215 | 1453 | 1522 | 1323 | 905 | 2850 | 20590 | 6641 | 1193 | 2123 | 713 |
+| 2020 | 3613647 | 3193744 | 3609584 | 73206 | 59044 | 5552 | 2853 | 2603 | 1684 | 1758 | 1672 | 1009 | 3418 | 23655 | 7921 | 1373 | 2497 | 809 |
+| 2023 | 3596017 | 3196122 | 3590265 | 88185 | 69609 | 7914 | 4180 | 3576 | 2347 | 2465 | 2566 | 1213 | 4595 | 22962 | 8767 | 1962 | 3047 | 1131 |
+| 2024 | 3628934 | 3227288 | 3621633 | 90941 | 71128 | 8184 | 4276 | 3741 | 2410 | 2567 | 2794 | 1178 | 4922 | 22607 | 8916 | 1987 | 3177 | 1234 |
+| 2025 | 3612012 | 3218720 | 3594585 | 93545 | 73344 | 8009 | 3884 | 3622 | 2370 | 2503 | 2729 | 1202 | 4915 | 20881 | 8439 | 1953 | 3037 | 1132 |
+
 ## Notes and caveats
 
 # Caveats: solo professional mothers
@@ -142,6 +222,13 @@ Substack Notes/solo_professional_mothers_wm.png.
   and couples who later marry may still be unmarried and living apart at the birth.
 - Income is put in 2024 dollars with ACS ADJUST/ADJINC and CPI-U annual averages; ACS 2005-2007 used a
   different education coding, mapped to the same categories.
+- **Outside check (2026-12-28).** US birth certificates: births from fertility treatment to unmarried mothers with no
+  acknowledged father rose from 6.3 to 11.6 per 10,000 births, 2014-2024 (1.8x), close to the proxy's growth. UK
+  single IVF patients rose from 1,100 to 3,700 (HFEA). Growth is corroborated; the share of the proxy group that used
+  a donor is not known and is probably a minority below age 40: 10.7% of 2024 births to degree-holding mothers with no
+  acknowledged father report fertility treatment (39% at 40+), and certificates miss about half of IVF births.
+- **Live-in partners** are 27% of all never-married bachelor's+ $75k+ mothers aged 18-54 (23% in 2014). Without them
+  that group's share of mothers rose 1.8x over 2014-2024 instead of 1.9x.
 
 ## Code
 
@@ -416,4 +503,158 @@ def main():
 
 if __name__ == "__main__":
     main()
+```
+
+### `check_partner_split.py`
+
+```python
+"""Answers "are the never-married BA+ $75k+ mothers just couples who never married?"
+
+Splits the never-married, bachelor's+, own earnings >= $75k (2024 dollars) mothers aged 18-54 with an own
+child under 18 (ACS 1-year PUMS; the navy wedge on the 2000-2024 chart) into those with an unmarried
+partner in the household and those without. Partner codes, education and earnings as in
+build_solo_professional.py. A partner is seen only if he/she is the householder's partner, so couples in
+subfamilies and couples living apart fall in "no partner". Output: partner_split.csv.
+"""
+from concurrent.futures import ThreadPoolExecutor
+import polars as pl
+from build_solo_professional import CPI, DATA, OUT, rel_spec
+
+def year(y):
+    rel, head, partner = rel_spec(y)
+    adj = "ADJUST" if y <= 2007 else "ADJINC"
+    c = ["PWGTP", "SEX", "AGEP", "MSP", "PAOC", "SCHL", "PERNP", adj, "r"]
+    d = (pl.scan_parquet(DATA / f"year={y}/*.parquet")
+         .select("SERIALNO", *c[:-1], pl.col(rel).alias("r"))
+         .with_columns(pl.col(x).cast(pl.Float64, strict=False) for x in c).collect())
+    hp = d.filter(pl.col("r").is_in(partner)).select("SERIALNO").unique().with_columns(hp=pl.lit(True))
+    m = (d.filter((pl.col("SEX") == 2) & pl.col("AGEP").is_between(18, 54) & pl.col("PAOC").is_between(1, 3))
+         .join(hp, on="SERIALNO", how="left")
+         .with_columns(part=pl.col("r").is_in(partner) | ((pl.col("r") == head) & pl.col("hp").fill_null(False)),
+                       e=pl.col("PERNP").fill_null(0) * pl.col(adj) / 1e6 * CPI[2024] / CPI[y]))
+    w = pl.col("PWGTP")
+    g = (pl.col("MSP") == 6) & (pl.col("SCHL") >= (13 if y <= 2007 else 21)) & (pl.col("e") >= 75000)
+    return m.select(pl.lit(y).alias("year"), w.sum().alias("mothers"), (w * g).sum().alias("wedge"),
+                    (w * (g & pl.col("part"))).sum().alias("with_partner"),
+                    (w * (g & ~pl.col("part"))).sum().alias("no_partner"),
+                    (g & ~pl.col("part")).sum().alias("n_no_partner"))
+
+if __name__ == "__main__":
+    with ThreadPoolExecutor(3) as ex:
+        t = pl.concat(list(ex.map(year, [y for y in CPI])))
+    t = t.with_columns(wedge_pct=pl.col("wedge") / pl.col("mothers") * 100,
+                       no_partner_pct=pl.col("no_partner") / pl.col("mothers") * 100,
+                       partner_share=pl.col("with_partner") / pl.col("wedge"))
+    t.write_csv(OUT / "partner_split.csv", float_precision=4)
+    with pl.Config(tbl_rows=30, tbl_cols=12, tbl_width_chars=160): print(t)
+```
+
+### `natality_solo_fertility.py`
+
+```python
+"""US births from fertility treatment to unmarried mothers with no acknowledged father, 2014-2025.
+
+A direct check on the "single mothers by choice are growing" claim that does not use income or education.
+
+Data: CDC/NCHS public-use natality files (every registered US birth), us_public_data/natality/raw/: the original
+fixed-width NatYYYYus.zip (from CDC, or NBER's copy) or, for 2023-24, NBER's CSV conversion natalityYYYYus.zip.
+Fixed-width positions from the 2014 and 2024 User Guides: MAGER 75-76, RESTATUS 104, MAR_P 119 (paternity
+acknowledged: Y/N/U/X = not applicable), DMAR 120 (1 married, 2 unmarried, blank = not reported), MEDUC 124
+(6-8 = bachelor's+), FAGECOMB 147-148 (99 = father's age unknown/not stated), RF_INFTR 325 (infertility
+treatment used), RF_FEDRG 326 (fertility drugs, artificial or intrauterine insemination), RF_ARTEC 327 (IVF etc.).
+
+Measures (births to US residents, RESTATUS 1-3)
+  solo_ft    infertility treatment = Y, unmarried, paternity NOT acknowledged (MAR_P = N)
+  part_ft    infertility treatment = Y, unmarried, paternity acknowledged (MAR_P = Y): unmarried couples
+  nofather_ft  infertility treatment = Y and father's age missing, whatever the marital status. This one
+             includes California in every year.
+California stopped releasing marital status in 2017, so its births drop out of solo_ft/part_ft from then on.
+Compare 2017 onward for those, or use the share of births with known marital status.
+
+  solo_ba, solo_ba35, solo_ba40 (and _ft)  ALL births to unmarried bachelor's+ mothers with no acknowledged
+             father (any age, 35+, 40+), and how many report treatment: tests how much of the group is donor-type.
+Limits: infertility treatment is under-reported on birth certificates, and at-home insemination is missed,
+so levels are floors. Unmarried female couples are counted as solo when no second parent is acknowledged.
+Reporting of the item can improve over time, which is why all fertility-treatment births (all_ft) are
+tabulated as a comparison: growth beyond all_ft is not explained by better reporting in general.
+2014 covers the 47 states + DC using the revised certificate (about 96% of births).
+
+Output: natality_solo_fertility.csv
+"""
+import csv
+import subprocess
+import sys
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+RAW = Path(__file__).resolve().parents[1] / "us_public_data/natality/raw"
+OUT = Path(__file__).resolve().parent / "natality_solo_fertility.csv"
+
+
+def tab(y):
+    # count distinct combinations of the needed columns; the unpacked file never touches disk
+    raw = RAW / f"Nat{y}us.zip"
+    if raw.exists():
+        prog = ("$c{substr($_,74,2).substr($_,103,1).substr($_,118,2).substr($_,123,1).substr($_,146,2)"
+                ".substr($_,324,3)}++;")
+    else:
+        raw = RAW / f"natality{y}us.zip"
+        head = subprocess.run(f"unzip -p '{raw}' | head -1", shell=True, capture_output=True, text=True).stdout
+        names = [h.strip().strip('"').lower() for h in head.split(",")]
+        idx = ",".join(str(names.index(c)) for c in ("mager", "restatus", "mar_p", "dmar", "meduc", "fagecomb",
+                                                     "rf_inftr", "rf_fedrg", "rf_artec"))
+        prog = (f"next if $.==1; tr/\"//d; @f=split(/,/,$_,-1); "
+                f"$c{{sprintf('%2s%1s%1s%1s%1s%2s%1s%1s%1s',@f[{idx}])}}++;")
+    cmd = f"unzip -p '{raw}' | LC_ALL=C perl -ne '" + prog.replace("'", "'\\''") + \
+          " END{print \"$c{$_}\\t$_\\n\" for keys %c}'"
+    r = Counter(year=y)
+    for line in subprocess.run(["bash", "-o", "pipefail", "-c", cmd], capture_output=True, text=True,
+                               check=True).stdout.splitlines():
+        n, k = line.split("\t", 1)
+        n, k = int(n), k.ljust(11)
+        age, res, pat, mar, edu, fage, ft, drug, art = (k[0:2], k[2], k[3], k[4], k[5], k[6:8], k[8], k[9], k[10])
+        if res not in "123":
+            continue
+        ba, old = edu in "678", int(age) >= 35
+        r["births"] += n
+        r["births_known_marital"] += n * (mar in "12")
+        r["births_known_ft"] += n * (ft in "YN")
+        if ba and mar == "2" and pat == "N" and ft in "YN":   # denominators: every no-father birth, treated or not
+            r["solo_ba"] += n
+            r["solo_ba35"] += n * old
+            r["solo_ba40"] += n * (int(age) >= 40)
+            r["solo_ba35_ft"] += n * (old and ft == "Y")
+            r["solo_ba40_ft"] += n * (int(age) >= 40 and ft == "Y")
+        if ft != "Y":
+            continue
+        r["all_ft"] += n
+        r["married_ft"] += n * (mar == "1")
+        r["nofather_ft"] += n * (fage == "99")
+        if mar == "2":
+            r["unmarried_ft"] += n
+            r["part_ft"] += n * (pat == "Y")
+            if pat == "N":
+                r["solo_ft"] += n
+                r["solo_ft_ba"] += n * ba
+                r["solo_ft_35plus"] += n * old
+                r["solo_ft_ivf"] += n * (art == "Y")
+                r["solo_ft_drug_iui"] += n * (drug == "Y")
+    return r
+
+
+if __name__ == "__main__":
+    years = sorted({int("".join(filter(str.isdigit, p.name))) for p in RAW.glob("*us.zip")} - {2016})  # 2016 zip: unsupported compression
+    if len(sys.argv) > 1:
+        years = [int(a) for a in sys.argv[1:]]
+    with ThreadPoolExecutor(6) as ex:
+        rows = list(ex.map(tab, years))
+    cols = ["year", "births", "births_known_marital", "births_known_ft", "all_ft", "married_ft", "unmarried_ft",
+            "part_ft", "solo_ft", "solo_ft_ba", "solo_ft_35plus", "solo_ft_ivf", "solo_ft_drug_iui", "nofather_ft",
+            "solo_ba", "solo_ba35", "solo_ba35_ft", "solo_ba40", "solo_ba40_ft"]
+    with open(OUT, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(cols)
+        w.writerows([[r[c] for c in cols] for r in rows])
+    print(OUT.read_text())
 ```
