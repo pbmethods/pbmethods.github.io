@@ -3,6 +3,7 @@
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
 - [Solo professional mothers: never-married, unpartnered, college-educated, high-earning mothers 2005-2024 (ACS)](solo-professional-mothers/) (2026-12-28)
+- [How much of the US fertility drop comes from later and less marriage? (Geruso fecundity curve, CPS 1976, SIPP 2025, NCHS birth rates)](marriage-delay/) (2026-12-28)
 - [How many forager men left children, and what the mtDNA:Y gap is made of (individual-based simulation)](forager-skew/) (2026-12-27)
 - [Lineage inequality by sex from ancient DNA, by region, 8000 BP to present (AADR v66 + YFull), with per-person Ginis for mid-century and today (GSS, Natsal-3)](lineage-gini/) (2026-12-27)
 - [When a five-year AI friendship pays for itself with one sale](fake-friends/) (2026-12-25)

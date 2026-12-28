@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How much of the US fertility drop comes from later and less marriage? (Geruso fecundity curve, CPS 1976, SIPP 2025, NCHS birth rates)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>How much of the US fertility drop comes from later and less marriage? (Geruso fecundity curve, CPS 1976, SIPP 2025, NCHS birth rates)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-28.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/marriage-delay/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>marriage_delay_data.py</code></h3>
+<pre><code class="language-text">How much of the US fertility drop comes from marrying later? Geruso fecundity curve + two accounting tests.
+
+Run: uv run --with numpy,pandas,pyarrow python notebooks/fertility/marriage_delay_data.py
+Writes marriage_delay_{curve,sim,cohort,orders,period,explained}.csv next to this script.
+
+METHOD
+1. Curve. Geruso, LoPalo &amp; Spears (2023), &quot;Age and Infertility Revisited&quot;, Appendix Figure A4: monthly probability of
+   starting a pregnancy that ends in a live birth, married non-contracepting women, 62 low- and middle-income countries
+   (DHS). Read off the published figure by pixel position (about +/-0.001 a month). The figure is MONTHLY. A 12-month
+   chance is 1-(1-p)^12, not 12p: 52% at 20, 30% at 30, 19% at 35.
+2. Biology-only simulation (exact month-by-month recursion, no random draws). A woman starts at age S, never
+   contracepts until she has the number of children she wants, then stops. Each month at risk she starts a live-birth
+   pregnancy with probability f(age); each birth takes 9 months plus 9 months before she is at risk again (6 and 18
+   as sensitivity). No sterility differences between women, no divorce. Two levels for f:
+     as-measured: the Geruso curve itself (all non-contracepting wives, including couples not trying).
+     trying:      Geruso's age shape, scaled so age 29 matches couples actively trying: 0.25 clinical pregnancies per
+                  cycle x 0.88 surviving = 0.22 a month, capped at 0.25. An optimistic bound: healthy couples only.
+3. Completed families, by age at first marriage. Women 40-49 in the June 1976 CPS (born about 1927-36; children ever
+   born FREVER, age at first marriage MHAGEMAR1 in months, weight FRSUPPWT) and in SIPP 2025 (born about 1975-84;
+   TCEB, first wedding year TMAR1_YR, weight WPFINWGT). Mean children = sum over k of P(at least k children), so the
+   drop splits exactly by birth order. Kitagawa decomposition over age-at-first-marriage groups (incl. never married):
+     timing part = sum (share76 - share25) x average of the two group means
+     rate part   = sum (mean76 - mean25) x average of the two shares
+   Selection: women who want fewer children marry later, so the timing part is an UPPER bound on what later marriage
+   causes. Intervals: 400 bootstrap resamples of women.
+4. Yearly birth rates. TFR in 1970, 1980 and 2007 vs 2024 from NCHS age-specific birth rates for all women and for
+   unmarried women (NVSR 64-12 Tables 4 and 16; NVSR 75-2 Tables 2 and 7), with the share of women currently married
+   (incl. separated) from the 1970/1980 census (IPUMS) and ACS 2007/2024. Marital rate = (all - unmarried share x
+   unmarried rate) / married share. Same Kitagawa split: share of women married at each age vs birth rates within
+   marriage and outside it. Married share here mixes later marriage, never marrying and divorce.
+</code></pre>
+<h3><code>marriage_delay_chart.py</code></h3>
+<pre><code class="language-text">Chart: later marriage and the US fertility drop (Geruso curve, lost larger families, share explained).
+
+Run (after marriage_delay_data.py): uv run --with matplotlib,pillow,fonttools,pandas,scipy python notebooks/fertility/marriage_delay_chart.py
+
+A. Geruso et al. (2023) Appendix Fig. A4, monthly probabilities turned into 12-month chances, 1-(1-p)^12. Shaded: the
+   part of the curve between the 1975 and 2025 median ages at first marriage for women (21.1 and 28.4, Census
+   Table MS-2); the percentage is that area over the whole area from 21.1 to 50, using the monthly rate.
+B. Share of women 40-49 with at least k children ever born, June 1976 CPS vs SIPP 2025. The drop in average family size
+   is the sum of the gaps, including gaps beyond the fifth child.
+C. Share of each drop that later or less marriage accounts for (Kitagawa decompositions; see marriage_delay_data.py).
+   Ranges in brackets: the two one-way versions of the split (old marriage pattern with new birth rates, and the reverse).
+</code></pre>
+<h2>Results</h2>
+<h3><code>marriage_delay_curve.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>age</th>
+<th>monthly</th>
+<th>annual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15</td>
+<td>0.044</td>
+<td>0.421</td>
+</tr>
+<tr>
+<td>16</td>
+<td>0.049</td>
+<td>0.453</td>
+</tr>
+<tr>
+<td>17</td>
+<td>0.055</td>
+<td>0.493</td>
+</tr>
+<tr>
+<td>18</td>
+<td>0.058</td>
+<td>0.512</td>
+</tr>
+<tr>
+<td>19</td>
+<td>0.060</td>
+<td>0.525</td>
+</tr>
+<tr>
+<td>20</td>
+<td>0.060</td>
+<td>0.524</td>
+</tr>
+<tr>
+<td>21</td>
+<td>0.058</td>
+<td>0.512</td>
+</tr>
+<tr>
+<td>22</td>
+<td>0.055</td>
+<td>0.492</td>
+</tr>
+<tr>
+<td>23</td>
+<td>0.051</td>
+<td>0.468</td>
+</tr>
+<tr>
+<td>24</td>
+<td>0.048</td>
+<td>0.442</td>
+</tr>
+<tr>
+<td>25</td>
+<td>0.044</td>
+<td>0.421</td>
+</tr>
+<tr>
+<td>26</td>
+<td>0.041</td>
+<td>0.393</td>
+</tr>
+<tr>
+<td>27</td>
+<td>0.038</td>
+<td>0.370</td>
+</tr>
+<tr>
+<td>28</td>
+<td>0.035</td>
+<td>0.348</td>
+</tr>
+<tr>
+<td>29</td>
+<td>0.032</td>
+<td>0.325</td>
+</tr>
+<tr>
+<td>30</td>
+<td>0.029</td>
+<td>0.301</td>
+</tr>
+<tr>
+<td>31</td>
+<td>0.027</td>
+<td>0.277</td>
+</tr>
+<tr>
+<td>32</td>
+<td>0.024</td>
+<td>0.253</td>
+</tr>
+<tr>
+<td>33</td>
+<td>0.022</td>
+<td>0.231</td>
+</tr>
+<tr>
+<td>34</td>
+<td>0.019</td>
+<td>0.209</td>
+</tr>
+<tr>
+<td>35</td>
+<td>0.017</td>
+<td>0.186</td>
+</tr>
+<tr>
+<td>36</td>
+<td>0.015</td>
+<td>0.162</td>
+</tr>
+<tr>
+<td>37</td>
+<td>0.012</td>
+<td>0.137</td>
+</tr>
+<tr>
+<td>38</td>
+<td>0.010</td>
+<td>0.118</td>
+</tr>
+<tr>
+<td>39</td>
+<td>0.009</td>
+<td>0.099</td>
+</tr>
+<tr>
+<td>40</td>
+<td>0.007</td>
+<td>0.080</td>
+</tr>
+<tr>
+<td>41</td>
+<td>0.005</td>
+<td>0.062</td>
+</tr>
+<tr>
+<td>42</td>
+<td>0.004</td>
+<td>0.045</td>
+</tr>
+<tr>
+<td>43</td>
+<td>0.003</td>
+<td>0.035</td>
+</tr>
+<tr>
+<td>44</td>
+<td>0.002</td>
+<td>0.025</td>
+</tr>
+<tr>
+<td>45</td>
+<td>0.001</td>
+<td>0.015</td>
+</tr>
+<tr>
+<td>46</td>
+<td>0.001</td>
+<td>0.011</td>
+</tr>
+<tr>
+<td>47</td>
+<td>0.001</td>
+<td>0.006</td>
+</tr>
+<tr>
+<td>48</td>
+<td>0.000</td>
+<td>0.004</td>
+</tr>
+<tr>
+<td>49</td>
+<td>0.000</td>
+<td>0.002</td>
+</tr>
+</tbody>
+</table>
+<h3><code>marriage_delay_sim.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>level</th>
+<th>gap</th>
+<th>start</th>
+<th>max_births</th>
+<th>p1</th>
+<th>p2</th>
+<th>p3</th>
+<th>p4</th>
+<th>p5</th>
+<th>p6</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>as-measured</td>
+<td>6</td>
+<td>18</td>
+<td>5.985</td>
+<td>1.000</td>
+<td>0.998</td>
+<td>0.987</td>
+<td>0.940</td>
+<td>0.819</td>
+<td>0.613</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>6</td>
+<td>21</td>
+<td>4.817</td>
+<td>0.999</td>
+<td>0.990</td>
+<td>0.941</td>
+<td>0.805</td>
+<td>0.575</td>
+<td>0.321</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>6</td>
+<td>24</td>
+<td>3.710</td>
+<td>0.994</td>
+<td>0.949</td>
+<td>0.803</td>
+<td>0.548</td>
+<td>0.280</td>
+<td>0.103</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>6</td>
+<td>27</td>
+<td>2.737</td>
+<td>0.973</td>
+<td>0.835</td>
+<td>0.558</td>
+<td>0.265</td>
+<td>0.086</td>
+<td>0.018</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>6</td>
+<td>30</td>
+<td>1.904</td>
+<td>0.906</td>
+<td>0.619</td>
+<td>0.282</td>
+<td>0.081</td>
+<td>0.014</td>
+<td>0.002</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>6</td>
+<td>33</td>
+<td>1.219</td>
+<td>0.761</td>
+<td>0.351</td>
+<td>0.092</td>
+<td>0.014</td>
+<td>0.001</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>6</td>
+<td>36</td>
+<td>0.690</td>
+<td>0.535</td>
+<td>0.136</td>
+<td>0.017</td>
+<td>0.001</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>6</td>
+<td>39</td>
+<td>0.330</td>
+<td>0.295</td>
+<td>0.033</td>
+<td>0.002</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>9</td>
+<td>19</td>
+<td>5.253</td>
+<td>1.000</td>
+<td>0.997</td>
+<td>0.974</td>
+<td>0.887</td>
+<td>0.694</td>
+<td>0.429</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>9</td>
+<td>22</td>
+<td>4.190</td>
+<td>0.998</td>
+<td>0.980</td>
+<td>0.894</td>
+<td>0.688</td>
+<td>0.404</td>
+<td>0.169</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>9</td>
+<td>25</td>
+<td>3.209</td>
+<td>0.990</td>
+<td>0.916</td>
+<td>0.705</td>
+<td>0.400</td>
+<td>0.154</td>
+<td>0.038</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>9</td>
+<td>28</td>
+<td>2.345</td>
+<td>0.957</td>
+<td>0.762</td>
+<td>0.431</td>
+<td>0.156</td>
+<td>0.034</td>
+<td>0.004</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>9</td>
+<td>31</td>
+<td>1.605</td>
+<td>0.867</td>
+<td>0.515</td>
+<td>0.182</td>
+<td>0.036</td>
+<td>0.004</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>9</td>
+<td>34</td>
+<td>1.001</td>
+<td>0.693</td>
+<td>0.256</td>
+<td>0.048</td>
+<td>0.004</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>9</td>
+<td>37</td>
+<td>0.544</td>
+<td>0.453</td>
+<td>0.084</td>
+<td>0.007</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>9</td>
+<td>40</td>
+<td>0.242</td>
+<td>0.225</td>
+<td>0.016</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>18</td>
+<td>20</td>
+<td>4.179</td>
+<td>1.000</td>
+<td>0.991</td>
+<td>0.928</td>
+<td>0.721</td>
+<td>0.390</td>
+<td>0.126</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>18</td>
+<td>23</td>
+<td>3.344</td>
+<td>0.997</td>
+<td>0.956</td>
+<td>0.777</td>
+<td>0.441</td>
+<td>0.146</td>
+<td>0.025</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>18</td>
+<td>26</td>
+<td>2.574</td>
+<td>0.983</td>
+<td>0.851</td>
+<td>0.521</td>
+<td>0.184</td>
+<td>0.032</td>
+<td>0.002</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>18</td>
+<td>29</td>
+<td>1.885</td>
+<td>0.935</td>
+<td>0.646</td>
+<td>0.253</td>
+<td>0.047</td>
+<td>0.004</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>18</td>
+<td>32</td>
+<td>1.284</td>
+<td>0.819</td>
+<td>0.380</td>
+<td>0.079</td>
+<td>0.006</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>18</td>
+<td>35</td>
+<td>0.787</td>
+<td>0.617</td>
+<td>0.156</td>
+<td>0.014</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>as-measured</td>
+<td>18</td>
+<td>38</td>
+<td>0.414</td>
+<td>0.373</td>
+<td>0.040</td>
+<td>0.001</td>
+<td>0.000</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>6</td>
+<td>18</td>
+<td>14.247</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>6</td>
+<td>21</td>
+<td>12.559</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>6</td>
+<td>24</td>
+<td>10.571</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>6</td>
+<td>27</td>
+<td>8.571</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.994</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>6</td>
+<td>30</td>
+<td>6.596</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.996</td>
+<td>0.961</td>
+<td>0.821</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>6</td>
+<td>33</td>
+<td>4.751</td>
+<td>1.000</td>
+<td>0.998</td>
+<td>0.977</td>
+<td>0.863</td>
+<td>0.585</td>
+<td>0.255</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>6</td>
+<td>36</td>
+<td>3.089</td>
+<td>0.995</td>
+<td>0.937</td>
+<td>0.706</td>
+<td>0.345</td>
+<td>0.093</td>
+<td>0.013</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>6</td>
+<td>39</td>
+<td>1.712</td>
+<td>0.912</td>
+<td>0.574</td>
+<td>0.194</td>
+<td>0.031</td>
+<td>0.002</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>9</td>
+<td>19</td>
+<td>12.213</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>9</td>
+<td>22</td>
+<td>10.500</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>9</td>
+<td>25</td>
+<td>8.786</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.999</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>9</td>
+<td>28</td>
+<td>7.071</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.992</td>
+<td>0.928</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>9</td>
+<td>31</td>
+<td>5.397</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.997</td>
+<td>0.965</td>
+<td>0.803</td>
+<td>0.460</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>9</td>
+<td>34</td>
+<td>3.834</td>
+<td>1.000</td>
+<td>0.991</td>
+<td>0.909</td>
+<td>0.627</td>
+<td>0.253</td>
+<td>0.049</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>9</td>
+<td>37</td>
+<td>2.429</td>
+<td>0.985</td>
+<td>0.840</td>
+<td>0.463</td>
+<td>0.126</td>
+<td>0.015</td>
+<td>0.001</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>9</td>
+<td>40</td>
+<td>1.278</td>
+<td>0.829</td>
+<td>0.375</td>
+<td>0.070</td>
+<td>0.005</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>18</td>
+<td>20</td>
+<td>8.640</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>18</td>
+<td>23</td>
+<td>7.439</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.990</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>18</td>
+<td>26</td>
+<td>6.238</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.983</td>
+<td>0.816</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>18</td>
+<td>29</td>
+<td>5.039</td>
+<td>1.000</td>
+<td>1.000</td>
+<td>0.999</td>
+<td>0.972</td>
+<td>0.746</td>
+<td>0.285</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>18</td>
+<td>32</td>
+<td>3.869</td>
+<td>1.000</td>
+<td>0.999</td>
+<td>0.958</td>
+<td>0.677</td>
+<td>0.214</td>
+<td>0.020</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>18</td>
+<td>35</td>
+<td>2.760</td>
+<td>0.999</td>
+<td>0.950</td>
+<td>0.629</td>
+<td>0.170</td>
+<td>0.012</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>trying</td>
+<td>18</td>
+<td>38</td>
+<td>1.746</td>
+<td>0.961</td>
+<td>0.626</td>
+<td>0.151</td>
+<td>0.009</td>
+<td>0.000</td>
+<td>0.000</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 3th row of 138 shown; full file: <a href="marriage_delay_sim.csv">marriage_delay_sim.csv</a>.</em></p>
+<h3><code>marriage_delay_cohort.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>group</th>
+<th>share76</th>
+<th>share25</th>
+<th>kids76</th>
+<th>kids25</th>
+<th>p3_76</th>
+<th>p3_25</th>
+<th>n76</th>
+<th>n25</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Under 20</td>
+<td>0.429</td>
+<td>0.088</td>
+<td>3.571</td>
+<td>2.538</td>
+<td>0.657</td>
+<td>0.463</td>
+<td>2999</td>
+<td>159</td>
+</tr>
+<tr>
+<td>20-22</td>
+<td>0.293</td>
+<td>0.141</td>
+<td>3.160</td>
+<td>2.271</td>
+<td>0.600</td>
+<td>0.381</td>
+<td>2039</td>
+<td>262</td>
+</tr>
+<tr>
+<td>23-25</td>
+<td>0.130</td>
+<td>0.148</td>
+<td>2.947</td>
+<td>2.206</td>
+<td>0.537</td>
+<td>0.394</td>
+<td>915</td>
+<td>268</td>
+</tr>
+<tr>
+<td>26-29</td>
+<td>0.061</td>
+<td>0.184</td>
+<td>2.465</td>
+<td>2.098</td>
+<td>0.447</td>
+<td>0.321</td>
+<td>426</td>
+<td>332</td>
+</tr>
+<tr>
+<td>30+</td>
+<td>0.045</td>
+<td>0.250</td>
+<td>1.606</td>
+<td>1.746</td>
+<td>0.269</td>
+<td>0.213</td>
+<td>315</td>
+<td>439</td>
+</tr>
+<tr>
+<td>Never married</td>
+<td>0.042</td>
+<td>0.188</td>
+<td>0.533</td>
+<td>1.274</td>
+<td>0.080</td>
+<td>0.213</td>
+<td>295</td>
+<td>322</td>
+</tr>
+</tbody>
+</table>
+<h3><code>marriage_delay_orders.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>order</th>
+<th>p76</th>
+<th>p25</th>
+<th>drop</th>
+<th>timing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0.892</td>
+<td>0.801</td>
+<td>0.091</td>
+<td>0.133</td>
+</tr>
+<tr>
+<td>2</td>
+<td>0.796</td>
+<td>0.628</td>
+<td>0.168</td>
+<td>0.157</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0.571</td>
+<td>0.306</td>
+<td>0.265</td>
+<td>0.139</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0.352</td>
+<td>0.129</td>
+<td>0.223</td>
+<td>0.099</td>
+</tr>
+<tr>
+<td>5</td>
+<td>0.208</td>
+<td>0.050</td>
+<td>0.157</td>
+<td>0.056</td>
+</tr>
+<tr>
+<td>6+</td>
+<td>0.268</td>
+<td>0.020</td>
+<td>0.248</td>
+<td>0.067</td>
+</tr>
+</tbody>
+</table>
+<h3><code>marriage_delay_period.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>base</th>
+<th>tfr</th>
+<th>tfr24</th>
+<th>drop</th>
+<th>marriage</th>
+<th>marital_rates</th>
+<th>unmarried_rates</th>
+<th>marriage_share</th>
+<th>tfr24_with_old_marriage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1970</td>
+<td>2.474</td>
+<td>1.599</td>
+<td>0.876</td>
+<td>0.960</td>
+<td>0.007</td>
+<td>-0.092</td>
+<td>1.096</td>
+<td>2.340</td>
+</tr>
+<tr>
+<td>1980</td>
+<td>1.834</td>
+<td>1.599</td>
+<td>0.235</td>
+<td>0.600</td>
+<td>-0.263</td>
+<td>-0.101</td>
+<td>2.548</td>
+<td>2.126</td>
+</tr>
+<tr>
+<td>2007</td>
+<td>2.117</td>
+<td>1.599</td>
+<td>0.518</td>
+<td>0.168</td>
+<td>0.031</td>
+<td>0.319</td>
+<td>0.324</td>
+<td>1.765</td>
+</tr>
+</tbody>
+</table>
+<h3><code>marriage_delay_explained.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>test</th>
+<th>share</th>
+<th>lo</th>
+<th>hi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TFR 1970-2024</td>
+<td>1.096</td>
+<td>0.847</td>
+<td>1.346</td>
+</tr>
+<tr>
+<td>completed 1976-2025</td>
+<td>0.564</td>
+<td>0.318</td>
+<td>0.809</td>
+</tr>
+<tr>
+<td>TFR 2007-2024</td>
+<td>0.324</td>
+<td>0.321</td>
+<td>0.327</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats: later marriage and the US fertility drop</h1>
+<ul>
+<li><strong>The curve is monthly, not yearly.</strong> Geruso's 6% at age 20 is a monthly chance. Over 12 months it is 52%, not 60%; at 30 it is 30%, at 35 it is 19%.</li>
+<li><strong>The curve understates couples who are trying.</strong> It covers all wives not using contraception in 62 poorer countries, including couples who are not trying, rarely have sex, or are infertile. Taken literally, only 25% of women starting at 30 and wanting three children would get there. Scaled to healthy couples actively trying, nearly all would. The truth lies between. So biology alone does not show that marrying at 28 forces small families.</li>
+<li><strong>"Marriage" in panel C is more than timing.</strong> It also includes never marrying and, in the births-per-woman rows, divorce. The completed-families row holds age at first marriage and never marrying together.</li>
+<li><strong>Upper bounds.</strong> Women who want fewer children marry later, and some early marriages followed a pregnancy. A decomposition credits all of that to marriage.</li>
+<li><strong>The answer depends on the order of the split</strong> where birth rates and marriage both changed. Completed families: 32% using today's family sizes at each marriage age, 81% using 1976's; sampling error on the 56% midpoint is 50-65%. Births per woman since 1970: 85% to 135%. Since 2007: 32% either way.</li>
+<li><strong>Base year matters.</strong> 1970 is the earliest year with both sets of birth rates in the NCHS report used. Against 1980, when fertility was already down to 1.84, marriage accounts for more than twice the net drop, because birth rates within marriage have risen since.</li>
+<li><strong>Since 2007</strong> 62% of the drop is lower birth rates among unmarried women, about 6% lower rates within marriage.</li>
+<li><strong>Third and later children</strong> are 78% of the fall in completed family size (sampling interval 75-81%). Marriage accounts for about 40% of that part: families of three or more also became rarer among women who married young (66% to 46% for those marrying before 20).</li>
+<li><strong>Yearly rates vs completed families.</strong> Births per woman in a year fall temporarily when women postpone births. The completed-family comparison is free of this, but covers women born about 1975-84, who married at a median of 26, not today's 28.4.</li>
+<li>Marriage age in SIPP is accurate to about a year. SIPP's sample is small (1,783 women).</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>marriage_delay_data.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;How much of the US fertility drop comes from marrying later? Geruso fecundity curve + two accounting tests.
+
+Run: uv run --with numpy,pandas,pyarrow python notebooks/fertility/marriage_delay_data.py
+Writes marriage_delay_{curve,sim,cohort,orders,period,explained}.csv next to this script.
+
+METHOD
+1. Curve. Geruso, LoPalo &amp; Spears (2023), &quot;Age and Infertility Revisited&quot;, Appendix Figure A4: monthly probability of
+   starting a pregnancy that ends in a live birth, married non-contracepting women, 62 low- and middle-income countries
+   (DHS). Read off the published figure by pixel position (about +/-0.001 a month). The figure is MONTHLY. A 12-month
+   chance is 1-(1-p)^12, not 12p: 52% at 20, 30% at 30, 19% at 35.
+2. Biology-only simulation (exact month-by-month recursion, no random draws). A woman starts at age S, never
+   contracepts until she has the number of children she wants, then stops. Each month at risk she starts a live-birth
+   pregnancy with probability f(age); each birth takes 9 months plus 9 months before she is at risk again (6 and 18
+   as sensitivity). No sterility differences between women, no divorce. Two levels for f:
+     as-measured: the Geruso curve itself (all non-contracepting wives, including couples not trying).
+     trying:      Geruso's age shape, scaled so age 29 matches couples actively trying: 0.25 clinical pregnancies per
+                  cycle x 0.88 surviving = 0.22 a month, capped at 0.25. An optimistic bound: healthy couples only.
+3. Completed families, by age at first marriage. Women 40-49 in the June 1976 CPS (born about 1927-36; children ever
+   born FREVER, age at first marriage MHAGEMAR1 in months, weight FRSUPPWT) and in SIPP 2025 (born about 1975-84;
+   TCEB, first wedding year TMAR1_YR, weight WPFINWGT). Mean children = sum over k of P(at least k children), so the
+   drop splits exactly by birth order. Kitagawa decomposition over age-at-first-marriage groups (incl. never married):
+     timing part = sum (share76 - share25) x average of the two group means
+     rate part   = sum (mean76 - mean25) x average of the two shares
+   Selection: women who want fewer children marry later, so the timing part is an UPPER bound on what later marriage
+   causes. Intervals: 400 bootstrap resamples of women.
+4. Yearly birth rates. TFR in 1970, 1980 and 2007 vs 2024 from NCHS age-specific birth rates for all women and for
+   unmarried women (NVSR 64-12 Tables 4 and 16; NVSR 75-2 Tables 2 and 7), with the share of women currently married
+   (incl. separated) from the 1970/1980 census (IPUMS) and ACS 2007/2024. Marital rate = (all - unmarried share x
+   unmarried rate) / married share. Same Kitagawa split: share of women married at each age vs birth rates within
+   marriage and outside it. Married share here mixes later marriage, never marrying and divorce.
+&quot;&quot;&quot;
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pyarrow.dataset as ds
+
+HERE = Path(__file__).resolve().parent
+PUB = HERE.parent / &quot;us_public_data&quot;
+
+AGE = [15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 32, 35, 37, 40, 42, 45, 47, 49, 50]
+F = [.0445, .0490, .0550, .0580, .0602, .0600, .0580, .0548, .0513, .0475, .0445, .0408, .0378, .0350, .0322, .0294,
+     .0240, .0170, .0122, .0069, .0038, .0013, .0005, .0002, 0]
+GROUPS = [(&quot;Under 20&quot;, 0, 20), (&quot;20-22&quot;, 20, 23), (&quot;23-25&quot;, 23, 26), (&quot;26-29&quot;, 26, 30), (&quot;30+&quot;, 30, 99)]
+BANDS = [15, 20, 25, 30, 35, 40, 45]
+
+
+def f_month(age, level):
+    f = np.interp(age, AGE, F)
+    return f if level == &quot;as-measured&quot; else np.minimum(f / np.interp(29, AGE, F) * .25 * .88, .25)
+
+
+def births_dist(start, level, want=15, gap=9):
+    &quot;&quot;&quot;P(at least k births), k=1..want, for a woman starting at `start` who stops at `want`.&quot;&quot;&quot;
+    n = int(round((50 - start) * 12))
+    f = f_month(start + np.arange(n) / 12, level)
+    arrive = np.zeros(n + 9 + gap + 1)
+    arrive[0] = 1
+    out = []
+    for _ in range(want):
+        waiting, nxt = 0.0, np.zeros_like(arrive)
+        for t in range(n):
+            waiting += arrive[t]
+            c = waiting * f[t]
+            waiting -= c
+            if t + 9 + gap &lt; len(nxt):
+                nxt[t + 9 + gap] = c
+            out_t = c
+            nxt_total = out_t if t == 0 else nxt_total + out_t
+        out.append(nxt_total)
+        arrive = nxt
+    return np.array(out)
+
+
+def simulate():
+    rows = []
+    for level in (&quot;as-measured&quot;, &quot;trying&quot;):
+        for gap in (6, 9, 18):
+            for s in range(18, 41):
+                p = births_dist(s, level, gap=gap)
+                rows.append(dict(level=level, gap=gap, start=s, max_births=p.sum(),
+                                 **{f&quot;p{k}&quot;: p[k - 1] for k in range(1, 7)}))
+    return pd.DataFrame(rows)
+
+
+def cohort_frames():
+    c = pd.read_parquet(PUB / &quot;ipums/cps_00001/YEAR=1976/part-0.parquet&quot;)
+    c = c[(c.SEX == 2) &amp; c.AGE.between(40, 49) &amp; (c.FREVER &lt; 90)]
+    a = pd.DataFrame(dict(kids=c.FREVER, w=c.FRSUPPWT, never=c.MARST == 6,
+                          afm=np.where(c.MHAGEMAR1 &lt; 9000, c.MHAGEMAR1 / 12, np.nan)))
+    k = [&quot;SSUID&quot;, &quot;PNUM&quot;, &quot;SPANEL&quot;]
+    s = pd.read_parquet(PUB / &quot;sipp/sipp2025_marhist.parquet&quot;).merge(
+        pd.read_parquet(PUB / &quot;sipp/sipp2025_fert.parquet&quot;)[k + [&quot;TCEB&quot;]], on=k, how=&quot;left&quot;)
+    s = s[(s.ESEX == 2) &amp; s.TAGE.between(40, 49)]
+    b = pd.DataFrame(dict(kids=s.TCEB.fillna(0), w=s.WPFINWGT, never=s.EMS == 6,
+                          afm=s.TMAR1_YR - (2024 - s.TAGE)))
+    out = []
+    for name, d in ((&quot;1976&quot;, a), (&quot;2025&quot;, b)):
+        g = pd.Series(None, index=d.index, dtype=object)
+        for lab, lo, hi in GROUPS:
+            g[(d.afm &gt;= lo) &amp; (d.afm &lt; hi)] = lab
+        g[d.never] = &quot;Never married&quot;
+        print(name, &quot;n&quot;, len(d), &quot;dropped, no marriage age&quot;, int(g.isna().sum()),
+              &quot;median afm&quot;, round(d.afm.median(), 1))
+        out.append(d.assign(g=g).dropna(subset=[&quot;g&quot;]).reset_index(drop=True))
+    return out
+
+
+EXPLAINED = []
+LABS = [g[0] for g in GROUPS] + [&quot;Never married&quot;]
+
+
+def tab(d):
+    w = d.w.to_numpy(float)
+    kids = d.kids.to_numpy(float)
+    sh, mk, pk = [], [], []
+    for lab in LABS:
+        m = (d.g == lab).to_numpy()
+        sh.append(w[m].sum() / w.sum())
+        mk.append((w[m] * kids[m]).sum() / w[m].sum())
+        pk.append([(w[m] * (kids[m] &gt;= k)).sum() / w[m].sum() for k in range(1, 6)] +
+                  [(w[m] * np.maximum(kids[m] - 5, 0)).sum() / w[m].sum()])
+    return np.array(sh), np.array(mk), np.array(pk)
+
+
+def split(A, B):
+    (s1, m1, p1), (s2, m2, p2) = A, B
+    timing = ((s1 - s2)[:, None] * (p1 + p2) / 2).sum(0)      # by birth order: 1,2,3,4,5,6+
+    total = (s1[:, None] * p1).sum(0) - (s2[:, None] * p2).sum(0)
+    return total, timing
+
+
+def cohort():
+    a, b = cohort_frames()
+    A, B = tab(a), tab(b)
+    total, timing = split(A, B)
+    rng = np.random.default_rng(0)
+    bs = []
+    for _ in range(400):
+        x = split(tab(a.iloc[rng.integers(0, len(a), len(a))]), tab(b.iloc[rng.integers(0, len(b), len(b))]))
+        bs.append((x[1].sum() / x[0].sum(), x[0][2:].sum() / x[0].sum(), x[0].sum()))
+    lo, hi = np.percentile(bs, [2.5, 97.5], axis=0)
+    g = pd.DataFrame(dict(group=LABS, share76=A[0], share25=B[0], kids76=A[1], kids25=B[1],
+                          p3_76=A[2][:, 2], p3_25=B[2][:, 2], n76=[(a.g == l).sum() for l in LABS],
+                          n25=[(b.g == l).sum() for l in LABS]))
+    print(g.round(3).to_string())
+    print(&quot;mean kids&quot;, (A[0] * A[1]).sum(), (B[0] * B[1]).sum())
+    print(&quot;P(&gt;=k) 76&quot;, (A[0][:, None] * A[2]).sum(0).round(3), &quot;25&quot;, (B[0][:, None] * B[2]).sum(0).round(3))
+    print(&quot;drop by birth order 1..5,6+&quot;, total.round(3), &quot;timing part&quot;, timing.round(3))
+    print(f&quot;timing share {timing.sum()/total.sum():.3f} [{lo[0]:.3f},{hi[0]:.3f}]; 3rd+ births share of drop &quot;
+          f&quot;{total[2:].sum()/total.sum():.3f} [{lo[1]:.3f},{hi[1]:.3f}]; timing share of 3rd+ {timing[2:].sum()/total[2:].sum():.3f}&quot;)
+    one = [((A[0] - B[0]) * m).sum() / total.sum() for m in (A[1], B[1])]
+    print(&quot;one-way versions&quot;, one, &quot;SIPP TCEB missing&quot;, int(b.kids.isna().sum()))
+    EXPLAINED.append(dict(test=&quot;completed 1976-2025&quot;, share=timing.sum() / total.sum(), lo=min(one), hi=max(one)))
+    g.to_csv(HERE / &quot;marriage_delay_cohort.csv&quot;, index=False)
+    pd.DataFrame(dict(order=[&quot;1&quot;, &quot;2&quot;, &quot;3&quot;, &quot;4&quot;, &quot;5&quot;, &quot;6+&quot;], p76=(A[0][:, None] * A[2]).sum(0),
+                      p25=(B[0][:, None] * B[2]).sum(0), drop=total, timing=timing)).to_csv(
+        HERE / &quot;marriage_delay_orders.csv&quot;, index=False)
+
+
+ALL = {1970: [68.3, 167.8, 145.1, 73.3, 31.7, 8.1, .5], 1980: [53.0, 115.1, 112.9, 61.9, 19.8, 3.9, .2],
+       2007: [41.5, 105.4, 118.1, 100.6, 47.6, 9.6, .6], 2024: [12.6, 55.8, 89.5, 93.7, 54.3, 12.7, 1.1]}
+UNM = {1970: [22.4, 38.4, 37.0, 27.1, 13.6, 3.5, 0], 1980: [27.6, 40.9, 34.0, 21.1, 9.7, 2.6, 0],
+       2007: [36.5, 79.8, 76.9, 58.0, 28.7, 6.8, 0], 2024: [11.7, 42.5, 55.8, 57.4, 38.4, 11.9, 0]}
+
+
+def married_share(y):
+    if y &lt; 2000:
+        t = ds.dataset(PUB / f&quot;ipums/usa_00006/YEAR={y}&quot;).to_table(
+            columns=[&quot;AGE&quot;, &quot;MARST&quot;, &quot;PERWT&quot;], filter=(ds.field(&quot;SEX&quot;) == 2) &amp; (ds.field(&quot;AGE&quot;) &gt;= 15) &amp;
+            (ds.field(&quot;AGE&quot;) &lt; 50)).to_pandas()
+        t = t.set_axis([&quot;a&quot;, &quot;m&quot;, &quot;w&quot;], axis=1).assign(m=lambda d: d.m &lt;= 3)
+    else:
+        t = ds.dataset(PUB / f&quot;acs_full/persons/year={y}&quot;).to_table(columns=[&quot;AGEP&quot;, &quot;MAR&quot;, &quot;PWGTP&quot;, &quot;SEX&quot;]).to_pandas()
+        t = t.apply(pd.to_numeric, errors=&quot;coerce&quot;)
+        t = t[(t.SEX == 2) &amp; t.AGEP.between(15, 49)]
+        t = pd.DataFrame(dict(a=t.AGEP, m=t.MAR.isin([1, 4]), w=t.PWGTP))
+    b = (t.a // 5 * 5)
+    return ((t.w * t.m).groupby(b).sum() / t.w.groupby(b).sum()).reindex(BANDS).to_numpy()
+
+
+def period():
+    d = {}
+    for y in ALL:
+        s, allr, u = married_share(y), np.array(ALL[y]), np.array(UNM[y])
+        u[-1] = 0
+        d[y] = (s, (allr - (1 - s) * u) / s, u, allr)
+        print(y, &quot;TFR&quot;, round(5 * allr.sum() / 1000, 3), &quot;married share&quot;, s.round(3), &quot;marital&quot;, d[y][1].round(0))
+    rows = []
+    s2, m2, u2, r2 = d[2024]
+    for y in (1970, 1980, 2007):
+        s1, m1, u1, r1 = d[y]
+        tot = 5 * (r1 - r2).sum() / 1000
+        comp = 5 * ((s1 - s2) * ((m1 + m2) / 2 - (u1 + u2) / 2)).sum() / 1000
+        rate_m = 5 * ((m1 - m2) * (s1 + s2) / 2).sum() / 1000
+        rate_u = 5 * ((u1 - u2) * (2 - s1 - s2) / 2).sum() / 1000
+        cf = 5 * (s1 * m2 + (1 - s1) * u2).sum() / 1000
+        one = [5 * ((s1 - s2) * (m - u)).sum() / 1000 / tot for m, u in ((m1, u1), (m2, u2))]
+        if y != 1980:
+            EXPLAINED.append(dict(test=f&quot;TFR {y}-2024&quot;, share=comp / tot, lo=min(one), hi=max(one)))
+        rows.append(dict(base=y, tfr=5 * r1.sum() / 1000, tfr24=5 * r2.sum() / 1000, drop=tot, marriage=comp,
+                         marital_rates=rate_m, unmarried_rates=rate_u, marriage_share=comp / tot, tfr24_with_old_marriage=cf))
+    t = pd.DataFrame(rows)
+    print(t.round(3).to_string())
+    t.to_csv(HERE / &quot;marriage_delay_period.csv&quot;, index=False)
+
+
+if __name__ == &quot;__main__&quot;:
+    a = np.arange(15, 50)
+    c = pd.DataFrame(dict(age=a, monthly=np.interp(a, AGE, F)))
+    c[&quot;annual&quot;] = 1 - (1 - c.monthly) ** 12
+    c.to_csv(HERE / &quot;marriage_delay_curve.csv&quot;, index=False)
+    print(&quot;area left under curve vs 20:&quot;, {s: round(c.monthly[c.age &gt;= s].sum() / c.monthly[c.age &gt;= 20].sum(), 2) for s in (25, 28, 30, 35)})
+    sim = simulate()
+    sim.to_csv(HERE / &quot;marriage_delay_sim.csv&quot;, index=False)
+    print(sim[sim.start.isin([20, 25, 28, 30, 35])].round(2).to_string())
+    cohort()
+    period()
+    x = pd.DataFrame(EXPLAINED).iloc[[1, 0, 2]]
+    print(x.round(3).to_string())
+    x.to_csv(HERE / &quot;marriage_delay_explained.csv&quot;, index=False)
+</code></pre>
+<h3><code>marriage_delay_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart: later marriage and the US fertility drop (Geruso curve, lost larger families, share explained).
+
+Run (after marriage_delay_data.py): uv run --with matplotlib,pillow,fonttools,pandas,scipy python notebooks/fertility/marriage_delay_chart.py
+
+A. Geruso et al. (2023) Appendix Fig. A4, monthly probabilities turned into 12-month chances, 1-(1-p)^12. Shaded: the
+   part of the curve between the 1975 and 2025 median ages at first marriage for women (21.1 and 28.4, Census
+   Table MS-2); the percentage is that area over the whole area from 21.1 to 50, using the monthly rate.
+B. Share of women 40-49 with at least k children ever born, June 1976 CPS vs SIPP 2025. The drop in average family size
+   is the sum of the gaps, including gaps beyond the fifth child.
+C. Share of each drop that later or less marriage accounts for (Kitagawa decompositions; see marriage_delay_data.py).
+   Ranges in brackets: the two one-way versions of the split (old marriage pattern with new birth rates, and the reverse).
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from scipy.interpolate import PchipInterpolator
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+OUT = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+NAME = &quot;marriage_delay_fertility&quot;
+M75, M25 = 21.1, 28.4
+
+pb.apply()
+c = pd.read_csv(HERE / &quot;marriage_delay_curve.csv&quot;)
+o = pd.read_csv(HERE / &quot;marriage_delay_orders.csv&quot;)
+e = pd.read_csv(HERE / &quot;marriage_delay_explained.csv&quot;)
+
+fig = plt.figure(figsize=(13, 8.2), dpi=200)
+fig.text(.04, .945, &quot;Later and less marriage can explain the fall in US births since 1970, but not since 2007&quot;,
+         fontsize=20.5, fontweight=700)
+fig.text(.04, .908, &quot;Women now marry about seven years later than in 1975. That skips their most fertile years, &quot;
+         &quot;and most of the missing children are third or later ones.&quot;, fontsize=13, color=pb.INK2)
+
+# A
+ax = fig.add_axes([.04, .20, .30, .56])
+fig.text(.04, .825, &quot;A  Yearly chance of a pregnancy that ends in birth&quot;, fontsize=12.5, fontweight=700)
+fig.text(.04, .798, &quot;wives not using contraception, by age&quot;, fontsize=11, color=pb.INK2)
+x = np.linspace(15, 49, 600)
+y = PchipInterpolator(c.age[::2], c.annual[::2])(x) * 100
+ax.plot(x, y, color=pb.NAVY, lw=2.6)
+m = (x &gt;= M75) &amp; (x &lt;= M25)
+ax.fill_between(x[m], 0, y[m], color=pb.RED, alpha=.85, lw=0)
+g = np.linspace(M75, 49, 3000)
+fm = np.interp(g, c.age, c.monthly)
+lost = fm[g &lt; M25].sum() / fm.sum()
+print(&quot;share of area lost&quot;, lost)
+ax.text((M75 + M25) / 2, 17, f&quot;{lost*100:.0f}% of the\nremaining\nfertility&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, color=&quot;white&quot;,
+        fontsize=10.5, fontweight=700, linespacing=1.25)
+for a, dx in ((20, 1), (30, 1), (35, 1)):
+    v = np.interp(a, c.age, c.annual) * 100
+    ax.plot(a, v, &quot;o&quot;, color=pb.NAVY, ms=7, mec=pb.SURFACE, mew=1.5)
+    ax.text(a + dx, v + 1.4, f&quot;{v:.0f}% at {a}&quot;, fontsize=11.5, fontweight=700)
+ax.set(xlim=(15, 49), ylim=(0, 62), xticks=[15, M75, M25, 35, 40, 45], yticks=[0, 20, 40, 60])
+ax.set_xticklabels([&quot;15&quot;, &quot;21.1\n1975&quot;, &quot;28.4\n2025&quot;, &quot;35&quot;, &quot;40&quot;, &quot;45&quot;])
+ax.set_yticklabels([&quot;0&quot;, &quot;20&quot;, &quot;40&quot;, &quot;60%&quot;])
+ax.set_xlabel(&quot;Woman's age  (1975, 2025: median first marriage)&quot;, fontsize=11)
+
+# B
+ax = fig.add_axes([.40, .20, .26, .56])
+fig.text(.40, .825, &quot;B  Family size of women in their 40s&quot;, fontsize=12.5, fontweight=700)
+late = o[&quot;drop&quot;][2:].sum() / o[&quot;drop&quot;].sum()
+fig.text(.40, .798, f&quot;average 3.1 to 1.9; {late*100:.0f}% of the drop is 3rd+ children&quot;, fontsize=11, color=pb.INK2)
+xs = np.arange(5)
+for off, col, k, lab in ((-.2, pb.NAVY, &quot;p76&quot;, &quot;1976&quot;), (.2, pb.GRAYS[0], &quot;p25&quot;, &quot;2025&quot;)):
+    v = o[k][:5] * 100
+    ax.bar(xs + off, v, .37, color=col, label=lab)
+    for xi, vi in zip(xs, v):
+        ax.text(xi + off, vi + 1.2, f&quot;{vi:.0f}&quot;, ha=&quot;center&quot;, fontsize=11, fontweight=700)
+ax.set(ylim=(0, 100), yticks=[0, 25, 50, 75, 100], xticks=xs)
+ax.set_yticklabels([&quot;0&quot;, &quot;25&quot;, &quot;50&quot;, &quot;75&quot;, &quot;100%&quot;])
+ax.set_xticklabels([&quot;1&quot;, &quot;2&quot;, &quot;3&quot;, &quot;4&quot;, &quot;5&quot;])
+ax.set_xlabel(&quot;At least this many children&quot;, fontsize=11)
+ax.legend(frameon=False, fontsize=11.5, loc=&quot;upper right&quot;, handlelength=1, handleheight=1)
+
+# C
+ax = fig.add_axes([.72, .20, .255, .56])
+fig.text(.72, .825, &quot;C  Share of the drop marriage explains&quot;, fontsize=12.5, fontweight=700)
+fig.text(.72, .798, &quot;an upper bound (range in brackets)&quot;, fontsize=11, color=pb.INK2)
+names = [&quot;Births per woman, 1970–2024&quot;, &quot;Completed families, 1976–2025&quot;, &quot;Births per woman, 2007–2024&quot;]
+subs = [&quot;2.5 to 1.6 children&quot;, &quot;3.1 to 1.9 children&quot;, &quot;2.1 to 1.6 children&quot;]
+for i, r in enumerate(e.itertuples()):
+    y0 = 2 - i
+    ax.barh(y0, r.share * 100, .34, color=pb.RED if i == 2 else pb.NAVY)
+    rng = f&quot;  ({r.lo*100:.0f}–{r.hi*100:.0f}%)&quot; if r.hi - r.lo &gt; .03 else &quot;&quot;
+    ax.text(2.5, y0, f&quot;{r.share*100:.0f}%&quot;, va=&quot;center&quot;, color=&quot;white&quot;, fontsize=15, fontweight=700)
+    ax.text(0, y0 + .37, names[i], fontsize=11.5, fontweight=700, va=&quot;center&quot;)
+    ax.text(0, y0 + .245, subs[i] + rng, fontsize=10.5, color=pb.INK2, va=&quot;center&quot;)
+ax.plot([100, 100], [-.3, 2.2], color=pb.INK, lw=1.2, ls=(0, (4, 3)))
+ax.grid(axis=&quot;y&quot;, visible=False)
+ax.set(xlim=(0, 118), ylim=(-.3, 2.5), xticks=[0, 50, 100], yticks=[])
+ax.set_xticklabels([&quot;0&quot;, &quot;50&quot;, &quot;100%\nall of it&quot;])
+for a in fig.axes:
+    a.tick_params(labelsize=11)
+
+fig.text(.04, .038,
+         &quot;A: Geruso, LoPalo &amp; Spears 2023, Fig. A4 (62 low- and middle-income countries), read off the figure; the red share uses its monthly rates. Marriage ages: Census MS-2.\n&quot;
+         &quot;B: June 1976 CPS and SIPP 2025, women 40–49 (n = 6,989 and 1,783). C: birth rates and marriage held at old vs new levels in turn; bars average the two, brackets show each.\n&quot;
+         &quot;Sources for C: NCHS birth rates by age and marital status, 1970 census, ACS, CPS, SIPP. Upper bound because women who want fewer children also tend to marry later.&quot;,
+         fontsize=9.3, color=pb.MUTED, linespacing=1.5)
+
+raw = OUT / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;
+fig.savefig(raw)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(raw), str(OUT / f&quot;{NAME}_wm.png&quot;)],
+               check=True)
+</code></pre>
+</main></body></html>

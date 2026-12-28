@@ -179,6 +179,10 @@
   "title": "Age at first marriage across the income and wealth distribution (ACS 2012-2024, SIPP 2018-2025)",
   "updated": "2026-12-06"
  },
+ "marriage-delay": {
+  "title": "How much of the US fertility drop comes from later and less marriage? (Geruso fecundity curve, CPS 1976, SIPP 2025, NCHS birth rates)",
+  "updated": "2026-12-28"
+ },
  "marriage-selection": {
   "title": "How strongly marriage selects men on income and education, US 1940-2024",
   "updated": "2026-12-23"
