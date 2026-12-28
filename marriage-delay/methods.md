@@ -61,8 +61,9 @@ shared among five factors (P, G, C, marital rates, unmarried rates) by Shapley v
 from its old to its new level, averaged over every order in which the five could be switched. Parts sum to the drop.
 Sensitivity: women now in their 20s may end up marrying less than today's 45-49s, so P is also set to 0.75 and 0.70
 for 2024, with G = min(1, ever married by a / P).
-Completed families (women 40-49, 1976 CPS vs 2025 SIPP). Three factors, same Shapley rule: share never married; mix of
-ages at first marriage among those who married; average children within each group.
+Completed families (women 40-49, 1976 CPS vs 2025 SIPP). Four factors, same Shapley rule: share never married; mix of
+ages at first marriage among those who married; average children at each marriage age; average children of never-married
+women (which rose, so it offsets part of the drop; column unmarried_rates).
 Selection applies throughout: women who want fewer children marry later or not at all.
 ```
 
@@ -96,7 +97,8 @@ B. Geruso et al. (2023) Appendix Fig. A4, monthly probabilities turned into 12-m
    part of the curve between the 1980 and 2023 median ages at first birth (22.6 and 27.9, NCFMR Family Profile
    FP-25-13, from NCHS birth records), as a share of the whole area from 22.6 to 50, using the monthly rate.
 C. The drop in average children between the two groups in A, split into smaller families among women who marry
-   (marrying later, and fewer children at the same marriage age) and never marrying (Shapley split, see
+   (marrying later, and fewer children at the same marriage age) and opting out of marriage (more women never marrying,
+   partly offset by never-married women having more children than they used to) (Shapley split, see
    marriage_delay_split.py, which also splits yearly births). Splitting by age at first birth and childlessness instead
    gives nearly the same parts (marriage_delay_firstbirth.py).
 ```
@@ -247,7 +249,7 @@ _Every 3th row of 138 shown; full file: [marriage_delay_sim.csv](marriage_delay_
 | TFR 2007-2024 | 0.835 | 2.117 | 1.599 | 0.519 | 0.031 | 0.162 | -0.025 | 0.031 | 0.319 |
 | TFR 2007-2024 | 0.750 | 2.117 | 1.598 | 0.519 | 0.095 | 0.099 | -0.025 | 0.031 | 0.320 |
 | TFR 2007-2024 | 0.700 | 2.117 | 1.595 | 0.522 | 0.135 | 0.062 | -0.025 | 0.031 | 0.319 |
-| completed 1976-2025 | 0.812 | 3.087 | 1.934 | 1.152 | 0.245 | 0.415 |  | 0.493 |  |
+| completed 1976-2025 | 0.812 | 3.087 | 1.934 | 1.152 | 0.245 | 0.415 |  | 0.578 | -0.085 |
 
 ### `marriage_delay_firstbirth.csv`
 
@@ -263,8 +265,8 @@ _Every 3th row of 138 shown; full file: [marriage_delay_sim.csv](marriage_delay_
 - **The curve is monthly, not yearly.** Geruso's 6% at age 20 is a monthly chance. Over 12 months it is 52%, not 60%; at 30 it is 30%, at 35 it is 19%.
 - **The curve understates couples who are trying.** It covers all wives not using contraception in 62 poorer countries, including couples who are not trying, rarely have sex, or are infertile. Taken literally, only 25% of women starting at 30 and wanting three children would get there. Scaled to healthy couples actively trying, nearly all would. The truth lies between. So biology alone does not show that marrying at 28 forces small families.
 - **Upper bounds.** Women who want fewer children marry later or not at all, and some early marriages followed a pregnancy. The split credits all of that to marriage.
-- **Completed families (the split on the chart), 3.1 to 1.9 children:** marrying later 0.41 (36%), never marrying 0.24 (21%), smaller families at the same marriage age 0.49 (43%).
-- **First birth or first marriage: nearly the same answer.** For the same generation (born 1927-36, first births from the June 1980 CPS) against women in their 40s in 2025, splitting by first marriage gives later 0.41, never marrying 0.23, fewer children 0.48. Splitting by first birth gives later 0.39, childless 0.26, fewer children 0.47. The two ages differ more than they used to: 29% of married mothers in 2025 had a first child before the wedding year, against 7% then, and never-married mothers went from 1% to 10% of women.
+- **Completed families (the split on the chart), 3.1 to 1.9 children:** women who marry 0.99 (86%), made of marrying later 0.41 and fewer children at the same marriage age 0.58; opting out of marriage 0.16 (14%), made of more women never marrying 0.24, less 0.09 because never-married women now average 1.3 children, up from 0.5.
+- **First birth or first marriage: nearly the same answer.** For the same generation (born 1927-36, first births from the June 1980 CPS) against women in their 40s in 2025, splitting by first marriage gives later 0.41, never marrying 0.23, fewer children 0.48. (Here "fewer children" includes the change among never-married women.) Splitting by first birth gives later 0.39, childless 0.26, fewer children 0.47. The two ages differ more than they used to: 29% of married mothers in 2025 had a first child before the wedding year, against 7% then, and never-married mothers went from 1% to 10% of women.
 - **Births per woman in a year give a different split.** 1970 to 2024 (2.47 to 1.60): marrying later 0.83, never marrying 0.13, everything else -0.08. 2007 to 2024 (2.12 to 1.60): 0.16, 0.03 and 0.33, where the last is mostly lower birth rates among unmarried women (0.32). Yearly rates fall temporarily when births are postponed, which inflates the "later" part.
 - **Never marrying may still be growing.** The yearly split uses the 2024 never-married share at 45-49 (16%). If 30% of today's young women never marry, never marrying rises to 0.30 (since 1970) and 0.14 (since 2007), and marrying later falls to 0.67 and 0.06. Since 2007, then, which of the two is larger depends on that forecast.
 - **Base year matters.** Against 1980, when births per woman were already down to 1.84, later and less marriage account for more than the whole net drop, because birth rates within marriage have risen since.
@@ -521,8 +523,9 @@ shared among five factors (P, G, C, marital rates, unmarried rates) by Shapley v
 from its old to its new level, averaged over every order in which the five could be switched. Parts sum to the drop.
 Sensitivity: women now in their 20s may end up marrying less than today's 45-49s, so P is also set to 0.75 and 0.70
 for 2024, with G = min(1, ever married by a / P).
-Completed families (women 40-49, 1976 CPS vs 2025 SIPP). Three factors, same Shapley rule: share never married; mix of
-ages at first marriage among those who married; average children within each group.
+Completed families (women 40-49, 1976 CPS vs 2025 SIPP). Four factors, same Shapley rule: share never married; mix of
+ages at first marriage among those who married; average children at each marriage age; average children of never-married
+women (which rose, so it offsets part of the drop; column unmarried_rates).
 Selection applies throughout: women who want fewer children marry later or not at all.
 """
 from itertools import combinations
@@ -594,9 +597,9 @@ def main():
 
     def fac(d):
         s, k, _ = md.tab(d)
-        return [s[-1], s[:-1] / s[:-1].sum(), k]
+        return [s[-1], s[:-1] / s[:-1].sum(), k[:-1], k[-1]]
 
-    mean = lambda n, mix, k: (1 - n) * (mix * k[:-1]).sum() + n * k[-1]
+    mean = lambda n, mix, k, kn: (1 - n) * (mix * k).sum() + n * kn
     A, B = fac(a), fac(b)
     x = shapley(mean, A, B)
     rng = np.random.default_rng(0)
@@ -604,7 +607,7 @@ def main():
                    for _ in range(300)])
     print("cohort 95%:", np.percentile(bs, [2.5, 97.5], axis=0).round(3))
     rows.append(dict(test="completed 1976-2025", P2024=1 - B[0], old=mean(*A), new=mean(*B), drop=x.sum(), never=x[0], later=x[1],
-                     divorce=np.nan, marital_rates=x[2], unmarried_rates=np.nan))
+                     divorce=np.nan, marital_rates=x[2], unmarried_rates=x[3]))
     r = pd.DataFrame(rows)
     print(r.round(3).to_string())
     print((r[names].div(r["drop"], axis=0) * 100).round(0).assign(test=r.test, P=r.P2024).to_string())
@@ -709,7 +712,8 @@ B. Geruso et al. (2023) Appendix Fig. A4, monthly probabilities turned into 12-m
    part of the curve between the 1980 and 2023 median ages at first birth (22.6 and 27.9, NCFMR Family Profile
    FP-25-13, from NCHS birth records), as a share of the whole area from 22.6 to 50, using the monthly rate.
 C. The drop in average children between the two groups in A, split into smaller families among women who marry
-   (marrying later, and fewer children at the same marriage age) and never marrying (Shapley split, see
+   (marrying later, and fewer children at the same marriage age) and opting out of marriage (more women never marrying,
+   partly offset by never-married women having more children than they used to) (Shapley split, see
    marriage_delay_split.py, which also splits yearly births). Splitting by age at first birth and childlessness instead
    gives nearly the same parts (marriage_delay_firstbirth.py).
 """
@@ -743,7 +747,7 @@ print(k76.round(1), k25.round(1))
 
 fig = plt.figure(figsize=(13, 12), dpi=180)
 fig.text(.04, .963, f"Mothers of four or more went from {k76[4:].sum():.0f}% of women to {k25[4:].sum():.0f}%", fontsize=24, fontweight=700, va="center")
-fig.text(.04, .929, f"Smaller families among women who marry account for {(r.later + r.marital_rates) / r['drop'] * 100:.0f}% of the lost children, and never marrying for {r.never / r['drop'] * 100:.0f}%.",
+fig.text(.04, .929, f"Smaller families among women who marry account for {(r.later + r.marital_rates) / r['drop'] * 100:.0f}% of the lost children, and opting out of marriage for {(r.never + r.unmarried_rates) / r['drop'] * 100:.0f}%.",
          fontsize=14, color=pb.INK2, va="center")
 
 
@@ -775,8 +779,8 @@ m = (x >= M75) & (x <= M25)
 ax.fill_between(x[m], 0, y[m], color=pb.RED, alpha=.85, lw=0)
 q = np.linspace(M75, 49, 3000)
 fm = np.interp(q, c.age, c.monthly)
-ax.text((M75 + M25) / 2, 16, f"{fm[q < M25].sum() / fm.sum() * 100:.0f}% of the\nfertility\nleft at 22", ha="center", va="center",
-        color="white", fontsize=10, fontweight=700, linespacing=1.25)
+ax.text((M75 + M25) / 2, 16, f"{fm[q < M25].sum() / fm.sum() * 100:.0f}% of the\nfertility left\nat 22.6", ha="center", va="center",
+        color="white", fontsize=9, fontweight=700, linespacing=1.25)
 for a in (20, 30, 35):
     v = np.interp(a, c.age, c.annual) * 100
     ax.plot(a, v, "o", color=pb.NAVY, ms=7, mec=pb.SURFACE, mew=1.5)
@@ -788,28 +792,30 @@ ax.set_xlabel("Woman’s age (1980, 2023: median age at first birth)", fontsize=
 
 # C
 head(.53, .452, f"C  Where the {r['drop']:.1f} lost children per woman went", f"split of the drop in A, from {r.old:.1f} to {r.new:.1f} children")
-ax = fig.add_axes([.53, .155, .44, .25])
+ax = fig.add_axes([.53, .118, .44, .292])
 sh = lambda l: (g[g.group == l].share76.iloc[0] * 100, g[g.group == l].share25.iloc[0] * 100)
-lab = lambda v: f"{v:.2f}  ({v / r['drop'] * 100:.0f}%)"
+lab = lambda v: f"{v:.2f}  ({v / r['drop'] * 100:.0f}%)".replace("-", "−")
 married = r.later + r.marital_rates
-groups = [("Smaller families among women who marry", married, 3.55), ("Opting out of marriage", r.never, .75)]
+never = r.never + r.unmarried_rates
+groups = [("Smaller families among women who marry", married, 3.62), ("Opting out of marriage", never, 1.42)]
 for t, v, y0 in groups:
     ax.text(0, y0, t, fontsize=13, fontweight=700, va="center")
-    ax.text(.68, y0, lab(v), fontsize=13, fontweight=700, va="center", ha="right")
-    ax.plot([0, .68], [y0 - .26] * 2, color=pb.INK2, lw=1)
-rows = [("marrying later (at 30 or older: %.0f%% of women, now %.0f%%)" % sh("30+"), r.later, pb.RED, 2.95),
-        ("fewer children at the same marriage age", r.marital_rates, pb.MUTE, 1.95),
-        ("never married by their 40s: %.0f%%, now %.0f%%" % sh("Never married"), r.never, pb.NAVY, .15)]
+    ax.text(.78, y0, lab(v), fontsize=13, fontweight=700, va="center", ha="right")
+    ax.plot([0, .78], [y0 - .2] * 2, color=pb.INK2, lw=1)
+rows = [("marrying later (at 30 or older: %.0f%% of women, now %.0f%%)" % sh("30+"), r.later, pb.RED, 3.22),
+        ("fewer children at the same marriage age", r.marital_rates, pb.MUTE, 2.40),
+        ("more women never marrying (%.0f%%, now %.0f%%)" % sh("Never married"), r.never, pb.NAVY, 1.02),
+        ("but never-married women have more children than before", r.unmarried_rates, pb.MUTE, .20)]
 for sub, v, col, y0 in rows:
     ax.text(0, y0, sub, fontsize=11, color=pb.INK2, va="center")
-    ax.barh(y0 - .43, v, .42, color=col)
-    ax.text(v + .012, y0 - .43, lab(v), va="center", fontsize=12.5, fontweight=700)
+    ax.barh(y0 - .32, abs(v), .3, color=col if v > 0 else pb.SURFACE, edgecolor=col if v > 0 else pb.INK2, lw=0 if v > 0 else 1.2)
+    ax.text(abs(v) + .012, y0 - .32, lab(v), va="center", fontsize=12.5, fontweight=700)
 ax.grid(False)
-ax.set(xlim=(0, .68), ylim=(-.6, 3.8), xticks=[], yticks=[])
+ax.set(xlim=(0, .78), ylim=(-.35, 3.8), xticks=[], yticks=[])
 
 fig.text(.04, .022,
          "Women in their 40s in 1976 had most of their children in the 1950s and 60s. “Marrying later” and “opting out” are upper bounds: women who want fewer children tend to do both.\n"
-         "A and C: June 1976 CPS (n = 6,989) and SIPP 2025 (n = 1,783). 95% intervals for C: marrying later 0.36–0.48, never marrying 0.20–0.29, fewer children 0.37–0.60.\n"
+         "A and C: June 1976 CPS (n = 6,989) and SIPP 2025 (n = 1,783). 95% intervals for C: marrying later 0.36–0.48, fewer children 0.46–0.69, never marrying 0.20–0.29, offset 0.05–0.12.\n"
          "B: Geruso, LoPalo & Spears 2023, Fig. A4, read off the figure; wives not using contraception in 62 low- and middle-income countries. First-birth ages: BGSU NCFMR.",
          fontsize=9.3, color=pb.MUTED, linespacing=1.5)
 
