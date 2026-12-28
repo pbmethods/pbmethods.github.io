@@ -2032,6 +2032,8 @@ data = pd.read_csv(HERE / &quot;marriage_delay_grads.csv&quot;).set_index(&quot;
 
 def draw(NAME, group, who, who_mid, lead, those, note):
     r = data.loc[group]
+    wide = r.afb_25 - r.afb_80 &gt; 5.5          # room for the longer labels in B
+    sfx = &quot; group&quot; if wide else &quot;&quot;
     k76, k25 = (np.array([r[f&quot;k{k}_{y}&quot;] for k in range(6)]) * 100 for y in (&quot;76&quot;, &quot;25&quot;))
     M75, M25 = r.afb_80, r.afb_25
 
@@ -2070,13 +2072,13 @@ def draw(NAME, group, who, who_mid, lead, those, note):
     q = np.linspace(M75, 49, 3000)
     fm = np.interp(q, c.age, c.monthly)
     ax.text((M75 + M25) / 2, 16, f&quot;{fm[q &lt; M25].sum() / fm.sum() * 100:.0f}% of the\nfertility left\nat {M75:.0f}&quot;, ha=&quot;center&quot;, va=&quot;center&quot;,
-            color=&quot;white&quot;, fontsize=10, fontweight=700, linespacing=1.25)
+            color=&quot;white&quot;, fontsize=10 if wide else 8.6, fontweight=700, linespacing=1.25)
     for a in (20, 30, 35):
         v = np.interp(a, c.age, c.annual) * 100
         ax.plot(a, v, &quot;o&quot;, color=pb.NAVY, ms=7, mec=pb.SURFACE, mew=1.5)
         ax.text(a + 1, v + 1.4, f&quot;{v:.0f}% at {a}&quot;, fontsize=11.5, fontweight=700)
     ax.set(xlim=(15, 49), ylim=(0, 62), xticks=[15, M75, M25, 35, 40, 45], yticks=[0, 20, 40, 60])
-    ax.set_xticklabels([&quot;15&quot;, f&quot;{M75:.0f}\n1976 group&quot;, f&quot;{M25:.0f}\n2025 group&quot;, &quot;35&quot;, &quot;40&quot;, &quot;45&quot;])
+    ax.set_xticklabels([&quot;15&quot;, f&quot;{M75:.0f}\n1976{sfx}&quot;, f&quot;{M25:.0f}\n2025{sfx}&quot;, &quot;35&quot;, &quot;40&quot;, &quot;45&quot;])
     ax.set_yticklabels([&quot;0&quot;, &quot;20&quot;, &quot;40&quot;, &quot;60%&quot;])
     ax.set_xlabel(f&quot;Woman’s age ({M75:.0f} and {M25:.0f}: median age at first birth of the women in A)&quot;, fontsize=11)
 
