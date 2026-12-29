@@ -128,7 +128,7 @@ _Every 1th row of 51 shown; full file: [studies.csv](studies.csv)._
 | advising | Intensive college advising (Bottom Line) | LOW-INCOME | charity or city | LEANING YES | Closest contrary evidence: MAAPS, 10,037 students, no effect, but college-only advising. Never replicated by another provider. | 7.600 | 2.200 | 8039 | 1058 | 706 | 2116 | 1581 | 3654 |  |  |
 | smallhs | New small high schools (New York City) | LOW-INCOME | school district | LEANING YES | Replaced failing schools; a system reform and not something a family buys. No replication on degrees. | 2.500 | 1.270 | 0 | 0 | -1473 | 0 | 3231 | 748000.000 |  |  |
 | fouryear | Getting into a 4-year instead of a 2-year college | GENERAL | state and family | UNKNOWN | Three threshold studies all positive but only Georgia clears zero alone. Closest miss. | 2 | 1.226 |  |  |  |  |  |  |  |  |
-| grants | Need-based college grants | LOW-INCOME | state or donor | CONFLICTED | Florida and Texas positive; Wisconsin and the national Pell study not significant. The two larger or randomized studies are the weak ones. | 2.040 | 0.933 | 1000 | 1395 | 676.900 | 2789 |  | inf | 0.717 | 0.388 |
+| grants | Need-based college grants | LOW-INCOME | state or donor | CONFLICTED | Florida and Texas positive; Wisconsin and the national Pell study not significant. The lottery and the largest study are the ones showing no clear gain. |  |  | 1000 | 1395 | 676.900 | 2789 |  | inf | 0.717 | 0.388 |
 | scholarship | Full scholarship (Nebraska) | LOW-INCOME | donor | LEANING YES | One large trial, +8.1. No replication found. A cheaper Milwaukee promise showed nothing at four years, too early to settle degrees. | 8.100 | 1.600 | 43810.000 | 5408 | 5408 | 10820.000 | 5408 | 8825 |  |  |
 | charter | Charter schools | GENERAL | state | CONFLICTED | Massachusetts suburban +11.9 and urban +4.2 against a federal lottery trial at -4.0. | 4.084 | 3.869 | 0 | 0 | -3236 | 0 | 784.700 | inf |  |  |
 | selective | Test-in and selective public high schools | GENERAL | free to family | CONFLICTED | Finland and 1950s Aberdeen positive; Stuyvesant and Bronx Science nothing. | 1.957 | 1.893 |  |  |  |  |  |  |  |  |
@@ -260,6 +260,8 @@ _Every 1th row of 51 shown; full file: [verdicts.csv](verdicts.csv)._
 - **Assumed inputs:** three years of advising per student, years of grant received, a 40-80% baseline chance of a degree for the embryo model, and some dollar years. All are in costs.csv and grants_per_1000.csv.
 - Costs are not discounted. Embryo selection is paid about 18 years before college; at 3% a year that would raise its price by about 70% relative to programs paid at 18.
 - The published 2025 version of the advising paper was not accessible in full; the 2021 working paper supplies the figures.
+- CUNY-style support is priced at the average of the Ohio and CUNY program costs. Both come from published summaries, not the full cost reports.
+- An independent review found two studies missing from an earlier draft (national Pell grants and West Virginia merit aid). Both are now included; no other verdict changed.
 
 ## Code
 
@@ -401,7 +403,7 @@ def build():
             g = pd.read_csv(HERE / "grants_per_1000.csv")
             k1 = [usd2025(a, y) / 1000 for a, y in zip(g.cost, g.dollar_year)]
             m, s = pool(g.effect / k1, g.se / k1)
-            r.update(per_1000=m, per_1000_se=s, cost=1000, price=1000 / m, price_half=2000 / m,
+            r.update(effect=np.nan, se=np.nan, per_1000=m, per_1000_se=s, cost=1000, price=1000 / m, price_half=2000 / m,
                      price_best=1000 / (m + Z * s), price_worst=price(1000, m - Z * s))
         out.append(r)
     emb = []

@@ -843,9 +843,9 @@ Embryo rows use the vendor's own score (the product actually sold).
 <td>LOW-INCOME</td>
 <td>state or donor</td>
 <td>CONFLICTED</td>
-<td>Florida and Texas positive; Wisconsin and the national Pell study not significant. The two larger or randomized studies are the weak ones.</td>
-<td>2.040</td>
-<td>0.933</td>
+<td>Florida and Texas positive; Wisconsin and the national Pell study not significant. The lottery and the largest study are the ones showing no clear gain.</td>
+<td></td>
+<td></td>
 <td>1000</td>
 <td>1395</td>
 <td>676.900</td>
@@ -2128,6 +2128,8 @@ Embryo rows use the vendor's own score (the product actually sold).
 <li><strong>Assumed inputs:</strong> three years of advising per student, years of grant received, a 40-80% baseline chance of a degree for the embryo model, and some dollar years. All are in costs.csv and grants_per_1000.csv.</li>
 <li>Costs are not discounted. Embryo selection is paid about 18 years before college; at 3% a year that would raise its price by about 70% relative to programs paid at 18.</li>
 <li>The published 2025 version of the advising paper was not accessible in full; the 2021 working paper supplies the figures.</li>
+<li>CUNY-style support is priced at the average of the Ohio and CUNY program costs. Both come from published summaries, not the full cost reports.</li>
+<li>An independent review found two studies missing from an earlier draft (national Pell grants and West Virginia merit aid). Both are now included; no other verdict changed.</li>
 </ul>
 <h2>Code</h2>
 <p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
@@ -2265,7 +2267,7 @@ def build():
             g = pd.read_csv(HERE / &quot;grants_per_1000.csv&quot;)
             k1 = [usd2025(a, y) / 1000 for a, y in zip(g.cost, g.dollar_year)]
             m, s = pool(g.effect / k1, g.se / k1)
-            r.update(per_1000=m, per_1000_se=s, cost=1000, price=1000 / m, price_half=2000 / m,
+            r.update(effect=np.nan, se=np.nan, per_1000=m, per_1000_se=s, cost=1000, price=1000 / m, price_half=2000 / m,
                      price_best=1000 / (m + Z * s), price_worst=price(1000, m - Z * s))
         out.append(r)
     emb = []
