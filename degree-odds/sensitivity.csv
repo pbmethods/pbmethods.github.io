@@ -1,0 +1,34 @@
+item,change,price
+advising,authors' direct cost only,706
+advising,all spending on one intake,1581
+advising,low end of 95% interval,2445
+advising,high end,674.9
+advising,pooled with the MAAPS null,2274
+"embryo, 5, already IVF",beta_w = 0.154,1.523e+04
+"embryo, 5, already IVF",beta_w = 0.222,1.061e+04
+"embryo, 5, already IVF",g_accuracy = 0.9,1.377e+04
+"embryo, 5, already IVF",g_accuracy = 1.0,1.24e+04
+"embryo, 5, already IVF",w_within = 0.4125,1.377e+04
+"embryo, 5, already IVF",w_within = 0.5,1.252e+04
+"embryo, 5, already IVF",q_birth = 0.45,1.456e+04
+"embryo, 5, already IVF",q_birth = 0.65,1.015e+04
+"embryo, 5, already IVF",p0 = 0.4,1.28e+04
+"embryo, 5, already IVF",p0 = 0.8,1.841e+04
+"embryo, 5, already IVF",fee = 25000,9624
+"embryo, 5, already IVF",fee = 50000,1.819e+04
+"embryo, 5, already IVF",pgta = 0,1.199e+04
+"embryo, 5, already IVF",pgta = 5000,1.376e+04
+"embryo, 5, already IVF",ivf_cycle = 15000,1.305e+04
+"embryo, 5, already IVF",ivf_cycle = 25000,1.305e+04
+"embryo, 5, already IVF",pgta_cycle = 3000,1.305e+04
+"embryo, 5, already IVF",pgta_cycle = 6000,1.305e+04
+"embryo, 5, already IVF",fet = 3000,1.305e+04
+"embryo, 5, already IVF",fet = 6400,1.305e+04
+"embryo, 5, already IVF",n_embryos=2 = 2,4.641e+04
+"embryo, 5, already IVF",n_embryos=2 = 2,4.641e+04
+"embryo, 5, already IVF",n_embryos=10 = 10,7724
+"embryo, 5, already IVF",n_embryos=10 = 10,7724
+"embryo, 5, already IVF",structural: linear probability,1.018e+04
+"embryo, 5, already IVF",joint least favorable,3.84e+04
+"embryo, 5, already IVF",joint least favorable + non-European (x0.64),5.951e+04
+four-year access,post-hoc pool of 3 threshold studies: 2.00 (SE 1.23) pt,

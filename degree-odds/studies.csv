@@ -1,0 +1,45 @@
+key,study,effect,se,n,design,outcome,independent,survived,se_source,locator
+advising,"Barr & Castleman 2021/2025 (Bottom Line)",7.6,2.2,2422,rct,ba,1,1,paper,EdWP 21-481 Table 3
+smallhs,"Unterman & Shih 2026 (MDRC)",2.5,1.27,14646,rct,ba,1,1,upper bound from p<.05,Figure 1
+grants,"Angrist, Autor & Pallais 2022 (Nebraska)",8.1,1.6,3639,rct,ba,1,1,paper,QJE text and Table on completion
+grants,"Castleman & Long 2016 (Florida)",4.6,2.0,6917,rd,ba,1,1,paper,prior extraction
+grants,"Wisconsin Scholars trial (WWC 90125)",1.4,1.2,16810,rct,ba,1,1,"derived, assumes 1,800 treated",WWC study 90125
+earlycollege,"Song et al. 2019 (AIR, 10 schools)",5.2,2.5,2458,rct,ba,1,0,derived from p=.037,Appendix; p=.096 without one site and .159 random effects
+earlycollege,"Edmunds et al. (North Carolina)",0.9,2.2,1687,rct,ba,1,1,paper,SREE paper
+charter,"Cohodes & Pineda 2026 (MA suburban)",11.9,3.7,3158,rct,ba,1,1,paper,Pineda 2025 Table 2.3
+charter,"Cohodes & Pineda 2026 (MA urban)",4.2,2.1,11608,rct,ba,1,1,paper,Pineda 2025 Table 2.3
+charter,"Place & Gleason 2019 (federal, 31 schools)",-4.0,3.8,2466,rct,ba,1,1,derived from p=.288,NCEE 2019-4005 Table B.1
+selective,"Dobbie & Fryer 2014 (Stuyvesant)",-1.6,2.1,9558,rd,ba,1,1,paper,p.70
+selective,"Dobbie & Fryer 2014 (Bronx Science)",-0.7,1.8,18709,rd,ba,1,1,paper,p.70
+selective,"Clark & Del Bono 2016 (Aberdeen 1950s)",8.4,3.2,4469,rd,ba,1,1,derived pool of men and women,Table 1
+selective,"Kanninen et al. 2023 (Finland)",3.6,1.6,12968,rd,ba,1,1,paper,Table 4
+laterstart,"Fredriksson & Ockert 2005 (Sweden, academic parents, 1960s)",2.58,0.40,334851,rd,ba,1,1,paper,IZA 1659 Table 7
+laterstart,"Fredriksson & Ockert 2005 (same, 1970s cohorts)",-2.68,0.33,334851,rd,ba,1,1,paper,IZA 1659
+laterstart,"Dhuey et al. 2017 (Florida, high-SES)",0.1,1.3,16923,rd,ba,1,1,paper,Table 5
+laterstart,"Dobkin & Ferreira 2010 (California)",0.0,0.36,691000,rd,ba,1,1,paper,Table 6A
+asap,"MDRC Ohio 2025",6.2,1.8,1501,rct,ba,1,1,derived binomial,17.6% vs 11.4%
+asap,"MDRC CUNY 2026",-2.5,3.17,896,rct,ba,1,1,paper,Technical Table A.7
+coaching,"MAAPS 2023 (11 universities)",-0.0,0.9,10037,rct,ba,1,1,derived,final report p=.692
+coaching,"Bettinger & Baker 2014 (InsideTrack)",4.0,2.3,1350,rct,ba,1,1,derived from 90% significance,Table on completion
+meritaid,"Cohodes & Goodman 2014 (Adams, six-year BA)",-2.5,0.9,88152,rd,ba,1,1,paper,six-year completion
+smallclass,"Dynarski et al. 2013 (STAR)",0.9,0.8,11000,rct,ba,1,1,paper,Table 4
+careeracad,"Kemple & Willner 2008 (MDRC)",-1.9,1.94,1428,rct,ba,1,1,derived binomial,Exhibit 8 (15.9 vs 17.8)
+upwardbound,"Seftor et al. 2009 (Mathematica)",0.14,2.8,2800,rct,ba,1,1,derived from p=.96,Table (21.70 vs 21.56); N is about 2800 assigned
+voucher,"NYC voucher lottery (EdWP 20-221)",1.4,1.6,2634,rct,ba,1,1,paper,BA table
+bostonprek,"Gray-Lobe, Pathak & Walters 2023",3.5,3.3,3281,rct,ba,1,1,paper,Table 3
+headstart,"Pages et al. 2019 (siblings)",-1.6,2.8,1251,family,ba,1,1,paper,EdWP 19-27 Table S11
+headstart,"Bailey, Sun & Timpe 2021 (county rollout)",12.0,3.1,22480000,other,ba,1,1,paper,Table 1; not a qualifying design
+abecedarian,"Campbell et al. 2012",17.0,6.8,101,rct,ba,1,1,derived,23% vs 6%
+betterhs,"Deming et al. 2014 (out of a low-rated school)",14.9,5.5,795,rct,ba,1,1,paper,Table 3 col 5
+fouryear,"Goodman, Hurwitz & Smith 2017 (Georgia)",0.9,0.3,144676,rd,ba,1,1,paper,Table 4A reduced form
+fouryear,"Zimmerman 2014 (Florida)",5.7,3.76,6542,rd,ba,1,1,derived from p=.13,p.731 reduced form
+fouryear,"Kozakowski (Massachusetts)",3.6,2.0,9602,rd,ba,1,1,paper,reduced form
+selectivecollege,"Bleemer 2021 (UC ELC, per enrollee)",30,,8000,rd,ba,1,1,none entered,abstract; about 30 pt for enrollees
+stateprek,"Durkin et al. 2022 (Tennessee, 6th grade math)",-0.178,0.05,2600,rct,score,1,1,approximate from p<.001,sixth-grade table
+music,"Sala & Gobet 2020 (active controls)",0.056,0.064,5000,meta,score,1,1,paper interval,"0.056 (-0.069, 0.182)"
+chess,"Jerrim et al. 2017",0.001,0.077,4009,rct,score,1,1,paper,maths one year later
+braintraining,"Sala & Gobet 2020 (corrected, far transfer)",0.001,0.055,5000,meta,score,1,1,paper interval,"0.001 (-0.107, 0.109)"
+paidreading,"Fryer 2011 (Dallas)",0.012,0.069,1780,rct,score,1,1,paper,same-year tests
+mindset,"Macnamara & Burgoyne 2023",0.01,0.02,97000,meta,score,1,1,paper interval,"0.01 (-0.03, 0.05)"
+formula,"Verfuerden et al. 2021 (7 trials, LCPUFA term)",-0.14,0.112,1607,rct,score,1,1,abstract interval,"-0.14 (-0.36, 0.08)"
+breastfeeding,"Yang et al. 2018 (PROBIT, IQ at 16)",0.067,0.071,13557,rct,score,1,1,paper interval,"+1.0 IQ (-1.0, 3.1) / 15"

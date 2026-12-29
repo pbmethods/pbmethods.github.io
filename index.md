@@ -2,6 +2,7 @@
 
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
+- [What raises a child's odds of finishing college, and what each point costs](degree-odds/) (2026-12-29)
 - [Colds per year among US parents by number and age of children (NHIS 2005-2018), with household virus detection (Utah BIG-LoVE) and daycare sick days (Finland)](kids-colds/) (2026-12-28)
 - [US women's family sizes in 1976 and 2025, for college graduates and all women, and how much marrying later and opting out of marriage account for (CPS, SIPP, Geruso fecundity curve)](marriage-delay/) (2026-12-28)
 - [Solo professional mothers: never-married, unpartnered, college-educated, high-earning mothers 2005-2024 (ACS)](solo-professional-mothers/) (2026-12-28)
