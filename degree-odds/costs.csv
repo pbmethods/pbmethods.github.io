@@ -1,6 +1,6 @@
 key,cost_lo,cost_mid,cost_hi,dollar_year,source
 advising,4000,5993,8957,2016,"Bottom Line 2016 Form 990: $9,906,686 / 4,959 students = $1,998 a year x 3 years (assumed). Low = authors' direct cost; high = all spending / 1,106 high school seniors"
 smallhs,-2572,0,5644,2011,"Bifulco, Unterman & Bloom 2014: winners cost $57,246 vs $59,818 over five years. High = $1,411 a year sticker gap x 4. Start-up grants (about $400,000 a school) not included"
-asap,5521,8030,8030,2018,"MDRC Ohio; middle includes teaching extra credits"
+asap,5521,10934,13838,2018,"Middle = average of Ohio $8,030 and CUNY $13,838 (MDRC eight-year cost study, net per student; its dollar year is assumed 2018). Low = Ohio direct cost only. Both figures from MDRC summaries, not the full reports"
 charter,-9716,0,2356,2014,"Pineda 2025 Table 2.1: urban +$589 a year; high = 4 years. Suburban charters spend $2429 a year LESS; low = 4 years. Middle set to zero (assumed)"
 scholarship,32250,32250,32250,2015,"Angrist, Autor & Pallais Table VI: funder cost per winner; dollar year assumed. Most of this replaces money families would have paid"

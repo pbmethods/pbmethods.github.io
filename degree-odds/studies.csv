@@ -44,3 +44,9 @@ mindset,"Macnamara & Burgoyne 2023",0.01,0.02,97000,meta,score,1,1,paper interva
 formula,"Verfuerden et al. 2021 (7 trials, LCPUFA term)",-0.14,0.112,1607,rct,score,1,1,abstract interval,"-0.14 (-0.36, 0.08)"
 breastfeeding,"Yang et al. 2018 (PROBIT, IQ at 16)",0.067,0.071,13557,rct,score,1,1,paper interval,"+1.0 IQ (-1.0, 3.1) / 15"
 promise,"Bartik, Hershbein & Lachowska 2021 (Kalamazoo)",7.9,5.2,500,other,ba,1,1,paper,before-after comparison; N entered as a floor
+grants,"Denning, Marx & Turner 2019 (Texas Pell)",3.3,0.97,37227,rd,ba,1,1,"scaled from 0.051 (0.015) per $1,000 at five years",IZA 11792 Table 4C and text
+grants,"Eng & Matsudaira 2021 (national Pell, per $1,000)",0.36,0.67,1659130,rd,ba,1,1,paper,"dependent students; any college; six years: 0.0036 (0.0067)"
+meritgen,"Scott-Clayton & Zafar 2016 (West Virginia PROMISE)",4.0,2.8,8578,rd,ba,1,1,paper,"Table 3: six years 0.040 (0.028); ten years 0.019 (0.028)"
+paidreading,"Fryer 2011 (Dallas, math)",0.079,0.086,1780,rct,score,1,1,paper,same-year tests; not the outcome the program targeted
+paidgrades,"Fryer 2011 (Chicago, reading)",-0.006,0.028,10628,rct,score,1,1,paper,ninth grade; same-year tests
+paidgrades,"Fryer 2011 (Chicago, math)",-0.010,0.023,10628,rct,score,1,1,paper,ninth grade; same-year tests

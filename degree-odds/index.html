@@ -679,9 +679,87 @@ Embryo rows use the vendor's own score (the product actually sold).
 <td>paper</td>
 <td>before-after comparison; N entered as a floor</td>
 </tr>
+<tr>
+<td>grants</td>
+<td>Denning, Marx &amp; Turner 2019 (Texas Pell)</td>
+<td>3.300</td>
+<td>0.970</td>
+<td>37227</td>
+<td>rd</td>
+<td>ba</td>
+<td>1</td>
+<td>1</td>
+<td>scaled from 0.051 (0.015) per $1,000 at five years</td>
+<td>IZA 11792 Table 4C and text</td>
+</tr>
+<tr>
+<td>grants</td>
+<td>Eng &amp; Matsudaira 2021 (national Pell, per $1,000)</td>
+<td>0.360</td>
+<td>0.670</td>
+<td>1659130</td>
+<td>rd</td>
+<td>ba</td>
+<td>1</td>
+<td>1</td>
+<td>paper</td>
+<td>dependent students; any college; six years: 0.0036 (0.0067)</td>
+</tr>
+<tr>
+<td>meritgen</td>
+<td>Scott-Clayton &amp; Zafar 2016 (West Virginia PROMISE)</td>
+<td>4.000</td>
+<td>2.800</td>
+<td>8578</td>
+<td>rd</td>
+<td>ba</td>
+<td>1</td>
+<td>1</td>
+<td>paper</td>
+<td>Table 3: six years 0.040 (0.028); ten years 0.019 (0.028)</td>
+</tr>
+<tr>
+<td>paidreading</td>
+<td>Fryer 2011 (Dallas, math)</td>
+<td>0.079</td>
+<td>0.086</td>
+<td>1780</td>
+<td>rct</td>
+<td>score</td>
+<td>1</td>
+<td>1</td>
+<td>paper</td>
+<td>same-year tests; not the outcome the program targeted</td>
+</tr>
+<tr>
+<td>paidgrades</td>
+<td>Fryer 2011 (Chicago, reading)</td>
+<td>-0.006</td>
+<td>0.028</td>
+<td>10628</td>
+<td>rct</td>
+<td>score</td>
+<td>1</td>
+<td>1</td>
+<td>paper</td>
+<td>ninth grade; same-year tests</td>
+</tr>
+<tr>
+<td>paidgrades</td>
+<td>Fryer 2011 (Chicago, math)</td>
+<td>-0.010</td>
+<td>0.023</td>
+<td>10628</td>
+<td>rct</td>
+<td>score</td>
+<td>1</td>
+<td>1</td>
+<td>paper</td>
+<td>ninth grade; same-year tests</td>
+</tr>
 </tbody>
 </table>
-<p><em>Every 1th row of 45 shown; full file: <a href="studies.csv">studies.csv</a>.</em></p>
+<p><em>Every 1th row of 51 shown; full file: <a href="studies.csv">studies.csv</a>.</em></p>
 <h3><code>verdicts.csv</code></h3>
 <table>
 <thead>
@@ -765,17 +843,17 @@ Embryo rows use the vendor's own score (the product actually sold).
 <td>LOW-INCOME</td>
 <td>state or donor</td>
 <td>CONFLICTED</td>
-<td>Florida +4.6 against Wisconsin (+1.4 and not significant at six years). Texas Pell enters the price only.</td>
-<td>2.600</td>
-<td>1.549</td>
+<td>Florida and Texas positive; Wisconsin and the national Pell study not significant. The two larger or randomized studies are the weak ones.</td>
+<td>2.040</td>
+<td>0.933</td>
 <td>1000</td>
-<td>1100</td>
-<td>509.900</td>
-<td>2201</td>
+<td>1395</td>
+<td>676.900</td>
+<td>2789</td>
 <td></td>
 <td>inf</td>
-<td>0.909</td>
-<td>0.537</td>
+<td>0.717</td>
+<td>0.388</td>
 </tr>
 <tr>
 <td>scholarship</td>
@@ -858,11 +936,11 @@ Embryo rows use the vendor's own score (the product actually sold).
 <td>Ohio +6.2; the original CUNY trial shows nothing by year 14.</td>
 <td>2.241</td>
 <td>4.332</td>
-<td>10300.000</td>
-<td>4594</td>
+<td>14020.000</td>
+<td>6255</td>
 <td>3158</td>
-<td>9187</td>
-<td>4594</td>
+<td>12510.000</td>
+<td>7916</td>
 <td>inf</td>
 <td></td>
 <td></td>
@@ -1035,7 +1113,7 @@ Embryo rows use the vendor's own score (the product actually sold).
 <td>LOW-INCOME</td>
 <td>family</td>
 <td>NO EFFECT</td>
-<td>Tested the same year only.</td>
+<td>Tested the same year only. Reading +0.01 SD rules out a gain of 0.2; math +0.08 does not.</td>
 <td></td>
 <td></td>
 <td></td>
@@ -1569,9 +1647,63 @@ Embryo rows use the vendor's own score (the product actually sold).
 <td></td>
 <td></td>
 </tr>
+<tr>
+<td>meritgen</td>
+<td>Merit aid in general</td>
+<td>PMC</td>
+<td>state</td>
+<td>UNKNOWN</td>
+<td>West Virginia: +4.0 (2.8) at six years and +1.9 (2.8) at ten, so mostly faster graduation. Too imprecise to call.</td>
+<td>4</td>
+<td>2.800</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>paidgrades</td>
+<td>Paying kids for grades</td>
+<td>LOW-INCOME</td>
+<td>family</td>
+<td>NO EFFECT</td>
+<td>Chicago ninth graders: no test-score gain the same year. Later outcomes not measured.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>bettersuburb</td>
+<td>Moving to a better area (affluent family)</td>
+<td>PMC</td>
+<td>family</td>
+<td>UNKNOWN</td>
+<td>No lottery, threshold or sibling study of degrees in affluent families found.</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
 </tbody>
 </table>
-<p><em>Every 1th row of 48 shown; full file: <a href="verdicts.csv">verdicts.csv</a>.</em></p>
+<p><em>Every 1th row of 51 shown; full file: <a href="verdicts.csv">verdicts.csv</a>.</em></p>
 <h3><code>costs.csv</code></h3>
 <table>
 <thead>
@@ -1604,10 +1736,10 @@ Embryo rows use the vendor's own score (the product actually sold).
 <tr>
 <td>asap</td>
 <td>5521</td>
-<td>8030</td>
-<td>8030</td>
+<td>10934</td>
+<td>13838</td>
 <td>2018</td>
-<td>MDRC Ohio; middle includes teaching extra credits</td>
+<td>Middle = average of Ohio $8,030 and CUNY $13,838 (MDRC eight-year cost study, net per student; its dollar year is assumed 2018). Low = Ohio direct cost only. Both figures from MDRC summaries, not the full reports</td>
 </tr>
 <tr>
 <td>charter</td>
@@ -2225,7 +2357,7 @@ rows = [(&quot;h&quot;, &quot;Tested on low-income students&quot;, None, None),
 
 fig = plt.figure(figsize=(12, 11.4), dpi=200)
 fig.text(0.04, 0.962, &quot;Nothing is proven to raise college completion. These come closest.&quot;, fontsize=23, fontweight=&quot;bold&quot;)
-fig.text(0.04, 0.915, &quot;Cost per child for each extra percentage point of finishing a bachelor's degree, 2025 dollars. I graded 48 school and home\n&quot;
+fig.text(0.04, 0.915, &quot;Cost per child for each extra percentage point of finishing a bachelor's degree, 2025 dollars. I graded 51 school and home\n&quot;
          &quot;interventions plus embryo selection. To count as proven, two independent teams had to find a gain, with no good study contradicting them.&quot;,
          fontsize=12.5, color=pb.INK2, linespacing=1.4)
 ax = fig.add_axes([0.40, 0.475, 0.56, 0.42])
@@ -2257,7 +2389,7 @@ ax.set_axisbelow(True)
 fig.text(0.04, 0.418, &quot;No price, because the evidence doesn't support one&quot;, fontsize=13.5, fontweight=&quot;bold&quot;)
 cols = [
     (&quot;Tested, no gain found&quot;, &quot;Degrees measured:\nK-3 class size (Tennessee)\nCoaching once in college\nCareer academies\nMerit aid at a weaker college\n(cut graduation by 2.5 points)\n\n&quot;
-     &quot;Only test scores measured:\nMusic lessons, chess\nBrain training\nPaying kids per book\nGrowth mindset\nEnriched baby formula\nState pre-K (Tennessee: scores fell)&quot;),
+     &quot;Only test scores measured:\nMusic lessons, chess\nBrain training\nPaying kids for books, grades\nGrowth mindset\nEnriched baby formula\nState pre-K (Tennessee: scores fell)&quot;),
     (&quot;Studies conflict&quot;, &quot;Charter schools: suburban Massachusetts\n+12 points, federal trial -4\n\nSelective public high schools:\nFinland +4, Stuyvesant -2\n\nStarting school a year later:\nSweden flips between decades,\naffluent Florida about 0&quot;),
     (&quot;Not known either way&quot;, &quot;Never tested against degrees:\nBaby Mozart, baby videos, baby sign\nBilingual upbringing, reading aloud\nPrivate school, tutoring, IB, test prep\n\n&quot;
      &quot;Tested, too weak to call:\nHead Start, Boston pre-K, Abecedarian\nUpward Bound, vouchers\nEarly college high school\n4-year instead of 2-year college\n(closest miss: three studies, all positive)&quot;),

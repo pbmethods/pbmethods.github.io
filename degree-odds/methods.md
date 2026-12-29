@@ -112,8 +112,14 @@ Embryo rows use the vendor's own score (the product actually sold).
 | formula | Verfuerden et al. 2021 (7 trials, LCPUFA term) | -0.140 | 0.112 | 1607 | rct | score | 1 | 1 | abstract interval | -0.14 (-0.36, 0.08) |
 | breastfeeding | Yang et al. 2018 (PROBIT, IQ at 16) | 0.067 | 0.071 | 13557 | rct | score | 1 | 1 | paper interval | +1.0 IQ (-1.0, 3.1) / 15 |
 | promise | Bartik, Hershbein & Lachowska 2021 (Kalamazoo) | 7.900 | 5.200 | 500 | other | ba | 1 | 1 | paper | before-after comparison; N entered as a floor |
+| grants | Denning, Marx & Turner 2019 (Texas Pell) | 3.300 | 0.970 | 37227 | rd | ba | 1 | 1 | scaled from 0.051 (0.015) per $1,000 at five years | IZA 11792 Table 4C and text |
+| grants | Eng & Matsudaira 2021 (national Pell, per $1,000) | 0.360 | 0.670 | 1659130 | rd | ba | 1 | 1 | paper | dependent students; any college; six years: 0.0036 (0.0067) |
+| meritgen | Scott-Clayton & Zafar 2016 (West Virginia PROMISE) | 4.000 | 2.800 | 8578 | rd | ba | 1 | 1 | paper | Table 3: six years 0.040 (0.028); ten years 0.019 (0.028) |
+| paidreading | Fryer 2011 (Dallas, math) | 0.079 | 0.086 | 1780 | rct | score | 1 | 1 | paper | same-year tests; not the outcome the program targeted |
+| paidgrades | Fryer 2011 (Chicago, reading) | -0.006 | 0.028 | 10628 | rct | score | 1 | 1 | paper | ninth grade; same-year tests |
+| paidgrades | Fryer 2011 (Chicago, math) | -0.010 | 0.023 | 10628 | rct | score | 1 | 1 | paper | ninth grade; same-year tests |
 
-_Every 1th row of 45 shown; full file: [studies.csv](studies.csv)._
+_Every 1th row of 51 shown; full file: [studies.csv](studies.csv)._
 
 ### `verdicts.csv`
 
@@ -122,12 +128,12 @@ _Every 1th row of 45 shown; full file: [studies.csv](studies.csv)._
 | advising | Intensive college advising (Bottom Line) | LOW-INCOME | charity or city | LEANING YES | Closest contrary evidence: MAAPS, 10,037 students, no effect, but college-only advising. Never replicated by another provider. | 7.600 | 2.200 | 8039 | 1058 | 706 | 2116 | 1581 | 3654 |  |  |
 | smallhs | New small high schools (New York City) | LOW-INCOME | school district | LEANING YES | Replaced failing schools; a system reform and not something a family buys. No replication on degrees. | 2.500 | 1.270 | 0 | 0 | -1473 | 0 | 3231 | 748000.000 |  |  |
 | fouryear | Getting into a 4-year instead of a 2-year college | GENERAL | state and family | UNKNOWN | Three threshold studies all positive but only Georgia clears zero alone. Closest miss. | 2 | 1.226 |  |  |  |  |  |  |  |  |
-| grants | Need-based college grants | LOW-INCOME | state or donor | CONFLICTED | Florida +4.6 against Wisconsin (+1.4 and not significant at six years). Texas Pell enters the price only. | 2.600 | 1.549 | 1000 | 1100 | 509.900 | 2201 |  | inf | 0.909 | 0.537 |
+| grants | Need-based college grants | LOW-INCOME | state or donor | CONFLICTED | Florida and Texas positive; Wisconsin and the national Pell study not significant. The two larger or randomized studies are the weak ones. | 2.040 | 0.933 | 1000 | 1395 | 676.900 | 2789 |  | inf | 0.717 | 0.388 |
 | scholarship | Full scholarship (Nebraska) | LOW-INCOME | donor | LEANING YES | One large trial, +8.1. No replication found. A cheaper Milwaukee promise showed nothing at four years, too early to settle degrees. | 8.100 | 1.600 | 43810.000 | 5408 | 5408 | 10820.000 | 5408 | 8825 |  |  |
 | charter | Charter schools | GENERAL | state | CONFLICTED | Massachusetts suburban +11.9 and urban +4.2 against a federal lottery trial at -4.0. | 4.084 | 3.869 | 0 | 0 | -3236 | 0 | 784.700 | inf |  |  |
 | selective | Test-in and selective public high schools | GENERAL | free to family | CONFLICTED | Finland and 1950s Aberdeen positive; Stuyvesant and Bronx Science nothing. | 1.957 | 1.893 |  |  |  |  |  |  |  |  |
 | laterstart | Starting school a year later | PMC | family | CONFLICTED | Sweden flips sign between decades; Florida high-SES and California about zero. | -0.011 | 1.304 |  |  |  |  |  |  |  |  |
-| asap | CUNY-style community college support | LOW-INCOME | state | CONFLICTED | Ohio +6.2; the original CUNY trial shows nothing by year 14. | 2.241 | 4.332 | 10300.000 | 4594 | 3158 | 9187 | 4594 | inf |  |  |
+| asap | CUNY-style community college support | LOW-INCOME | state | CONFLICTED | Ohio +6.2; the original CUNY trial shows nothing by year 14. | 2.241 | 4.332 | 14020.000 | 6255 | 3158 | 12510.000 | 7916 | inf |  |  |
 | earlycollege | Early college high school | LOW-INCOME | school district | UNKNOWN | First trial +5.2 weakens when one site is dropped; North Carolina +0.9. | 2.886 | 2.144 |  |  |  |  |  |  |  |  |
 | coaching | Coaching once in college | GENERAL | college | NO EFFECT | Early hint of +4 (not significant at 5%) was not repeated in an 11-university trial with an upper bound of 1.8. | 1.440 | 1.920 |  |  |  |  |  |  |  |  |
 | meritaid | Taking merit aid at a weaker college | PMC | family | NO EFFECT | Lowers six-year graduation 2.5 points. Avoiding this is free. | -2.500 | 0.900 |  |  |  |  |  |  |  |  |
@@ -137,7 +143,7 @@ _Every 1th row of 45 shown; full file: [studies.csv](studies.csv)._
 | braintraining | Brain training | GENERAL | family | NO EFFECT | Best counterexample: a 2025 German trial (+15.7 pt academic-track entry; 393 children followed; unreplicated). |  |  |  |  |  |  |  |  |  |  |
 | music | Music lessons | GENERAL | family | NO EFFECT | Active-control trials. |  |  |  |  |  |  |  |  |  |  |
 | chess | Chess lessons | GENERAL | family | NO EFFECT | 100-school trial. |  |  |  |  |  |  |  |  |  |  |
-| paidreading | Paying kids per book read | LOW-INCOME | family | NO EFFECT | Tested the same year only. |  |  |  |  |  |  |  |  |  |  |
+| paidreading | Paying kids per book read | LOW-INCOME | family | NO EFFECT | Tested the same year only. Reading +0.01 SD rules out a gain of 0.2; math +0.08 does not. |  |  |  |  |  |  |  |  |  |  |
 | mindset | Growth-mindset lessons | GENERAL | school | NO EFFECT | Bias-corrected meta-analysis. |  |  |  |  |  |  |  |  |  |  |
 | formula | Enriched infant formula (incl. DHA) | GENERAL | family | NO EFFECT | Seven trials followed to age-16 exams. |  |  |  |  |  |  |  |  |  |  |
 | breastfeeding | Breastfeeding promotion | GENERAL | health system | UNKNOWN | Misses the no-effect line by a hair (upper bound 0.207 SD against 0.20). |  |  |  |  |  |  |  |  |  |  |
@@ -167,8 +173,11 @@ _Every 1th row of 45 shown; full file: [studies.csv](studies.csv)._
 | homevisit | Nurse home visiting | LOW-INCOME | state | UNKNOWN | No study with a BA result found. |  |  |  |  |  |  |  |  |  |  |
 | promise | Free college tuition (promise programs) | GENERAL | state or donor | UNKNOWN | Kalamazoo +7.9 (5.2) from a before-after comparison. Milwaukee trial: zero at four years, when 2.2% of the comparison group had finished. |  |  |  |  |  |  |  |  |  |  |
 | schoolspending | Raising school spending generally | GENERAL | state | UNKNOWN | Positive on graduation and college entry in quasi-experiments; authors of the 2024 review warn the average predicts little. BA not pooled. |  |  |  |  |  |  |  |  |  |  |
+| meritgen | Merit aid in general | PMC | state | UNKNOWN | West Virginia: +4.0 (2.8) at six years and +1.9 (2.8) at ten, so mostly faster graduation. Too imprecise to call. | 4 | 2.800 |  |  |  |  |  |  |  |  |
+| paidgrades | Paying kids for grades | LOW-INCOME | family | NO EFFECT | Chicago ninth graders: no test-score gain the same year. Later outcomes not measured. |  |  |  |  |  |  |  |  |  |  |
+| bettersuburb | Moving to a better area (affluent family) | PMC | family | UNKNOWN | No lottery, threshold or sibling study of degrees in affluent families found. |  |  |  |  |  |  |  |  |  |  |
 
-_Every 1th row of 48 shown; full file: [verdicts.csv](verdicts.csv)._
+_Every 1th row of 51 shown; full file: [verdicts.csv](verdicts.csv)._
 
 ### `costs.csv`
 
@@ -176,7 +185,7 @@ _Every 1th row of 48 shown; full file: [verdicts.csv](verdicts.csv)._
 |---|---|---|---|---|---|
 | advising | 4000 | 5993 | 8957 | 2016 | Bottom Line 2016 Form 990: $9,906,686 / 4,959 students = $1,998 a year x 3 years (assumed). Low = authors' direct cost; high = all spending / 1,106 high school seniors |
 | smallhs | -2572 | 0 | 5644 | 2011 | Bifulco, Unterman & Bloom 2014: winners cost $57,246 vs $59,818 over five years. High = $1,411 a year sticker gap x 4. Start-up grants (about $400,000 a school) not included |
-| asap | 5521 | 8030 | 8030 | 2018 | MDRC Ohio; middle includes teaching extra credits |
+| asap | 5521 | 10934 | 13838 | 2018 | Middle = average of Ohio $8,030 and CUNY $13,838 (MDRC eight-year cost study, net per student; its dollar year is assumed 2018). Low = Ohio direct cost only. Both figures from MDRC summaries, not the full reports |
 | charter | -9716 | 0 | 2356 | 2014 | Pineda 2025 Table 2.1: urban +$589 a year; high = 4 years. Suburban charters spend $2429 a year LESS; low = 4 years. Middle set to zero (assumed) |
 | scholarship | 32250 | 32250 | 32250 | 2015 | Angrist, Autor & Pallais Table VI: funder cost per winner; dollar year assumed. Most of this replaces money families would have paid |
 
@@ -487,7 +496,7 @@ rows = [("h", "Tested on low-income students", None, None),
 
 fig = plt.figure(figsize=(12, 11.4), dpi=200)
 fig.text(0.04, 0.962, "Nothing is proven to raise college completion. These come closest.", fontsize=23, fontweight="bold")
-fig.text(0.04, 0.915, "Cost per child for each extra percentage point of finishing a bachelor's degree, 2025 dollars. I graded 48 school and home\n"
+fig.text(0.04, 0.915, "Cost per child for each extra percentage point of finishing a bachelor's degree, 2025 dollars. I graded 51 school and home\n"
          "interventions plus embryo selection. To count as proven, two independent teams had to find a gain, with no good study contradicting them.",
          fontsize=12.5, color=pb.INK2, linespacing=1.4)
 ax = fig.add_axes([0.40, 0.475, 0.56, 0.42])
@@ -519,7 +528,7 @@ ax.set_axisbelow(True)
 fig.text(0.04, 0.418, "No price, because the evidence doesn't support one", fontsize=13.5, fontweight="bold")
 cols = [
     ("Tested, no gain found", "Degrees measured:\nK-3 class size (Tennessee)\nCoaching once in college\nCareer academies\nMerit aid at a weaker college\n(cut graduation by 2.5 points)\n\n"
-     "Only test scores measured:\nMusic lessons, chess\nBrain training\nPaying kids per book\nGrowth mindset\nEnriched baby formula\nState pre-K (Tennessee: scores fell)"),
+     "Only test scores measured:\nMusic lessons, chess\nBrain training\nPaying kids for books, grades\nGrowth mindset\nEnriched baby formula\nState pre-K (Tennessee: scores fell)"),
     ("Studies conflict", "Charter schools: suburban Massachusetts\n+12 points, federal trial -4\n\nSelective public high schools:\nFinland +4, Stuyvesant -2\n\nStarting school a year later:\nSweden flips between decades,\naffluent Florida about 0"),
     ("Not known either way", "Never tested against degrees:\nBaby Mozart, baby videos, baby sign\nBilingual upbringing, reading aloud\nPrivate school, tutoring, IB, test prep\n\n"
      "Tested, too weak to call:\nHead Start, Boston pre-K, Abecedarian\nUpward Bound, vouchers\nEarly college high school\n4-year instead of 2-year college\n(closest miss: three studies, all positive)"),
