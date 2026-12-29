@@ -21,6 +21,9 @@ Starting stance. Education research has weak standards and effects usually fade,
 Controls in observational studies are not trusted to remove selection. A single positive trial is assumed to be
 overstated. Sellers' own studies do not count until someone else confirms them.
 
+BA completion must be measured at least five years after high school (added after a 2.2% four-year completion rate in
+Milwaukee showed that four years is too early).
+
 Qualified study: randomized trial or admission lottery, regression discontinuity, or within-family comparison; BA
 completion measured; at least 500 people analysed; standard error available; evaluator is not the seller.
 
@@ -31,10 +34,11 @@ Verdicts (coded in verdict(), tested in test_attainment_review.py):
   CONFLICTED   a qualified positive and a qualified study whose interval excludes it. Priced only on the pooled average
   NO EFFECT    a qualified study whose 95% upper bound is under 3 pt, and no qualified positive. If BAs were never
                measured: a large trial or bias-corrected meta-analysis with a test-score upper bound under 0.20 SD
+               One precise null is enough; an imprecise, insignificant study does not overturn it
   UNKNOWN      everything else, including lone threshold studies. No price
   MODELED      embryo selection. The genetics is replicated, but no selected child has reached college
 
-Pooling: DerSimonian-Laird random effects. Grants are pooled as points per $1,000, because awards differ 25-fold.
+Pooling: DerSimonian-Laird random effects. Grants are pooled as points per $1,000, because awards differ several-fold.
 
 Costs: 2025 dollars by CPI-U, full cost to whoever pays, not discounted. Every row's source is in costs.csv.
 
@@ -65,9 +69,9 @@ Embryo rows use the vendor's own score (the product actually sold).
 |---|---|---|---|---|---|---|---|---|---|---|
 | advising | Barr & Castleman 2021/2025 (Bottom Line) | 7.600 | 2.200 | 2422 | rct | ba | 1 | 1 | paper | EdWP 21-481 Table 3 |
 | smallhs | Unterman & Shih 2026 (MDRC) | 2.500 | 1.270 | 14646 | rct | ba | 1 | 1 | upper bound from p<.05 | Figure 1 |
-| grants | Angrist, Autor & Pallais 2022 (Nebraska) | 8.100 | 1.600 | 3639 | rct | ba | 1 | 1 | paper | QJE text and Table on completion |
+| scholarship | Angrist, Autor & Pallais 2022 (Nebraska) | 8.100 | 1.600 | 3639 | rct | ba | 1 | 1 | paper | QJE Table IV: 0.081 (0.016) |
 | grants | Castleman & Long 2016 (Florida) | 4.600 | 2.000 | 6917 | rd | ba | 1 | 1 | paper | prior extraction |
-| grants | Wisconsin Scholars trial (WWC 90125) | 1.400 | 1.200 | 16810 | rct | ba | 1 | 1 | derived, assumes 1,800 treated | WWC study 90125 |
+| grants | Wisconsin Scholars trial (WWC 90125) | 1.400 | 1.200 | 16810 | rct | ba | 1 | 1 | derived, assumes 1,800 treated | WWC 90125: 63.63% vs 62.20% at six years; not significant (read) |
 | earlycollege | Song et al. 2019 (AIR, 10 schools) | 5.200 | 2.500 | 2458 | rct | ba | 1 | 0 | derived from p=.037 | Appendix; p=.096 without one site and .159 random effects |
 | earlycollege | Edmunds et al. (North Carolina) | 0.900 | 2.200 | 1687 | rct | ba | 1 | 1 | paper | SREE paper |
 | charter | Cohodes & Pineda 2026 (MA suburban) | 11.900 | 3.700 | 3158 | rct | ba | 1 | 1 | paper | Pineda 2025 Table 2.3 |
@@ -102,13 +106,14 @@ Embryo rows use the vendor's own score (the product actually sold).
 | stateprek | Durkin et al. 2022 (Tennessee, 6th grade math) | -0.178 | 0.050 | 2600 | rct | score | 1 | 1 | approximate from p<.001 | sixth-grade table |
 | music | Sala & Gobet 2020 (active controls) | 0.056 | 0.064 | 5000 | meta | score | 1 | 1 | paper interval | 0.056 (-0.069, 0.182) |
 | chess | Jerrim et al. 2017 | 0.001 | 0.077 | 4009 | rct | score | 1 | 1 | paper | maths one year later |
-| braintraining | Sala & Gobet 2020 (corrected, far transfer) | 0.001 | 0.055 | 5000 | meta | score | 1 | 1 | paper interval | 0.001 (-0.107, 0.109) |
+| braintraining | Sala & Gobet 2020 (corrected, far transfer) | 0.001 | 0.055 | 5000 | meta | score | 1 | 1 | paper interval | 0.001, SE 0.055 with active controls (re-read) |
 | paidreading | Fryer 2011 (Dallas) | 0.012 | 0.069 | 1780 | rct | score | 1 | 1 | paper | same-year tests |
 | mindset | Macnamara & Burgoyne 2023 | 0.010 | 0.020 | 97000 | meta | score | 1 | 1 | paper interval | 0.01 (-0.03, 0.05) |
 | formula | Verfuerden et al. 2021 (7 trials, LCPUFA term) | -0.140 | 0.112 | 1607 | rct | score | 1 | 1 | abstract interval | -0.14 (-0.36, 0.08) |
 | breastfeeding | Yang et al. 2018 (PROBIT, IQ at 16) | 0.067 | 0.071 | 13557 | rct | score | 1 | 1 | paper interval | +1.0 IQ (-1.0, 3.1) / 15 |
+| promise | Bartik, Hershbein & Lachowska 2021 (Kalamazoo) | 7.900 | 5.200 | 500 | other | ba | 1 | 1 | paper | before-after comparison; N entered as a floor |
 
-_Every 1th row of 44 shown; full file: [studies.csv](studies.csv)._
+_Every 1th row of 45 shown; full file: [studies.csv](studies.csv)._
 
 ### `verdicts.csv`
 
@@ -117,13 +122,14 @@ _Every 1th row of 44 shown; full file: [studies.csv](studies.csv)._
 | advising | Intensive college advising (Bottom Line) | LOW-INCOME | charity or city | LEANING YES | Closest contrary evidence: MAAPS, 10,037 students, no effect, but college-only advising. Never replicated by another provider. | 7.600 | 2.200 | 8039 | 1058 | 706 | 2116 | 1581 | 3654 |  |  |
 | smallhs | New small high schools (New York City) | LOW-INCOME | school district | LEANING YES | Replaced failing schools; a system reform and not something a family buys. No replication on degrees. | 2.500 | 1.270 | 0 | 0 | -1473 | 0 | 3231 | 748000.000 |  |  |
 | fouryear | Getting into a 4-year instead of a 2-year college | GENERAL | state and family | UNKNOWN | Three threshold studies all positive but only Georgia clears zero alone. Closest miss. | 2 | 1.226 |  |  |  |  |  |  |  |  |
-| grants | College grants | LOW-INCOME | state or donor | CONFLICTED | Nebraska +8.1 and Florida +4.6 against Wisconsin (no gain after up to 10 years) and Milwaukee (zero at four years). | 4.608 | 2.167 | 1000 | 2887 | 1540 | 5775 |  | 23080.000 | 0.346 | 0.155 |
+| grants | Need-based college grants | LOW-INCOME | state or donor | CONFLICTED | Florida +4.6 against Wisconsin (+1.4 and not significant at six years). Texas Pell enters the price only. | 2.600 | 1.549 | 1000 | 1100 | 509.900 | 2201 |  | inf | 0.909 | 0.537 |
+| scholarship | Full scholarship (Nebraska) | LOW-INCOME | donor | LEANING YES | One large trial, +8.1. No replication found. A cheaper Milwaukee promise showed nothing at four years, too early to settle degrees. | 8.100 | 1.600 | 43810.000 | 5408 | 5408 | 10820.000 | 5408 | 8825 |  |  |
 | charter | Charter schools | GENERAL | state | CONFLICTED | Massachusetts suburban +11.9 and urban +4.2 against a federal lottery trial at -4.0. | 4.084 | 3.869 | 0 | 0 | -3236 | 0 | 784.700 | inf |  |  |
 | selective | Test-in and selective public high schools | GENERAL | free to family | CONFLICTED | Finland and 1950s Aberdeen positive; Stuyvesant and Bronx Science nothing. | 1.957 | 1.893 |  |  |  |  |  |  |  |  |
 | laterstart | Starting school a year later | PMC | family | CONFLICTED | Sweden flips sign between decades; Florida high-SES and California about zero. | -0.011 | 1.304 |  |  |  |  |  |  |  |  |
 | asap | CUNY-style community college support | LOW-INCOME | state | CONFLICTED | Ohio +6.2; the original CUNY trial shows nothing by year 14. | 2.241 | 4.332 | 10300.000 | 4594 | 3158 | 9187 | 4594 | inf |  |  |
 | earlycollege | Early college high school | LOW-INCOME | school district | UNKNOWN | First trial +5.2 weakens when one site is dropped; North Carolina +0.9. | 2.886 | 2.144 |  |  |  |  |  |  |  |  |
-| coaching | Coaching once in college | GENERAL | college | NO EFFECT | Early hint of +4 failed in an 11-university trial. | 1.440 | 1.920 |  |  |  |  |  |  |  |  |
+| coaching | Coaching once in college | GENERAL | college | NO EFFECT | Early hint of +4 (not significant at 5%) was not repeated in an 11-university trial with an upper bound of 1.8. | 1.440 | 1.920 |  |  |  |  |  |  |  |  |
 | meritaid | Taking merit aid at a weaker college | PMC | family | NO EFFECT | Lowers six-year graduation 2.5 points. Avoiding this is free. | -2.500 | 0.900 |  |  |  |  |  |  |  |  |
 | smallclass | Smaller classes in K-3 | GENERAL | school district | NO EFFECT | Tennessee trial. Swedish high-income children +0.9 (0.5) per pupil fewer stays unresolved. | 0.900 | 0.800 |  |  |  |  |  |  |  |  |
 | careeracad | Career academies | LOW-INCOME | school district | NO EFFECT | Earnings gains but no degree gain. | -1.900 | 1.940 |  |  |  |  |  |  |  |  |
@@ -159,10 +165,10 @@ _Every 1th row of 44 shown; full file: [studies.csv](studies.csv)._
 | perry | Perry Preschool | LOW-INCOME | state | UNKNOWN | About 120 children. |  |  |  |  |  |  |  |  |  |  |
 | ihdp | Infant Health and Development Program | LOW-INCOME | state | UNKNOWN | 985 babies; mixed at age 18 (heavier babies gained and lighter ones did not). No degree outcome. |  |  |  |  |  |  |  |  |  |  |
 | homevisit | Nurse home visiting | LOW-INCOME | state | UNKNOWN | No study with a BA result found. |  |  |  |  |  |  |  |  |  |  |
-| promise | Free college tuition (promise programs) | GENERAL | donor | UNKNOWN | Kalamazoo +7.9 (5.2) from before-after comparison. |  |  |  |  |  |  |  |  |  |  |
+| promise | Free college tuition (promise programs) | GENERAL | state or donor | UNKNOWN | Kalamazoo +7.9 (5.2) from a before-after comparison. Milwaukee trial: zero at four years, when 2.2% of the comparison group had finished. |  |  |  |  |  |  |  |  |  |  |
 | schoolspending | Raising school spending generally | GENERAL | state | UNKNOWN | Positive on graduation and college entry in quasi-experiments; authors of the 2024 review warn the average predicts little. BA not pooled. |  |  |  |  |  |  |  |  |  |  |
 
-_Every 1th row of 47 shown; full file: [verdicts.csv](verdicts.csv)._
+_Every 1th row of 48 shown; full file: [verdicts.csv](verdicts.csv)._
 
 ### `costs.csv`
 
@@ -172,6 +178,7 @@ _Every 1th row of 47 shown; full file: [verdicts.csv](verdicts.csv)._
 | smallhs | -2572 | 0 | 5644 | 2011 | Bifulco, Unterman & Bloom 2014: winners cost $57,246 vs $59,818 over five years. High = $1,411 a year sticker gap x 4. Start-up grants (about $400,000 a school) not included |
 | asap | 5521 | 8030 | 8030 | 2018 | MDRC Ohio; middle includes teaching extra credits |
 | charter | -9716 | 0 | 2356 | 2014 | Pineda 2025 Table 2.1: urban +$589 a year; high = 4 years. Suburban charters spend $2429 a year LESS; low = 4 years. Middle set to zero (assumed) |
+| scholarship | 32250 | 32250 | 32250 | 2015 | Angrist, Autor & Pallais Table VI: funder cost per winner; dollar year assumed. Most of this replaces money families would have paid |
 
 ### `embryo.csv`
 
@@ -261,6 +268,9 @@ Starting stance. Education research has weak standards and effects usually fade,
 Controls in observational studies are not trusted to remove selection. A single positive trial is assumed to be
 overstated. Sellers' own studies do not count until someone else confirms them.
 
+BA completion must be measured at least five years after high school (added after a 2.2% four-year completion rate in
+Milwaukee showed that four years is too early).
+
 Qualified study: randomized trial or admission lottery, regression discontinuity, or within-family comparison; BA
 completion measured; at least 500 people analysed; standard error available; evaluator is not the seller.
 
@@ -271,10 +281,11 @@ Verdicts (coded in verdict(), tested in test_attainment_review.py):
   CONFLICTED   a qualified positive and a qualified study whose interval excludes it. Priced only on the pooled average
   NO EFFECT    a qualified study whose 95% upper bound is under 3 pt, and no qualified positive. If BAs were never
                measured: a large trial or bias-corrected meta-analysis with a test-score upper bound under 0.20 SD
+               One precise null is enough; an imprecise, insignificant study does not overturn it
   UNKNOWN      everything else, including lone threshold studies. No price
   MODELED      embryo selection. The genetics is replicated, but no selected child has reached college
 
-Pooling: DerSimonian-Laird random effects. Grants are pooled as points per $1,000, because awards differ 25-fold.
+Pooling: DerSimonian-Laird random effects. Grants are pooled as points per $1,000, because awards differ several-fold.
 
 Costs: 2025 dollars by CPI-U, full cost to whoever pays, not discounted. Every row's source is in costs.csv.
 
@@ -466,15 +477,16 @@ def k(x):
 rows = [("h", "Tested on low-income students", None, None),
         ("r", "New small high schools, New York", v.price["smallhs"], "one lottery study; district pays"),
         ("r", "Intensive advising, 12th grade through college", v.price["advising"], "one randomized trial; charity pays"),
-        ("r", "College grants", v.price["grants"], "studies conflict; average shown"),
+        ("r", "Need-based college grants", v.price["grants"], "studies conflict; average shown"),
         ("r", "CUNY-style community college support", v.price["asap"], "studies conflict; average shown, could be zero"),
+        ("r", "Full college scholarship, Nebraska", v.price["scholarship"], "one randomized trial; donor pays"),
         ("h", "Families who can pay for IVF", None, None),
         ("e", "Embryo selection, already doing IVF (5 embryos)", e["already doing IVF, 5 embryos"], "modeled; never observed"),
         ("e", "Embryo selection, IVF only for this (6 embryos)", e["IVF only for this, 6 embryos"], "modeled; never observed")]
 
 fig = plt.figure(figsize=(12, 11.4), dpi=200)
 fig.text(0.04, 0.962, "Nothing is proven to raise college completion. These come closest.", fontsize=23, fontweight="bold")
-fig.text(0.04, 0.915, "Cost per child for each extra percentage point of finishing a bachelor's degree, 2025 dollars. I graded 47 school and home\n"
+fig.text(0.04, 0.915, "Cost per child for each extra percentage point of finishing a bachelor's degree, 2025 dollars. I graded 48 school and home\n"
          "interventions plus embryo selection. To count as proven, two independent teams had to find a gain, with no good study contradicting them.",
          fontsize=12.5, color=pb.INK2, linespacing=1.4)
 ax = fig.add_axes([0.40, 0.475, 0.56, 0.42])

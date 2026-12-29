@@ -39,6 +39,9 @@ Starting stance. Education research has weak standards and effects usually fade,
 Controls in observational studies are not trusted to remove selection. A single positive trial is assumed to be
 overstated. Sellers' own studies do not count until someone else confirms them.
 
+BA completion must be measured at least five years after high school (added after a 2.2% four-year completion rate in
+Milwaukee showed that four years is too early).
+
 Qualified study: randomized trial or admission lottery, regression discontinuity, or within-family comparison; BA
 completion measured; at least 500 people analysed; standard error available; evaluator is not the seller.
 
@@ -49,10 +52,11 @@ Verdicts (coded in verdict(), tested in test_attainment_review.py):
   CONFLICTED   a qualified positive and a qualified study whose interval excludes it. Priced only on the pooled average
   NO EFFECT    a qualified study whose 95% upper bound is under 3 pt, and no qualified positive. If BAs were never
                measured: a large trial or bias-corrected meta-analysis with a test-score upper bound under 0.20 SD
+               One precise null is enough; an imprecise, insignificant study does not overturn it
   UNKNOWN      everything else, including lone threshold studies. No price
   MODELED      embryo selection. The genetics is replicated, but no selected child has reached college
 
-Pooling: DerSimonian-Laird random effects. Grants are pooled as points per $1,000, because awards differ 25-fold.
+Pooling: DerSimonian-Laird random effects. Grants are pooled as points per $1,000, because awards differ several-fold.
 
 Costs: 2025 dollars by CPI-U, full cost to whoever pays, not discounted. Every row's source is in costs.csv.
 
@@ -117,7 +121,7 @@ Embryo rows use the vendor's own score (the product actually sold).
 <td>Figure 1</td>
 </tr>
 <tr>
-<td>grants</td>
+<td>scholarship</td>
 <td>Angrist, Autor &amp; Pallais 2022 (Nebraska)</td>
 <td>8.100</td>
 <td>1.600</td>
@@ -127,7 +131,7 @@ Embryo rows use the vendor's own score (the product actually sold).
 <td>1</td>
 <td>1</td>
 <td>paper</td>
-<td>QJE text and Table on completion</td>
+<td>QJE Table IV: 0.081 (0.016)</td>
 </tr>
 <tr>
 <td>grants</td>
@@ -153,7 +157,7 @@ Embryo rows use the vendor's own score (the product actually sold).
 <td>1</td>
 <td>1</td>
 <td>derived, assumes 1,800 treated</td>
-<td>WWC study 90125</td>
+<td>WWC 90125: 63.63% vs 62.20% at six years; not significant (read)</td>
 </tr>
 <tr>
 <td>earlycollege</td>
@@ -608,7 +612,7 @@ Embryo rows use the vendor's own score (the product actually sold).
 <td>1</td>
 <td>1</td>
 <td>paper interval</td>
-<td>0.001 (-0.107, 0.109)</td>
+<td>0.001, SE 0.055 with active controls (re-read)</td>
 </tr>
 <tr>
 <td>paidreading</td>
@@ -662,9 +666,22 @@ Embryo rows use the vendor's own score (the product actually sold).
 <td>paper interval</td>
 <td>+1.0 IQ (-1.0, 3.1) / 15</td>
 </tr>
+<tr>
+<td>promise</td>
+<td>Bartik, Hershbein &amp; Lachowska 2021 (Kalamazoo)</td>
+<td>7.900</td>
+<td>5.200</td>
+<td>500</td>
+<td>other</td>
+<td>ba</td>
+<td>1</td>
+<td>1</td>
+<td>paper</td>
+<td>before-after comparison; N entered as a floor</td>
+</tr>
 </tbody>
 </table>
-<p><em>Every 1th row of 44 shown; full file: <a href="studies.csv">studies.csv</a>.</em></p>
+<p><em>Every 1th row of 45 shown; full file: <a href="studies.csv">studies.csv</a>.</em></p>
 <h3><code>verdicts.csv</code></h3>
 <table>
 <thead>
@@ -744,21 +761,39 @@ Embryo rows use the vendor's own score (the product actually sold).
 </tr>
 <tr>
 <td>grants</td>
-<td>College grants</td>
+<td>Need-based college grants</td>
 <td>LOW-INCOME</td>
 <td>state or donor</td>
 <td>CONFLICTED</td>
-<td>Nebraska +8.1 and Florida +4.6 against Wisconsin (no gain after up to 10 years) and Milwaukee (zero at four years).</td>
-<td>4.608</td>
-<td>2.167</td>
+<td>Florida +4.6 against Wisconsin (+1.4 and not significant at six years). Texas Pell enters the price only.</td>
+<td>2.600</td>
+<td>1.549</td>
 <td>1000</td>
-<td>2887</td>
-<td>1540</td>
-<td>5775</td>
+<td>1100</td>
+<td>509.900</td>
+<td>2201</td>
 <td></td>
-<td>23080.000</td>
-<td>0.346</td>
-<td>0.155</td>
+<td>inf</td>
+<td>0.909</td>
+<td>0.537</td>
+</tr>
+<tr>
+<td>scholarship</td>
+<td>Full scholarship (Nebraska)</td>
+<td>LOW-INCOME</td>
+<td>donor</td>
+<td>LEANING YES</td>
+<td>One large trial, +8.1. No replication found. A cheaper Milwaukee promise showed nothing at four years, too early to settle degrees.</td>
+<td>8.100</td>
+<td>1.600</td>
+<td>43810.000</td>
+<td>5408</td>
+<td>5408</td>
+<td>10820.000</td>
+<td>5408</td>
+<td>8825</td>
+<td></td>
+<td></td>
 </tr>
 <tr>
 <td>charter</td>
@@ -856,7 +891,7 @@ Embryo rows use the vendor's own score (the product actually sold).
 <td>GENERAL</td>
 <td>college</td>
 <td>NO EFFECT</td>
-<td>Early hint of +4 failed in an 11-university trial.</td>
+<td>Early hint of +4 (not significant at 5%) was not repeated in an 11-university trial with an upper bound of 1.8.</td>
 <td>1.440</td>
 <td>1.920</td>
 <td></td>
@@ -1502,9 +1537,9 @@ Embryo rows use the vendor's own score (the product actually sold).
 <td>promise</td>
 <td>Free college tuition (promise programs)</td>
 <td>GENERAL</td>
-<td>donor</td>
+<td>state or donor</td>
 <td>UNKNOWN</td>
-<td>Kalamazoo +7.9 (5.2) from before-after comparison.</td>
+<td>Kalamazoo +7.9 (5.2) from a before-after comparison. Milwaukee trial: zero at four years, when 2.2% of the comparison group had finished.</td>
 <td></td>
 <td></td>
 <td></td>
@@ -1536,7 +1571,7 @@ Embryo rows use the vendor's own score (the product actually sold).
 </tr>
 </tbody>
 </table>
-<p><em>Every 1th row of 47 shown; full file: <a href="verdicts.csv">verdicts.csv</a>.</em></p>
+<p><em>Every 1th row of 48 shown; full file: <a href="verdicts.csv">verdicts.csv</a>.</em></p>
 <h3><code>costs.csv</code></h3>
 <table>
 <thead>
@@ -1581,6 +1616,14 @@ Embryo rows use the vendor's own score (the product actually sold).
 <td>2356</td>
 <td>2014</td>
 <td>Pineda 2025 Table 2.1: urban +$589 a year; high = 4 years. Suburban charters spend $2429 a year LESS; low = 4 years. Middle set to zero (assumed)</td>
+</tr>
+<tr>
+<td>scholarship</td>
+<td>32250</td>
+<td>32250</td>
+<td>32250</td>
+<td>2015</td>
+<td>Angrist, Autor &amp; Pallais Table VI: funder cost per winner; dollar year assumed. Most of this replaces money families would have paid</td>
 </tr>
 </tbody>
 </table>
@@ -1966,6 +2009,9 @@ Starting stance. Education research has weak standards and effects usually fade,
 Controls in observational studies are not trusted to remove selection. A single positive trial is assumed to be
 overstated. Sellers' own studies do not count until someone else confirms them.
 
+BA completion must be measured at least five years after high school (added after a 2.2% four-year completion rate in
+Milwaukee showed that four years is too early).
+
 Qualified study: randomized trial or admission lottery, regression discontinuity, or within-family comparison; BA
 completion measured; at least 500 people analysed; standard error available; evaluator is not the seller.
 
@@ -1976,10 +2022,11 @@ Verdicts (coded in verdict(), tested in test_attainment_review.py):
   CONFLICTED   a qualified positive and a qualified study whose interval excludes it. Priced only on the pooled average
   NO EFFECT    a qualified study whose 95% upper bound is under 3 pt, and no qualified positive. If BAs were never
                measured: a large trial or bias-corrected meta-analysis with a test-score upper bound under 0.20 SD
+               One precise null is enough; an imprecise, insignificant study does not overturn it
   UNKNOWN      everything else, including lone threshold studies. No price
   MODELED      embryo selection. The genetics is replicated, but no selected child has reached college
 
-Pooling: DerSimonian-Laird random effects. Grants are pooled as points per $1,000, because awards differ 25-fold.
+Pooling: DerSimonian-Laird random effects. Grants are pooled as points per $1,000, because awards differ several-fold.
 
 Costs: 2025 dollars by CPI-U, full cost to whoever pays, not discounted. Every row's source is in costs.csv.
 
@@ -2168,15 +2215,16 @@ def k(x):
 rows = [(&quot;h&quot;, &quot;Tested on low-income students&quot;, None, None),
         (&quot;r&quot;, &quot;New small high schools, New York&quot;, v.price[&quot;smallhs&quot;], &quot;one lottery study; district pays&quot;),
         (&quot;r&quot;, &quot;Intensive advising, 12th grade through college&quot;, v.price[&quot;advising&quot;], &quot;one randomized trial; charity pays&quot;),
-        (&quot;r&quot;, &quot;College grants&quot;, v.price[&quot;grants&quot;], &quot;studies conflict; average shown&quot;),
+        (&quot;r&quot;, &quot;Need-based college grants&quot;, v.price[&quot;grants&quot;], &quot;studies conflict; average shown&quot;),
         (&quot;r&quot;, &quot;CUNY-style community college support&quot;, v.price[&quot;asap&quot;], &quot;studies conflict; average shown, could be zero&quot;),
+        (&quot;r&quot;, &quot;Full college scholarship, Nebraska&quot;, v.price[&quot;scholarship&quot;], &quot;one randomized trial; donor pays&quot;),
         (&quot;h&quot;, &quot;Families who can pay for IVF&quot;, None, None),
         (&quot;e&quot;, &quot;Embryo selection, already doing IVF (5 embryos)&quot;, e[&quot;already doing IVF, 5 embryos&quot;], &quot;modeled; never observed&quot;),
         (&quot;e&quot;, &quot;Embryo selection, IVF only for this (6 embryos)&quot;, e[&quot;IVF only for this, 6 embryos&quot;], &quot;modeled; never observed&quot;)]
 
 fig = plt.figure(figsize=(12, 11.4), dpi=200)
 fig.text(0.04, 0.962, &quot;Nothing is proven to raise college completion. These come closest.&quot;, fontsize=23, fontweight=&quot;bold&quot;)
-fig.text(0.04, 0.915, &quot;Cost per child for each extra percentage point of finishing a bachelor's degree, 2025 dollars. I graded 47 school and home\n&quot;
+fig.text(0.04, 0.915, &quot;Cost per child for each extra percentage point of finishing a bachelor's degree, 2025 dollars. I graded 48 school and home\n&quot;
          &quot;interventions plus embryo selection. To count as proven, two independent teams had to find a gain, with no good study contradicting them.&quot;,
          fontsize=12.5, color=pb.INK2, linespacing=1.4)
 ax = fig.add_axes([0.40, 0.475, 0.56, 0.42])

@@ -1,9 +1,9 @@
 key,study,effect,se,n,design,outcome,independent,survived,se_source,locator
 advising,"Barr & Castleman 2021/2025 (Bottom Line)",7.6,2.2,2422,rct,ba,1,1,paper,EdWP 21-481 Table 3
 smallhs,"Unterman & Shih 2026 (MDRC)",2.5,1.27,14646,rct,ba,1,1,upper bound from p<.05,Figure 1
-grants,"Angrist, Autor & Pallais 2022 (Nebraska)",8.1,1.6,3639,rct,ba,1,1,paper,QJE text and Table on completion
+scholarship,"Angrist, Autor & Pallais 2022 (Nebraska)",8.1,1.6,3639,rct,ba,1,1,paper,QJE Table IV: 0.081 (0.016)
 grants,"Castleman & Long 2016 (Florida)",4.6,2.0,6917,rd,ba,1,1,paper,prior extraction
-grants,"Wisconsin Scholars trial (WWC 90125)",1.4,1.2,16810,rct,ba,1,1,"derived, assumes 1,800 treated",WWC study 90125
+grants,"Wisconsin Scholars trial (WWC 90125)",1.4,1.2,16810,rct,ba,1,1,"derived, assumes 1,800 treated",WWC 90125: 63.63% vs 62.20% at six years; not significant (read)
 earlycollege,"Song et al. 2019 (AIR, 10 schools)",5.2,2.5,2458,rct,ba,1,0,derived from p=.037,Appendix; p=.096 without one site and .159 random effects
 earlycollege,"Edmunds et al. (North Carolina)",0.9,2.2,1687,rct,ba,1,1,paper,SREE paper
 charter,"Cohodes & Pineda 2026 (MA suburban)",11.9,3.7,3158,rct,ba,1,1,paper,Pineda 2025 Table 2.3
@@ -38,8 +38,9 @@ selectivecollege,"Bleemer 2021 (UC ELC, per enrollee)",30,,8000,rd,ba,1,1,none e
 stateprek,"Durkin et al. 2022 (Tennessee, 6th grade math)",-0.178,0.05,2600,rct,score,1,1,approximate from p<.001,sixth-grade table
 music,"Sala & Gobet 2020 (active controls)",0.056,0.064,5000,meta,score,1,1,paper interval,"0.056 (-0.069, 0.182)"
 chess,"Jerrim et al. 2017",0.001,0.077,4009,rct,score,1,1,paper,maths one year later
-braintraining,"Sala & Gobet 2020 (corrected, far transfer)",0.001,0.055,5000,meta,score,1,1,paper interval,"0.001 (-0.107, 0.109)"
+braintraining,"Sala & Gobet 2020 (corrected, far transfer)",0.001,0.055,5000,meta,score,1,1,paper interval,"0.001, SE 0.055 with active controls (re-read)"
 paidreading,"Fryer 2011 (Dallas)",0.012,0.069,1780,rct,score,1,1,paper,same-year tests
 mindset,"Macnamara & Burgoyne 2023",0.01,0.02,97000,meta,score,1,1,paper interval,"0.01 (-0.03, 0.05)"
 formula,"Verfuerden et al. 2021 (7 trials, LCPUFA term)",-0.14,0.112,1607,rct,score,1,1,abstract interval,"-0.14 (-0.36, 0.08)"
 breastfeeding,"Yang et al. 2018 (PROBIT, IQ at 16)",0.067,0.071,13557,rct,score,1,1,paper interval,"+1.0 IQ (-1.0, 3.1) / 15"
+promise,"Bartik, Hershbein & Lachowska 2021 (Kalamazoo)",7.9,5.2,500,other,ba,1,1,paper,before-after comparison; N entered as a floor
