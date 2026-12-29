@@ -516,7 +516,7 @@ rows = [("h", "Tested on low-income students", None, None, None),
 fig = plt.figure(figsize=(12, 11.4), dpi=200)
 fig.text(0.04, 0.962, "Nothing is proven to raise college completion. These come closest.", fontsize=23, fontweight="bold")
 fig.text(0.04, 0.915, "Percentage points added to the chance of finishing a bachelor's degree, and the price of one round per child (2025 dollars).\n"
-         "Gains don't stack: spending twice as much won't add twice the points. Proven would mean two independent teams and no good study against.",
+         "Gains saturate: spending twice as much won't add twice the points. Proven would mean two independent teams and no good study against.",
          fontsize=12.5, color=pb.INK2, linespacing=1.4)
 ax = fig.add_axes([0.40, 0.475, 0.56, 0.42])
 for i, (t, lab, gain, cost, note) in enumerate(rows):
