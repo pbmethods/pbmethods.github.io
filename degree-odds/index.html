@@ -2153,6 +2153,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pb_style as pb  # noqa: E402
 
 pb.apply()
+matplotlib.rcParams[&quot;text.parse_math&quot;] = False  # keep dollar signs literal
 HERE = Path(__file__).parent
 OUT = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
 v = pd.read_csv(HERE / &quot;verdicts.csv&quot;).set_index(&quot;key&quot;)
@@ -2168,17 +2169,17 @@ rows = [(&quot;h&quot;, &quot;Tested on low-income students&quot;, None, None),
         (&quot;r&quot;, &quot;New small high schools, New York&quot;, v.price[&quot;smallhs&quot;], &quot;one lottery study; district pays&quot;),
         (&quot;r&quot;, &quot;Intensive advising, 12th grade through college&quot;, v.price[&quot;advising&quot;], &quot;one randomized trial; charity pays&quot;),
         (&quot;r&quot;, &quot;College grants&quot;, v.price[&quot;grants&quot;], &quot;studies conflict; average shown&quot;),
-        (&quot;r&quot;, &quot;CUNY-style community college support&quot;, v.price[&quot;asap&quot;], &quot;studies conflict; average shown&quot;),
+        (&quot;r&quot;, &quot;CUNY-style community college support&quot;, v.price[&quot;asap&quot;], &quot;studies conflict; average shown, could be zero&quot;),
         (&quot;h&quot;, &quot;Families who can pay for IVF&quot;, None, None),
         (&quot;e&quot;, &quot;Embryo selection, already doing IVF (5 embryos)&quot;, e[&quot;already doing IVF, 5 embryos&quot;], &quot;modeled; never observed&quot;),
         (&quot;e&quot;, &quot;Embryo selection, IVF only for this (6 embryos)&quot;, e[&quot;IVF only for this, 6 embryos&quot;], &quot;modeled; never observed&quot;)]
 
 fig = plt.figure(figsize=(12, 11.4), dpi=200)
 fig.text(0.04, 0.962, &quot;Nothing is proven to raise college completion. These come closest.&quot;, fontsize=23, fontweight=&quot;bold&quot;)
-fig.text(0.04, 0.915, &quot;Cost per child for each extra percentage point of finishing a bachelor's degree, 2025 dollars. I reviewed 47 school and home\n&quot;
-         &quot;interventions plus embryo selection. To count as proven, two independent teams had to find a gain and none the opposite.&quot;,
+fig.text(0.04, 0.915, &quot;Cost per child for each extra percentage point of finishing a bachelor's degree, 2025 dollars. I graded 47 school and home\n&quot;
+         &quot;interventions plus embryo selection. To count as proven, two independent teams had to find a gain, with no good study contradicting them.&quot;,
          fontsize=12.5, color=pb.INK2, linespacing=1.4)
-ax = fig.add_axes([0.40, 0.475, 0.56, 0.375])
+ax = fig.add_axes([0.40, 0.475, 0.56, 0.42])
 for i, (t, lab, p, note) in enumerate(rows):
     y = -i
     if t == &quot;h&quot;:
@@ -2215,7 +2216,7 @@ cols = [
 for x, (h, body) in zip((0.04, 0.345, 0.655), cols):
     fig.text(x, 0.385, h, fontsize=12.5, fontweight=&quot;bold&quot;)
     fig.text(x, 0.372, body, fontsize=11, color=pb.INK2, va=&quot;top&quot;, linespacing=1.38)
-fig.text(0.04, 0.028, &quot;Filled dot: price at the measured or modeled effect. Open dot: price if the real effect is half as large, common when a lone positive study is repeated.\n&quot;
+fig.text(0.04, 0.045, &quot;Filled dot: price at the measured or modeled effect. Open dot: price if the real effect is half as large, my default guess for anything not yet replicated.\n&quot;
          &quot;New York: winners cost slightly less over five years, before start-up grants. Embryo prices use the seller's own accuracy estimate, not independently confirmed.\n&quot;
          &quot;Sources: Barr &amp; Castleman; MDRC; Angrist et al.; Castleman &amp; Long; Denning et al.; WWC; Herasight; Okbay et al.; Howe et al. Full list on the methods page.&quot;,
          fontsize=9, color=pb.MUTED, linespacing=1.45)

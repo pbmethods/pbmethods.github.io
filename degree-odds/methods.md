@@ -451,6 +451,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import pb_style as pb  # noqa: E402
 
 pb.apply()
+matplotlib.rcParams["text.parse_math"] = False  # keep dollar signs literal
 HERE = Path(__file__).parent
 OUT = Path.home() / "Desktop/Recent Projects/Substack Notes"
 v = pd.read_csv(HERE / "verdicts.csv").set_index("key")
@@ -466,17 +467,17 @@ rows = [("h", "Tested on low-income students", None, None),
         ("r", "New small high schools, New York", v.price["smallhs"], "one lottery study; district pays"),
         ("r", "Intensive advising, 12th grade through college", v.price["advising"], "one randomized trial; charity pays"),
         ("r", "College grants", v.price["grants"], "studies conflict; average shown"),
-        ("r", "CUNY-style community college support", v.price["asap"], "studies conflict; average shown"),
+        ("r", "CUNY-style community college support", v.price["asap"], "studies conflict; average shown, could be zero"),
         ("h", "Families who can pay for IVF", None, None),
         ("e", "Embryo selection, already doing IVF (5 embryos)", e["already doing IVF, 5 embryos"], "modeled; never observed"),
         ("e", "Embryo selection, IVF only for this (6 embryos)", e["IVF only for this, 6 embryos"], "modeled; never observed")]
 
 fig = plt.figure(figsize=(12, 11.4), dpi=200)
 fig.text(0.04, 0.962, "Nothing is proven to raise college completion. These come closest.", fontsize=23, fontweight="bold")
-fig.text(0.04, 0.915, "Cost per child for each extra percentage point of finishing a bachelor's degree, 2025 dollars. I reviewed 47 school and home\n"
-         "interventions plus embryo selection. To count as proven, two independent teams had to find a gain and none the opposite.",
+fig.text(0.04, 0.915, "Cost per child for each extra percentage point of finishing a bachelor's degree, 2025 dollars. I graded 47 school and home\n"
+         "interventions plus embryo selection. To count as proven, two independent teams had to find a gain, with no good study contradicting them.",
          fontsize=12.5, color=pb.INK2, linespacing=1.4)
-ax = fig.add_axes([0.40, 0.475, 0.56, 0.375])
+ax = fig.add_axes([0.40, 0.475, 0.56, 0.42])
 for i, (t, lab, p, note) in enumerate(rows):
     y = -i
     if t == "h":
@@ -513,7 +514,7 @@ cols = [
 for x, (h, body) in zip((0.04, 0.345, 0.655), cols):
     fig.text(x, 0.385, h, fontsize=12.5, fontweight="bold")
     fig.text(x, 0.372, body, fontsize=11, color=pb.INK2, va="top", linespacing=1.38)
-fig.text(0.04, 0.028, "Filled dot: price at the measured or modeled effect. Open dot: price if the real effect is half as large, common when a lone positive study is repeated.\n"
+fig.text(0.04, 0.045, "Filled dot: price at the measured or modeled effect. Open dot: price if the real effect is half as large, my default guess for anything not yet replicated.\n"
          "New York: winners cost slightly less over five years, before start-up grants. Embryo prices use the seller's own accuracy estimate, not independently confirmed.\n"
          "Sources: Barr & Castleman; MDRC; Angrist et al.; Castleman & Long; Denning et al.; WWC; Herasight; Okbay et al.; Howe et al. Full list on the methods page.",
          fontsize=9, color=pb.MUTED, linespacing=1.45)
