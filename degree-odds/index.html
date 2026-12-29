@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What raises a child&#x27;s odds of finishing college, and what each point costs</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What raises a child&#x27;s odds of finishing college, and what it costs</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
 :root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
 @media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
 --grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
@@ -21,7 +21,7 @@ th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white
 th{color:var(--ink2)}
 li{margin:.2rem 0}
 </style></head><body><main>
-<h1>What raises a child's odds of finishing college, and what each point costs</h1>
+<h1>What raises a child's odds of finishing college, and what it costs</h1>
 <p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-29.</p>
 
 <p><img alt="chart 1" src="chart.png" /></p>
@@ -58,6 +58,9 @@ Verdicts (coded in verdict(), tested in test_attainment_review.py):
 
 Pooling: DerSimonian-Laird random effects. Grants are pooled as points per $1,000, because awards differ several-fold.
 
+Per-point prices are averages for one tested package, for comparison only. Effects saturate (in the Nebraska trial, +12 pt for
+students with below-median grades and +4 for the rest), so they must not be multiplied up into larger budgets.
+
 Costs: 2025 dollars by CPI-U, full cost to whoever pays, not discounted. Every row's source is in costs.csv.
 
 Embryo selection model: attainment_cost_model.py (20,000 draws). Embryos are transferred best score first until a
@@ -70,9 +73,11 @@ Every study, number and page is in studies.csv; the search log and evidence tabl
 runs/2026-12-29-attainment-lit-review.
 </code></pre>
 <h3><code>degree_odds_chart.py</code></h3>
-<pre><code class="language-text">Chart: price per added percentage point of finishing a bachelor's degree, for everything whose evidence supports a
-price, next to a list of what does not. Reads verdicts.csv and embryo.csv from attainment_review.py (which holds the
-full method). Filled dot = price at the measured effect; open dot = price if the real effect is half as large.
+<pre><code class="language-text">Chart: points added to the chance of finishing a bachelor's degree by one round of each program, with the price of that
+round, for everything whose evidence supports a price, next to a list of what does not. Reads verdicts.csv and embryo.csv from
+attainment_review.py (which holds the full method). Filled dot = measured or modeled gain; open dot = half of it.
+Gain and price belong to the package that was tested. They must not be scaled into &quot;more money, more points&quot;: effects
+saturate. In the Nebraska trial itself the scholarship added 12 points for students with below-median grades and 4 for the rest.
 Embryo rows use the vendor's own score (the product actually sold).
 </code></pre>
 <h2>Results</h2>
@@ -2115,6 +2120,7 @@ Embryo rows use the vendor's own score (the product actually sold).
 <h2>Notes and caveats</h2>
 <h1>Caveats</h1>
 <ul>
+<li><strong>Gains saturate, so prices do not scale.</strong> Each gain and price belongs to the one package that was tested, at that group's starting rate. "$1,000 a point" does not mean $10,000 buys 10 points. In the Nebraska trial the same scholarship added 12 points for students with below-median grades and 4 for the rest. A child who starts at 80% has only 20 points left to gain. Any per-point figure in the tables is an average for that package and is there only to compare packages.</li>
 <li><strong>Nothing cleared the top bar.</strong> No intervention, school program or embryo selection, has two independent teams showing more bachelor's degrees with no contrary result.</li>
 <li><strong>The two populations differ.</strong> Advising and the New York schools were tested on low-income students. Embryo selection is priced for families who can pay for IVF. The dollar figures share a unit, but they are not alternatives for the same child.</li>
 <li><strong>Who pays differs.</strong> Advising is free to the student and paid for by a charity. Embryo selection is paid by the family.</li>
@@ -2162,6 +2168,9 @@ Verdicts (coded in verdict(), tested in test_attainment_review.py):
   MODELED      embryo selection. The genetics is replicated, but no selected child has reached college
 
 Pooling: DerSimonian-Laird random effects. Grants are pooled as points per $1,000, because awards differ several-fold.
+
+Per-point prices are averages for one tested package, for comparison only. Effects saturate (in the Nebraska trial, +12 pt for
+students with below-median grades and +4 for the rest), so they must not be multiplied up into larger budgets.
 
 Costs: 2025 dollars by CPI-U, full cost to whoever pays, not discounted. Every row's source is in costs.csv.
 
@@ -2318,9 +2327,11 @@ if __name__ == &quot;__main__&quot;:
     print(v.verdict.value_counts())
 </code></pre>
 <h3><code>degree_odds_chart.py</code></h3>
-<pre><code class="language-python">&quot;&quot;&quot;Chart: price per added percentage point of finishing a bachelor's degree, for everything whose evidence supports a
-price, next to a list of what does not. Reads verdicts.csv and embryo.csv from attainment_review.py (which holds the
-full method). Filled dot = price at the measured effect; open dot = price if the real effect is half as large.
+<pre><code class="language-python">&quot;&quot;&quot;Chart: points added to the chance of finishing a bachelor's degree by one round of each program, with the price of that
+round, for everything whose evidence supports a price, next to a list of what does not. Reads verdicts.csv and embryo.csv from
+attainment_review.py (which holds the full method). Filled dot = measured or modeled gain; open dot = half of it.
+Gain and price belong to the package that was tested. They must not be scaled into &quot;more money, more points&quot;: effects
+saturate. In the Nebraska trial itself the scholarship added 12 points for students with below-median grades and 4 for the rest.
 Embryo rows use the vendor's own score (the product actually sold).&quot;&quot;&quot;
 import subprocess
 import sys
@@ -2340,30 +2351,36 @@ HERE = Path(__file__).parent
 OUT = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
 v = pd.read_csv(HERE / &quot;verdicts.csv&quot;).set_index(&quot;key&quot;)
 e = pd.read_csv(HERE / &quot;embryo.csv&quot;)
-e = e[(e.route == &quot;vendor&quot;) &amp; (e.baseline == &quot;40-80%&quot;)].set_index(&quot;scenario&quot;).price
+e = e[(e.route == &quot;vendor&quot;) &amp; (e.baseline == &quot;40-80%&quot;)].set_index(&quot;scenario&quot;)
 
 
 def k(x):
-    return &quot;about $0&quot; if x &lt; 50 else f&quot;${round(x, -2):,.0f}&quot;
+    return &quot;about $0&quot; if x &lt; 50 else f&quot;${round(x, -3):,.0f}&quot;
 
 
-rows = [(&quot;h&quot;, &quot;Tested on low-income students&quot;, None, None),
-        (&quot;r&quot;, &quot;New small high schools, New York&quot;, v.price[&quot;smallhs&quot;], &quot;one lottery study; district pays&quot;),
-        (&quot;r&quot;, &quot;Intensive advising, 12th grade through college&quot;, v.price[&quot;advising&quot;], &quot;one randomized trial; charity pays&quot;),
-        (&quot;r&quot;, &quot;Need-based college grants&quot;, v.price[&quot;grants&quot;], &quot;studies conflict; average shown, could be zero&quot;),
-        (&quot;r&quot;, &quot;Full college scholarship, Nebraska&quot;, v.price[&quot;scholarship&quot;], &quot;one randomized trial; donor pays&quot;),
-        (&quot;r&quot;, &quot;CUNY-style community college support&quot;, v.price[&quot;asap&quot;], &quot;studies conflict; average shown, could be zero&quot;),
-        (&quot;h&quot;, &quot;Families who can pay for IVF&quot;, None, None),
-        (&quot;e&quot;, &quot;Embryo selection, already doing IVF (5 embryos)&quot;, e[&quot;already doing IVF, 5 embryos&quot;], &quot;modeled; never observed&quot;),
-        (&quot;e&quot;, &quot;Embryo selection, IVF only for this (6 embryos)&quot;, e[&quot;IVF only for this, 6 embryos&quot;], &quot;modeled; never observed&quot;)]
+def row(kind, label, key, note):
+    src = (v if kind == &quot;r&quot; else e).loc[key]
+    return kind, label, src.effect, src.cost, note
+
+
+g = v.loc[&quot;grants&quot;]
+rows = [(&quot;h&quot;, &quot;Tested on low-income students&quot;, None, None, None),
+        row(&quot;r&quot;, &quot;Full college scholarship, Nebraska&quot;, &quot;scholarship&quot;, &quot;one randomized trial; donor pays&quot;),
+        row(&quot;r&quot;, &quot;Intensive advising, 12th grade through college&quot;, &quot;advising&quot;, &quot;one randomized trial; charity pays&quot;),
+        row(&quot;r&quot;, &quot;New small high schools, New York&quot;, &quot;smallhs&quot;, &quot;one lottery study; district pays&quot;),
+        row(&quot;r&quot;, &quot;CUNY-style community college support&quot;, &quot;asap&quot;, &quot;studies conflict; average shown, could be zero&quot;),
+        (&quot;r&quot;, &quot;Need-based college grants, first $1,000&quot;, g.per_1000, 1000, &quot;studies conflict; average shown, could be zero&quot;),
+        (&quot;h&quot;, &quot;Families who can pay for IVF&quot;, None, None, None),
+        row(&quot;e&quot;, &quot;Embryo selection, already doing IVF (5 embryos)&quot;, &quot;already doing IVF, 5 embryos&quot;, &quot;modeled; never observed&quot;),
+        row(&quot;e&quot;, &quot;Embryo selection, IVF only for this (6 embryos)&quot;, &quot;IVF only for this, 6 embryos&quot;, &quot;modeled; never observed&quot;)]
 
 fig = plt.figure(figsize=(12, 11.4), dpi=200)
 fig.text(0.04, 0.962, &quot;Nothing is proven to raise college completion. These come closest.&quot;, fontsize=23, fontweight=&quot;bold&quot;)
-fig.text(0.04, 0.915, &quot;Cost per child for each extra percentage point of finishing a bachelor's degree, 2025 dollars. I graded 51 school and home\n&quot;
-         &quot;interventions plus embryo selection. To count as proven, two independent teams had to find a gain, with no good study contradicting them.&quot;,
+fig.text(0.04, 0.915, &quot;Percentage points added to the chance of finishing a bachelor's degree, and the price of one round per child (2025 dollars).\n&quot;
+         &quot;Gains don't stack: spending twice as much won't add twice the points. Proven would mean two independent teams and no good study against.&quot;,
          fontsize=12.5, color=pb.INK2, linespacing=1.4)
 ax = fig.add_axes([0.40, 0.475, 0.56, 0.42])
-for i, (t, lab, p, note) in enumerate(rows):
+for i, (t, lab, gain, cost, note) in enumerate(rows):
     y = -i
     if t == &quot;h&quot;:
         ax.text(-0.64, y - 0.12, lab, transform=ax.get_yaxis_transform(), fontsize=13.5, fontweight=&quot;bold&quot;, va=&quot;center&quot;)
@@ -2371,20 +2388,14 @@ for i, (t, lab, p, note) in enumerate(rows):
     c = pb.RED if t == &quot;e&quot; else pb.NAVY
     ax.text(-0.64, y + 0.15, lab, transform=ax.get_yaxis_transform(), fontsize=12, va=&quot;center&quot;)
     ax.text(-0.64, y - 0.24, note, transform=ax.get_yaxis_transform(), fontsize=10, color=pb.INK2, va=&quot;center&quot;)
-    if p &gt; 50:
-        ax.plot([p, 2 * p], [y, y], color=c, lw=2, zorder=2)
-        ax.scatter(2 * p, y, s=85, facecolor=pb.SURFACE, edgecolor=c, lw=2, zorder=3)
-    ax.scatter(p, y, s=95, color=c, zorder=4)
-    right = 2 * p if p &gt; 50 else p
-    txt = k(p) if p &lt; 50 else f&quot;{k(p)}  (half the effect: {k(2 * p)})&quot;
-    if right &gt; 45000:
-        ax.text((p + right) / 2, y + 0.32, txt, fontsize=11.5, fontweight=&quot;bold&quot;, ha=&quot;center&quot;, va=&quot;center&quot;)
-    else:
-        ax.text(right + 1300, y, txt, fontsize=11.5, fontweight=&quot;bold&quot;, va=&quot;center&quot;)
+    ax.plot([gain / 2, gain], [y, y], color=c, lw=2, zorder=2)
+    ax.scatter(gain / 2, y, s=85, facecolor=pb.SURFACE, edgecolor=c, lw=2, zorder=3)
+    ax.scatter(gain, y, s=95, color=c, zorder=4)
+    ax.text(gain + 0.25, y, f&quot;+{gain:.1f} for {k(cost)}&quot;, fontsize=11.5, fontweight=&quot;bold&quot;, va=&quot;center&quot;)
 ax.set_ylim(-len(rows) + 0.45, 0.4)
-ax.set_xlim(-1200, 66000)
+ax.set_xlim(0, 11)
 ax.set_yticks([])
-ax.set_xticks([0, 20000, 40000, 60000], [&quot;$0&quot;, &quot;$20,000&quot;, &quot;$40,000&quot;, &quot;$60,000&quot;], fontsize=11)
+ax.set_xticks([0, 2, 4, 6, 8, 10], [&quot;0&quot;, &quot;+2&quot;, &quot;+4&quot;, &quot;+6&quot;, &quot;+8&quot;, &quot;+10 points&quot;], fontsize=11)
 ax.grid(axis=&quot;x&quot;, color=pb.GRID, lw=0.8)
 ax.set_axisbelow(True)
 
@@ -2399,8 +2410,8 @@ cols = [
 for x, (h, body) in zip((0.04, 0.345, 0.655), cols):
     fig.text(x, 0.385, h, fontsize=12.5, fontweight=&quot;bold&quot;)
     fig.text(x, 0.372, body, fontsize=11, color=pb.INK2, va=&quot;top&quot;, linespacing=1.38)
-fig.text(0.04, 0.045, &quot;Filled dot: price at the measured or modeled effect. Open dot: price if the real effect is half as large, my default guess for anything not yet replicated.\n&quot;
-         &quot;New York: winners cost slightly less over five years, before start-up grants. Embryo prices use the seller's own accuracy estimate, not independently confirmed.\n&quot;
+fig.text(0.04, 0.045, &quot;Filled dot: measured or modeled gain. Open dot: half of it, my default guess for anything not yet replicated. Embryo gains assume a 40-80% starting chance.\n&quot;
+         &quot;New York: winners cost slightly less over five years, before start-up grants. Embryo gains use the seller's own accuracy estimate, not independently confirmed.\n&quot;
          &quot;Sources: Barr &amp; Castleman; MDRC; Angrist et al.; Castleman &amp; Long; Denning et al.; WWC; Herasight; Okbay et al.; Howe et al. Full list on the methods page.&quot;,
          fontsize=9, color=pb.MUTED, linespacing=1.45)
 raw = OUT / &quot;Unwatermarked graphs/degree_odds.png&quot;

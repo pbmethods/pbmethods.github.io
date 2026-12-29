@@ -1,4 +1,4 @@
-# What raises a child's odds of finishing college, and what each point costs
+# What raises a child's odds of finishing college, and what it costs
 
 <p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-29.</p>
 
@@ -40,6 +40,9 @@ Verdicts (coded in verdict(), tested in test_attainment_review.py):
 
 Pooling: DerSimonian-Laird random effects. Grants are pooled as points per $1,000, because awards differ several-fold.
 
+Per-point prices are averages for one tested package, for comparison only. Effects saturate (in the Nebraska trial, +12 pt for
+students with below-median grades and +4 for the rest), so they must not be multiplied up into larger budgets.
+
 Costs: 2025 dollars by CPI-U, full cost to whoever pays, not discounted. Every row's source is in costs.csv.
 
 Embryo selection model: attainment_cost_model.py (20,000 draws). Embryos are transferred best score first until a
@@ -55,9 +58,11 @@ runs/2026-12-29-attainment-lit-review.
 ### `degree_odds_chart.py`
 
 ```text
-Chart: price per added percentage point of finishing a bachelor's degree, for everything whose evidence supports a
-price, next to a list of what does not. Reads verdicts.csv and embryo.csv from attainment_review.py (which holds the
-full method). Filled dot = price at the measured effect; open dot = price if the real effect is half as large.
+Chart: points added to the chance of finishing a bachelor's degree by one round of each program, with the price of that
+round, for everything whose evidence supports a price, next to a list of what does not. Reads verdicts.csv and embryo.csv from
+attainment_review.py (which holds the full method). Filled dot = measured or modeled gain; open dot = half of it.
+Gain and price belong to the package that was tested. They must not be scaled into "more money, more points": effects
+saturate. In the Nebraska trial itself the scholarship added 12 points for students with below-median grades and 4 for the rest.
 Embryo rows use the vendor's own score (the product actually sold).
 ```
 
@@ -247,6 +252,7 @@ _Every 1th row of 51 shown; full file: [verdicts.csv](verdicts.csv)._
 ## Notes and caveats
 
 # Caveats
+- **Gains saturate, so prices do not scale.** Each gain and price belongs to the one package that was tested, at that group's starting rate. "$1,000 a point" does not mean $10,000 buys 10 points. In the Nebraska trial the same scholarship added 12 points for students with below-median grades and 4 for the rest. A child who starts at 80% has only 20 points left to gain. Any per-point figure in the tables is an average for that package and is there only to compare packages.
 - **Nothing cleared the top bar.** No intervention, school program or embryo selection, has two independent teams showing more bachelor's degrees with no contrary result.
 - **The two populations differ.** Advising and the New York schools were tested on low-income students. Embryo selection is priced for families who can pay for IVF. The dollar figures share a unit, but they are not alternatives for the same child.
 - **Who pays differs.** Advising is free to the student and paid for by a charity. Embryo selection is paid by the family.
@@ -298,6 +304,9 @@ Verdicts (coded in verdict(), tested in test_attainment_review.py):
   MODELED      embryo selection. The genetics is replicated, but no selected child has reached college
 
 Pooling: DerSimonian-Laird random effects. Grants are pooled as points per $1,000, because awards differ several-fold.
+
+Per-point prices are averages for one tested package, for comparison only. Effects saturate (in the Nebraska trial, +12 pt for
+students with below-median grades and +4 for the rest), so they must not be multiplied up into larger budgets.
 
 Costs: 2025 dollars by CPI-U, full cost to whoever pays, not discounted. Every row's source is in costs.csv.
 
@@ -457,9 +466,11 @@ if __name__ == "__main__":
 ### `degree_odds_chart.py`
 
 ```python
-"""Chart: price per added percentage point of finishing a bachelor's degree, for everything whose evidence supports a
-price, next to a list of what does not. Reads verdicts.csv and embryo.csv from attainment_review.py (which holds the
-full method). Filled dot = price at the measured effect; open dot = price if the real effect is half as large.
+"""Chart: points added to the chance of finishing a bachelor's degree by one round of each program, with the price of that
+round, for everything whose evidence supports a price, next to a list of what does not. Reads verdicts.csv and embryo.csv from
+attainment_review.py (which holds the full method). Filled dot = measured or modeled gain; open dot = half of it.
+Gain and price belong to the package that was tested. They must not be scaled into "more money, more points": effects
+saturate. In the Nebraska trial itself the scholarship added 12 points for students with below-median grades and 4 for the rest.
 Embryo rows use the vendor's own score (the product actually sold)."""
 import subprocess
 import sys
@@ -479,30 +490,36 @@ HERE = Path(__file__).parent
 OUT = Path.home() / "Desktop/Recent Projects/Substack Notes"
 v = pd.read_csv(HERE / "verdicts.csv").set_index("key")
 e = pd.read_csv(HERE / "embryo.csv")
-e = e[(e.route == "vendor") & (e.baseline == "40-80%")].set_index("scenario").price
+e = e[(e.route == "vendor") & (e.baseline == "40-80%")].set_index("scenario")
 
 
 def k(x):
-    return "about $0" if x < 50 else f"${round(x, -2):,.0f}"
+    return "about $0" if x < 50 else f"${round(x, -3):,.0f}"
 
 
-rows = [("h", "Tested on low-income students", None, None),
-        ("r", "New small high schools, New York", v.price["smallhs"], "one lottery study; district pays"),
-        ("r", "Intensive advising, 12th grade through college", v.price["advising"], "one randomized trial; charity pays"),
-        ("r", "Need-based college grants", v.price["grants"], "studies conflict; average shown, could be zero"),
-        ("r", "Full college scholarship, Nebraska", v.price["scholarship"], "one randomized trial; donor pays"),
-        ("r", "CUNY-style community college support", v.price["asap"], "studies conflict; average shown, could be zero"),
-        ("h", "Families who can pay for IVF", None, None),
-        ("e", "Embryo selection, already doing IVF (5 embryos)", e["already doing IVF, 5 embryos"], "modeled; never observed"),
-        ("e", "Embryo selection, IVF only for this (6 embryos)", e["IVF only for this, 6 embryos"], "modeled; never observed")]
+def row(kind, label, key, note):
+    src = (v if kind == "r" else e).loc[key]
+    return kind, label, src.effect, src.cost, note
+
+
+g = v.loc["grants"]
+rows = [("h", "Tested on low-income students", None, None, None),
+        row("r", "Full college scholarship, Nebraska", "scholarship", "one randomized trial; donor pays"),
+        row("r", "Intensive advising, 12th grade through college", "advising", "one randomized trial; charity pays"),
+        row("r", "New small high schools, New York", "smallhs", "one lottery study; district pays"),
+        row("r", "CUNY-style community college support", "asap", "studies conflict; average shown, could be zero"),
+        ("r", "Need-based college grants, first $1,000", g.per_1000, 1000, "studies conflict; average shown, could be zero"),
+        ("h", "Families who can pay for IVF", None, None, None),
+        row("e", "Embryo selection, already doing IVF (5 embryos)", "already doing IVF, 5 embryos", "modeled; never observed"),
+        row("e", "Embryo selection, IVF only for this (6 embryos)", "IVF only for this, 6 embryos", "modeled; never observed")]
 
 fig = plt.figure(figsize=(12, 11.4), dpi=200)
 fig.text(0.04, 0.962, "Nothing is proven to raise college completion. These come closest.", fontsize=23, fontweight="bold")
-fig.text(0.04, 0.915, "Cost per child for each extra percentage point of finishing a bachelor's degree, 2025 dollars. I graded 51 school and home\n"
-         "interventions plus embryo selection. To count as proven, two independent teams had to find a gain, with no good study contradicting them.",
+fig.text(0.04, 0.915, "Percentage points added to the chance of finishing a bachelor's degree, and the price of one round per child (2025 dollars).\n"
+         "Gains don't stack: spending twice as much won't add twice the points. Proven would mean two independent teams and no good study against.",
          fontsize=12.5, color=pb.INK2, linespacing=1.4)
 ax = fig.add_axes([0.40, 0.475, 0.56, 0.42])
-for i, (t, lab, p, note) in enumerate(rows):
+for i, (t, lab, gain, cost, note) in enumerate(rows):
     y = -i
     if t == "h":
         ax.text(-0.64, y - 0.12, lab, transform=ax.get_yaxis_transform(), fontsize=13.5, fontweight="bold", va="center")
@@ -510,20 +527,14 @@ for i, (t, lab, p, note) in enumerate(rows):
     c = pb.RED if t == "e" else pb.NAVY
     ax.text(-0.64, y + 0.15, lab, transform=ax.get_yaxis_transform(), fontsize=12, va="center")
     ax.text(-0.64, y - 0.24, note, transform=ax.get_yaxis_transform(), fontsize=10, color=pb.INK2, va="center")
-    if p > 50:
-        ax.plot([p, 2 * p], [y, y], color=c, lw=2, zorder=2)
-        ax.scatter(2 * p, y, s=85, facecolor=pb.SURFACE, edgecolor=c, lw=2, zorder=3)
-    ax.scatter(p, y, s=95, color=c, zorder=4)
-    right = 2 * p if p > 50 else p
-    txt = k(p) if p < 50 else f"{k(p)}  (half the effect: {k(2 * p)})"
-    if right > 45000:
-        ax.text((p + right) / 2, y + 0.32, txt, fontsize=11.5, fontweight="bold", ha="center", va="center")
-    else:
-        ax.text(right + 1300, y, txt, fontsize=11.5, fontweight="bold", va="center")
+    ax.plot([gain / 2, gain], [y, y], color=c, lw=2, zorder=2)
+    ax.scatter(gain / 2, y, s=85, facecolor=pb.SURFACE, edgecolor=c, lw=2, zorder=3)
+    ax.scatter(gain, y, s=95, color=c, zorder=4)
+    ax.text(gain + 0.25, y, f"+{gain:.1f} for {k(cost)}", fontsize=11.5, fontweight="bold", va="center")
 ax.set_ylim(-len(rows) + 0.45, 0.4)
-ax.set_xlim(-1200, 66000)
+ax.set_xlim(0, 11)
 ax.set_yticks([])
-ax.set_xticks([0, 20000, 40000, 60000], ["$0", "$20,000", "$40,000", "$60,000"], fontsize=11)
+ax.set_xticks([0, 2, 4, 6, 8, 10], ["0", "+2", "+4", "+6", "+8", "+10 points"], fontsize=11)
 ax.grid(axis="x", color=pb.GRID, lw=0.8)
 ax.set_axisbelow(True)
 
@@ -538,8 +549,8 @@ cols = [
 for x, (h, body) in zip((0.04, 0.345, 0.655), cols):
     fig.text(x, 0.385, h, fontsize=12.5, fontweight="bold")
     fig.text(x, 0.372, body, fontsize=11, color=pb.INK2, va="top", linespacing=1.38)
-fig.text(0.04, 0.045, "Filled dot: price at the measured or modeled effect. Open dot: price if the real effect is half as large, my default guess for anything not yet replicated.\n"
-         "New York: winners cost slightly less over five years, before start-up grants. Embryo prices use the seller's own accuracy estimate, not independently confirmed.\n"
+fig.text(0.04, 0.045, "Filled dot: measured or modeled gain. Open dot: half of it, my default guess for anything not yet replicated. Embryo gains assume a 40-80% starting chance.\n"
+         "New York: winners cost slightly less over five years, before start-up grants. Embryo gains use the seller's own accuracy estimate, not independently confirmed.\n"
          "Sources: Barr & Castleman; MDRC; Angrist et al.; Castleman & Long; Denning et al.; WWC; Herasight; Okbay et al.; Howe et al. Full list on the methods page.",
          fontsize=9, color=pb.MUTED, linespacing=1.45)
 raw = OUT / "Unwatermarked graphs/degree_odds.png"
