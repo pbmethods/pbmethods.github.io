@@ -242,6 +242,7 @@ _Every 1th row of 48 shown; full file: [verdicts.csv](verdicts.csv)._
 - **The two populations differ.** Advising and the New York schools were tested on low-income students. Embryo selection is priced for families who can pay for IVF. The dollar figures share a unit, but they are not alternatives for the same child.
 - **Who pays differs.** Advising is free to the student and paid for by a charity. Embryo selection is paid by the family.
 - **Embryo selection is a model.** The genetic score's effect within families is replicated. No child chosen this way has reached college. The vendor's own score has not been confirmed by an outside team. The US fertility society (ASRM) said in December 2025 that this testing is not ready for clinical use.
+- **Free-tuition promises** are left ungraded: Milwaukee's trial found nothing at four years, when almost nobody in either group had finished.
 - **Lone positive trials are probably overstated**, so single-trial prices are also shown at half the effect. The embryo price is shown the same way.
 - **New York small schools:** their cost study found winners cost slightly less over five years. That leaves out start-up grants. The effect is significant at 5% but its exact error was not published; the one used is the largest that fits.
 - **"Unknown" does not mean "does not work".** Most of what professional families buy (private school, tutoring, IB, test prep, Mozart, baby sign, baby videos, bilingual upbringing) has never been tested against finished degrees.
@@ -477,7 +478,7 @@ def k(x):
 rows = [("h", "Tested on low-income students", None, None),
         ("r", "New small high schools, New York", v.price["smallhs"], "one lottery study; district pays"),
         ("r", "Intensive advising, 12th grade through college", v.price["advising"], "one randomized trial; charity pays"),
-        ("r", "Need-based college grants", v.price["grants"], "studies conflict; average shown"),
+        ("r", "Need-based college grants", v.price["grants"], "studies conflict; average shown, could be zero"),
         ("r", "CUNY-style community college support", v.price["asap"], "studies conflict; average shown, could be zero"),
         ("r", "Full college scholarship, Nebraska", v.price["scholarship"], "one randomized trial; donor pays"),
         ("h", "Families who can pay for IVF", None, None),
