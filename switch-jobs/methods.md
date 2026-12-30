@@ -160,17 +160,17 @@ def main():
     pb.apply()
     fig = plt.figure(figsize=(12, 8.6), dpi=200)
     L = 0.035
-    fig.text(L, 0.955, "Pay is the top reason graduates switch employers, especially in computing and finance",
+    fig.text(L, 0.955, "Pay is the top reason graduates switch employers, especially in computing and business",
              size=19, weight=700, va="center")
-    fig.text(L, 0.915, "US college graduates who changed employer between February 2021 and February 2023, not counting "
-             "layoffs and retirements. People could pick several reasons.", size=11.5, color=pb.INK2, va="center")
-    axA = fig.add_axes([0.155, 0.13, 0.255, 0.69])
+    fig.text(L, 0.915, "US college graduates who changed employer between February 2021 and February 2023, excluding "
+             "layoffs and retirements. Multiple answers allowed.", size=11, color=pb.INK2, va="center")
+    axA = fig.add_axes([0.17, 0.13, 0.245, 0.69])
     axB = fig.add_axes([0.655, 0.13, 0.315, 0.69])
     fig.text(L, 0.86, "A  Reasons for switching", size=13.5, weight=700)
     fig.text(0.475, 0.86, "B  Share citing pay or promotion, by new job", size=13.5, weight=700)
 
     aa = a.drop(["School", "Other"]).sort_values("pct")
-    axA.barh(range(len(aa)), aa.pct, height=0.6, color=[pb.RED if i == "Pay or promotion" else pb.MUTE for i in aa.index])
+    axA.barh(range(len(aa)), aa.pct, height=0.48, color=[pb.RED if i == "Pay or promotion" else pb.MUTE for i in aa.index])
     for i, p in enumerate(aa.pct):
         axA.text(p + 1.5, i, f"{p:.0f}%", va="center", weight=700, size=13)
     axA.set_yticks(range(len(aa)), aa.index, size=12)
@@ -179,7 +179,7 @@ def main():
     y = np.arange(len(bb))
     col = [pb.NAVY if k else pb.MUTE for k in bb.stem]
     axB.barh(y, bb.pct, height=0.64, color=col)
-    axB.errorbar(bb.pct, y, xerr=bb.moe90, fmt="none", ecolor=pb.GRAYS[1], elinewidth=1.1, capsize=0)
+    axB.errorbar(bb.pct, y, xerr=bb.moe90, fmt="none", ecolor=pb.GRAYS[0], elinewidth=1.1, capsize=0)
     for yi, p, m in zip(y, bb.pct, bb.moe90):
         axB.text(p + m + 1.5, yi, f"{p:.0f}%", va="center", weight=700, size=11.5)
     axB.set_yticks(y, bb.index, size=11.5)
@@ -197,7 +197,7 @@ def main():
     fig.text(L, 0.045, f"Source: National Survey of College Graduates 2023 (NSF), {len(v):,} employer switchers, weighted. "
              "Lines in panel B are 90% intervals. The survey asks about pay and promotion together\nand has no option for a "
              "bad boss. STEM is computing, math, engineering, life and physical science, and their managers and "
-             "technicians; health and teaching are not included.", size=9.2, color=pb.MUTED, va="center", linespacing=1.5)
+             "technicians, not health, teaching or social science.", size=9.2, color=pb.MUTED, va="center", linespacing=1.5)
     fig.savefig(OUT)
     subprocess.run([sys.executable, str(Path.home() / "_watermark/watermark.py"), "7", str(OUT), str(WM)], check=True)
 
