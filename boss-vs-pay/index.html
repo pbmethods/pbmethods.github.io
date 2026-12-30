@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How common a bad boss is next to bad pay, and how much each goes with disliking a job (Pew 2023-2024)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>How common a bad boss is next to bad pay, and how much each goes with disliking a job (Pew 2023-2024)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-30.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/boss-vs-pay/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>boss_vs_pay_chart.py</code></h3>
+<pre><code class="language-text">Chart: how common a bad boss is next to bad pay, and how much each goes with disliking the job (Pew, 2023-2024).
+
+DATA. Pew Research Center American Trends Panel: Wave 121 (6-12 Feb 2023), Wave 157 (Oct 2024) and Wave 131
+(17-23 Jul 2023). https://www.pewresearch.org/datasets/ Respondent-level files, survey weights WEIGHT_Wxxx.
+
+SAMPLE. Panels A and B: W121 and W157 pooled, workers who were asked about their manager (not self-employed) and
+answered the overall job satisfaction question. Each wave's weights are scaled to give the waves equal total weight.
+Panel C: W131 workers who have a manager and rated them.
+
+PANEL A. Share &quot;not too&quot; or &quot;not at all&quot; satisfied with each of the nine aspects asked in both waves, among those who
+answered that aspect.
+
+PANEL B. Weighted linear probability model. Outcome: &quot;not too&quot; or &quot;not at all&quot; satisfied with the job overall.
+Predictors: dissatisfied with each of the nine aspects (0/1, all entered together), age group, education, family income
+tier, gender and wave. Plotted: percentage points added by each aspect, 90% intervals, robust (HC1) errors.
+The public files do not carry a shared person ID, so anyone who answered both waves cannot be matched.
+
+PANEL C. &quot;How would you rate your direct manager or supervisor as someone to work for?&quot;, five answers.
+</code></pre>
+<h3><code>pew_boss_vs_pay_2023_check.py</code></h3>
+<pre><code class="language-text">Second-year check on boss vs pay (Pew ATP W121, Feb 2023; W157, Oct 2024) and how workers rate bosses (W131, Jul 2023).
+
+W121 did not carry W157's &quot;likely to look for a new job&quot; item, so both waves are compared on an outcome they share:
+being not too / not at all satisfied with the job overall. Weighted linear probability model on dissatisfaction with
+the nine aspects asked in both waves, plus age, education, income tier and gender. Associations, not effects.
+</code></pre>
+<h2>Results</h2>
+<h3><code>boss_vs_pay_aspects.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>aspect</th>
+<th>pct_dissatisfied</th>
+<th>pp_added</th>
+<th>lo90</th>
+<th>hi90</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Commute</td>
+<td>15.900</td>
+<td>3.100</td>
+<td>0.800</td>
+<td>5.400</td>
+</tr>
+<tr>
+<td>Promotion chances</td>
+<td>35.800</td>
+<td>3.300</td>
+<td>1.600</td>
+<td>5.000</td>
+</tr>
+<tr>
+<td>Feedback from boss</td>
+<td>20.100</td>
+<td>3.400</td>
+<td>1.000</td>
+<td>5.900</td>
+</tr>
+<tr>
+<td>Benefits</td>
+<td>22.800</td>
+<td>3.600</td>
+<td>1.500</td>
+<td>5.700</td>
+</tr>
+<tr>
+<td>Training</td>
+<td>22.800</td>
+<td>8.500</td>
+<td>6.200</td>
+<td>10.800</td>
+</tr>
+<tr>
+<td>Pay</td>
+<td>27.800</td>
+<td>9.100</td>
+<td>7.100</td>
+<td>11.100</td>
+</tr>
+<tr>
+<td>Coworkers</td>
+<td>6.100</td>
+<td>10.600</td>
+<td>6.200</td>
+<td>14.900</td>
+</tr>
+<tr>
+<td>Boss</td>
+<td>11.300</td>
+<td>11.100</td>
+<td>7.700</td>
+<td>14.500</td>
+</tr>
+<tr>
+<td>Daily tasks</td>
+<td>11.500</td>
+<td>36.000</td>
+<td>32.300</td>
+<td>39.800</td>
+</tr>
+</tbody>
+</table>
+<h3><code>boss_ratings_2023.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>rating</th>
+<th>pct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Excellent</td>
+<td>26.600</td>
+</tr>
+<tr>
+<td>Very good</td>
+<td>28.200</td>
+</tr>
+<tr>
+<td>Good</td>
+<td>25.600</td>
+</tr>
+<tr>
+<td>Fair</td>
+<td>12.900</td>
+</tr>
+<tr>
+<td>Poor</td>
+<td>6.700</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<ul>
+<li>These are workers' feelings about jobs they still hold, not records of who quit. People who already left a bad boss are not in the data, which probably understates how common bad bosses are.</li>
+<li>"Unhappy with their boss" means "not too" or "not at all" satisfied with "your relationship with your manager or supervisor".</li>
+<li>Panel B shows associations. Someone in a bad mood about work may mark everything down, and unmeasured things (workload, the firm itself) could drive several answers at once.</li>
+<li>The nine aspects overlap, so each figure is the extra dissatisfaction linked to that aspect with the other eight held constant.</li>
+<li>Some people may have answered both the 2023 and 2024 surveys. The public files do not share an ID, so they cannot be matched, and the intervals may be slightly too narrow.</li>
+<li>The two years were also run separately and agree: boss +11.6 (2023) and +10.8 (2024) points, pay +9.0 and +8.9.</li>
+<li>Commute was often skipped, probably mostly by people who work from home. A skipped aspect counts as not dissatisfied in panel B.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>boss_vs_pay_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart: how common a bad boss is next to bad pay, and how much each goes with disliking the job (Pew, 2023-2024).
+
+DATA. Pew Research Center American Trends Panel: Wave 121 (6-12 Feb 2023), Wave 157 (Oct 2024) and Wave 131
+(17-23 Jul 2023). https://www.pewresearch.org/datasets/ Respondent-level files, survey weights WEIGHT_Wxxx.
+
+SAMPLE. Panels A and B: W121 and W157 pooled, workers who were asked about their manager (not self-employed) and
+answered the overall job satisfaction question. Each wave's weights are scaled to give the waves equal total weight.
+Panel C: W131 workers who have a manager and rated them.
+
+PANEL A. Share &quot;not too&quot; or &quot;not at all&quot; satisfied with each of the nine aspects asked in both waves, among those who
+answered that aspect.
+
+PANEL B. Weighted linear probability model. Outcome: &quot;not too&quot; or &quot;not at all&quot; satisfied with the job overall.
+Predictors: dissatisfied with each of the nine aspects (0/1, all entered together), age group, education, family income
+tier, gender and wave. Plotted: percentage points added by each aspect, 90% intervals, robust (HC1) errors.
+The public files do not carry a shared person ID, so anyone who answered both waves cannot be matched.
+
+PANEL C. &quot;How would you rate your direct manager or supervisor as someone to work for?&quot;, five answers.
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import pyreadstat
+import statsmodels.api as sm
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+HERE = Path(__file__).resolve().parent
+U = HERE.parent / &quot;us_public_data/pew/atp&quot;
+NOTES = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+OUT, WM = NOTES / &quot;Unwatermarked graphs/boss_vs_pay.png&quot;, NOTES / &quot;boss_vs_pay_wm.png&quot;
+ITEMS = dict(a=&quot;Benefits&quot;, b=&quot;Pay&quot;, c=&quot;Promotion chances&quot;, d=&quot;Training&quot;, e=&quot;Coworkers&quot;, f=&quot;Boss&quot;, g=&quot;Feedback from boss&quot;,
+             h=&quot;Daily tasks&quot;, i=&quot;Commute&quot;)
+DEMO = [&quot;F_AGECAT&quot;, &quot;F_EDUCCAT&quot;, &quot;F_INC_TIER2&quot;, &quot;F_GENDER&quot;]
+
+
+def load(wv):
+    return pyreadstat.read_sav(next(U.glob(f&quot;W{wv}*/**/*.sav&quot;)))[0]
+
+
+def main():
+    parts = []
+    for wv in (121, 157):
+        d = load(wv)
+        d = d[d[f&quot;JOBSAT_W{wv}&quot;].between(1, 5) &amp; d[f&quot;WORKSATIS_f_W{wv}&quot;].notna()]
+        q = pd.DataFrame({n: d[f&quot;WORKSATIS_{k}_W{wv}&quot;].where(d[f&quot;WORKSATIS_{k}_W{wv}&quot;].between(1, 5)) for k, n in ITEMS.items()})
+        q[&quot;y&quot;], q[&quot;w&quot;], q[&quot;wave&quot;] = d[f&quot;JOBSAT_W{wv}&quot;] &gt;= 4, d[f&quot;WEIGHT_W{wv}&quot;] / d[f&quot;WEIGHT_W{wv}&quot;].sum(), wv
+        parts.append(q.join(d[DEMO]))
+    q = pd.concat(parts, ignore_index=True)
+    names = list(ITEMS.values())
+    bad = (q[names] &gt;= 4).astype(float)
+    X = bad.join(pd.get_dummies(q[DEMO + [&quot;wave&quot;]].astype(str), drop_first=True).astype(float))
+    m = sm.WLS(q.y.astype(float), sm.add_constant(X), weights=q.w).fit(cov_type=&quot;HC1&quot;)
+    ci = m.conf_int(alpha=.10)
+    t = pd.DataFrame({&quot;pct_dissatisfied&quot;: [100 * np.average(bad.loc[q[n].notna(), n], weights=q.w[q[n].notna()]) for n in names],
+                      &quot;pp_added&quot;: 100 * m.params[names].values, &quot;lo90&quot;: 100 * ci.loc[names, 0].values,
+                      &quot;hi90&quot;: 100 * ci.loc[names, 1].values}, index=names).sort_values(&quot;pp_added&quot;)
+    b = load(131)
+    b = b[b.RATEM1_W131.between(1, 5)]
+    rate = 100 * b.groupby(&quot;RATEM1_W131&quot;).WEIGHT_W131.sum() / b.WEIGHT_W131.sum()
+    rate.index = [&quot;Excellent&quot;, &quot;Very good&quot;, &quot;Good&quot;, &quot;Fair&quot;, &quot;Poor&quot;]
+    t.round(1).to_csv(HERE / &quot;boss_vs_pay_aspects.csv&quot;, index_label=&quot;aspect&quot;)
+    rate.round(1).rename(&quot;pct&quot;).to_csv(HERE / &quot;boss_ratings_2023.csv&quot;, index_label=&quot;rating&quot;)
+    dt = m.t_test(np.array([1.0 * (c == &quot;Boss&quot;) - (c == &quot;Pay&quot;) for c in m.params.index]))
+    print(t.round(1), rate.round(1), f&quot;n {len(q)}, W131 n {len(b)}&quot;,
+          f&quot;boss minus pay {100 * dt.effect[0]:.1f} pp, p={float(dt.pvalue):.2f}&quot;, sep=&quot;\n&quot;)
+
+    pb.apply()
+    fig = plt.figure(figsize=(12, 9), dpi=200)
+    L, y = 0.035, np.arange(len(t))
+    fig.text(L, 0.957, &quot;A bad boss hurts about as much as bad pay, but far fewer workers have one&quot;, size=20, weight=700, va=&quot;center&quot;)
+    fig.text(L, 0.918, &quot;US workers who aren't self-employed. Dissatisfied means \&quot;not too\&quot; or \&quot;not at all\&quot; satisfied.&quot;,
+             size=11.5, color=pb.INK2, va=&quot;center&quot;)
+    col = [pb.RED if i == &quot;Boss&quot; else pb.NAVY if i == &quot;Pay&quot; else pb.MUTE for i in t.index]
+    axA, axB = fig.add_axes([0.175, 0.335, 0.29, 0.49]), fig.add_axes([0.56, 0.335, 0.40, 0.49])
+    fig.text(L, 0.865, &quot;A  Share dissatisfied with their...&quot;, size=13.5, weight=700)
+    fig.text(0.56, 0.865, &quot;B  Added chance of disliking the job overall&quot;, size=13.5, weight=700)
+    fig.text(0.56, 0.842, &quot;percentage points, with the other eight held constant&quot;, size=10.5, color=pb.INK2)
+    axA.barh(y, t.pct_dissatisfied, height=0.62, color=col)
+    for i, p in enumerate(t.pct_dissatisfied):
+        axA.text(p + .8, i, f&quot;{p:.0f}%&quot;, va=&quot;center&quot;, weight=700, size=12)
+    axA.set_yticks(y, t.index, size=12)
+    axA.set_xlim(0, 42)
+    axB.axvline(0, color=pb.MUTED, lw=1)
+    axB.hlines(y, t.lo90, t.hi90, color=col, lw=2.4)
+    axB.scatter(t.pp_added, y, s=95, color=col, zorder=3, edgecolor=pb.SURFACE, linewidth=1.5)
+    for i, (p, h) in enumerate(zip(t.pp_added, t.hi90)):
+        axB.text(h + 1, i, f&quot;+{p:.0f}&quot;, va=&quot;center&quot;, weight=700, size=12)
+    axB.set_yticks([])
+    axB.set_xlim(-2, 47)
+    for ax in (axA, axB):
+        ax.grid(False)
+        ax.set_xticks([])
+        ax.set_ylim(-.6, len(t) - .4)
+
+    fig.text(L, 0.262, &quot;C  How workers rate their own boss as someone to work for&quot;, size=13.5, weight=700)
+    axC = fig.add_axes([L, 0.155, 0.925, 0.08])
+    left = 0
+    for (k, p), c, tc in zip(rate.items(), [pb.NAVY_RAMP[2], pb.NAVY_RAMP[1], pb.NAVY_RAMP[0], pb.MUTE, pb.RED],
+                             [&quot;white&quot;, &quot;white&quot;, pb.INK, pb.INK, &quot;white&quot;]):
+        axC.barh(0, p, left=left, color=c, edgecolor=pb.SURFACE, linewidth=2, height=1)
+        axC.text(left + p / 2, 0, f&quot;{k}\n{p:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, color=tc, weight=700, size=11.5, linespacing=1.35)
+        left += p
+    axC.set_xlim(0, 100)
+    axC.axis(&quot;off&quot;)
+    fig.text(L, 0.062, f&quot;Source: Pew Research Center American Trends Panel. A and B: February 2023 and October 2024 surveys combined, &quot;
+             f&quot;{len(q):,} responses. C: July 2023, {len(b):,} workers.\nLines in B are 90% intervals. Boss is \&quot;your relationship &quot;
+             &quot;with your manager or supervisor\&quot;. B shows what goes together, not proof of cause, and covers people\nstill in &quot;
+             &quot;their jobs, not people who quit.&quot;, size=9.2, color=pb.MUTED, va=&quot;center&quot;, linespacing=1.5)
+    fig.savefig(OUT)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(OUT), str(WM)], check=True)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<h3><code>pew_boss_vs_pay_2023_check.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Second-year check on boss vs pay (Pew ATP W121, Feb 2023; W157, Oct 2024) and how workers rate bosses (W131, Jul 2023).
+
+W121 did not carry W157's &quot;likely to look for a new job&quot; item, so both waves are compared on an outcome they share:
+being not too / not at all satisfied with the job overall. Weighted linear probability model on dissatisfaction with
+the nine aspects asked in both waves, plus age, education, income tier and gender. Associations, not effects.
+&quot;&quot;&quot;
+from pathlib import Path
+import numpy as np
+import pandas as pd
+import pyreadstat
+import statsmodels.api as sm
+U = Path(__file__).resolve().parents[1] / &quot;us_public_data/pew/atp&quot;
+N = dict(a=&quot;Benefits&quot;, b=&quot;Pay&quot;, c=&quot;Promotion&quot;, d=&quot;Training&quot;, e=&quot;Coworkers&quot;, f=&quot;Manager&quot;, g=&quot;Feedback&quot;, h=&quot;Daily tasks&quot;, i=&quot;Commute&quot;)
+load = lambda pat: pyreadstat.read_sav(next(U.glob(pat)))[0]
+for wv, pat in ((121, &quot;W121*/**/*.sav&quot;), (157, &quot;W157*/**/*.sav&quot;)):
+    d = load(pat)
+    print(f&quot;\nW{wv}: look-for-job items:&quot;, [c for c in d if &quot;LOOK&quot; in c.upper()])
+    q = d[d[f&quot;JOBSAT_W{wv}&quot;].between(1, 5) &amp; d[f&quot;WORKSATIS_f_W{wv}&quot;].notna()]
+    w, y = q[f&quot;WEIGHT_W{wv}&quot;], (q[f&quot;JOBSAT_W{wv}&quot;] &gt;= 4).astype(float)
+    X = pd.DataFrame({l: q[f&quot;WORKSATIS_{k}_W{wv}&quot;].isin([4, 5]).astype(float) for k, l in N.items()})
+    r = pd.DataFrame({&quot;dissatisfied%&quot;: [100 * np.average(X[l], weights=w) for l in N.values()],
+                      &quot;job dissat if so%&quot;: [100 * np.average(y[X[l] == 1], weights=w[X[l] == 1]) for l in N.values()]}, index=N.values())
+    for v in (&quot;F_AGECAT&quot;, &quot;F_EDUCCAT&quot;, &quot;F_INC_TIER2&quot;, &quot;F_GENDER&quot;):
+        X = X.join(pd.get_dummies(q[v], prefix=v, drop_first=True).astype(float))
+    m = sm.WLS(y, sm.add_constant(X), weights=w).fit(cov_type=&quot;HC1&quot;)
+    r[&quot;pp&quot;], r[&quot;lo&quot;], r[&quot;hi&quot;] = 100 * m.params, 100 * m.conf_int()[0], 100 * m.conf_int()[1]
+    print(&quot;n&quot;, len(q), &quot;job dissatisfied %&quot;, round(100 * np.average(y, weights=w), 1)); print(r.round(1).sort_values(&quot;pp&quot;))
+d = load(&quot;W131*/**/*.sav&quot;); q = d[d.RATEM1_W131.between(1, 5)]
+print(&quot;\nW131 n&quot;, len(q), &quot;boss rating %&quot;, (100 * q.groupby(&quot;RATEM1_W131&quot;).WEIGHT_W131.sum() / q.WEIGHT_W131.sum()).round(1).to_dict())
+</code></pre>
+</main></body></html>
