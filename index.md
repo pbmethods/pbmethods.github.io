@@ -3,8 +3,8 @@
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
 - [How common a bad boss is next to bad pay, and how much each goes with disliking a job (Pew 2023-2024)](boss-vs-pay/) (2026-12-30)
-- [Why US college graduates switch employers, and how often pay is a reason by occupation (NSCG 2023)](switch-jobs/) (2026-12-30)
 - [How often US college graduates leave an employer, by reason, 2008-10 to 2021-23 (NSCG)](leaving-rates/) (2026-12-30)
+- [Why US college graduates switch employers, and how often pay is a reason by occupation (NSCG 2023)](switch-jobs/) (2026-12-30)
 - [What raises a child's odds of finishing college, and what it costs](degree-odds/) (2026-12-29)
 - [Colds per year among US parents by number and age of children (NHIS 2005-2018), with household virus detection (Utah BIG-LoVE) and daycare sick days (Finland)](kids-colds/) (2026-12-28)
 - [US women's family sizes in 1976 and 2025, for college graduates and all women, and how much marrying later and opting out of marriage account for (CPS, SIPP, Geruso fecundity curve)](marriage-delay/) (2026-12-28)

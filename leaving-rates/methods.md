@@ -253,7 +253,7 @@ def main():
              weight=700, va="center")
     fig.text(L, 0.908, "Share of working US college graduates who changed employer within two years, by reason given. "
              "Multiple reasons allowed.", size=12, color=pb.INK2, va="center")
-    ax = fig.add_axes([0.075, 0.165, 0.735, 0.685])
+    ax = fig.add_axes([0.075, 0.165, 0.72, 0.685])
     for k, lab in LABEL.items():
         pay, lay = k == "Pay/promotion", k == "Laid off"
         c = pb.RED if pay else pb.NAVY if lay else pb.GRAYS[0]
@@ -263,7 +263,7 @@ def main():
         ax.text(x[-1] + .28, t[k].iloc[-1] + dy, f"{lab}  {t[k].iloc[-1]:.0f}%", va="center", size=13 if pay else 12,
                 weight=700 if pay or lay else 400, color=pb.INK if pay or lay else pb.INK2)
     for xi, v in list(zip(x, t["Pay/promotion"]))[:-1]:
-        ax.text(xi, v + .5, f"{v:.0f}%", ha="center", weight=700, size=12)
+        ax.text(xi - (.22 if 2021 < xi < 2022 else 0), v + .5, f"{v:.0f}%", ha="center", weight=700, size=12)
     ax.set_xlim(2010.3, 2023.1)
     ax.set_ylim(0, 14.5)
     ax.set_yticks([0, 5, 10], ["0%", "5%", "10%"], size=11)
