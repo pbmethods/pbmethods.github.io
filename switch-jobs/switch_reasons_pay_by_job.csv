@@ -1,0 +1,19 @@
+occupation,n,n_eff,pct,moe90,stem
+Arts and humanities,234.0,49.0,68.2,11.0,False
+Business and finance staff,1254.0,152.0,85.3,4.7,False
+College teachers,335.0,37.0,63.4,13.0,False
+Computing and math,2085.0,572.0,83.0,2.6,True
+Engineers,1627.0,441.0,76.9,3.3,True
+Health,1876.0,427.0,63.3,3.8,False
+K-12 teachers,486.0,44.0,44.4,12.3,False
+Life and physical scientists,892.0,272.0,73.1,4.4,True
+Other managers,804.0,126.0,69.6,6.7,False
+Other non-STEM jobs,1616.0,264.0,68.5,4.7,False
+Other science-related jobs,125.0,12.0,84.2,17.5,False
+STEM managers,387.0,100.0,79.7,6.6,True
+STEM technicians,680.0,39.0,66.6,12.5,True
+Sales and marketing,618.0,113.0,80.1,6.2,False
+Social scientists,364.0,93.0,74.1,7.5,False
+Social services,567.0,108.0,72.3,7.1,False
+All STEM,5671.0,816.0,77.9,2.4,
+All non-STEM,8279.0,1149.0,69.9,2.2,
