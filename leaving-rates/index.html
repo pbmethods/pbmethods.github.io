@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>How often US college graduates leave an employer, by reason, 2008-10 to 2021-23 (NSCG)</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>How often US college graduates leave an employer, by reason, 2008-10 to 2021-23 (NSCG)</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2026-12-30.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/leaving-rates/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>nscg_to_parquet.py</code></h3>
+<pre><code class="language-text">Convert NSCG public use files to parquet: python nscg_to_parquet.py YEAR [YEAR ...]  (reads the SAS file, every column).
+</code></pre>
+<h3><code>nscg_leaving_rates.py</code></h3>
+<pre><code class="language-text">Rate at which working US college graduates left an employer, by reason, over time (NSCG public use files, 2010-2023).
+
+DENOMINATOR. Everyone working in both reference weeks (EMSMI 1-4), so the rate is comparable across years even when
+the number of switchers changes. People out of work in either week are not counted.
+NUMERATOR. Different employer at the second date (EMSMI 3 or 4). &quot;Voluntary&quot; leaves out anyone who marked laid off/job
+terminated or retired. By reason: voluntary switchers who said yes to it; people could mark several, so reasons overlap.
+WINDOW. Reference weeks differ by survey (WINDOW, months, read from each codebook). Rates are shown raw and rescaled to
+24 months assuming a constant monthly hazard: 1-(1-r)^(24/months).
+Weight WTSURVY. 90% intervals from the Kish effective sample size (approximate). `std` reweights each year to the 2023
+age mix, so an ageing workforce does not masquerade as a trend.
+</code></pre>
+<h3><code>leaving_rates_chart.py</code></h3>
+<pre><code class="language-text">Chart: share of working US college graduates who changed employer within two years, by reason, 2008-10 to 2021-23.
+
+DATA. National Survey of College Graduates public use files 2010, 2013, 2015, 2017, 2019, 2021 and 2023 (NSF/NCSES).
+https://ncses.nsf.gov/explore-data/microdata/national-survey-college-graduates
+METHOD. See nscg_leaving_rates.py, which computes nscg_leaving_rates.csv (plotted column: rate24). Denominator: everyone
+working in both reference weeks. Each reason line: changed employer, was not laid off or retired, and said yes to that
+reason. &quot;Laid off&quot;: changed employer and marked laid off or job terminated.
+</code></pre>
+<h2>Results</h2>
+<h3><code>nscg_leaving_rates.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>year</th>
+<th>months</th>
+<th>measure</th>
+<th>n</th>
+<th>raw</th>
+<th>rate24</th>
+<th>std24</th>
+<th>moe90</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2010</td>
+<td>24</td>
+<td>Any new employer</td>
+<td>58711</td>
+<td>16.610</td>
+<td>16.610</td>
+<td>17.230</td>
+<td>0.650</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>24</td>
+<td>Laid off</td>
+<td>58711</td>
+<td>5.820</td>
+<td>5.820</td>
+<td>5.850</td>
+<td>0.410</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>24</td>
+<td>Voluntary</td>
+<td>58711</td>
+<td>10.290</td>
+<td>10.290</td>
+<td>10.860</td>
+<td>0.530</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>24</td>
+<td>Pay/promotion</td>
+<td>58711</td>
+<td>5.690</td>
+<td>5.690</td>
+<td>5.990</td>
+<td>0.410</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>24</td>
+<td>Working conditions</td>
+<td>58711</td>
+<td>4.980</td>
+<td>4.980</td>
+<td>5.210</td>
+<td>0.380</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>24</td>
+<td>Career interests</td>
+<td>58711</td>
+<td>3.960</td>
+<td>3.960</td>
+<td>4.170</td>
+<td>0.340</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>24</td>
+<td>Location</td>
+<td>58711</td>
+<td>3.770</td>
+<td>3.770</td>
+<td>4.050</td>
+<td>0.330</td>
+</tr>
+<tr>
+<td>2010</td>
+<td>24</td>
+<td>Family</td>
+<td>58711</td>
+<td>2.240</td>
+<td>2.240</td>
+<td>2.370</td>
+<td>0.260</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>28</td>
+<td>Any new employer</td>
+<td>80014</td>
+<td>20.320</td>
+<td>17.700</td>
+<td>18.410</td>
+<td>0.570</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>28</td>
+<td>Laid off</td>
+<td>80014</td>
+<td>5.160</td>
+<td>4.440</td>
+<td>4.470</td>
+<td>0.320</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>28</td>
+<td>Voluntary</td>
+<td>80014</td>
+<td>14.580</td>
+<td>12.630</td>
+<td>13.320</td>
+<td>0.500</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>28</td>
+<td>Pay/promotion</td>
+<td>80014</td>
+<td>9.420</td>
+<td>8.130</td>
+<td>8.600</td>
+<td>0.420</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>28</td>
+<td>Working conditions</td>
+<td>80014</td>
+<td>7.970</td>
+<td>6.870</td>
+<td>7.250</td>
+<td>0.390</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>28</td>
+<td>Career interests</td>
+<td>80014</td>
+<td>5.720</td>
+<td>4.930</td>
+<td>5.250</td>
+<td>0.330</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>28</td>
+<td>Location</td>
+<td>80014</td>
+<td>5.810</td>
+<td>5.000</td>
+<td>5.310</td>
+<td>0.330</td>
+</tr>
+<tr>
+<td>2013</td>
+<td>28</td>
+<td>Family</td>
+<td>80014</td>
+<td>2.810</td>
+<td>2.410</td>
+<td>2.530</td>
+<td>0.240</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>24</td>
+<td>Any new employer</td>
+<td>72226</td>
+<td>19.820</td>
+<td>19.820</td>
+<td>20.570</td>
+<td>0.670</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>24</td>
+<td>Laid off</td>
+<td>72226</td>
+<td>4.480</td>
+<td>4.480</td>
+<td>4.460</td>
+<td>0.350</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>24</td>
+<td>Voluntary</td>
+<td>72226</td>
+<td>14.790</td>
+<td>14.790</td>
+<td>15.590</td>
+<td>0.600</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>24</td>
+<td>Pay/promotion</td>
+<td>72226</td>
+<td>9.490</td>
+<td>9.490</td>
+<td>10.040</td>
+<td>0.490</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>24</td>
+<td>Working conditions</td>
+<td>72226</td>
+<td>8.450</td>
+<td>8.450</td>
+<td>8.900</td>
+<td>0.470</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>24</td>
+<td>Career interests</td>
+<td>72226</td>
+<td>5.370</td>
+<td>5.370</td>
+<td>5.720</td>
+<td>0.380</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>24</td>
+<td>Location</td>
+<td>72226</td>
+<td>5.970</td>
+<td>5.970</td>
+<td>6.290</td>
+<td>0.400</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>24</td>
+<td>Family</td>
+<td>72226</td>
+<td>2.830</td>
+<td>2.830</td>
+<td>3.000</td>
+<td>0.280</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>24</td>
+<td>Any new employer</td>
+<td>65622</td>
+<td>19.800</td>
+<td>19.800</td>
+<td>20.690</td>
+<td>0.640</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>24</td>
+<td>Laid off</td>
+<td>65622</td>
+<td>4.100</td>
+<td>4.100</td>
+<td>4.130</td>
+<td>0.320</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>24</td>
+<td>Voluntary</td>
+<td>65622</td>
+<td>15.120</td>
+<td>15.120</td>
+<td>16.050</td>
+<td>0.570</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>24</td>
+<td>Pay/promotion</td>
+<td>65622</td>
+<td>10.230</td>
+<td>10.230</td>
+<td>10.860</td>
+<td>0.490</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>24</td>
+<td>Working conditions</td>
+<td>65622</td>
+<td>8.710</td>
+<td>8.710</td>
+<td>9.200</td>
+<td>0.450</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>24</td>
+<td>Career interests</td>
+<td>65622</td>
+<td>5.920</td>
+<td>5.920</td>
+<td>6.370</td>
+<td>0.380</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>24</td>
+<td>Location</td>
+<td>65622</td>
+<td>6.010</td>
+<td>6.010</td>
+<td>6.390</td>
+<td>0.380</td>
+</tr>
+<tr>
+<td>2017</td>
+<td>24</td>
+<td>Family</td>
+<td>65622</td>
+<td>3.010</td>
+<td>3.010</td>
+<td>3.160</td>
+<td>0.270</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>24</td>
+<td>Any new employer</td>
+<td>73633</td>
+<td>20.190</td>
+<td>20.190</td>
+<td>20.780</td>
+<td>0.610</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>24</td>
+<td>Laid off</td>
+<td>73633</td>
+<td>4.380</td>
+<td>4.380</td>
+<td>4.400</td>
+<td>0.310</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>24</td>
+<td>Voluntary</td>
+<td>73633</td>
+<td>15.040</td>
+<td>15.040</td>
+<td>15.650</td>
+<td>0.550</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>24</td>
+<td>Pay/promotion</td>
+<td>73633</td>
+<td>9.880</td>
+<td>9.880</td>
+<td>10.330</td>
+<td>0.460</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>24</td>
+<td>Working conditions</td>
+<td>73633</td>
+<td>8.600</td>
+<td>8.600</td>
+<td>8.930</td>
+<td>0.430</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>24</td>
+<td>Career interests</td>
+<td>73633</td>
+<td>6.050</td>
+<td>6.050</td>
+<td>6.350</td>
+<td>0.360</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>24</td>
+<td>Location</td>
+<td>73633</td>
+<td>6.330</td>
+<td>6.330</td>
+<td>6.600</td>
+<td>0.370</td>
+</tr>
+<tr>
+<td>2019</td>
+<td>24</td>
+<td>Family</td>
+<td>73633</td>
+<td>3.150</td>
+<td>3.150</td>
+<td>3.260</td>
+<td>0.270</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>24</td>
+<td>Any new employer</td>
+<td>84203</td>
+<td>17.240</td>
+<td>17.240</td>
+<td>17.580</td>
+<td>0.530</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>24</td>
+<td>Laid off</td>
+<td>84203</td>
+<td>2.580</td>
+<td>2.580</td>
+<td>2.600</td>
+<td>0.220</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>24</td>
+<td>Voluntary</td>
+<td>84203</td>
+<td>14.110</td>
+<td>14.110</td>
+<td>14.450</td>
+<td>0.490</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>24</td>
+<td>Pay/promotion</td>
+<td>84203</td>
+<td>8.740</td>
+<td>8.740</td>
+<td>9.010</td>
+<td>0.400</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>24</td>
+<td>Working conditions</td>
+<td>84203</td>
+<td>7.720</td>
+<td>7.720</td>
+<td>7.930</td>
+<td>0.380</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>24</td>
+<td>Career interests</td>
+<td>84203</td>
+<td>5.230</td>
+<td>5.230</td>
+<td>5.420</td>
+<td>0.310</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>24</td>
+<td>Location</td>
+<td>84203</td>
+<td>5.710</td>
+<td>5.710</td>
+<td>5.890</td>
+<td>0.330</td>
+</tr>
+<tr>
+<td>2021</td>
+<td>24</td>
+<td>Family</td>
+<td>84203</td>
+<td>1.740</td>
+<td>1.740</td>
+<td>1.760</td>
+<td>0.180</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>24</td>
+<td>Any new employer</td>
+<td>74593</td>
+<td>22.030</td>
+<td>22.030</td>
+<td>22.030</td>
+<td>0.660</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>24</td>
+<td>Laid off</td>
+<td>74593</td>
+<td>2.930</td>
+<td>2.930</td>
+<td>2.930</td>
+<td>0.270</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>24</td>
+<td>Voluntary</td>
+<td>74593</td>
+<td>18.520</td>
+<td>18.520</td>
+<td>18.520</td>
+<td>0.620</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>24</td>
+<td>Pay/promotion</td>
+<td>74593</td>
+<td>13.230</td>
+<td>13.230</td>
+<td>13.230</td>
+<td>0.540</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>24</td>
+<td>Working conditions</td>
+<td>74593</td>
+<td>11.930</td>
+<td>11.930</td>
+<td>11.930</td>
+<td>0.510</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>24</td>
+<td>Career interests</td>
+<td>74593</td>
+<td>7.230</td>
+<td>7.230</td>
+<td>7.230</td>
+<td>0.410</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>24</td>
+<td>Location</td>
+<td>74593</td>
+<td>8.000</td>
+<td>8.000</td>
+<td>8.000</td>
+<td>0.430</td>
+</tr>
+<tr>
+<td>2023</td>
+<td>24</td>
+<td>Family</td>
+<td>74593</td>
+<td>3.550</td>
+<td>3.550</td>
+<td>3.550</td>
+<td>0.290</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 1th row of 56 shown; full file: <a href="nscg_leaving_rates.csv">nscg_leaving_rates.csv</a>.</em></p>
+<h2>Notes and caveats</h2>
+<ul>
+<li>College graduates only, and only people working at both dates. Anyone who left a job and was out of work at the second date is not counted, so layoffs in particular are understated.</li>
+<li>One survey every two or three years. Swings inside a two-year window, such as the spring 2020 collapse and the rebound after it, are averaged together.</li>
+<li>The 2013 survey covers 28 months (October 2010 to February 2013). It is rescaled to 24 months assuming a steady monthly rate. The unscaled figure is in the results table.</li>
+<li>People could give several reasons, so the lines overlap and cannot be added up. "Pay, promotion opportunities" is one option in every survey and cannot be split.</li>
+<li>Question wording and answer options for these reasons are the same in all seven codebooks. Weighted counts for pay and layoffs were checked against each codebook's published counts.</li>
+<li>Someone who changed employer twice in the window counts once.</li>
+<li>Adjusting every year to the 2023 age mix changes little: pay goes from 6.0% to 13.2% instead of 5.7% to 13.2%.</li>
+<li>The rise is not unique to pay. Leaving over working conditions grew about as fast (5.0% to 11.9%), which fits a job market where leaving got easier for every reason. The survey cannot show the cause.</li>
+<li>90% intervals for pay are about plus or minus 0.5 points in every survey, from the Kish effective sample size (approximate).</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>nscg_to_parquet.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Convert NSCG public use files to parquet: python nscg_to_parquet.py YEAR [YEAR ...]  (reads the SAS file, every column).&quot;&quot;&quot;
+import sys
+from pathlib import Path
+import pandas as pd
+import pyreadstat
+D = Path(__file__).resolve().parent / &quot;us_public_data&quot; / &quot;nscg&quot;
+for y in sys.argv[1:]:
+    out = D / f&quot;nscg{y}.parquet&quot;
+    if out.exists():
+        print(y, &quot;exists&quot;); continue
+    d = pyreadstat.read_sas7bdat(next((D / &quot;raw&quot; / y).rglob(&quot;epcg*.sas7bdat&quot;)))[0]
+    d.columns = [c.upper() for c in d.columns]
+    for c in d.columns[d.dtypes == object]:
+        d[c] = d[c].astype(str)
+    d.to_parquet(out)
+    print(y, d.shape, &quot;weights sum&quot;, round(d.WTSURVY.astype(float).sum()), &quot;missing cols:&quot;,
+          [c for c in (&quot;EMSMI&quot;, &quot;CHPAY&quot;, &quot;CHCON&quot;, &quot;CHLAY&quot;, &quot;CHRET&quot;, &quot;CHLOC&quot;, &quot;CHCHG&quot;, &quot;CHFAM&quot;, &quot;AGE&quot;, &quot;WTSURVY&quot;) if c not in d])
+</code></pre>
+<h3><code>nscg_leaving_rates.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Rate at which working US college graduates left an employer, by reason, over time (NSCG public use files, 2010-2023).
+
+DENOMINATOR. Everyone working in both reference weeks (EMSMI 1-4), so the rate is comparable across years even when
+the number of switchers changes. People out of work in either week are not counted.
+NUMERATOR. Different employer at the second date (EMSMI 3 or 4). &quot;Voluntary&quot; leaves out anyone who marked laid off/job
+terminated or retired. By reason: voluntary switchers who said yes to it; people could mark several, so reasons overlap.
+WINDOW. Reference weeks differ by survey (WINDOW, months, read from each codebook). Rates are shown raw and rescaled to
+24 months assuming a constant monthly hazard: 1-(1-r)^(24/months).
+Weight WTSURVY. 90% intervals from the Kish effective sample size (approximate). `std` reweights each year to the 2023
+age mix, so an ageing workforce does not masquerade as a trend.
+&quot;&quot;&quot;
+import sys
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+D = Path(__file__).resolve().parents[1] / &quot;us_public_data&quot; / &quot;nscg&quot;
+R = dict(CHPAY=&quot;Pay/promotion&quot;, CHCON=&quot;Working conditions&quot;, CHCHG=&quot;Career interests&quot;, CHLOC=&quot;Location&quot;, CHFAM=&quot;Family&quot;)
+WINDOW = {2010: 24, 2013: 28, 2015: 24, 2017: 24, 2019: 24, 2021: 24, 2023: 24}  # Oct-Oct, Oct 2010-Feb 2013, then Feb-Feb
+PUBLISHED = {2010: (3927156, 2508541), 2013: (6472727, 2428268), 2015: (6646977, 2119970), 2017: (7068986, 2040453),
+             2019: (7659972, 2296925), 2021: (6703509, 1347900), 2023: (10293478, 1668641)}  # codebook: CHPAY=Y, CHLAY=Y
+
+
+def load(y):
+    d = pd.read_parquet(D / f&quot;nscg{y}.parquet&quot;, columns=[&quot;EMSMI&quot;, &quot;WTSURVY&quot;, &quot;AGE&quot;, &quot;CHLAY&quot;, &quot;CHRET&quot;, *R])
+    d[&quot;w&quot;], d[&quot;AGE&quot;] = pd.to_numeric(d.WTSURVY), pd.to_numeric(d.AGE)
+    d[&quot;EMSMI&quot;] = d.EMSMI.astype(str).str.strip().str[:1]
+    d = d[d.EMSMI.isin(list(&quot;1234&quot;))].copy()
+    d[&quot;band&quot;] = pd.cut(d.AGE, [0, 29, 34, 39, 44, 49, 54, 59, 120]).astype(str)
+    for c, target in zip((&quot;CHPAY&quot;, &quot;CHLAY&quot;), PUBLISHED[y]):   # must reproduce the published weighted counts
+        assert abs(d.loc[d[c] == &quot;Y&quot;, &quot;w&quot;].sum() - target) &lt;= 2, (y, c, d.loc[d[c] == &quot;Y&quot;, &quot;w&quot;].sum(), target)
+    assert set(d.loc[d.EMSMI != &quot;1&quot;, &quot;CHPAY&quot;]) &lt;= {&quot;Y&quot;, &quot;N&quot;}, y
+    new = d.EMSMI.isin([&quot;3&quot;, &quot;4&quot;])
+    vol = new &amp; (d.CHLAY != &quot;Y&quot;) &amp; (d.CHRET != &quot;Y&quot;)
+    return d, {&quot;Any new employer&quot;: new, &quot;Laid off&quot;: new &amp; (d.CHLAY == &quot;Y&quot;), &quot;Voluntary&quot;: vol,
+               **{n: vol &amp; (d[c] == &quot;Y&quot;) for c, n in R.items()}}
+
+
+def main():
+    ref = load(2023)[0]
+    mix = ref.groupby(&quot;band&quot;).w.sum() / ref.w.sum()
+    rows = []
+    for y in sorted(WINDOW):
+        d, ev = load(y)
+        neff = d.w.sum() ** 2 / (d.w ** 2).sum()
+        ws = d.w / d.groupby(&quot;band&quot;).w.transform(&quot;sum&quot;) * d.band.map(mix)
+        for name, e in ev.items():
+            p, s = np.average(e, weights=d.w), np.average(e, weights=ws)
+            f = lambda r: 100 * (1 - (1 - r) ** (24 / WINDOW[y]))
+            rows.append(dict(year=y, months=WINDOW[y], measure=name, n=len(d), raw=100 * p, rate24=f(p), std24=f(s),
+                             moe90=164.5 * np.sqrt(p * (1 - p) / neff)))
+    t = pd.DataFrame(rows).round(2)
+    t.to_csv(Path(__file__).with_name(&quot;nscg_leaving_rates.csv&quot;), index=False)
+    for v in (&quot;rate24&quot;, &quot;std24&quot;, &quot;moe90&quot;):
+        print(v); print(t.pivot(index=&quot;measure&quot;, columns=&quot;year&quot;, values=v).to_string())
+    sh = t.pivot(index=&quot;year&quot;, columns=&quot;measure&quot;, values=&quot;raw&quot;)
+    print(&quot;pay as % of voluntary switchers&quot;, (100 * sh[&quot;Pay/promotion&quot;] / sh[&quot;Voluntary&quot;]).round(1).to_dict())
+    print(&quot;n&quot;, t.groupby(&quot;year&quot;).n.first().to_dict())
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+<h3><code>leaving_rates_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart: share of working US college graduates who changed employer within two years, by reason, 2008-10 to 2021-23.
+
+DATA. National Survey of College Graduates public use files 2010, 2013, 2015, 2017, 2019, 2021 and 2023 (NSF/NCSES).
+https://ncses.nsf.gov/explore-data/microdata/national-survey-college-graduates
+METHOD. See nscg_leaving_rates.py, which computes nscg_leaving_rates.csv (plotted column: rate24). Denominator: everyone
+working in both reference weeks. Each reason line: changed employer, was not laid off or retired, and said yes to that
+reason. &quot;Laid off&quot;: changed employer and marked laid off or job terminated.
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+import pandas as pd
+import matplotlib
+matplotlib.use(&quot;Agg&quot;)
+import matplotlib.pyplot as plt
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+OUT, WM = NOTES / &quot;Unwatermarked graphs/leaving_rates_by_reason.png&quot;, NOTES / &quot;leaving_rates_by_reason_wm.png&quot;
+END = {2010: 2010.75, 2013: 2013.08, 2015: 2015.08, 2017: 2017.08, 2019: 2019.08, 2021: 2021.08, 2023: 2023.08}
+TICK = {2010: &quot;2008–10&quot;, 2013: &quot;2010–13&quot;, 2015: &quot;2013–15&quot;, 2017: &quot;2015–17&quot;, 2019: &quot;2017–19&quot;, 2021: &quot;2019–21&quot;, 2023: &quot;2021–23&quot;}
+LABEL = {&quot;Pay/promotion&quot;: &quot;Pay or promotion&quot;, &quot;Working conditions&quot;: &quot;Working conditions&quot;, &quot;Location&quot;: &quot;Location&quot;,
+         &quot;Career interests&quot;: &quot;Career interests&quot;, &quot;Family&quot;: &quot;Family&quot;, &quot;Laid off&quot;: &quot;Laid off&quot;}
+
+
+def main():
+    d = pd.read_csv(HERE / &quot;nscg_leaving_rates.csv&quot;)
+    t = d.pivot(index=&quot;year&quot;, columns=&quot;measure&quot;, values=&quot;rate24&quot;)
+    n = d.groupby(&quot;year&quot;).n.first().sum()
+    x = [END[y] for y in t.index]
+    pb.apply()
+    fig = plt.figure(figsize=(12, 8.4), dpi=200)
+    L = 0.045
+    fig.text(L, 0.952, &quot;The share of graduates leaving jobs for better pay has more than doubled since 2010&quot;, size=19,
+             weight=700, va=&quot;center&quot;)
+    fig.text(L, 0.908, &quot;Share of working US college graduates who changed employer within two years, by reason given. &quot;
+             &quot;Multiple reasons allowed.&quot;, size=12, color=pb.INK2, va=&quot;center&quot;)
+    ax = fig.add_axes([0.075, 0.165, 0.735, 0.685])
+    for k, lab in LABEL.items():
+        pay, lay = k == &quot;Pay/promotion&quot;, k == &quot;Laid off&quot;
+        c = pb.RED if pay else pb.NAVY if lay else pb.GRAYS[0]
+        ax.plot(x, t[k], color=c, lw=3.4 if pay else 2.4 if lay else 1.7, ls=(0, (5, 2)) if lay else &quot;-&quot;, marker=&quot;o&quot;,
+                ms=8 if pay else 5.5, mec=pb.SURFACE, mew=1.3, zorder=5 if pay else 3, clip_on=False)
+        dy = {&quot;Family&quot;: .22, &quot;Laid off&quot;: -.22}.get(k, 0)
+        ax.text(x[-1] + .28, t[k].iloc[-1] + dy, f&quot;{lab}  {t[k].iloc[-1]:.0f}%&quot;, va=&quot;center&quot;, size=13 if pay else 12,
+                weight=700 if pay or lay else 400, color=pb.INK if pay or lay else pb.INK2)
+    for xi, v in list(zip(x, t[&quot;Pay/promotion&quot;]))[:-1]:
+        ax.text(xi, v + .5, f&quot;{v:.0f}%&quot;, ha=&quot;center&quot;, weight=700, size=12)
+    ax.set_xlim(2010.3, 2023.1)
+    ax.set_ylim(0, 14.5)
+    ax.set_yticks([0, 5, 10], [&quot;0%&quot;, &quot;5%&quot;, &quot;10%&quot;], size=11)
+    ax.set_xticks(x, [TICK[y] for y in t.index], size=11.5)
+    fig.text(L, 0.062, f&quot;Source: National Survey of College Graduates, seven surveys 2010–2023 (NSF), {n:,} responses, weighted. &quot;
+             &quot;Covers people working at both the start and end of each period.\n2010–13 covered 28 months and is rescaled to 24. &quot;
+             &quot;Reasons exclude people who were laid off or retired. The survey asks about pay and promotion as one option.&quot;,
+             size=9.2, color=pb.MUTED, va=&quot;center&quot;, linespacing=1.5)
+    fig.savefig(OUT)
+    subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(OUT), str(WM)], check=True)
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</code></pre>
+</main></body></html>
