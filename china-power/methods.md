@@ -153,8 +153,8 @@ fig.text(.03, .94, f"China has 29 times as much wind and solar capacity as nucle
 fig.text(.03, .903, "China’s electricity by source, gigawatts, 2000 to 2025. Both panels use the same scale", fontsize=14, color=pb.INK2)
 
 for x0, t, head, sub in ((.085, cap, "A  Plants installed", "Most they could produce at once, at year end"),
-                         (.58, avg, "B  Power actually produced", "Average output across the year")):
-    ax = fig.add_axes([x0, .13, .275, .66])
+                         (.565, avg, "B  Power actually produced", "Average output across the year")):
+    ax = fig.add_axes([x0, .13, .26, .66])
     ax.stackplot(t.index, t.T.values, colors=[k for *_, k in GROUPS], edgecolor=pb.SURFACE, lw=.7, zorder=3)
     last, tot = t.loc[2025], t.loc[2025].sum()
     mid = last.cumsum() - last / 2
