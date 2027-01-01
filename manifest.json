@@ -223,6 +223,10 @@
   "title": "Nuclear against other power sources: full cost, deaths, greenhouse gas and land",
   "updated": "2027-01-01"
  },
+ "nuclear-price": {
+  "title": "What nuclear electricity costs next to other sources, and at earlier build costs",
+  "updated": "2027-01-01"
+ },
  "owner-pay-margins": {
   "title": "Small-business margins with owners' pay counted as profit",
   "updated": "2026-12-03"

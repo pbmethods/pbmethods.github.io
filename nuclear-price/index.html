@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>What nuclear electricity costs next to other sources, and at earlier build costs</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>What nuclear electricity costs next to other sources, and at earlier build costs</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2027-01-01.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/nuclear-price/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>nuclear_costs_model.py</code></h3>
+<pre><code class="language-text">Full cost of electricity by source, in 2026 US dollars per MWh, plus deaths, greenhouse gas and land per unit.
+
+Full cost = plant cost + firming + health (air pollution; accidents and waste for nuclear) + climate damage.
+
+Plant cost
+  New US plants: midpoint of Lazard LCOE+ v19.0 (July 2026), unsubsidized, 60% debt at 8%, 40% equity at 12%.
+  Lazard's nuclear figure rests on Vogtle units 3 and 4, the only recent US build.
+  Existing US plants: Lazard marginal cost of fully depreciated plants (fuel and O&amp;M; nuclear includes decommissioning).
+  Existing wind and solar: Lazard fixed O&amp;M only, $5-15 and $3-15, since they burn no fuel.
+  Nuclear &quot;if US builders get good at it&quot; and &quot;at China's cost&quot;: IEA World Energy Outlook 2025, Table B.4a, 2024 LCOE,
+  $110 and $70 per MWh in 2024 dollars. IEA's are nth-of-a-kind costs with a standard 8-9% cost of capital.
+Firming
+  What it costs to buy the peak capacity a plant does not supply:
+  (1 - capacity credit) x capacity price x 12 / (8.76 x capacity factor). Capacity credits and prices ($ per kW-month)
+  are the grid operators' own, as tabulated by Lazard. Wind and solar: average of six markets. Gas, coal and nuclear:
+  average of MISO, PJM and ERCOT credits times the average price. Marginal cost at today's wind and solar shares.
+Health
+  Coal and gas: Holland, Mansur, Muller &amp; Yates (AP3 model), 2017 US fleet. Their damages by fuel include CO2, so CO2
+  (EIA tonnes x their carbon price, $35.36 in 2010 growing 3% a year) is subtracted, leaving local air pollution.
+  Nuclear: accident and waste cost of 1-4 euros per MWh (D'haeseleer 2013, quoted in Jarvis, Deschenes &amp; Jha), midpoint.
+  Wind and solar: set to zero (small, not in these sources).
+Climate
+  Lifecycle greenhouse gas per MWh (UNECE 2021 via Our World in Data) x EPA's 2023 central social cost of carbon,
+  $212 a tonne for 2025 and $230 for 2030 in 2020 dollars, interpolated to 2026 and put in 2026 dollars.
+Inflation: CPI-U annual averages (FRED CPIAUCSL); 2026 is the January to November average.
+</code></pre>
+<h3><code>nuclear_price_model.py</code></h3>
+<pre><code class="language-text">What electricity costs to produce from nuclear and other plants, in 2026 dollars per MWh, and what new US nuclear power
+would cost if reactors were still built at the prices of earlier decades or of South Korea. No externalities are counted.
+
+Today (panel A)
+  The price each plant must charge to cover its costs: Lazard LCOE+ v19.0 (July 2026), US, before subsidies, midpoint and
+  range. Built plants show running costs only (fuel, staff, upkeep); wind and solar are Lazard's fixed O&amp;M.
+Other build costs (panel B)
+  price = overnight cost x interest during construction x capital charge + running cost
+  Overnight costs, in 2010 dollars per kW, are from Lovering, Yip &amp; Nordhaus (2016): US reactors begun 1964-67, $1,000-1,500;
+  begun 1967-72 and finished before the 1979 Three Mile Island accident, $600 rising to $2,500; begun 1968-78 and finished
+  after it, $3,000-6,000 (38 of the 51; the full range is $1,800-11,000). South Korea's four APR-1400 units begun 2008-13,
+  $1,762-2,061 (same data, as tabulated by Pielke). Midpoints are midpoints of these ranges, not averages of plants.
+  Raised to 2026 dollars with CPI-U (2010 = 218.056).
+  Interest: Lazard's 7.7% cost of capital over half the construction time. Construction times are assumptions: 6 years for
+  plants finished before 1979, 13 after (the paper gives a 2.2-fold rise), 6.3 for South Korea (72-79 months).
+  Capital charge and running cost ($30) are those implied by Lazard's own nuclear case, so every row has modern financing,
+  a 91.5% capacity factor and today's operating costs. Only the build cost and build time change.
+  Check: Vogtle's overnight cost, about $10,800 per kW in 2023 dollars over 7 years (Lazard's figure), goes through the same
+  formula and should land near Lazard's $215.
+</code></pre>
+<h3><code>nuclear_price_chart.py</code></h3>
+<pre><code class="language-text">Electricity cost by source in the US today (A), and new US nuclear power at the build costs of other times and places (B).
+
+Drawn from nuclear_price.csv, written by nuclear_price_model.py, whose docstring holds the method and sources.
+Bars are midpoints, thin lines are ranges. Red marks nuclear in A and the last US build in B.
+</code></pre>
+<h2>Results</h2>
+<h3><code>nuclear_price.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>label</th>
+<th>group</th>
+<th>low</th>
+<th>mid</th>
+<th>high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Solar</td>
+<td>built</td>
+<td>3.000</td>
+<td>9.000</td>
+<td>15.000</td>
+</tr>
+<tr>
+<td>Wind</td>
+<td>built</td>
+<td>5.000</td>
+<td>10.000</td>
+<td>15.000</td>
+</tr>
+<tr>
+<td>Nuclear</td>
+<td>built</td>
+<td>26.000</td>
+<td>31.000</td>
+<td>36.000</td>
+</tr>
+<tr>
+<td>Gas</td>
+<td>built</td>
+<td>32.000</td>
+<td>42.000</td>
+<td>51.000</td>
+</tr>
+<tr>
+<td>Coal</td>
+<td>built</td>
+<td>34.000</td>
+<td>51.000</td>
+<td>69.000</td>
+</tr>
+<tr>
+<td>Wind</td>
+<td>new</td>
+<td>37.000</td>
+<td>68.000</td>
+<td>99.000</td>
+</tr>
+<tr>
+<td>Solar</td>
+<td>new</td>
+<td>40.000</td>
+<td>69.000</td>
+<td>98.000</td>
+</tr>
+<tr>
+<td>Gas</td>
+<td>new</td>
+<td>51.000</td>
+<td>90.000</td>
+<td>129.000</td>
+</tr>
+<tr>
+<td>Wind + battery</td>
+<td>new</td>
+<td>49.000</td>
+<td>95.000</td>
+<td>140.000</td>
+</tr>
+<tr>
+<td>Solar + battery</td>
+<td>new</td>
+<td>61.000</td>
+<td>109.000</td>
+<td>156.000</td>
+</tr>
+<tr>
+<td>Coal</td>
+<td>new</td>
+<td>72.000</td>
+<td>125.000</td>
+<td>177.000</td>
+</tr>
+<tr>
+<td>Nuclear</td>
+<td>new</td>
+<td>175.000</td>
+<td>215.000</td>
+<td>255.000</td>
+</tr>
+<tr>
+<td>US, begun 1964–67</td>
+<td>era</td>
+<td>53.600</td>
+<td>59.500</td>
+<td>65.400</td>
+</tr>
+<tr>
+<td>US, begun 1967–72</td>
+<td>era</td>
+<td>44.200</td>
+<td>66.600</td>
+<td>89.000</td>
+</tr>
+<tr>
+<td>South Korea, begun 2008–13</td>
+<td>era</td>
+<td>72.100</td>
+<td>75.700</td>
+<td>79.200</td>
+</tr>
+<tr>
+<td>US, finished after 1979</td>
+<td>era</td>
+<td>121.900</td>
+<td>167.800</td>
+<td>213.700</td>
+</tr>
+<tr>
+<td>US, Vogtle (2023–24)</td>
+<td>era</td>
+<td>175.000</td>
+<td>215.000</td>
+<td>255.000</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats</h1>
+<ul>
+<li><strong>This is production cost, not the price on a bill.</strong> It is what each plant must earn to cover its costs. Grid costs, market prices and subsidies are left out.</li>
+<li><strong>Backup is not included.</strong> Wind and solar look cheaper here than they are to a grid that needs power at night or in calm weather. The battery rows add four hours of storage, not firm power.</li>
+<li><strong>New US nuclear rests on one project,</strong> Vogtle units 3 and 4. Lazard's range is $175 to $255.</li>
+<li><strong>Panel B is a what-if.</strong> It puts old or foreign build costs into today's financing, running costs and 91.5% capacity factor. Reactors of the 1970s ran far less of the time than that.</li>
+<li><strong>1960s costs may be too low.</strong> Reactors begun in 1964-67 were mostly sold at fixed prices, and vendors may have taken losses.</li>
+<li><strong>Overnight costs are disputed.</strong> Koomey and co-authors object that the Lovering data leave out interest. Interest is added here, but the construction times used (6, 13 and 6.3 years) are assumptions. Building in 10 or 16 years instead of 13 moves the "finished after 1979" figure from $168 to $153 or $184.</li>
+<li><strong>Midpoints are of ranges, not averages of reactors.</strong> Ten of the 51 reactors finished after 1979 cost more than the range shown, up to nearly twice its top.</li>
+<li><strong>Regulation is only part of the rise.</strong> Eash-Gates and co-authors attribute at least 30% of the 1976-87 increase to safety rules. That share is quoted from the Institute for Progress; the paper itself could not be opened. Applying it to the whole rise since the 1960s is an extrapolation. An older study cited there (1980) puts the effect higher, at a 176% cost increase between the late 1960s and mid-1970s. MIT's summary calls safety rules one of numerous factors.</li>
+<li><strong>South Korea's costs</strong> come from lower wages, one standard design and repeat building as well as steadier regulation, and were converted at 2010 exchange rates.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>nuclear_costs_model.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Full cost of electricity by source, in 2026 US dollars per MWh, plus deaths, greenhouse gas and land per unit.
+
+Full cost = plant cost + firming + health (air pollution; accidents and waste for nuclear) + climate damage.
+
+Plant cost
+  New US plants: midpoint of Lazard LCOE+ v19.0 (July 2026), unsubsidized, 60% debt at 8%, 40% equity at 12%.
+  Lazard's nuclear figure rests on Vogtle units 3 and 4, the only recent US build.
+  Existing US plants: Lazard marginal cost of fully depreciated plants (fuel and O&amp;M; nuclear includes decommissioning).
+  Existing wind and solar: Lazard fixed O&amp;M only, $5-15 and $3-15, since they burn no fuel.
+  Nuclear &quot;if US builders get good at it&quot; and &quot;at China's cost&quot;: IEA World Energy Outlook 2025, Table B.4a, 2024 LCOE,
+  $110 and $70 per MWh in 2024 dollars. IEA's are nth-of-a-kind costs with a standard 8-9% cost of capital.
+Firming
+  What it costs to buy the peak capacity a plant does not supply:
+  (1 - capacity credit) x capacity price x 12 / (8.76 x capacity factor). Capacity credits and prices ($ per kW-month)
+  are the grid operators' own, as tabulated by Lazard. Wind and solar: average of six markets. Gas, coal and nuclear:
+  average of MISO, PJM and ERCOT credits times the average price. Marginal cost at today's wind and solar shares.
+Health
+  Coal and gas: Holland, Mansur, Muller &amp; Yates (AP3 model), 2017 US fleet. Their damages by fuel include CO2, so CO2
+  (EIA tonnes x their carbon price, $35.36 in 2010 growing 3% a year) is subtracted, leaving local air pollution.
+  Nuclear: accident and waste cost of 1-4 euros per MWh (D'haeseleer 2013, quoted in Jarvis, Deschenes &amp; Jha), midpoint.
+  Wind and solar: set to zero (small, not in these sources).
+Climate
+  Lifecycle greenhouse gas per MWh (UNECE 2021 via Our World in Data) x EPA's 2023 central social cost of carbon,
+  $212 a tonne for 2025 and $230 for 2030 in 2020 dollars, interpolated to 2026 and put in 2026 dollars.
+Inflation: CPI-U annual averages (FRED CPIAUCSL); 2026 is the January to November average.
+&quot;&quot;&quot;
+from pathlib import Path
+
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+RAW = HERE.parent / &quot;us_public_data/power_externalities&quot;
+CPI = {2013: 232.952, 2014: 236.715, 2020: 258.856, 2024: 313.698,
+       2026: sum([326.588, 327.460, 330.293, 332.407, 333.979, 332.568, 332.813, 334.131, 336.298, 337.476, 337.196]) / 11}
+
+
+def to26(x, year):
+    return x * CPI[2026] / CPI[year]
+
+
+SCC = to26(212 + (230 - 212) / 5, 2020)
+ghg = pd.read_csv(RAW / &quot;impacts-of-energy-sources.csv&quot;).set_index(&quot;Entity&quot;)[&quot;Greenhouse gas emissions&quot;]
+GHG = dict(nuclear=ghg[&quot;Nuclear&quot;], wind=ghg[&quot;Onshore wind&quot;], solar=ghg[&quot;Solar PV, silicon (on-ground)&quot;],
+           hydro=ghg[&quot;Hydropower&quot;], gas=ghg[&quot;Gas&quot;], coal=ghg[&quot;Coal&quot;])
+
+# firming: MISO, CAISO, SPP, PJM, ERCOT, NYISO
+price = [6.49, 7.34, 7.13, 5.50, 11.67, 5.80]
+credit6 = dict(solar=[.39, .14, .51, .12, .17, .12], wind=[.26, .27, .20, .38, .24, .17])
+credit3 = dict(gas=[.87, .78, .89], coal=[.79, .83, .72], nuclear=[.89, .95, .98])
+gap = {k: sum((1 - c) * p for c, p in zip(v, price)) / 6 for k, v in credit6.items()}
+gap |= {k: (1 - sum(v) / 3) * sum(price) / 6 for k, v in credit3.items()}
+
+
+def firming(src, cf):
+    return gap[src] * 12 / (8.76 * cf)
+
+
+scc17 = 35.36 * 1.03 ** 7
+air = {&quot;coal&quot;: (105.0 - 1.207022 * scc17) / 1.2024, &quot;gas&quot;: (25.9 - .505566 * scc17) / 1.3045}  # 2014$ per MWh
+HEALTH = {k: to26(v, 2014) for k, v in air.items()} | {&quot;nuclear&quot;: to26(2.5 * 1.328, 2013), &quot;wind&quot;: 0, &quot;solar&quot;: 0}
+
+rows = [  # label, group, source, low, mid, high, capacity factor
+    (&quot;Nuclear&quot;, &quot;existing&quot;, &quot;nuclear&quot;, 26, 31, 36, .915), (&quot;Gas&quot;, &quot;existing&quot;, &quot;gas&quot;, 32, 42, 51, .565),
+    (&quot;Coal&quot;, &quot;existing&quot;, &quot;coal&quot;, 34, 51, 69, .48),
+    (&quot;Wind&quot;, &quot;existing&quot;, &quot;wind&quot;, 5, 10, 15, .425), (&quot;Solar&quot;, &quot;existing&quot;, &quot;solar&quot;, 3, 9, 15, .25),
+    (&quot;Wind&quot;, &quot;new&quot;, &quot;wind&quot;, 37, 68, 99, .425), (&quot;Solar&quot;, &quot;new&quot;, &quot;solar&quot;, 40, 69, 98, .25),
+    (&quot;Nuclear, China cost&quot;, &quot;new&quot;, &quot;nuclear&quot;, *[to26(70, 2024)] * 3, .75),
+    (&quot;Nuclear, US repeat builds&quot;, &quot;new&quot;, &quot;nuclear&quot;, *[to26(110, 2024)] * 3, .90),
+    (&quot;Gas&quot;, &quot;new&quot;, &quot;gas&quot;, 51, 90, 129, .60), (&quot;Nuclear, US as built&quot;, &quot;new&quot;, &quot;nuclear&quot;, 175, 215, 255, .915),
+    (&quot;Coal&quot;, &quot;new&quot;, &quot;coal&quot;, 72, 125, 177, .75)]
+d = pd.DataFrame(rows, columns=&quot;label group source low plant high cf&quot;.split())
+d[&quot;firming&quot;] = [firming(s, c) for s, c in zip(d.source, d.cf)]
+d[&quot;health&quot;] = d.source.map(HEALTH)
+d[&quot;ghg_kg&quot;] = d.source.map(GHG)
+d[&quot;climate&quot;] = d.ghg_kg / 1000 * SCC
+d[&quot;total&quot;] = d[[&quot;plant&quot;, &quot;firming&quot;, &quot;health&quot;, &quot;climate&quot;]].sum(axis=1)
+d.round(2).to_csv(HERE / &quot;nuclear_costs_full.csv&quot;, index=False)
+
+deaths = pd.read_csv(RAW / &quot;death-rates-from-energy-production-per-twh.csv&quot;).set_index(&quot;Entity&quot;).iloc[:, -1]
+LAND = dict(nuclear=7.1, wind=130, solar=2000, hydro=650, gas=410, coal=1000)  # Lovering et al. 2022, medians
+p = pd.DataFrame({&quot;deaths_per_twh&quot;: {k: deaths[n] for k, n in dict(nuclear=&quot;Nuclear&quot;, wind=&quot;Wind&quot;, solar=&quot;Solar&quot;,
+                  hydro=&quot;Hydropower&quot;, gas=&quot;Gas&quot;, coal=&quot;Coal&quot;).items()}, &quot;ghg_kg_per_mwh&quot;: GHG, &quot;land_ha_per_twh_yr&quot;: LAND})
+p.rename_axis(&quot;source&quot;).to_csv(HERE / &quot;nuclear_costs_physical.csv&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    print(d.round(1).to_string(), &quot;\n&quot;, p, f&quot;\nSCC ${SCC:.0f}&quot;)
+    n = d[d.group == &quot;new&quot;].set_index(&quot;label&quot;)
+    base = n.total - n.climate
+    for k in (&quot;Nuclear, US as built&quot;, &quot;Nuclear, US repeat builds&quot;):
+        for o in (&quot;Gas&quot;, &quot;Coal&quot;):
+            be = (base[k] - base[o]) / (n.ghg_kg[o] - n.ghg_kg[k]) * 1000
+            print(f&quot;{k} beats new {o} above ${be:.0f}/t CO2&quot;)
+        for o in (&quot;Wind&quot;, &quot;Solar&quot;):
+            print(f&quot;{k} beats {o} if firming tops ${n.firming[o] + n.total[k] - n.total[o]:.0f}/MWh (now {n.firming[o]:.0f})&quot;)
+    print(&quot;totals with climate at $60/t:\n&quot;, (base + n.ghg_kg * .06).round(0).to_string())
+    for lo, lab in ((to26(130 + 2, 2020), &quot;2.5% discounting&quot;), (to26(360 + 4, 2020), &quot;1.5%&quot;)):
+        print(lab, f&quot;${lo:.0f}/t&quot;, (base + n.ghg_kg * lo / 1000).round(0).to_dict())
+</code></pre>
+<h3><code>nuclear_price_model.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;What electricity costs to produce from nuclear and other plants, in 2026 dollars per MWh, and what new US nuclear power
+would cost if reactors were still built at the prices of earlier decades or of South Korea. No externalities are counted.
+
+Today (panel A)
+  The price each plant must charge to cover its costs: Lazard LCOE+ v19.0 (July 2026), US, before subsidies, midpoint and
+  range. Built plants show running costs only (fuel, staff, upkeep); wind and solar are Lazard's fixed O&amp;M.
+Other build costs (panel B)
+  price = overnight cost x interest during construction x capital charge + running cost
+  Overnight costs, in 2010 dollars per kW, are from Lovering, Yip &amp; Nordhaus (2016): US reactors begun 1964-67, $1,000-1,500;
+  begun 1967-72 and finished before the 1979 Three Mile Island accident, $600 rising to $2,500; begun 1968-78 and finished
+  after it, $3,000-6,000 (38 of the 51; the full range is $1,800-11,000). South Korea's four APR-1400 units begun 2008-13,
+  $1,762-2,061 (same data, as tabulated by Pielke). Midpoints are midpoints of these ranges, not averages of plants.
+  Raised to 2026 dollars with CPI-U (2010 = 218.056).
+  Interest: Lazard's 7.7% cost of capital over half the construction time. Construction times are assumptions: 6 years for
+  plants finished before 1979, 13 after (the paper gives a 2.2-fold rise), 6.3 for South Korea (72-79 months).
+  Capital charge and running cost ($30) are those implied by Lazard's own nuclear case, so every row has modern financing,
+  a 91.5% capacity factor and today's operating costs. Only the build cost and build time change.
+  Check: Vogtle's overnight cost, about $10,800 per kW in 2023 dollars over 7 years (Lazard's figure), goes through the same
+  formula and should land near Lazard's $215.
+&quot;&quot;&quot;
+import sys
+from pathlib import Path
+
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / &quot;nuclear_costs&quot;))
+from nuclear_costs_model import CPI  # noqa: E402
+
+c10, c23 = CPI[2026] / 218.056, CPI[2026] / 304.703
+CHARGE = ((147 + 223) / 2) / ((12300 + 17570) / 2)  # $/MWh per $/kW, all-in
+RUN = 215 - (147 + 223) / 2
+
+
+def price(occ, years, infl=c10):
+    return occ * infl * 1.077 ** (years / 2) * CHARGE + RUN
+
+
+A = [(&quot;Solar&quot;, &quot;built&quot;, 3, 9, 15), (&quot;Wind&quot;, &quot;built&quot;, 5, 10, 15), (&quot;Nuclear&quot;, &quot;built&quot;, 26, 31, 36), (&quot;Gas&quot;, &quot;built&quot;, 32, 42, 51),
+     (&quot;Coal&quot;, &quot;built&quot;, 34, 51, 69),
+     (&quot;Wind&quot;, &quot;new&quot;, 37, 68, 99), (&quot;Solar&quot;, &quot;new&quot;, 40, 69, 98), (&quot;Gas&quot;, &quot;new&quot;, 51, 90, 129), (&quot;Wind + battery&quot;, &quot;new&quot;, 49, 95, 140),
+     (&quot;Solar + battery&quot;, &quot;new&quot;, 61, 109, 156), (&quot;Coal&quot;, &quot;new&quot;, 72, 125, 177), (&quot;Nuclear&quot;, &quot;new&quot;, 175, 215, 255)]
+ERA = [(&quot;US, begun 1964–67&quot;, 1000, 1500, 6), (&quot;US, begun 1967–72&quot;, 600, 2500, 6), (&quot;South Korea, begun 2008–13&quot;, 1762, 2061, 6.3),
+       (&quot;US, finished after 1979&quot;, 3000, 6000, 13)]
+B = [(n, &quot;era&quot;, price(lo, t), price((lo + hi) / 2, t), price(hi, t)) for n, lo, hi, t in ERA]
+B.append((&quot;US, Vogtle (2023–24)&quot;, &quot;era&quot;, 175, 215, 255))
+d = pd.DataFrame(A + B, columns=&quot;label group low mid high&quot;.split())
+d.round(1).to_csv(HERE / &quot;nuclear_price.csv&quot;, index=False)
+
+if __name__ == &quot;__main__&quot;:
+    print(d.round(0).to_string())
+    print(f&quot;check: Vogtle through the formula ${price(10800, 7, c23):.0f} vs Lazard $215&quot;)
+    old, now = B[0][3], 215
+    for k, v in ((&quot;gas&quot;, 90), (&quot;wind&quot;, 68), (&quot;solar + battery&quot;, 109)):
+        print(f&quot;share of the rise since 1964-67 to undo to match new {k}: {(now - v) / (now - old):.0%}&quot;)
+    print(f&quot;undo 30% of it: ${now - .3 * (now - old):.0f}&quot;)
+    print(&quot;1964-67 at 4 and 8 years:&quot;, [round(price(1250, t)) for t in (4, 8)],
+          &quot;post-1979 at 10 and 16:&quot;, [round(price(4500, t)) for t in (10, 16)])
+</code></pre>
+<h3><code>nuclear_price_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Electricity cost by source in the US today (A), and new US nuclear power at the build costs of other times and places (B).
+
+Drawn from nuclear_price.csv, written by nuclear_price_model.py, whose docstring holds the method and sources.
+Bars are midpoints, thin lines are ranges. Red marks nuclear in A and the last US build in B.
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+pb.apply()
+plt.rcParams[&quot;text.parse_math&quot;] = False
+HERE = Path(__file__).resolve().parent
+OUT = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+d = pd.read_csv(HERE / &quot;nuclear_price.csv&quot;)
+
+fig = plt.figure(figsize=(16, 9.6), dpi=170)
+fig.text(.03, .94, &quot;Nuclear power is cheap once built. At 1960s build costs, new reactors would still undercut gas&quot;,
+         fontsize=23, fontweight=700)
+fig.text(.03, .903, &quot;Cost of producing electricity, dollars per megawatt-hour, 2026 dollars, no subsidies. Pollution and climate not counted&quot;,
+         fontsize=14, color=pb.INK2)
+
+
+def bars(ax, rows, y, red):
+    for r in rows.itertuples():
+        hot = r.label == red
+        ax.barh(y, r.mid, height=.62, color=pb.RED if hot else pb.GRAYS[0], zorder=3)
+        ax.plot([r.low, r.high], [y, y], color=pb.INK, lw=1.4, zorder=4)
+        ax.text(max(r.high, r.mid) + 5, y, f&quot;${r.mid:.0f}&quot;, va=&quot;center&quot;, fontsize=12.5, fontweight=700,
+                bbox=dict(fc=pb.SURFACE, ec=&quot;none&quot;, pad=1), zorder=5)
+        ax.text(-5, y, r.label, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=12.5, fontweight=700 if hot else 400)
+        y += 1
+    return y
+
+
+a = fig.add_axes([.145, .15, .345, .645])
+y = 0
+for g, head in ((&quot;built&quot;, &quot;ALREADY BUILT: cost to keep running&quot;), (&quot;new&quot;, &quot;NEW PLANT: cost to build and run&quot;)):
+    a.text(-98, y, head, fontsize=11.5, fontweight=700, color=pb.INK2, va=&quot;center&quot;, bbox=dict(fc=pb.SURFACE, ec=&quot;none&quot;, pad=2), zorder=5)
+    y = bars(a, d[d.group == g].sort_values(&quot;mid&quot;, kind=&quot;stable&quot;), y + .9, &quot;Nuclear&quot;) + .3
+a.set_ylim(y - .6, -.5)
+
+b = fig.add_axes([.71, .36, .25, .405])
+e = bars(b, d[d.group == &quot;era&quot;], 0, &quot;US, Vogtle (2023–24)&quot;)
+b.set_ylim(e - .4, -.6)
+gas = d[(d.group == &quot;new&quot;) &amp; (d.label == &quot;Gas&quot;)].mid.iloc[0]
+wind = d[(d.group == &quot;new&quot;) &amp; (d.label == &quot;Wind&quot;)].mid.iloc[0]
+for v, t, ha, dx in ((gas, f&quot;New gas ${gas:.0f}&quot;, &quot;left&quot;, 2), (wind, f&quot;New wind ${wind:.0f}&quot;, &quot;right&quot;, -2)):
+    b.axvline(v, color=pb.NAVY, lw=1.8, ls=(0, (4, 2)), zorder=6)
+    b.text(v + dx, -.72, t, ha=ha, va=&quot;bottom&quot;, fontsize=11.5, fontweight=700)
+for ax in (a, b):
+    ax.set_xlim(0, 285)
+    ax.set_yticks([])
+    ax.set_xticks([0, 100, 200], [&quot;$0&quot;, &quot;$100&quot;, &quot;$200&quot;], fontsize=11)
+    ax.grid(axis=&quot;y&quot;, visible=False)
+    ax.grid(axis=&quot;x&quot;, visible=True)
+fig.text(.03, .85, &quot;A  US electricity today, by source&quot;, fontsize=15, fontweight=700)
+fig.text(.03, .822, &quot;Bars are midpoints, black lines show the range&quot;, fontsize=12, color=pb.INK2)
+fig.text(.535, .85, &quot;B  A new US reactor at other build costs&quot;, fontsize=15, fontweight=700)
+fig.text(.535, .822, &quot;Same financing and running costs as today; only construction cost and time change&quot;, fontsize=12, color=pb.INK2)
+
+fig.text(.535, .29, &quot;How much of the rise is regulation?&quot;, fontsize=13.5, fontweight=700)
+fig.text(.535, .272,
+         &quot;At least 30% of the 1976–87 rise in build costs, by one MIT-led estimate; other\n&quot;
+         &quot;causes include falling labor productivity and redesigns. Matching new gas means\n&quot;
+         &quot;undoing about 80% of the rise since the 1960s. Undoing 30% gets to about $168.&quot;,
+         fontsize=12, color=pb.INK2, va=&quot;top&quot;, linespacing=1.45)
+
+fig.text(.03, .018,
+         &quot;Build costs in B come from Lovering et al. 2016, whose critics note they leave out interest; interest is added here, assuming 6 years to build before 1979 and 13 after. 1960s reactors were sold at fixed\n&quot;
+         &quot;prices that may have understated their cost. “Finished after 1979” shows the middle 38 of 51 reactors. South Korean wages are lower than US ones. Backup for wind and solar is not included.\n&quot;
+         &quot;Sources: Lazard LCOE+ 2026; Lovering, Yip &amp; Nordhaus 2016; Pielke 2026 (South Korea, Vogtle); Eash-Gates et al. 2020, as cited by the Institute for Progress; BLS consumer prices.&quot;,
+         fontsize=10, color=pb.MUTED, linespacing=1.45, va=&quot;bottom&quot;)
+raw, wm = OUT / &quot;Unwatermarked graphs/nuclear_price.png&quot;, OUT / &quot;nuclear_price_wm.png&quot;
+fig.savefig(raw)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(raw), str(wm)], check=True)
+</code></pre>
+</main></body></html>
