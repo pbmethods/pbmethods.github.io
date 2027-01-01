@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nuclear against other power sources: full cost, deaths, greenhouse gas and land</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Nuclear against other power sources: full cost, deaths, greenhouse gas and land</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2027-01-01.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/nuclear-costs/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>nuclear_costs_model.py</code></h3>
+<pre><code class="language-text">Full cost of electricity by source, in 2026 US dollars per MWh, plus deaths, greenhouse gas and land per unit.
+
+Full cost = plant cost + firming + health (air pollution; accidents and waste for nuclear) + climate damage.
+
+Plant cost
+  New US plants: midpoint of Lazard LCOE+ v19.0 (July 2026), unsubsidized, 60% debt at 8%, 40% equity at 12%.
+  Lazard's nuclear figure rests on Vogtle units 3 and 4, the only recent US build.
+  Existing US plants: Lazard marginal cost of fully depreciated plants (fuel and O&amp;M; nuclear includes decommissioning).
+  Existing wind and solar: Lazard fixed O&amp;M only, $5-15 and $3-15, since they burn no fuel.
+  Nuclear &quot;if US builders get good at it&quot; and &quot;at China's cost&quot;: IEA World Energy Outlook 2025, Table B.4a, 2024 LCOE,
+  $110 and $70 per MWh in 2024 dollars. IEA's are nth-of-a-kind costs with a standard 8-9% cost of capital.
+Firming
+  What it costs to buy the peak capacity a plant does not supply:
+  (1 - capacity credit) x capacity price x 12 / (8.76 x capacity factor). Capacity credits and prices ($ per kW-month)
+  are the grid operators' own, as tabulated by Lazard. Wind and solar: average of six markets. Gas, coal and nuclear:
+  average of MISO, PJM and ERCOT credits times the average price. Marginal cost at today's wind and solar shares.
+Health
+  Coal and gas: Holland, Mansur, Muller &amp; Yates (AP3 model), 2017 US fleet. Their damages by fuel include CO2, so CO2
+  (EIA tonnes x their carbon price, $35.36 in 2010 growing 3% a year) is subtracted, leaving local air pollution.
+  Nuclear: accident and waste cost of 1-4 euros per MWh (D'haeseleer 2013, quoted in Jarvis, Deschenes &amp; Jha), midpoint.
+  Wind and solar: set to zero (small, not in these sources).
+Climate
+  Lifecycle greenhouse gas per MWh (UNECE 2021 via Our World in Data) x EPA's 2023 central social cost of carbon,
+  $212 a tonne for 2025 and $230 for 2030 in 2020 dollars, interpolated to 2026 and put in 2026 dollars.
+Inflation: CPI-U annual averages (FRED CPIAUCSL); 2026 is the January to November average.
+</code></pre>
+<h3><code>nuclear_costs_chart.py</code></h3>
+<pre><code class="language-text">Nuclear against other power sources: full cost per MWh (left) and deaths, greenhouse gas and land per unit (right).
+
+Drawn from nuclear_costs_full.csv and nuclear_costs_physical.csv, both written by nuclear_costs_model.py, whose
+docstring holds the method and sources. Left: blue segments are paid by owners and customers, gray segments fall on
+everyone else. Right: red marks nuclear. Land for wind counts turbine pads and roads, not the spacing between turbines.
+</code></pre>
+<h2>Results</h2>
+<h3><code>nuclear_costs_full.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>label</th>
+<th>group</th>
+<th>source</th>
+<th>low</th>
+<th>plant</th>
+<th>high</th>
+<th>cf</th>
+<th>firming</th>
+<th>health</th>
+<th>ghg_kg</th>
+<th>climate</th>
+<th>total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nuclear</td>
+<td>existing</td>
+<td>nuclear</td>
+<td>26.000</td>
+<td>31.000</td>
+<td>36.000</td>
+<td>0.920</td>
+<td>0.660</td>
+<td>4.740</td>
+<td>5.600</td>
+<td>1.550</td>
+<td>37.950</td>
+</tr>
+<tr>
+<td>Gas</td>
+<td>existing</td>
+<td>gas</td>
+<td>32.000</td>
+<td>42.000</td>
+<td>51.000</td>
+<td>0.560</td>
+<td>2.720</td>
+<td>4.220</td>
+<td>439.000</td>
+<td>121.700</td>
+<td>170.640</td>
+</tr>
+<tr>
+<td>Coal</td>
+<td>existing</td>
+<td>coal</td>
+<td>34.000</td>
+<td>51.000</td>
+<td>69.000</td>
+<td>0.480</td>
+<td>4.600</td>
+<td>61.400</td>
+<td>970.000</td>
+<td>268.900</td>
+<td>385.900</td>
+</tr>
+<tr>
+<td>Wind</td>
+<td>existing</td>
+<td>wind</td>
+<td>5.000</td>
+<td>10.000</td>
+<td>15.000</td>
+<td>0.420</td>
+<td>17.710</td>
+<td>0.000</td>
+<td>11.000</td>
+<td>3.050</td>
+<td>30.750</td>
+</tr>
+<tr>
+<td>Solar</td>
+<td>existing</td>
+<td>solar</td>
+<td>3.000</td>
+<td>9.000</td>
+<td>15.000</td>
+<td>0.250</td>
+<td>30.500</td>
+<td>0.000</td>
+<td>52.000</td>
+<td>14.420</td>
+<td>53.910</td>
+</tr>
+<tr>
+<td>Wind</td>
+<td>new</td>
+<td>wind</td>
+<td>37.000</td>
+<td>68.000</td>
+<td>99.000</td>
+<td>0.420</td>
+<td>17.710</td>
+<td>0.000</td>
+<td>11.000</td>
+<td>3.050</td>
+<td>88.750</td>
+</tr>
+<tr>
+<td>Solar</td>
+<td>new</td>
+<td>solar</td>
+<td>40.000</td>
+<td>69.000</td>
+<td>98.000</td>
+<td>0.250</td>
+<td>30.500</td>
+<td>0.000</td>
+<td>52.000</td>
+<td>14.420</td>
+<td>113.910</td>
+</tr>
+<tr>
+<td>Nuclear, China cost</td>
+<td>new</td>
+<td>nuclear</td>
+<td>74.270</td>
+<td>74.270</td>
+<td>74.270</td>
+<td>0.750</td>
+<td>0.800</td>
+<td>4.740</td>
+<td>5.600</td>
+<td>1.550</td>
+<td>81.370</td>
+</tr>
+<tr>
+<td>Nuclear, US repeat builds</td>
+<td>new</td>
+<td>nuclear</td>
+<td>116.710</td>
+<td>116.710</td>
+<td>116.710</td>
+<td>0.900</td>
+<td>0.670</td>
+<td>4.740</td>
+<td>5.600</td>
+<td>1.550</td>
+<td>123.680</td>
+</tr>
+<tr>
+<td>Gas</td>
+<td>new</td>
+<td>gas</td>
+<td>51.000</td>
+<td>90.000</td>
+<td>129.000</td>
+<td>0.600</td>
+<td>2.560</td>
+<td>4.220</td>
+<td>439.000</td>
+<td>121.700</td>
+<td>218.480</td>
+</tr>
+<tr>
+<td>Nuclear, US as built</td>
+<td>new</td>
+<td>nuclear</td>
+<td>175.000</td>
+<td>215.000</td>
+<td>255.000</td>
+<td>0.920</td>
+<td>0.660</td>
+<td>4.740</td>
+<td>5.600</td>
+<td>1.550</td>
+<td>221.950</td>
+</tr>
+<tr>
+<td>Coal</td>
+<td>new</td>
+<td>coal</td>
+<td>72.000</td>
+<td>125.000</td>
+<td>177.000</td>
+<td>0.750</td>
+<td>2.940</td>
+<td>61.400</td>
+<td>970.000</td>
+<td>268.900</td>
+<td>458.250</td>
+</tr>
+</tbody>
+</table>
+<h3><code>nuclear_costs_physical.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>source</th>
+<th>deaths_per_twh</th>
+<th>ghg_kg_per_mwh</th>
+<th>land_ha_per_twh_yr</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nuclear</td>
+<td>0.030</td>
+<td>5.600</td>
+<td>7.100</td>
+</tr>
+<tr>
+<td>wind</td>
+<td>0.035</td>
+<td>11.000</td>
+<td>130.000</td>
+</tr>
+<tr>
+<td>solar</td>
+<td>0.019</td>
+<td>52.000</td>
+<td>2000.000</td>
+</tr>
+<tr>
+<td>hydro</td>
+<td>1.300</td>
+<td>117.000</td>
+<td>650.000</td>
+</tr>
+<tr>
+<td>gas</td>
+<td>2.821</td>
+<td>439.000</td>
+<td>410.000</td>
+</tr>
+<tr>
+<td>coal</td>
+<td>24.620</td>
+<td>970.000</td>
+<td>1000.000</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats</h1>
+<ul>
+<li><strong>The climate price drives the fossil totals.</strong> $277 a tonne is EPA's 2023 central value ($212 for 2025, in 2020 dollars), at 2% discounting. The current US administration uses no value. At $60 a tonne, new gas totals $123 per MWh, about level with US repeat-build nuclear and far below US nuclear as built ($221). Nuclear at Vogtle's cost beats new gas only above about $285 a tonne; at the IEA's US cost, above about $58.</li>
+<li><strong>US nuclear cost rests on one project.</strong> Lazard's $175 to $255 comes from Vogtle units 3 and 4. The IEA's $110 (2024 dollars) assumes repeat builds of a mature design, which the US has not yet done.</li>
+<li><strong>The China row is not a US option.</strong> It is the cost of Chinese plants in China. The same IEA table puts Chinese wind at $40 and solar at $45. Nuclear's cost of capital in the IEA table is 8-9%, against 4-7% for wind and solar.</li>
+<li><strong>Plant costs come from two sources.</strong> Lazard and the IEA use different financing, fuel and lifetime assumptions. The IEA puts US gas at $50, wind at $40 and solar at $55, all below Lazard's midpoints.</li>
+<li><strong>Backup is a marginal cost at today's wind and solar shares.</strong> It prices missing peak capacity only, not long-distance transmission, curtailment or multi-day shortages, and rises with their share of the grid. New nuclear at the IEA's US cost beats wind if wind's firming cost tops about $53 per MWh, and solar above about $40; at Vogtle's cost the figures are about $151 and $139.</li>
+<li><strong>Capacity factors</strong> are midpoints of Lazard's ranges (IEA's for the two IEA nuclear rows).</li>
+<li><strong>Coal and gas health costs</strong> are the 2017 US fleet, in 2014 dollars raised only by general inflation. A new coal plant with modern controls would do less harm. Methane leaks beyond those in the UNECE average are not added.</li>
+<li><strong>The death rates are older and not US-specific.</strong> Coal and gas come from European plants in a 2007 study. Nuclear's 0.03 includes Chernobyl and Fukushima. Hydro is dominated by the 1975 Banqiao dam failure. Nuclear, wind and solar are too close to rank.</li>
+<li><strong>Nuclear's accident and waste cost</strong> is the midpoint of 1 to 4 euros per MWh. At ten times that, existing US nuclear would still cost less than half as much as existing gas once climate damage is counted.</li>
+<li><strong>Land</strong> is the median per source. Wind is 130 hectares on pads and roads and 12,000 with the spacing between turbines, which can usually still be farmed. Solar is ground-mounted. Counting the Chernobyl and Fukushima exclusion zones adds 3.9 hectares to nuclear's 7.1.</li>
+<li><strong>Not priced:</strong> weapons proliferation, fuel-supply security, wildlife, mining pollution, construction delay risk beyond Lazard's financing, and the value of steady output beyond capacity.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>nuclear_costs_model.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Full cost of electricity by source, in 2026 US dollars per MWh, plus deaths, greenhouse gas and land per unit.
+
+Full cost = plant cost + firming + health (air pollution; accidents and waste for nuclear) + climate damage.
+
+Plant cost
+  New US plants: midpoint of Lazard LCOE+ v19.0 (July 2026), unsubsidized, 60% debt at 8%, 40% equity at 12%.
+  Lazard's nuclear figure rests on Vogtle units 3 and 4, the only recent US build.
+  Existing US plants: Lazard marginal cost of fully depreciated plants (fuel and O&amp;M; nuclear includes decommissioning).
+  Existing wind and solar: Lazard fixed O&amp;M only, $5-15 and $3-15, since they burn no fuel.
+  Nuclear &quot;if US builders get good at it&quot; and &quot;at China's cost&quot;: IEA World Energy Outlook 2025, Table B.4a, 2024 LCOE,
+  $110 and $70 per MWh in 2024 dollars. IEA's are nth-of-a-kind costs with a standard 8-9% cost of capital.
+Firming
+  What it costs to buy the peak capacity a plant does not supply:
+  (1 - capacity credit) x capacity price x 12 / (8.76 x capacity factor). Capacity credits and prices ($ per kW-month)
+  are the grid operators' own, as tabulated by Lazard. Wind and solar: average of six markets. Gas, coal and nuclear:
+  average of MISO, PJM and ERCOT credits times the average price. Marginal cost at today's wind and solar shares.
+Health
+  Coal and gas: Holland, Mansur, Muller &amp; Yates (AP3 model), 2017 US fleet. Their damages by fuel include CO2, so CO2
+  (EIA tonnes x their carbon price, $35.36 in 2010 growing 3% a year) is subtracted, leaving local air pollution.
+  Nuclear: accident and waste cost of 1-4 euros per MWh (D'haeseleer 2013, quoted in Jarvis, Deschenes &amp; Jha), midpoint.
+  Wind and solar: set to zero (small, not in these sources).
+Climate
+  Lifecycle greenhouse gas per MWh (UNECE 2021 via Our World in Data) x EPA's 2023 central social cost of carbon,
+  $212 a tonne for 2025 and $230 for 2030 in 2020 dollars, interpolated to 2026 and put in 2026 dollars.
+Inflation: CPI-U annual averages (FRED CPIAUCSL); 2026 is the January to November average.
+&quot;&quot;&quot;
+from pathlib import Path
+
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+RAW = HERE.parent / &quot;us_public_data/power_externalities&quot;
+CPI = {2013: 232.952, 2014: 236.715, 2020: 258.856, 2024: 313.698,
+       2026: sum([326.588, 327.460, 330.293, 332.407, 333.979, 332.568, 332.813, 334.131, 336.298, 337.476, 337.196]) / 11}
+
+
+def to26(x, year):
+    return x * CPI[2026] / CPI[year]
+
+
+SCC = to26(212 + (230 - 212) / 5, 2020)
+ghg = pd.read_csv(RAW / &quot;impacts-of-energy-sources.csv&quot;).set_index(&quot;Entity&quot;)[&quot;Greenhouse gas emissions&quot;]
+GHG = dict(nuclear=ghg[&quot;Nuclear&quot;], wind=ghg[&quot;Onshore wind&quot;], solar=ghg[&quot;Solar PV, silicon (on-ground)&quot;],
+           hydro=ghg[&quot;Hydropower&quot;], gas=ghg[&quot;Gas&quot;], coal=ghg[&quot;Coal&quot;])
+
+# firming: MISO, CAISO, SPP, PJM, ERCOT, NYISO
+price = [6.49, 7.34, 7.13, 5.50, 11.67, 5.80]
+credit6 = dict(solar=[.39, .14, .51, .12, .17, .12], wind=[.26, .27, .20, .38, .24, .17])
+credit3 = dict(gas=[.87, .78, .89], coal=[.79, .83, .72], nuclear=[.89, .95, .98])
+gap = {k: sum((1 - c) * p for c, p in zip(v, price)) / 6 for k, v in credit6.items()}
+gap |= {k: (1 - sum(v) / 3) * sum(price) / 6 for k, v in credit3.items()}
+
+
+def firming(src, cf):
+    return gap[src] * 12 / (8.76 * cf)
+
+
+scc17 = 35.36 * 1.03 ** 7
+air = {&quot;coal&quot;: (105.0 - 1.207022 * scc17) / 1.2024, &quot;gas&quot;: (25.9 - .505566 * scc17) / 1.3045}  # 2014$ per MWh
+HEALTH = {k: to26(v, 2014) for k, v in air.items()} | {&quot;nuclear&quot;: to26(2.5 * 1.328, 2013), &quot;wind&quot;: 0, &quot;solar&quot;: 0}
+
+rows = [  # label, group, source, low, mid, high, capacity factor
+    (&quot;Nuclear&quot;, &quot;existing&quot;, &quot;nuclear&quot;, 26, 31, 36, .915), (&quot;Gas&quot;, &quot;existing&quot;, &quot;gas&quot;, 32, 42, 51, .565),
+    (&quot;Coal&quot;, &quot;existing&quot;, &quot;coal&quot;, 34, 51, 69, .48),
+    (&quot;Wind&quot;, &quot;existing&quot;, &quot;wind&quot;, 5, 10, 15, .425), (&quot;Solar&quot;, &quot;existing&quot;, &quot;solar&quot;, 3, 9, 15, .25),
+    (&quot;Wind&quot;, &quot;new&quot;, &quot;wind&quot;, 37, 68, 99, .425), (&quot;Solar&quot;, &quot;new&quot;, &quot;solar&quot;, 40, 69, 98, .25),
+    (&quot;Nuclear, China cost&quot;, &quot;new&quot;, &quot;nuclear&quot;, *[to26(70, 2024)] * 3, .75),
+    (&quot;Nuclear, US repeat builds&quot;, &quot;new&quot;, &quot;nuclear&quot;, *[to26(110, 2024)] * 3, .90),
+    (&quot;Gas&quot;, &quot;new&quot;, &quot;gas&quot;, 51, 90, 129, .60), (&quot;Nuclear, US as built&quot;, &quot;new&quot;, &quot;nuclear&quot;, 175, 215, 255, .915),
+    (&quot;Coal&quot;, &quot;new&quot;, &quot;coal&quot;, 72, 125, 177, .75)]
+d = pd.DataFrame(rows, columns=&quot;label group source low plant high cf&quot;.split())
+d[&quot;firming&quot;] = [firming(s, c) for s, c in zip(d.source, d.cf)]
+d[&quot;health&quot;] = d.source.map(HEALTH)
+d[&quot;ghg_kg&quot;] = d.source.map(GHG)
+d[&quot;climate&quot;] = d.ghg_kg / 1000 * SCC
+d[&quot;total&quot;] = d[[&quot;plant&quot;, &quot;firming&quot;, &quot;health&quot;, &quot;climate&quot;]].sum(axis=1)
+d.round(2).to_csv(HERE / &quot;nuclear_costs_full.csv&quot;, index=False)
+
+deaths = pd.read_csv(RAW / &quot;death-rates-from-energy-production-per-twh.csv&quot;).set_index(&quot;Entity&quot;).iloc[:, -1]
+LAND = dict(nuclear=7.1, wind=130, solar=2000, hydro=650, gas=410, coal=1000)  # Lovering et al. 2022, medians
+p = pd.DataFrame({&quot;deaths_per_twh&quot;: {k: deaths[n] for k, n in dict(nuclear=&quot;Nuclear&quot;, wind=&quot;Wind&quot;, solar=&quot;Solar&quot;,
+                  hydro=&quot;Hydropower&quot;, gas=&quot;Gas&quot;, coal=&quot;Coal&quot;).items()}, &quot;ghg_kg_per_mwh&quot;: GHG, &quot;land_ha_per_twh_yr&quot;: LAND})
+p.rename_axis(&quot;source&quot;).to_csv(HERE / &quot;nuclear_costs_physical.csv&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    print(d.round(1).to_string(), &quot;\n&quot;, p, f&quot;\nSCC ${SCC:.0f}&quot;)
+    n = d[d.group == &quot;new&quot;].set_index(&quot;label&quot;)
+    base = n.total - n.climate
+    for k in (&quot;Nuclear, US as built&quot;, &quot;Nuclear, US repeat builds&quot;):
+        for o in (&quot;Gas&quot;, &quot;Coal&quot;):
+            be = (base[k] - base[o]) / (n.ghg_kg[o] - n.ghg_kg[k]) * 1000
+            print(f&quot;{k} beats new {o} above ${be:.0f}/t CO2&quot;)
+        for o in (&quot;Wind&quot;, &quot;Solar&quot;):
+            print(f&quot;{k} beats {o} if firming tops ${n.firming[o] + n.total[k] - n.total[o]:.0f}/MWh (now {n.firming[o]:.0f})&quot;)
+    print(&quot;totals with climate at $60/t:\n&quot;, (base + n.ghg_kg * .06).round(0).to_string())
+    for lo, lab in ((to26(130 + 2, 2020), &quot;2.5% discounting&quot;), (to26(360 + 4, 2020), &quot;1.5%&quot;)):
+        print(lab, f&quot;${lo:.0f}/t&quot;, (base + n.ghg_kg * lo / 1000).round(0).to_dict())
+</code></pre>
+<h3><code>nuclear_costs_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Nuclear against other power sources: full cost per MWh (left) and deaths, greenhouse gas and land per unit (right).
+
+Drawn from nuclear_costs_full.csv and nuclear_costs_physical.csv, both written by nuclear_costs_model.py, whose
+docstring holds the method and sources. Left: blue segments are paid by owners and customers, gray segments fall on
+everyone else. Right: red marks nuclear. Land for wind counts turbine pads and roads, not the spacing between turbines.
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+pb.apply()
+HERE = Path(__file__).resolve().parent
+OUT = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+d = pd.read_csv(HERE / &quot;nuclear_costs_full.csv&quot;)
+p = pd.read_csv(HERE / &quot;nuclear_costs_physical.csv&quot;).set_index(&quot;source&quot;)
+PARTS = [(&quot;plant&quot;, pb.NAVY, &quot;Plant&quot;, .062), (&quot;firming&quot;, pb.NAVY_RAMP[0], &quot;Backup capacity&quot;, .122),
+         (&quot;health&quot;, pb.GRAYS[1], &quot;Health, accidents, waste&quot;, .172), (&quot;climate&quot;, pb.MUTE, &quot;Climate damage ($277 a tonne)&quot;, .2)]
+
+fig = plt.figure(figsize=(16, 11), dpi=170)
+fig.text(.03, .95, &quot;Nuclear beats fossil fuels on health, climate and land. Building it in the US is the costly part&quot;,
+         fontsize=23, fontweight=700)
+fig.text(.03, .917, &quot;Cost per megawatt-hour including damage to others, 2026 dollars, and physical harm per unit of electricity&quot;,
+         fontsize=14, color=pb.INK2)
+
+a = fig.add_axes([.165, .15, .44, .635])
+y, ys = 0, []
+for g, head in ((&quot;existing&quot;, &quot;ALREADY BUILT: cost to keep running&quot;), (&quot;new&quot;, &quot;NEW PLANT: cost to build and run&quot;)):
+    a.text(-118, y - .05, head, fontsize=11.5, fontweight=700, color=pb.INK2, va=&quot;center&quot;)
+    y += .85
+    for r in d[d.group == g].sort_values(&quot;total&quot;).itertuples():
+        x = 0
+        for c, col, *_ in PARTS:
+            v = getattr(r, c)
+            a.barh(y, v, left=x, height=.66, color=col, edgecolor=pb.SURFACE, lw=.8, zorder=3)
+            x += v
+        a.text(-6, y, r.label, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=12.5, fontweight=700 if r.source == &quot;nuclear&quot; else 400)
+        a.text(x + 6, y, f&quot;${r.total:.0f}&quot;, va=&quot;center&quot;, fontsize=12.5, fontweight=700)
+        y += 1
+    y += .35
+a.set_ylim(y - .6, -.5)
+a.set_xlim(0, 490)
+a.set_yticks([])
+a.set_xticks(range(0, 500, 100), [f&quot;${v}&quot; for v in range(0, 500, 100)], fontsize=11)
+a.grid(axis=&quot;y&quot;, visible=False)
+a.grid(axis=&quot;x&quot;, visible=True)
+fig.text(.03, .872, &quot;A  Full cost per megawatt-hour&quot;, fontsize=15, fontweight=700)
+x = .03
+for _, col, lab, w in PARTS:
+    fig.patches.append(plt.Rectangle((x, .8385), .011, .013, transform=fig.transFigure, fc=col, ec=&quot;none&quot;))
+    fig.text(x + .016, .845, lab, fontsize=12, color=pb.INK2, va=&quot;center&quot;)
+    x += w
+
+names = dict(nuclear=&quot;Nuclear&quot;, wind=&quot;Wind&quot;, solar=&quot;Solar&quot;, hydro=&quot;Hydro&quot;, gas=&quot;Gas&quot;, coal=&quot;Coal&quot;)
+panels = [(&quot;deaths_per_twh&quot;, &quot;B  Deaths per terawatt-hour&quot;, &quot;Accidents and air pollution, incl. Chernobyl and Fukushima&quot;),
+          (&quot;ghg_kg_per_mwh&quot;, &quot;C  Greenhouse gas, kg per megawatt-hour&quot;, &quot;Whole life cycle, mining to demolition&quot;),
+          (&quot;land_ha_per_twh_yr&quot;, &quot;D  Land, hectares per terawatt-hour a year&quot;, &quot;Including fuel mining. Wind: pads and roads only&quot;)]
+for i, (c, t, sub) in enumerate(panels):
+    b = fig.add_axes([.705, .648 - i * .25, .235, .175])
+    for j, (k, v) in enumerate(p[c].items()):
+        b.barh(j, v, height=.66, color=pb.RED if k == &quot;nuclear&quot; else pb.GRAYS[0], zorder=3)
+        s = f&quot;{v:,.2f}&quot; if v &lt; 1 else f&quot;{v:,.1f}&quot; if v &lt; 10 else f&quot;{v:,.0f}&quot;
+        if c.startswith(&quot;land&quot;) and k == &quot;wind&quot;:
+            s += &quot;  (12,000 with spacing)&quot;
+        b.text(v + p[c].max() * .02, j, s, va=&quot;center&quot;, fontsize=11.5, fontweight=700)
+    b.set_yticks(range(6), [names[k] for k in p.index], fontsize=12)
+    b.get_yticklabels()[0].set_fontweight(700)
+    b.set_ylim(5.5, -.5)
+    b.set_xlim(0, p[c].max() * 1.12)
+    b.set_xticks([])
+    b.grid(False)
+    fig.text(.645, .872 - i * .25, t, fontsize=15, fontweight=700)
+    fig.text(.645, .849 - i * .25, sub, fontsize=11.5, color=pb.INK2)
+
+fig.text(.03, .018,
+         &quot;Nuclear, US as built = Vogtle 3 and 4. US repeat builds = IEA estimate for a mature design. China cost = IEA, for plants built in China; wind and solar are cheaper there too.\n&quot;
+         &quot;Plant costs are midpoints, without subsidies; Lazard’s ranges are wide (new gas $51–129, wind $37–99, solar $40–98, US nuclear $175–255). Backup is priced at today’s wind and solar\n&quot;
+         &quot;shares and rises as they grow. At $60 a tonne of CO₂ instead of $277, new gas totals $123, level with US repeat builds. Coal’s health cost is the 2017 US fleet; new plants are cleaner.\n&quot;
+         &quot;Sources: Lazard LCOE+ 2026; IEA World Energy Outlook 2025; Holland et al. 2020; EPA 2023; D’haeseleer 2013; UNECE 2021; Markandya &amp; Wilkinson 2007 and Sovacool et al. 2016 via\n&quot;
+         &quot;Our World in Data; Lovering et al. 2022.&quot;, fontsize=10, color=pb.MUTED, linespacing=1.45, va=&quot;bottom&quot;)
+
+raw, wm = OUT / &quot;Unwatermarked graphs/nuclear_costs.png&quot;, OUT / &quot;nuclear_costs_wm.png&quot;
+fig.savefig(raw)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(raw), str(wm)], check=True)
+</code></pre>
+</main></body></html>
