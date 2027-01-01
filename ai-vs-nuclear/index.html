@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nuclear power against AI: yearly benefits, harms, growth and total value</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Nuclear power against AI: yearly benefits, harms, growth and total value</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2027-01-01.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/ai-vs-nuclear/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>nuclear_costs_model.py</code></h3>
+<pre><code class="language-text">Full cost of electricity by source, in 2026 US dollars per MWh, plus deaths, greenhouse gas and land per unit.
+
+Full cost = plant cost + firming + health (air pollution; accidents and waste for nuclear) + climate damage.
+
+Plant cost
+  New US plants: midpoint of Lazard LCOE+ v19.0 (July 2026), unsubsidized, 60% debt at 8%, 40% equity at 12%.
+  Lazard's nuclear figure rests on Vogtle units 3 and 4, the only recent US build.
+  Existing US plants: Lazard marginal cost of fully depreciated plants (fuel and O&amp;M; nuclear includes decommissioning).
+  Existing wind and solar: Lazard fixed O&amp;M only, $5-15 and $3-15, since they burn no fuel.
+  Nuclear &quot;if US builders get good at it&quot; and &quot;at China's cost&quot;: IEA World Energy Outlook 2025, Table B.4a, 2024 LCOE,
+  $110 and $70 per MWh in 2024 dollars. IEA's are nth-of-a-kind costs with a standard 8-9% cost of capital.
+Firming
+  What it costs to buy the peak capacity a plant does not supply:
+  (1 - capacity credit) x capacity price x 12 / (8.76 x capacity factor). Capacity credits and prices ($ per kW-month)
+  are the grid operators' own, as tabulated by Lazard. Wind and solar: average of six markets. Gas, coal and nuclear:
+  average of MISO, PJM and ERCOT credits times the average price. Marginal cost at today's wind and solar shares.
+Health
+  Coal and gas: Holland, Mansur, Muller &amp; Yates (AP3 model), 2017 US fleet. Their damages by fuel include CO2, so CO2
+  (EIA tonnes x their carbon price, $35.36 in 2010 growing 3% a year) is subtracted, leaving local air pollution.
+  Nuclear: accident and waste cost of 1-4 euros per MWh (D'haeseleer 2013, quoted in Jarvis, Deschenes &amp; Jha), midpoint.
+  Wind and solar: set to zero (small, not in these sources).
+Climate
+  Lifecycle greenhouse gas per MWh (UNECE 2021 via Our World in Data) x EPA's 2023 central social cost of carbon,
+  $212 a tonne for 2025 and $230 for 2030 in 2020 dollars, interpolated to 2026 and put in 2026 dollars.
+Inflation: CPI-U annual averages (FRED CPIAUCSL); 2026 is the January to November average.
+</code></pre>
+<h3><code>ai_vs_nuclear_model.py</code></h3>
+<pre><code class="language-text">Yearly benefits and harms of nuclear power and AI on one dollar scale, plus what markets and builders say each is worth.
+
+Nuclear power, world, 2025 output of 2,812 TWh (Our World in Data energy dataset)
+  Electricity: output x average cost of power in the US, EU, China and India (IEA World Energy Outlook 2025, Table B.4a,
+  2024 dollars), weighted by nuclear output. The IEA average includes grids, so this leans high.
+  Harm avoided: if the same power came from today's world mix of coal (60%) and gas (40%). Greenhouse gas avoided x $277 a
+  tonne (EPA 2023 central value), or $60 at the low end, plus US air-pollution damage per MWh. Inputs are those of the
+  nuclear-costs methods page.
+  Accidents and waste: 1 to 4 euros per MWh (D'haeseleer 2013). High end: Belarus's own 30-year Chernobyl loss figure
+  ($235 billion, quoted by the IAEA's Chernobyl Forum) plus $750 billion for Fukushima (top of the range in Jarvis et al.),
+  spread over all 108,600 TWh generated since 1965.
+AI
+  Revenue: OpenAI plus Anthropic annualized run rate, October 2026, $131 billion (Epoch AI). Other firms are left out.
+  Consumer benefit: US adults' surplus from generative AI above what they pay, $172 billion a year (Collis, Brynjolfsson and
+  co-authors, Stanford, April 2026), from a survey of what people would need to be paid to give it up. US only.
+  Trend: Epoch AI's range for the two labs by December 2027, $500 billion to $1 trillion. Will MacAskill gives $1 trillion
+  on some date in 2027 a 25% chance.
+  Harm: FBI Internet Crime Complaint Center, 2025 reported US losses: $0.893 billion in complaints mentioning AI and $20.9
+  billion for all internet crime. Reported losses only.
+  10x world GDP: nine times the IMF's 2026 world GDP of $128 trillion, added each year. An aspiration, not a forecast.
+Values of the whole enterprise
+  Market value: Anthropic $2.05 trillion (29 December 2026 close), OpenAI $0.852 trillion (March 2026 round).
+  Nuclear: cost to rebuild the world's 420 GW of reactors at $2,800 per kW (China) or $5,000 (US estimate), both IEA, or
+  $14,935 (midpoint of Lazard's Vogtle range).
+</code></pre>
+<h3><code>ai_vs_nuclear_chart.py</code></h3>
+<pre><code class="language-text">Nuclear power against AI: yearly benefits and harms on a log scale (A), revenue growth (B) and total value (C).
+
+Drawn from ai_vs_nuclear.csv, written by ai_vs_nuclear_model.py, whose docstring holds the method and sources.
+Navy is benefit, red is harm. Filled marks are estimates for today; hollow marks are forecasts or aspirations.
+</code></pre>
+<h2>Results</h2>
+<h3><code>ai_vs_nuclear.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>item</th>
+<th>side</th>
+<th>subject</th>
+<th>kind</th>
+<th>low_bn</th>
+<th>mid_bn</th>
+<th>high_bn</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nuc_power</td>
+<td>benefit</td>
+<td>nuclear</td>
+<td>measured</td>
+<td>261.080</td>
+<td>261.080</td>
+<td>261.080</td>
+</tr>
+<tr>
+<td>nuc_avoided</td>
+<td>benefit</td>
+<td>nuclear</td>
+<td>measured</td>
+<td>235.700</td>
+<td>695.640</td>
+<td>695.640</td>
+</tr>
+<tr>
+<td>nuc_harm</td>
+<td>harm</td>
+<td>nuclear</td>
+<td>measured</td>
+<td>5.330</td>
+<td>13.340</td>
+<td>25.510</td>
+</tr>
+<tr>
+<td>ai_revenue</td>
+<td>benefit</td>
+<td>ai</td>
+<td>measured</td>
+<td>131</td>
+<td>131</td>
+<td>131</td>
+</tr>
+<tr>
+<td>ai_surplus</td>
+<td>benefit</td>
+<td>ai</td>
+<td>measured</td>
+<td>172.300</td>
+<td>172.300</td>
+<td>172.300</td>
+</tr>
+<tr>
+<td>ai_harm</td>
+<td>harm</td>
+<td>ai</td>
+<td>measured</td>
+<td>0.890</td>
+<td>0.890</td>
+<td>20.880</td>
+</tr>
+<tr>
+<td>ai_2027</td>
+<td>benefit</td>
+<td>ai</td>
+<td>forecast</td>
+<td>500</td>
+<td>1000</td>
+<td>1000</td>
+</tr>
+<tr>
+<td>ai_10x</td>
+<td>benefit</td>
+<td>ai</td>
+<td>aspiration</td>
+<td>1152033.980</td>
+<td>1152033.980</td>
+<td>1152033.980</td>
+</tr>
+<tr>
+<td>Anthropic + OpenAI</td>
+<td>value</td>
+<td>ai</td>
+<td>stock</td>
+<td>2902</td>
+<td>2902</td>
+<td>2902</td>
+</tr>
+<tr>
+<td>China</td>
+<td>value</td>
+<td>nuclear</td>
+<td>stock</td>
+<td>1248</td>
+<td>1248</td>
+<td>1248</td>
+</tr>
+<tr>
+<td>US estimate</td>
+<td>value</td>
+<td>nuclear</td>
+<td>stock</td>
+<td>2228</td>
+<td>2228</td>
+<td>2228</td>
+</tr>
+<tr>
+<td>Vogtle</td>
+<td>value</td>
+<td>nuclear</td>
+<td>stock</td>
+<td>6273</td>
+<td>6273</td>
+<td>6273</td>
+</tr>
+</tbody>
+</table>
+<h2>Notes and caveats</h2>
+<h1>Caveats</h1>
+<ul>
+<li><strong>AI's benefit is undercounted.</strong> Revenue covers OpenAI and Anthropic only, not Google, Meta, Chinese labs or chipmakers. Consumer value covers US adults only. Gains to businesses beyond what they pay are left out. A full count could already pass nuclear's.</li>
+<li><strong>Nuclear's lead depends partly on the carbon price.</strong> With CO2 at $277 a tonne nuclear totals about $0.95 trillion a year; at $60, about $0.5 trillion; with climate left out, about $0.37 trillion, against $0.30 trillion measured for AI.</li>
+<li><strong>Nuclear's avoided harm is a what-if.</strong> It assumes today's coal and gas mix would replace all nuclear output. A mix with more wind and solar would shrink it. Air-pollution damage uses US 2017 rates, which are below those in countries with dirtier plants.</li>
+<li><strong>The electricity figure leans high,</strong> because the IEA's average cost of power includes grids.</li>
+<li><strong>AI harm is only what victims reported to the FBI.</strong> $0.9 billion is complaints mentioning AI in 2025, before the strongest hacking models; $20.9 billion is all US internet crime, most of it unrelated to AI. Widely repeated global figures near $10 trillion were left out because no published method for them was found.</li>
+<li><strong>Tail risks are not priced for either side.</strong> Nuclear weapons spread and catastrophic AI misuse or loss of control could outweigh everything on the chart. Nothing here shows that hacking is AI's main downside.</li>
+<li><strong>Forecasts:</strong> $500 billion to $1 trillion is Epoch AI's range if recent growth continues, and Epoch says it is not a floor. MacAskill gives $1 trillion in 2027 a 25% chance. The "10x GDP" marker has no data behind it.</li>
+<li><strong>Run rates are not booked revenue,</strong> and the two labs count sales through cloud partners differently. OpenAI's figure is a press report.</li>
+<li><strong>Share value and rebuild cost are different things.</strong> One is a bet on future profit, the other a construction bill. OpenAI's $852 billion is its March 2026 round; later talks were at $1.25 trillion or more. Anthropic's value moves daily.</li>
+<li><strong>The chart does not test whether regulation held nuclear back.</strong></li>
+<li><strong>Conflict of interest:</strong> the analysis was done with Claude, a model made by Anthropic, one of the two companies shown.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>nuclear_costs_model.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Full cost of electricity by source, in 2026 US dollars per MWh, plus deaths, greenhouse gas and land per unit.
+
+Full cost = plant cost + firming + health (air pollution; accidents and waste for nuclear) + climate damage.
+
+Plant cost
+  New US plants: midpoint of Lazard LCOE+ v19.0 (July 2026), unsubsidized, 60% debt at 8%, 40% equity at 12%.
+  Lazard's nuclear figure rests on Vogtle units 3 and 4, the only recent US build.
+  Existing US plants: Lazard marginal cost of fully depreciated plants (fuel and O&amp;M; nuclear includes decommissioning).
+  Existing wind and solar: Lazard fixed O&amp;M only, $5-15 and $3-15, since they burn no fuel.
+  Nuclear &quot;if US builders get good at it&quot; and &quot;at China's cost&quot;: IEA World Energy Outlook 2025, Table B.4a, 2024 LCOE,
+  $110 and $70 per MWh in 2024 dollars. IEA's are nth-of-a-kind costs with a standard 8-9% cost of capital.
+Firming
+  What it costs to buy the peak capacity a plant does not supply:
+  (1 - capacity credit) x capacity price x 12 / (8.76 x capacity factor). Capacity credits and prices ($ per kW-month)
+  are the grid operators' own, as tabulated by Lazard. Wind and solar: average of six markets. Gas, coal and nuclear:
+  average of MISO, PJM and ERCOT credits times the average price. Marginal cost at today's wind and solar shares.
+Health
+  Coal and gas: Holland, Mansur, Muller &amp; Yates (AP3 model), 2017 US fleet. Their damages by fuel include CO2, so CO2
+  (EIA tonnes x their carbon price, $35.36 in 2010 growing 3% a year) is subtracted, leaving local air pollution.
+  Nuclear: accident and waste cost of 1-4 euros per MWh (D'haeseleer 2013, quoted in Jarvis, Deschenes &amp; Jha), midpoint.
+  Wind and solar: set to zero (small, not in these sources).
+Climate
+  Lifecycle greenhouse gas per MWh (UNECE 2021 via Our World in Data) x EPA's 2023 central social cost of carbon,
+  $212 a tonne for 2025 and $230 for 2030 in 2020 dollars, interpolated to 2026 and put in 2026 dollars.
+Inflation: CPI-U annual averages (FRED CPIAUCSL); 2026 is the January to November average.
+&quot;&quot;&quot;
+from pathlib import Path
+
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+RAW = HERE.parent / &quot;us_public_data/power_externalities&quot;
+CPI = {2013: 232.952, 2014: 236.715, 2020: 258.856, 2024: 313.698,
+       2026: sum([326.588, 327.460, 330.293, 332.407, 333.979, 332.568, 332.813, 334.131, 336.298, 337.476, 337.196]) / 11}
+
+
+def to26(x, year):
+    return x * CPI[2026] / CPI[year]
+
+
+SCC = to26(212 + (230 - 212) / 5, 2020)
+ghg = pd.read_csv(RAW / &quot;impacts-of-energy-sources.csv&quot;).set_index(&quot;Entity&quot;)[&quot;Greenhouse gas emissions&quot;]
+GHG = dict(nuclear=ghg[&quot;Nuclear&quot;], wind=ghg[&quot;Onshore wind&quot;], solar=ghg[&quot;Solar PV, silicon (on-ground)&quot;],
+           hydro=ghg[&quot;Hydropower&quot;], gas=ghg[&quot;Gas&quot;], coal=ghg[&quot;Coal&quot;])
+
+# firming: MISO, CAISO, SPP, PJM, ERCOT, NYISO
+price = [6.49, 7.34, 7.13, 5.50, 11.67, 5.80]
+credit6 = dict(solar=[.39, .14, .51, .12, .17, .12], wind=[.26, .27, .20, .38, .24, .17])
+credit3 = dict(gas=[.87, .78, .89], coal=[.79, .83, .72], nuclear=[.89, .95, .98])
+gap = {k: sum((1 - c) * p for c, p in zip(v, price)) / 6 for k, v in credit6.items()}
+gap |= {k: (1 - sum(v) / 3) * sum(price) / 6 for k, v in credit3.items()}
+
+
+def firming(src, cf):
+    return gap[src] * 12 / (8.76 * cf)
+
+
+scc17 = 35.36 * 1.03 ** 7
+air = {&quot;coal&quot;: (105.0 - 1.207022 * scc17) / 1.2024, &quot;gas&quot;: (25.9 - .505566 * scc17) / 1.3045}  # 2014$ per MWh
+HEALTH = {k: to26(v, 2014) for k, v in air.items()} | {&quot;nuclear&quot;: to26(2.5 * 1.328, 2013), &quot;wind&quot;: 0, &quot;solar&quot;: 0}
+
+rows = [  # label, group, source, low, mid, high, capacity factor
+    (&quot;Nuclear&quot;, &quot;existing&quot;, &quot;nuclear&quot;, 26, 31, 36, .915), (&quot;Gas&quot;, &quot;existing&quot;, &quot;gas&quot;, 32, 42, 51, .565),
+    (&quot;Coal&quot;, &quot;existing&quot;, &quot;coal&quot;, 34, 51, 69, .48),
+    (&quot;Wind&quot;, &quot;existing&quot;, &quot;wind&quot;, 5, 10, 15, .425), (&quot;Solar&quot;, &quot;existing&quot;, &quot;solar&quot;, 3, 9, 15, .25),
+    (&quot;Wind&quot;, &quot;new&quot;, &quot;wind&quot;, 37, 68, 99, .425), (&quot;Solar&quot;, &quot;new&quot;, &quot;solar&quot;, 40, 69, 98, .25),
+    (&quot;Nuclear, China cost&quot;, &quot;new&quot;, &quot;nuclear&quot;, *[to26(70, 2024)] * 3, .75),
+    (&quot;Nuclear, US repeat builds&quot;, &quot;new&quot;, &quot;nuclear&quot;, *[to26(110, 2024)] * 3, .90),
+    (&quot;Gas&quot;, &quot;new&quot;, &quot;gas&quot;, 51, 90, 129, .60), (&quot;Nuclear, US as built&quot;, &quot;new&quot;, &quot;nuclear&quot;, 175, 215, 255, .915),
+    (&quot;Coal&quot;, &quot;new&quot;, &quot;coal&quot;, 72, 125, 177, .75)]
+d = pd.DataFrame(rows, columns=&quot;label group source low plant high cf&quot;.split())
+d[&quot;firming&quot;] = [firming(s, c) for s, c in zip(d.source, d.cf)]
+d[&quot;health&quot;] = d.source.map(HEALTH)
+d[&quot;ghg_kg&quot;] = d.source.map(GHG)
+d[&quot;climate&quot;] = d.ghg_kg / 1000 * SCC
+d[&quot;total&quot;] = d[[&quot;plant&quot;, &quot;firming&quot;, &quot;health&quot;, &quot;climate&quot;]].sum(axis=1)
+d.round(2).to_csv(HERE / &quot;nuclear_costs_full.csv&quot;, index=False)
+
+deaths = pd.read_csv(RAW / &quot;death-rates-from-energy-production-per-twh.csv&quot;).set_index(&quot;Entity&quot;).iloc[:, -1]
+LAND = dict(nuclear=7.1, wind=130, solar=2000, hydro=650, gas=410, coal=1000)  # Lovering et al. 2022, medians
+p = pd.DataFrame({&quot;deaths_per_twh&quot;: {k: deaths[n] for k, n in dict(nuclear=&quot;Nuclear&quot;, wind=&quot;Wind&quot;, solar=&quot;Solar&quot;,
+                  hydro=&quot;Hydropower&quot;, gas=&quot;Gas&quot;, coal=&quot;Coal&quot;).items()}, &quot;ghg_kg_per_mwh&quot;: GHG, &quot;land_ha_per_twh_yr&quot;: LAND})
+p.rename_axis(&quot;source&quot;).to_csv(HERE / &quot;nuclear_costs_physical.csv&quot;)
+
+if __name__ == &quot;__main__&quot;:
+    print(d.round(1).to_string(), &quot;\n&quot;, p, f&quot;\nSCC ${SCC:.0f}&quot;)
+    n = d[d.group == &quot;new&quot;].set_index(&quot;label&quot;)
+    base = n.total - n.climate
+    for k in (&quot;Nuclear, US as built&quot;, &quot;Nuclear, US repeat builds&quot;):
+        for o in (&quot;Gas&quot;, &quot;Coal&quot;):
+            be = (base[k] - base[o]) / (n.ghg_kg[o] - n.ghg_kg[k]) * 1000
+            print(f&quot;{k} beats new {o} above ${be:.0f}/t CO2&quot;)
+        for o in (&quot;Wind&quot;, &quot;Solar&quot;):
+            print(f&quot;{k} beats {o} if firming tops ${n.firming[o] + n.total[k] - n.total[o]:.0f}/MWh (now {n.firming[o]:.0f})&quot;)
+    print(&quot;totals with climate at $60/t:\n&quot;, (base + n.ghg_kg * .06).round(0).to_string())
+    for lo, lab in ((to26(130 + 2, 2020), &quot;2.5% discounting&quot;), (to26(360 + 4, 2020), &quot;1.5%&quot;)):
+        print(lab, f&quot;${lo:.0f}/t&quot;, (base + n.ghg_kg * lo / 1000).round(0).to_dict())
+</code></pre>
+<h3><code>ai_vs_nuclear_model.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Yearly benefits and harms of nuclear power and AI on one dollar scale, plus what markets and builders say each is worth.
+
+Nuclear power, world, 2025 output of 2,812 TWh (Our World in Data energy dataset)
+  Electricity: output x average cost of power in the US, EU, China and India (IEA World Energy Outlook 2025, Table B.4a,
+  2024 dollars), weighted by nuclear output. The IEA average includes grids, so this leans high.
+  Harm avoided: if the same power came from today's world mix of coal (60%) and gas (40%). Greenhouse gas avoided x $277 a
+  tonne (EPA 2023 central value), or $60 at the low end, plus US air-pollution damage per MWh. Inputs are those of the
+  nuclear-costs methods page.
+  Accidents and waste: 1 to 4 euros per MWh (D'haeseleer 2013). High end: Belarus's own 30-year Chernobyl loss figure
+  ($235 billion, quoted by the IAEA's Chernobyl Forum) plus $750 billion for Fukushima (top of the range in Jarvis et al.),
+  spread over all 108,600 TWh generated since 1965.
+AI
+  Revenue: OpenAI plus Anthropic annualized run rate, October 2026, $131 billion (Epoch AI). Other firms are left out.
+  Consumer benefit: US adults' surplus from generative AI above what they pay, $172 billion a year (Collis, Brynjolfsson and
+  co-authors, Stanford, April 2026), from a survey of what people would need to be paid to give it up. US only.
+  Trend: Epoch AI's range for the two labs by December 2027, $500 billion to $1 trillion. Will MacAskill gives $1 trillion
+  on some date in 2027 a 25% chance.
+  Harm: FBI Internet Crime Complaint Center, 2025 reported US losses: $0.893 billion in complaints mentioning AI and $20.9
+  billion for all internet crime. Reported losses only.
+  10x world GDP: nine times the IMF's 2026 world GDP of $128 trillion, added each year. An aspiration, not a forecast.
+Values of the whole enterprise
+  Market value: Anthropic $2.05 trillion (29 December 2026 close), OpenAI $0.852 trillion (March 2026 round).
+  Nuclear: cost to rebuild the world's 420 GW of reactors at $2,800 per kW (China) or $5,000 (US estimate), both IEA, or
+  $14,935 (midpoint of Lazard's Vogtle range).
+&quot;&quot;&quot;
+import csv
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / &quot;nuclear_costs&quot;))
+from nuclear_costs_model import GHG, HEALTH, SCC, deaths, to26  # noqa: E402
+
+E = HERE.parent / &quot;us_public_data/co2_emissions/raw/owid-energy-data.csv&quot;
+world, region, cum = {}, {}, 0
+for r in csv.DictReader(open(E)):
+    if r[&quot;country&quot;] == &quot;World&quot;:
+        cum += float(r[&quot;nuclear_electricity&quot;] or 0)
+    if r[&quot;year&quot;] == &quot;2025&quot;:
+        if r[&quot;country&quot;] == &quot;World&quot;:
+            world = {k: float(r[f&quot;{k}_electricity&quot;]) for k in (&quot;nuclear&quot;, &quot;coal&quot;, &quot;gas&quot;)}
+        region[r[&quot;country&quot;]] = float(r[&quot;nuclear_electricity&quot;] or 0)
+twh = world[&quot;nuclear&quot;]
+price = {&quot;United States&quot;: 65, &quot;European Union (27)&quot;: 125, &quot;China&quot;: 75, &quot;India&quot;: 75}
+avg = to26(sum(region[c] * p for c, p in price.items()) / sum(region[c] for c in price), 2024)
+wc = world[&quot;coal&quot;] / (world[&quot;coal&quot;] + world[&quot;gas&quot;])
+mix = lambda a, b: wc * a + (1 - wc) * b  # noqa: E731
+B = twh / 1000  # $/MWh -&gt; $bn
+co2 = mix(GHG[&quot;coal&quot;], GHG[&quot;gas&quot;]) - GHG[&quot;nuclear&quot;]
+health = mix(HEALTH[&quot;coal&quot;], HEALTH[&quot;gas&quot;])
+waste = [to26(e * 1.328, 2013) * B for e in (1, 2.5, 4)]
+hist = (235 + 750) / cum * 1000 * B
+GDP = 128003.776
+
+rows = [  # key, side, subject, kind, low, mid, high ($bn a year)
+    (&quot;nuc_power&quot;, &quot;benefit&quot;, &quot;nuclear&quot;, &quot;measured&quot;, avg * B, avg * B, avg * B),
+    (&quot;nuc_avoided&quot;, &quot;benefit&quot;, &quot;nuclear&quot;, &quot;measured&quot;, (health + co2 * .060) * B, (health + co2 / 1000 * SCC) * B, (health + co2 / 1000 * SCC) * B),
+    (&quot;nuc_harm&quot;, &quot;harm&quot;, &quot;nuclear&quot;, &quot;measured&quot;, waste[0], waste[1], max(waste[2], hist)),
+    (&quot;ai_revenue&quot;, &quot;benefit&quot;, &quot;ai&quot;, &quot;measured&quot;, 131, 131, 131),
+    (&quot;ai_surplus&quot;, &quot;benefit&quot;, &quot;ai&quot;, &quot;measured&quot;, 172.3, 172.3, 172.3),
+    (&quot;ai_harm&quot;, &quot;harm&quot;, &quot;ai&quot;, &quot;measured&quot;, .893, .893, 20.877),
+    (&quot;ai_2027&quot;, &quot;benefit&quot;, &quot;ai&quot;, &quot;forecast&quot;, 500, 1000, 1000),
+    (&quot;ai_10x&quot;, &quot;benefit&quot;, &quot;ai&quot;, &quot;aspiration&quot;, 9 * GDP, 9 * GDP, 9 * GDP)]
+stock = [(&quot;Anthropic + OpenAI&quot;, 2050 + 852)] + [(n, 420e6 * c / 1e9) for n, c in
+         ((&quot;China&quot;, to26(2800, 2024)), (&quot;US estimate&quot;, to26(5000, 2024)), (&quot;Vogtle&quot;, 14935))]
+with open(HERE / &quot;ai_vs_nuclear.csv&quot;, &quot;w&quot;, newline=&quot;&quot;) as f:
+    w = csv.writer(f)
+    w.writerow(&quot;item side subject kind low_bn mid_bn high_bn&quot;.split())
+    w.writerows([*r[:4], *(round(v, 2) for v in r[4:])] for r in rows)
+    w.writerows((n, &quot;value&quot;, &quot;ai&quot; if &quot;Anth&quot; in n else &quot;nuclear&quot;, &quot;stock&quot;, *[round(v)] * 3) for n, v in stock)
+
+if __name__ == &quot;__main__&quot;:
+    print(open(HERE / &quot;ai_vs_nuclear.csv&quot;).read())
+    n, a, d = [dict((r[0], r[5]) for r in rows)[k] for k in (&quot;nuc_power&quot;, &quot;nuc_avoided&quot;, &quot;nuc_harm&quot;)]
+    print(f&quot;avg power ${avg:.0f}/MWh; coal share {wc:.2f}; CO2 avoided {co2*twh/1e6:.2f} Gt; health ${health*B:.0f}bn&quot;)
+    print(f&quot;nuclear {n+a:.0f}; climate at $60 {n+(health+co2*.06)*B:.0f}; no climate {n+health*B:.0f}; AI measured {131+172.3:.0f}&quot;)
+    print(f&quot;nuclear ratio {(n+a)/d:.0f}:1, worst {(n+(health+co2*.06)*B)/rows[2][6]:.0f}:1; AI {303.3/.893:.0f}:1 to {303.3/20.877:.0f}:1&quot;)
+    dr = mix(deaths['Coal'], deaths['Gas']) - deaths['Nuclear']
+    print(f&quot;deaths avoided a year {dr*twh:.0f}; caused {deaths['Nuclear']*twh:.0f}; history ${hist/B:.1f}/MWh&quot;)
+</code></pre>
+<h3><code>ai_vs_nuclear_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Nuclear power against AI: yearly benefits and harms on a log scale (A), revenue growth (B) and total value (C).
+
+Drawn from ai_vs_nuclear.csv, written by ai_vs_nuclear_model.py, whose docstring holds the method and sources.
+Navy is benefit, red is harm. Filled marks are estimates for today; hollow marks are forecasts or aspirations.
+&quot;&quot;&quot;
+import subprocess
+import sys
+from datetime import date
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+pb.apply()
+plt.rcParams[&quot;text.parse_math&quot;] = False
+HERE = Path(__file__).resolve().parent
+OUT = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+d = pd.read_csv(HERE / &quot;ai_vs_nuclear.csv&quot;).set_index(&quot;item&quot;)
+
+
+def money(v):
+    return f&quot;${v/1000:,.0f} trillion&quot; if v &gt;= 1000 else f&quot;${v:.1f} billion&quot; if v &lt; 10 else f&quot;${v:,.0f} billion&quot;
+
+
+fig = plt.figure(figsize=(16, 10.6), dpi=170)
+fig.text(.03, .945, &quot;Nuclear’s measured yearly benefit still tops AI’s. The case for AI is how fast it is growing&quot;,
+         fontsize=23, fontweight=700)
+fig.text(.03, .911, &quot;World nuclear power against AI, in 2026 dollars. AI’s benefits here cover two companies and US consumers only&quot;,
+         fontsize=14, color=pb.INK2)
+
+a = fig.add_axes([.235, .165, .37, .645])
+LAY = [(&quot;NUCLEAR POWER&quot;, None), (&quot;nuc_power&quot;, &quot;Electricity it supplies&quot;), (&quot;nuc_avoided&quot;, &quot;Pollution and CO₂ it avoids&quot;),
+       (&quot;nuc_harm&quot;, &quot;Accidents and waste&quot;), (&quot;AI TODAY&quot;, None), (&quot;ai_revenue&quot;, &quot;OpenAI + Anthropic revenue&quot;),
+       (&quot;ai_surplus&quot;, &quot;Extra value to US users&quot;), (&quot;ai_harm&quot;, &quot;Online crime, US reports&quot;), (&quot;AI TO COME&quot;, None),
+       (&quot;ai_2027&quot;, &quot;Revenue, end of 2027&quot;), (&quot;ai_10x&quot;, &quot;If world GDP grew 10x&quot;)]
+y = 0
+for k, lab in LAY:
+    if lab is None:
+        y += .25
+        a.text(-.62, y, k, transform=a.get_yaxis_transform(), fontsize=11.5, fontweight=700, color=pb.INK2, va=&quot;center&quot;)
+        y += .85
+        continue
+    r = d.loc[k]
+    col = pb.RED if r.side == &quot;harm&quot; else pb.NAVY
+    if r.low_bn != r.high_bn:
+        a.plot([r.low_bn, r.high_bn], [y, y], color=col, lw=5, alpha=.3, solid_capstyle=&quot;round&quot;, zorder=2)
+    a.scatter(r.mid_bn, y, s=150, color=col if r.kind == &quot;measured&quot; else pb.SURFACE, edgecolor=col, lw=2.2, zorder=4)
+    a.text(-.03, y, lab, transform=a.get_yaxis_transform(), ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=12.5)
+    txt = {&quot;ai_harm&quot;: &quot;$0.9 billion citing AI, $21 billion in all&quot;, &quot;ai_2027&quot;: &quot;$0.5–1 trillion on trend&quot;,
+           &quot;ai_10x&quot;: &quot;$1,152 trillion more a year&quot;}.get(k, money(r.mid_bn))
+    left = k == &quot;ai_10x&quot;
+    a.text((r.mid_bn if left else r.high_bn) * (.55 if left else 1.75), y, txt, va=&quot;center&quot;, ha=&quot;right&quot; if left else &quot;left&quot;,
+           fontsize=12.5, fontweight=700, bbox=dict(fc=pb.SURFACE, ec=&quot;none&quot;, pad=1.5), zorder=5)
+    y += 1
+a.set_ylim(y - .4, -.3)
+a.set_xscale(&quot;log&quot;)
+a.set_xlim(.5, 3e6)
+a.set_xticks([1, 10, 100, 1e3, 1e4, 1e5, 1e6], [&quot;$1bn&quot;, &quot;$10bn&quot;, &quot;$100bn&quot;, &quot;$1tn&quot;, &quot;$10tn&quot;, &quot;$100tn&quot;, &quot;$1,000tn&quot;], fontsize=11)
+a.minorticks_off()
+a.set_yticks([])
+a.grid(axis=&quot;y&quot;, visible=False)
+a.grid(axis=&quot;x&quot;, visible=True)
+fig.text(.03, .862, &quot;A  Dollars a year (each gridline is 10 times the last)&quot;, fontsize=15, fontweight=700)
+for x, c, f, t in ((.035, pb.NAVY, pb.NAVY, &quot;Benefit&quot;), (.105, pb.RED, pb.RED, &quot;Harm&quot;), (.163, pb.NAVY, pb.SURFACE, &quot;Forecast or aspiration&quot;),
+                   ):
+    fig.add_artist(plt.Line2D([x], [.834], marker=&quot;o&quot;, ms=10, mfc=f, mec=c, mew=2, ls=&quot;none&quot;))
+    fig.text(x + .01, .834, t, fontsize=12, color=pb.INK2, va=&quot;center&quot;)
+fig.add_artist(plt.Line2D([.335, .357], [.834, .834], color=pb.NAVY, lw=5, alpha=.3, solid_capstyle=&quot;round&quot;))
+fig.text(.364, .834, &quot;Range&quot;, fontsize=12, color=pb.INK2, va=&quot;center&quot;)
+
+b = fig.add_axes([.69, .535, .215, .27])
+T = [date(2025, 9, 15), date(2026, 9, 15), date(2026, 10, 31)]
+b.plot(T, [22, 120, 131], color=pb.NAVY, lw=2.6, zorder=4)
+b.scatter(T, [22, 120, 131], color=pb.NAVY, s=40, zorder=5)
+end = date(2027, 12, 31)
+b.fill_between([T[2], end], [131, 500], [131, 1000], color=pb.NAVY, alpha=.15, lw=0, zorder=2)
+for v in (500, 1000):
+    b.plot([T[2], end], [131, v], color=pb.NAVY, lw=1.6, ls=(0, (4, 3)), zorder=3)
+nuc = d.mid_bn[&quot;nuc_power&quot;]
+b.axhline(nuc, color=pb.GRAYS[0], lw=2.2, zorder=3)
+b.text(date(2025, 9, 1), nuc * 1.13, f&quot;Nuclear electricity, ${nuc:.0f}bn&quot;, fontsize=11.5, fontweight=700, va=&quot;bottom&quot;)
+b.text(date(2026, 10, 25), 104, &quot;$131bn&quot;, fontsize=11.5, fontweight=700, va=&quot;top&quot;, ha=&quot;left&quot;)
+b.text(date(2025, 9, 1), 17.5, &quot;$22bn&quot;, fontsize=11.5, fontweight=700, va=&quot;top&quot;)
+b.text(date(2028, 1, 20), 1000, &quot;$1tn: MacAskill\ngives it 25%&quot;, fontsize=11.5, fontweight=700, va=&quot;center&quot;, clip_on=False)
+b.text(date(2028, 1, 20), 500, &quot;$500bn&quot;, fontsize=11.5, fontweight=700, va=&quot;center&quot;, clip_on=False)
+b.set_yscale(&quot;log&quot;)
+b.set_ylim(12, 1400)
+b.set_yticks([])
+b.minorticks_off()
+b.set_xlim(date(2025, 8, 15), end)
+b.set_xticks([date(2026, 1, 1), date(2027, 1, 1), end], [&quot;Jan 2026&quot;, &quot;Jan 2027&quot;, &quot;Dec 2027&quot;], fontsize=11)
+b.grid(False)
+fig.text(.645, .862, &quot;B  AI revenue rose sixfold in a year&quot;, fontsize=15, fontweight=700)
+fig.text(.645, .834, &quot;OpenAI + Anthropic annual rate (log scale), Epoch AI range to 2027&quot;, fontsize=11.5, color=pb.INK2)
+
+c = fig.add_axes([.785, .165, .14, .21])
+S = [(&quot;Anthropic + OpenAI&quot;, &quot;Two AI labs,\nmarket value&quot;, pb.NAVY), (&quot;China&quot;, &quot;Rebuild all reactors,\nChina’s cost&quot;, pb.GRAYS[0]),
+     (&quot;US estimate&quot;, &quot;Same, estimated\nUS cost&quot;, pb.GRAYS[0]), (&quot;Vogtle&quot;, &quot;Same, cost of last\nUS reactors&quot;, pb.GRAYS[0])]
+for i, (k, lab, col) in enumerate(S):
+    v = d.mid_bn[k] / 1000
+    c.barh(i, v, height=.6, color=col, zorder=3)
+    c.text(v + .12, i, f&quot;${v:.1f}tn&quot;, va=&quot;center&quot;, fontsize=12, fontweight=700)
+    c.text(-.15, i, lab, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=11.5, linespacing=1.15)
+c.set_ylim(3.5, -.5)
+c.set_xlim(0, 6.8)
+c.set_xticks([])
+c.set_yticks([])
+c.grid(False)
+fig.text(.645, .435, &quot;C  What each is worth in total&quot;, fontsize=15, fontweight=700)
+fig.text(.645, .407, &quot;Share value, against the cost of rebuilding the world’s 420 GW of nuclear&quot;, fontsize=11.5, color=pb.INK2)
+
+fig.text(.03, .018,
+         &quot;Not shown, because no reliable yearly figure exists: nuclear weapons, catastrophic AI risk, AI’s value to businesses and to users outside the US, and worldwide hacking losses.\n&quot;
+         &quot;Nuclear’s avoided harm assumes coal and gas would fill the gap, with CO₂ at $277 a tonne (EPA 2023) or $60 at the low end. Leaving climate out, nuclear still totals about $370bn to AI’s $303bn.\n&quot;
+         &quot;10x GDP is an aspiration, not a forecast. Share values are bets on future profit, so they can’t be added to yearly figures. Revenue is an annualized rate, and the labs count cloud sales differently.\n&quot;
+         &quot;Sources: IEA 2025; Our World in Data; EPA; Holland et al. 2020; D’haeseleer 2013; IAEA; Epoch AI; Collis, Brynjolfsson et al. 2026; FBI IC3 2025; IMF Oct 2026; Lazard 2026; MacAskill, 25 Predictions for 2027.&quot;,
+         fontsize=10, color=pb.MUTED, linespacing=1.45, va=&quot;bottom&quot;)
+raw, wm = OUT / &quot;Unwatermarked graphs/ai_vs_nuclear.png&quot;, OUT / &quot;ai_vs_nuclear_wm.png&quot;
+fig.savefig(raw)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(raw), str(wm)], check=True)
+</code></pre>
+</main></body></html>
