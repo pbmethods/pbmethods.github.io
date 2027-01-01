@@ -1,0 +1,1323 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Who still attends weekly after being raised on weekly services</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>Who still attends weekly after being raised on weekly services</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2027-01-01.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/keeping-faith/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>rls_retention.py</code></h3>
+<pre><code class="language-text">Share of US adults raised attending weekly who did not keep the faith, by birth decade (Pew RLS 2023-24).
+
+Run:  uv run --with pandas,pyreadstat python notebooks/keep_faith/rls_retention.py   -&gt; rls_retention.csv
+Headline definition: &quot;keeping the faith&quot; = attending weekly or more as an adult, like the parents; the headline
+outcome is therefore &quot;not weekly&quot;. The other outcomes are secondary.
+
+Base: raised in a religion (FRMREL not unaffiliated/refused), CHATTEND = weekly or more when growing up. &quot;Devout home&quot;
+additionally needs religion very important to the family (CHIMPREL_B = 1). Childhood attendance is the respondent's own,
+recalled as an adult; it stands in for parents' attendance. Outcomes now: unaffiliated (CURREL); different religion
+(CURREL differs from FRMREL, Protestant counted as one family); seldom/never attends in person; not weekly in person.
+&quot;Not weekly&quot; is also split into people with no religion now and people who still have one; the two add up to it.
+Data: Pew Religious Landscape Study 2023-24 public use file, 36,908 US adults, full-sample weight WEIGHT. Every figure
+is a weighted share. 95% intervals use the 500 Rao-Wu bootstrap replicate weights (mean squared deviation from the
+full-sample estimate), or the Kish effective-sample-size formula where that is wider. The public file gives birth
+decade, not birth year, so Zennials (about 1993-98) fall inside &quot;1990s&quot; and cannot be separated.
+</code></pre>
+<h3><code>extract_nlsy97.py</code></h3>
+<pre><code class="language-text">Pull parent attendance (1997, parent-reported) and child's adult attendance from the NLSY97 zip into
+us_public_data/nlsy/nlsy97_religion_extract.parquet. Run: uv run --with pandas,pyarrow python extract_nlsy97.py
+</code></pre>
+<h3><code>nlsy97_retention.py</code></h3>
+<pre><code class="language-text">Attendance at ages ~30-35 (2015) of NLSY97 children (born 1980-84) by their parent's own attendance in 1997.
+
+Run extract_nlsy97.py first, then: uv run --with pandas,pyarrow python notebooks/keep_faith/nlsy97_retention.py
+Headline definition: &quot;keeping the faith&quot; = attending weekly or more as an adult, like the parents; the headline
+outcome is therefore &quot;not weekly&quot;. The other outcomes are secondary.
+
+The responding parent reported in 1997 how often they (R05524) and their spouse/partner (R05559) attended in the past
+year. Child's own attendance is YSAQ-282A, 2000-2011 and 2015. Weekly = codes 6-8 (once a week or more). Weight
+SAMPLING_WEIGHT_CC 2015. Intervals use the Kish effective sample size; siblings share households, so slightly narrow.
+</code></pre>
+<h3><code>keep_faith_chart.py</code></h3>
+<pre><code class="language-text">Chart: people raised attending religious services weekly who do not attend weekly as adults.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/keep_faith/keep_faith_chart.py
+Data: rls_retention.csv (rls_retention.py, Pew Religious Landscape Study 2023-24) and nlsy97_retention.csv
+  (extract_nlsy97.py then nlsy97_retention.py, National Longitudinal Survey of Youth 1997). Their docstrings hold the
+  full method.
+Panel A: by birth decade, the weighted share of adults raised in a religion and attending weekly or more as children who
+  now attend less than weekly in person, split into those with no religion now and those who still have one.
+Panel B: the same &quot;not weekly&quot; share by kind of upbringing. Pew rows pool people born in the 1980s and 1990s; NLSY97
+  rows are people born 1980-84, asked in 2015, grouped by what the parent reported in 1997. Lines are 95% intervals.
+Writes keep_faith_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/.
+</code></pre>
+<h2>Results</h2>
+<h3><code>nlsy97_retention.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>year</th>
+<th>parent</th>
+<th>outcome</th>
+<th>n</th>
+<th>share</th>
+<th>lo</th>
+<th>hi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2002</td>
+<td>parent weekly+</td>
+<td>weekly+</td>
+<td>2645</td>
+<td>0.337</td>
+<td>0.317</td>
+<td>0.356</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>parent weekly+</td>
+<td>not weekly</td>
+<td>2645</td>
+<td>0.663</td>
+<td>0.644</td>
+<td>0.683</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>parent weekly+</td>
+<td>once/twice a year or never</td>
+<td>2645</td>
+<td>0.342</td>
+<td>0.322</td>
+<td>0.362</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>parent weekly+</td>
+<td>never</td>
+<td>2645</td>
+<td>0.149</td>
+<td>0.135</td>
+<td>0.164</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>both parents weekly+</td>
+<td>weekly+</td>
+<td>1373</td>
+<td>0.400</td>
+<td>0.372</td>
+<td>0.428</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>both parents weekly+</td>
+<td>not weekly</td>
+<td>1373</td>
+<td>0.600</td>
+<td>0.572</td>
+<td>0.628</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>both parents weekly+</td>
+<td>once/twice a year or never</td>
+<td>1373</td>
+<td>0.274</td>
+<td>0.248</td>
+<td>0.299</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>both parents weekly+</td>
+<td>never</td>
+<td>1373</td>
+<td>0.111</td>
+<td>0.093</td>
+<td>0.129</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>parent weekly+, partner not</td>
+<td>weekly+</td>
+<td>503</td>
+<td>0.235</td>
+<td>0.195</td>
+<td>0.276</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>parent weekly+, partner not</td>
+<td>not weekly</td>
+<td>503</td>
+<td>0.765</td>
+<td>0.724</td>
+<td>0.805</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>parent weekly+, partner not</td>
+<td>once/twice a year or never</td>
+<td>503</td>
+<td>0.432</td>
+<td>0.385</td>
+<td>0.479</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>parent weekly+, partner not</td>
+<td>never</td>
+<td>503</td>
+<td>0.190</td>
+<td>0.152</td>
+<td>0.227</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>parent monthly-ish (3-5)</td>
+<td>weekly+</td>
+<td>2418</td>
+<td>0.111</td>
+<td>0.097</td>
+<td>0.125</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>parent monthly-ish (3-5)</td>
+<td>not weekly</td>
+<td>2418</td>
+<td>0.889</td>
+<td>0.875</td>
+<td>0.903</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>parent monthly-ish (3-5)</td>
+<td>once/twice a year or never</td>
+<td>2418</td>
+<td>0.585</td>
+<td>0.564</td>
+<td>0.607</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>parent monthly-ish (3-5)</td>
+<td>never</td>
+<td>2418</td>
+<td>0.318</td>
+<td>0.298</td>
+<td>0.339</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>parent rarely/never (1-2)</td>
+<td>weekly+</td>
+<td>1943</td>
+<td>0.068</td>
+<td>0.056</td>
+<td>0.080</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>parent rarely/never (1-2)</td>
+<td>not weekly</td>
+<td>1943</td>
+<td>0.932</td>
+<td>0.920</td>
+<td>0.944</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>parent rarely/never (1-2)</td>
+<td>once/twice a year or never</td>
+<td>1943</td>
+<td>0.764</td>
+<td>0.744</td>
+<td>0.785</td>
+</tr>
+<tr>
+<td>2002</td>
+<td>parent rarely/never (1-2)</td>
+<td>never</td>
+<td>1943</td>
+<td>0.540</td>
+<td>0.516</td>
+<td>0.564</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>parent weekly+</td>
+<td>weekly+</td>
+<td>2477</td>
+<td>0.265</td>
+<td>0.246</td>
+<td>0.284</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>parent weekly+</td>
+<td>not weekly</td>
+<td>2477</td>
+<td>0.735</td>
+<td>0.716</td>
+<td>0.754</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>parent weekly+</td>
+<td>once/twice a year or never</td>
+<td>2477</td>
+<td>0.458</td>
+<td>0.437</td>
+<td>0.480</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>parent weekly+</td>
+<td>never</td>
+<td>2477</td>
+<td>0.228</td>
+<td>0.210</td>
+<td>0.246</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>both parents weekly+</td>
+<td>weekly+</td>
+<td>1283</td>
+<td>0.300</td>
+<td>0.273</td>
+<td>0.327</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>both parents weekly+</td>
+<td>not weekly</td>
+<td>1283</td>
+<td>0.700</td>
+<td>0.673</td>
+<td>0.727</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>both parents weekly+</td>
+<td>once/twice a year or never</td>
+<td>1283</td>
+<td>0.414</td>
+<td>0.385</td>
+<td>0.443</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>both parents weekly+</td>
+<td>never</td>
+<td>1283</td>
+<td>0.202</td>
+<td>0.178</td>
+<td>0.226</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>parent weekly+, partner not</td>
+<td>weekly+</td>
+<td>472</td>
+<td>0.179</td>
+<td>0.141</td>
+<td>0.217</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>parent weekly+, partner not</td>
+<td>not weekly</td>
+<td>472</td>
+<td>0.821</td>
+<td>0.783</td>
+<td>0.859</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>parent weekly+, partner not</td>
+<td>once/twice a year or never</td>
+<td>472</td>
+<td>0.555</td>
+<td>0.506</td>
+<td>0.604</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>parent weekly+, partner not</td>
+<td>never</td>
+<td>472</td>
+<td>0.280</td>
+<td>0.235</td>
+<td>0.324</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>parent monthly-ish (3-5)</td>
+<td>weekly+</td>
+<td>2211</td>
+<td>0.116</td>
+<td>0.101</td>
+<td>0.131</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>parent monthly-ish (3-5)</td>
+<td>not weekly</td>
+<td>2211</td>
+<td>0.884</td>
+<td>0.869</td>
+<td>0.899</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>parent monthly-ish (3-5)</td>
+<td>once/twice a year or never</td>
+<td>2211</td>
+<td>0.642</td>
+<td>0.620</td>
+<td>0.664</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>parent monthly-ish (3-5)</td>
+<td>never</td>
+<td>2211</td>
+<td>0.381</td>
+<td>0.359</td>
+<td>0.404</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>parent rarely/never (1-2)</td>
+<td>weekly+</td>
+<td>1777</td>
+<td>0.089</td>
+<td>0.075</td>
+<td>0.103</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>parent rarely/never (1-2)</td>
+<td>not weekly</td>
+<td>1777</td>
+<td>0.911</td>
+<td>0.897</td>
+<td>0.925</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>parent rarely/never (1-2)</td>
+<td>once/twice a year or never</td>
+<td>1777</td>
+<td>0.767</td>
+<td>0.746</td>
+<td>0.788</td>
+</tr>
+<tr>
+<td>2008</td>
+<td>parent rarely/never (1-2)</td>
+<td>never</td>
+<td>1777</td>
+<td>0.554</td>
+<td>0.529</td>
+<td>0.578</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>parent weekly+</td>
+<td>weekly+</td>
+<td>2302</td>
+<td>0.254</td>
+<td>0.234</td>
+<td>0.273</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>parent weekly+</td>
+<td>not weekly</td>
+<td>2302</td>
+<td>0.746</td>
+<td>0.727</td>
+<td>0.766</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>parent weekly+</td>
+<td>once/twice a year or never</td>
+<td>2302</td>
+<td>0.458</td>
+<td>0.435</td>
+<td>0.480</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>parent weekly+</td>
+<td>never</td>
+<td>2302</td>
+<td>0.255</td>
+<td>0.235</td>
+<td>0.274</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>both parents weekly+</td>
+<td>weekly+</td>
+<td>1170</td>
+<td>0.300</td>
+<td>0.272</td>
+<td>0.328</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>both parents weekly+</td>
+<td>not weekly</td>
+<td>1170</td>
+<td>0.700</td>
+<td>0.672</td>
+<td>0.728</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>both parents weekly+</td>
+<td>once/twice a year or never</td>
+<td>1170</td>
+<td>0.395</td>
+<td>0.365</td>
+<td>0.425</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>both parents weekly+</td>
+<td>never</td>
+<td>1170</td>
+<td>0.210</td>
+<td>0.185</td>
+<td>0.235</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>parent weekly+, partner not</td>
+<td>weekly+</td>
+<td>442</td>
+<td>0.147</td>
+<td>0.110</td>
+<td>0.183</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>parent weekly+, partner not</td>
+<td>not weekly</td>
+<td>442</td>
+<td>0.853</td>
+<td>0.817</td>
+<td>0.890</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>parent weekly+, partner not</td>
+<td>once/twice a year or never</td>
+<td>442</td>
+<td>0.575</td>
+<td>0.524</td>
+<td>0.626</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>parent weekly+, partner not</td>
+<td>never</td>
+<td>442</td>
+<td>0.344</td>
+<td>0.295</td>
+<td>0.393</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>parent monthly-ish (3-5)</td>
+<td>weekly+</td>
+<td>2102</td>
+<td>0.134</td>
+<td>0.118</td>
+<td>0.150</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>parent monthly-ish (3-5)</td>
+<td>not weekly</td>
+<td>2102</td>
+<td>0.866</td>
+<td>0.850</td>
+<td>0.882</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>parent monthly-ish (3-5)</td>
+<td>once/twice a year or never</td>
+<td>2102</td>
+<td>0.642</td>
+<td>0.619</td>
+<td>0.665</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>parent monthly-ish (3-5)</td>
+<td>never</td>
+<td>2102</td>
+<td>0.411</td>
+<td>0.388</td>
+<td>0.434</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>parent rarely/never (1-2)</td>
+<td>weekly+</td>
+<td>1700</td>
+<td>0.101</td>
+<td>0.086</td>
+<td>0.117</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>parent rarely/never (1-2)</td>
+<td>not weekly</td>
+<td>1700</td>
+<td>0.899</td>
+<td>0.883</td>
+<td>0.914</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>parent rarely/never (1-2)</td>
+<td>once/twice a year or never</td>
+<td>1700</td>
+<td>0.749</td>
+<td>0.727</td>
+<td>0.771</td>
+</tr>
+<tr>
+<td>2015</td>
+<td>parent rarely/never (1-2)</td>
+<td>never</td>
+<td>1700</td>
+<td>0.579</td>
+<td>0.554</td>
+<td>0.604</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 1th row of 60 shown; full file: <a href="nlsy97_retention.csv">nlsy97_retention.csv</a>.</em></p>
+<h3><code>rls_retention.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>base</th>
+<th>cohort</th>
+<th>outcome</th>
+<th>n</th>
+<th>share</th>
+<th>lo</th>
+<th>hi</th>
+<th>se_rep</th>
+<th>se_kish</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>weekly child</td>
+<td>1940s or earlier</td>
+<td>unaffiliated</td>
+<td>4131</td>
+<td>0.096</td>
+<td>0.083</td>
+<td>0.108</td>
+<td>0.005</td>
+<td>0.006</td>
+</tr>
+<tr>
+<td>weekly child</td>
+<td>1950s</td>
+<td>not weekly, no religion</td>
+<td>5186</td>
+<td>0.123</td>
+<td>0.110</td>
+<td>0.136</td>
+<td>0.006</td>
+<td>0.006</td>
+</tr>
+<tr>
+<td>weekly child</td>
+<td>1970s</td>
+<td>unaffiliated</td>
+<td>2773</td>
+<td>0.194</td>
+<td>0.173</td>
+<td>0.215</td>
+<td>0.010</td>
+<td>0.011</td>
+</tr>
+<tr>
+<td>weekly child</td>
+<td>1980s</td>
+<td>not weekly, no religion</td>
+<td>2811</td>
+<td>0.264</td>
+<td>0.242</td>
+<td>0.286</td>
+<td>0.010</td>
+<td>0.011</td>
+</tr>
+<tr>
+<td>weekly child</td>
+<td>2000s</td>
+<td>unaffiliated</td>
+<td>545</td>
+<td>0.273</td>
+<td>0.226</td>
+<td>0.319</td>
+<td>0.021</td>
+<td>0.024</td>
+</tr>
+<tr>
+<td>weekly child</td>
+<td>1980s-90s</td>
+<td>not weekly, no religion</td>
+<td>4975</td>
+<td>0.285</td>
+<td>0.268</td>
+<td>0.303</td>
+<td>0.008</td>
+<td>0.009</td>
+</tr>
+<tr>
+<td>weekly + devout home</td>
+<td>1950s</td>
+<td>unaffiliated</td>
+<td>2982</td>
+<td>0.080</td>
+<td>0.067</td>
+<td>0.094</td>
+<td>0.006</td>
+<td>0.007</td>
+</tr>
+<tr>
+<td>weekly + devout home</td>
+<td>1960s</td>
+<td>not weekly, no religion</td>
+<td>2319</td>
+<td>0.095</td>
+<td>0.079</td>
+<td>0.112</td>
+<td>0.008</td>
+<td>0.009</td>
+</tr>
+<tr>
+<td>weekly + devout home</td>
+<td>1980s</td>
+<td>unaffiliated</td>
+<td>1845</td>
+<td>0.197</td>
+<td>0.172</td>
+<td>0.222</td>
+<td>0.011</td>
+<td>0.013</td>
+</tr>
+<tr>
+<td>weekly + devout home</td>
+<td>1990s</td>
+<td>not weekly, no religion</td>
+<td>1459</td>
+<td>0.263</td>
+<td>0.232</td>
+<td>0.293</td>
+<td>0.015</td>
+<td>0.016</td>
+</tr>
+<tr>
+<td>weekly + devout home</td>
+<td>1980s-90s</td>
+<td>unaffiliated</td>
+<td>3305</td>
+<td>0.233</td>
+<td>0.214</td>
+<td>0.253</td>
+<td>0.009</td>
+<td>0.010</td>
+</tr>
+<tr>
+<td>more than weekly</td>
+<td>1940s or earlier</td>
+<td>not weekly, no religion</td>
+<td>1187</td>
+<td>0.061</td>
+<td>0.041</td>
+<td>0.080</td>
+<td>0.008</td>
+<td>0.010</td>
+</tr>
+<tr>
+<td>more than weekly</td>
+<td>1960s</td>
+<td>unaffiliated</td>
+<td>1179</td>
+<td>0.104</td>
+<td>0.080</td>
+<td>0.127</td>
+<td>0.011</td>
+<td>0.012</td>
+</tr>
+<tr>
+<td>more than weekly</td>
+<td>1970s</td>
+<td>not weekly, no religion</td>
+<td>1032</td>
+<td>0.166</td>
+<td>0.135</td>
+<td>0.197</td>
+<td>0.014</td>
+<td>0.016</td>
+</tr>
+<tr>
+<td>more than weekly</td>
+<td>1990s</td>
+<td>unaffiliated</td>
+<td>893</td>
+<td>0.251</td>
+<td>0.213</td>
+<td>0.289</td>
+<td>0.018</td>
+<td>0.019</td>
+</tr>
+<tr>
+<td>more than weekly</td>
+<td>2000s</td>
+<td>not weekly, no religion</td>
+<td>197</td>
+<td>0.253</td>
+<td>0.176</td>
+<td>0.330</td>
+<td>0.034</td>
+<td>0.039</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>1940s or earlier</td>
+<td>unaffiliated</td>
+<td>1535</td>
+<td>0.170</td>
+<td>0.144</td>
+<td>0.197</td>
+<td>0.013</td>
+<td>0.014</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>1950s</td>
+<td>not weekly, no religion</td>
+<td>1977</td>
+<td>0.211</td>
+<td>0.184</td>
+<td>0.238</td>
+<td>0.012</td>
+<td>0.014</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>1970s</td>
+<td>unaffiliated</td>
+<td>1509</td>
+<td>0.309</td>
+<td>0.276</td>
+<td>0.343</td>
+<td>0.015</td>
+<td>0.017</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>1980s</td>
+<td>not weekly, no religion</td>
+<td>1662</td>
+<td>0.350</td>
+<td>0.318</td>
+<td>0.381</td>
+<td>0.014</td>
+<td>0.016</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>2000s</td>
+<td>unaffiliated</td>
+<td>375</td>
+<td>0.392</td>
+<td>0.330</td>
+<td>0.453</td>
+<td>0.027</td>
+<td>0.031</td>
+</tr>
+<tr>
+<td>less than weekly</td>
+<td>1980s-90s</td>
+<td>not weekly, no religion</td>
+<td>2993</td>
+<td>0.394</td>
+<td>0.369</td>
+<td>0.418</td>
+<td>0.011</td>
+<td>0.012</td>
+</tr>
+<tr>
+<td>weekly, raised Catholic</td>
+<td>1950s</td>
+<td>unaffiliated</td>
+<td>2124</td>
+<td>0.147</td>
+<td>0.125</td>
+<td>0.169</td>
+<td>0.009</td>
+<td>0.011</td>
+</tr>
+<tr>
+<td>weekly, raised Catholic</td>
+<td>1960s</td>
+<td>not weekly, no religion</td>
+<td>1538</td>
+<td>0.156</td>
+<td>0.130</td>
+<td>0.181</td>
+<td>0.012</td>
+<td>0.013</td>
+</tr>
+<tr>
+<td>weekly, raised Catholic</td>
+<td>1980s</td>
+<td>unaffiliated</td>
+<td>918</td>
+<td>0.291</td>
+<td>0.249</td>
+<td>0.332</td>
+<td>0.018</td>
+<td>0.021</td>
+</tr>
+<tr>
+<td>weekly, raised Catholic</td>
+<td>1990s</td>
+<td>not weekly, no religion</td>
+<td>642</td>
+<td>0.378</td>
+<td>0.328</td>
+<td>0.428</td>
+<td>0.024</td>
+<td>0.026</td>
+</tr>
+<tr>
+<td>weekly, raised Catholic</td>
+<td>1980s-90s</td>
+<td>unaffiliated</td>
+<td>1562</td>
+<td>0.331</td>
+<td>0.298</td>
+<td>0.363</td>
+<td>0.015</td>
+<td>0.017</td>
+</tr>
+<tr>
+<td>weekly, raised Protestant</td>
+<td>1940s or earlier</td>
+<td>not weekly, no religion</td>
+<td>2413</td>
+<td>0.082</td>
+<td>0.067</td>
+<td>0.098</td>
+<td>0.007</td>
+<td>0.008</td>
+</tr>
+<tr>
+<td>weekly, raised Protestant</td>
+<td>1960s</td>
+<td>unaffiliated</td>
+<td>2035</td>
+<td>0.134</td>
+<td>0.113</td>
+<td>0.154</td>
+<td>0.010</td>
+<td>0.010</td>
+</tr>
+<tr>
+<td>weekly, raised Protestant</td>
+<td>1970s</td>
+<td>not weekly, no religion</td>
+<td>1509</td>
+<td>0.176</td>
+<td>0.149</td>
+<td>0.202</td>
+<td>0.012</td>
+<td>0.014</td>
+</tr>
+<tr>
+<td>weekly, raised Protestant</td>
+<td>1990s</td>
+<td>unaffiliated</td>
+<td>1254</td>
+<td>0.281</td>
+<td>0.248</td>
+<td>0.315</td>
+<td>0.016</td>
+<td>0.017</td>
+</tr>
+<tr>
+<td>weekly, raised Protestant</td>
+<td>2000s</td>
+<td>not weekly, no religion</td>
+<td>284</td>
+<td>0.289</td>
+<td>0.223</td>
+<td>0.355</td>
+<td>0.029</td>
+<td>0.034</td>
+</tr>
+<tr>
+<td>weekly, raised evangelical</td>
+<td>1940s or earlier</td>
+<td>unaffiliated</td>
+<td>1082</td>
+<td>0.028</td>
+<td>0.015</td>
+<td>0.042</td>
+<td>0.006</td>
+<td>0.007</td>
+</tr>
+<tr>
+<td>weekly, raised evangelical</td>
+<td>1950s</td>
+<td>not weekly, no religion</td>
+<td>1321</td>
+<td>0.040</td>
+<td>0.025</td>
+<td>0.054</td>
+<td>0.006</td>
+<td>0.007</td>
+</tr>
+<tr>
+<td>weekly, raised evangelical</td>
+<td>1970s</td>
+<td>unaffiliated</td>
+<td>937</td>
+<td>0.133</td>
+<td>0.103</td>
+<td>0.163</td>
+<td>0.014</td>
+<td>0.015</td>
+</tr>
+<tr>
+<td>weekly, raised evangelical</td>
+<td>1980s</td>
+<td>not weekly, no religion</td>
+<td>977</td>
+<td>0.176</td>
+<td>0.144</td>
+<td>0.208</td>
+<td>0.015</td>
+<td>0.016</td>
+</tr>
+<tr>
+<td>weekly, raised evangelical</td>
+<td>2000s</td>
+<td>unaffiliated</td>
+<td>162</td>
+<td>0.246</td>
+<td>0.161</td>
+<td>0.330</td>
+<td>0.038</td>
+<td>0.043</td>
+</tr>
+<tr>
+<td>weekly, raised evangelical</td>
+<td>1980s-90s</td>
+<td>not weekly, no religion</td>
+<td>1735</td>
+<td>0.185</td>
+<td>0.161</td>
+<td>0.210</td>
+<td>0.011</td>
+<td>0.013</td>
+</tr>
+<tr>
+<td>weekly, raised LDS</td>
+<td>1970s</td>
+<td>unaffiliated</td>
+<td>121</td>
+<td>0.242</td>
+<td>0.133</td>
+<td>0.350</td>
+<td>0.045</td>
+<td>0.055</td>
+</tr>
+<tr>
+<td>weekly, raised LDS</td>
+<td>1980s</td>
+<td>not weekly, no religion</td>
+<td>113</td>
+<td>0.329</td>
+<td>0.226</td>
+<td>0.432</td>
+<td>0.053</td>
+<td>0.053</td>
+</tr>
+<tr>
+<td>weekly, raised LDS</td>
+<td>1980s-90s</td>
+<td>unaffiliated</td>
+<td>216</td>
+<td>0.344</td>
+<td>0.253</td>
+<td>0.435</td>
+<td>0.041</td>
+<td>0.046</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 12th row of 488 shown; full file: <a href="rls_retention.csv">rls_retention.csv</a>.</em></p>
+<h2>Notes and caveats</h2>
+<h1>Caveats: who keeps weekly attendance</h1>
+<ul>
+<li><strong>"Keeping the faith" here means attending services weekly or more as an adult.</strong> It is a strict test. Many people who
+  fail it still have a religion and pray: in Pew's 1980s-90s group, 45% pray daily.</li>
+<li><strong>Pew measures the child's attendance, not the parents'.</strong> Adults recall how often they attended while growing up. That
+  stands in for weekly-attending parents but is not the same thing, and recall can be colored by current belief.</li>
+<li><strong>NLSY97 measures the parents directly</strong> (they reported their own attendance in 1997), but covers only people born
+  1980-84, last asked about attendance in 2015 at about 30-35. "Partner" is the responding parent's spouse or partner,
+  who is not always the child's other parent, and the partner's attendance was reported by the responding parent.</li>
+<li><strong>Birth decade is not pure generation.</strong> All Pew groups were interviewed in 2023-24, so older groups have had longer to
+  leave or return, and people who attend may live longer.</li>
+<li><strong>Birth decades only approximate generations.</strong> Zennials cannot be separated in Pew's public file. People born in the
+  2000s are in the results table but not on the chart, because they were at most in their early 20s.</li>
+<li><strong>Surveys overstate attendance</strong>, so true weekly attendance is probably lower. Pew's question is about in-person
+  attendance; people who only watch online count as not weekly.</li>
+<li><strong>Small group:</strong> the Latter-day Saint bar rests on 217 people, so its interval is wide.</li>
+<li><strong>These are associations.</strong> Evangelical or two-parent-weekly homes differ in many ways besides attendance.</li>
+<li><strong>Outside check:</strong> the Institute for Family Studies report "Passing the Torch" (2026) predicts 26% weekly attendance in
+  their 30s and 40s for children of weekly-attending parents; NLSY97 gives 25% here.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>rls_retention.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Share of US adults raised attending weekly who did not keep the faith, by birth decade (Pew RLS 2023-24).
+
+Run:  uv run --with pandas,pyreadstat python notebooks/keep_faith/rls_retention.py   -&gt; rls_retention.csv
+Headline definition: &quot;keeping the faith&quot; = attending weekly or more as an adult, like the parents; the headline
+outcome is therefore &quot;not weekly&quot;. The other outcomes are secondary.
+
+Base: raised in a religion (FRMREL not unaffiliated/refused), CHATTEND = weekly or more when growing up. &quot;Devout home&quot;
+additionally needs religion very important to the family (CHIMPREL_B = 1). Childhood attendance is the respondent's own,
+recalled as an adult; it stands in for parents' attendance. Outcomes now: unaffiliated (CURREL); different religion
+(CURREL differs from FRMREL, Protestant counted as one family); seldom/never attends in person; not weekly in person.
+&quot;Not weekly&quot; is also split into people with no religion now and people who still have one; the two add up to it.
+Data: Pew Religious Landscape Study 2023-24 public use file, 36,908 US adults, full-sample weight WEIGHT. Every figure
+is a weighted share. 95% intervals use the 500 Rao-Wu bootstrap replicate weights (mean squared deviation from the
+full-sample estimate), or the Kish effective-sample-size formula where that is wider. The public file gives birth
+decade, not birth year, so Zennials (about 1993-98) fall inside &quot;1990s&quot; and cannot be separated.
+&quot;&quot;&quot;
+from pathlib import Path
+import numpy as np, pandas as pd, pyreadstat
+H = Path(__file__).resolve().parent
+F = H.parent / &quot;us_public_data/pew/rls/2023-24/2023-24 RLS Public Use File Feb 19.sav&quot;
+_, m = pyreadstat.read_sav(F, metadataonly=True)
+rw = [c for c in m.column_names if c.startswith(&quot;REPWT&quot;)]
+d, _ = pyreadstat.read_sav(F, usecols=[&quot;BIRTHDECADE&quot;, &quot;CHATTEND&quot;, &quot;CHIMPREL_B&quot;, &quot;FRMREL&quot;, &quot;CURREL&quot;, &quot;ATTNDPERRLS&quot;, &quot;PRAY&quot;, &quot;RELTRAD&quot;, &quot;CHBORNFINAL&quot;, &quot;WEIGHT&quot;] + rw)
+W = d[[&quot;WEIGHT&quot;] + rw].to_numpy(float)
+dec = {1: &quot;1940s or earlier&quot;, 2: &quot;1950s&quot;, 3: &quot;1960s&quot;, 4: &quot;1970s&quot;, 5: &quot;1980s&quot;, 6: &quot;1990s&quot;, 7: &quot;2000s&quot;}
+raised = ~d.FRMREL.isin([100000, 900000]) &amp; d.FRMREL.notna()
+wk = raised &amp; d.CHATTEND.isin([1, 2])
+bases = {&quot;weekly child&quot;: wk, &quot;weekly + devout home&quot;: wk &amp; (d.CHIMPREL_B == 1), &quot;more than weekly&quot;: raised &amp; (d.CHATTEND == 1),
+         &quot;less than weekly&quot;: raised &amp; d.CHATTEND.between(3, 6),
+         &quot;weekly, raised Catholic&quot;: wk &amp; (d.FRMREL == 10000), &quot;weekly, raised Protestant&quot;: wk &amp; (d.FRMREL == 1000),
+         &quot;weekly, raised evangelical&quot;: wk &amp; (d.FRMREL == 1000) &amp; (d.CHBORNFINAL == 1), &quot;weekly, raised LDS&quot;: wk &amp; (d.FRMREL == 20000)}
+known = ~d.CURREL.isin([900000]); att = d.ATTNDPERRLS &lt; 90
+outs = {&quot;unaffiliated&quot;: (d.CURREL == 100000, known), &quot;switched religion&quot;: ((d.CURREL != d.FRMREL) &amp; (d.CURREL != 100000), known),
+        &quot;seldom/never attends&quot;: (d.ATTNDPERRLS.isin([5, 6]), att), &quot;not weekly&quot;: (d.ATTNDPERRLS.between(3, 6), att),
+        &quot;not weekly, no religion&quot;: (d.ATTNDPERRLS.between(3, 6) &amp; (d.CURREL == 100000), att &amp; known),
+        &quot;not weekly, has a religion&quot;: (d.ATTNDPERRLS.between(3, 6) &amp; (d.CURREL != 100000), att &amp; known),
+        &quot;weekly&quot;: (d.ATTNDPERRLS.isin([1, 2]), att), &quot;prays daily&quot;: (d.PRAY &lt;= 2, d.PRAY &lt; 90)}
+coh = {v: d.BIRTHDECADE == k for k, v in dec.items()}
+coh[&quot;1980s-90s&quot;] = d.BIRTHDECADE.isin([5, 6])
+R = len(rw); rows = []
+for b, bm in bases.items():
+    for c, cm in coh.items():
+        for o, (y, ok) in outs.items():
+            k = (bm &amp; cm &amp; ok).to_numpy()
+            if k.sum() &lt; 75: continue
+            p = (W[k] * y.to_numpy()[k, None]).sum(0) / W[k].sum(0)
+            n = W[k, 0].sum() ** 2 / (W[k, 0] ** 2).sum(); kish = (p[0] * (1 - p[0]) / n) ** .5
+            se = max(np.sqrt(np.mean((p[1:] - p[0]) ** 2)), kish)
+            rows.append((b, c, o, int(k.sum()), p[0], p[0] - 1.96 * se, p[0] + 1.96 * se, np.sqrt(np.mean((p[1:] - p[0]) ** 2)), kish))
+t = pd.DataFrame(rows, columns=&quot;base cohort outcome n share lo hi se_rep se_kish&quot;.split()); t.to_csv(H / &quot;rls_retention.csv&quot;, index=False)
+print(R, &quot;replicates; se ratio rep/kish&quot;, (t.se_rep / t.se_kish).median().round(2))
+print((t.pivot_table(index=[&quot;base&quot;, &quot;cohort&quot;], columns=&quot;outcome&quot;, values=&quot;share&quot;, sort=False) * 100).round(0).join(t.groupby([&quot;base&quot;, &quot;cohort&quot;]).n.max()).to_string())
+print(t[(t.cohort.isin([&quot;1980s&quot;, &quot;1990s&quot;, &quot;1980s-90s&quot;])) &amp; t.base.isin([&quot;weekly child&quot;, &quot;weekly + devout home&quot;])].round(3).to_string())
+</code></pre>
+<h3><code>extract_nlsy97.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Pull parent attendance (1997, parent-reported) and child's adult attendance from the NLSY97 zip into
+us_public_data/nlsy/nlsy97_religion_extract.parquet. Run: uv run --with pandas,pyarrow python extract_nlsy97.py&quot;&quot;&quot;
+import re, subprocess
+from pathlib import Path
+import pyarrow as pa, pyarrow.csv as pc
+N = Path(__file__).resolve().parents[1] / &quot;us_public_data&quot; / &quot;nlsy&quot;; STEM = &quot;nlsy97_all_1997-2023&quot;
+cdb = subprocess.run([&quot;unzip&quot;, &quot;-p&quot;, str(N / f&quot;{STEM}.zip&quot;), f&quot;{STEM}.cdb&quot;], capture_output=True).stdout.decode(&quot;latin-1&quot;).splitlines()
+cols = {&quot;R0000100&quot;: &quot;id&quot;, &quot;R0536402&quot;: &quot;byear&quot;, &quot;R0552300&quot;: &quot;pr_rel&quot;, &quot;R0552400&quot;: &quot;pr_att&quot;, &quot;R0552200&quot;: &quot;pr_raised&quot;, &quot;R0555800&quot;: &quot;sp_rel&quot;,
+        &quot;R0555900&quot;: &quot;sp_att&quot;, &quot;R0002100&quot;: &quot;r_rel_1997&quot;, &quot;R1235800&quot;: &quot;sample&quot;, &quot;R1236101&quot;: &quot;w1997&quot;}
+title, show = &quot;&quot;, []
+for i, l in enumerate(cdb):
+    m = re.match(r&quot;^([A-Z])(\d{5})\.(\d{2})\s+\[(\S+)\]\s+Survey Year: (\S+)&quot;, l)
+    if not m: continue
+    k = m[1] + m[2] + m[3]
+    if re.fullmatch(r&quot;YSAQF?-282A&quot;, m[4]): cols[k] = f&quot;att_{m[5]}&quot;
+    elif re.fullmatch(r&quot;YSAQF?-282A2?~?\d*|YSAQF?-282[A-G]\d?&quot;, m[4]): cols[k] = f&quot;{m[4]}_{m[5]}&quot;
+    elif m[4] in (&quot;MORTADJ_SAMPWEIGHT&quot;, &quot;SAMPLING_WEIGHT_CC&quot;): cols[k] = f&quot;{'wm' if m[4][0]=='M' else 'w'}{m[5]}&quot;
+    if k in (&quot;R0552300&quot;, &quot;R0552400&quot;, &quot;R0555900&quot;, &quot;U1030600&quot;, &quot;R0002100&quot;) or &quot;282&quot; in m[4] and m[5] in (&quot;2008&quot;, &quot;2015&quot;): show += cdb[i:i + 42]
+print(&quot;\n&quot;.join(x for x in show if x.strip())[:9000]); print(cols)
+src = subprocess.Popen([&quot;unzip&quot;, &quot;-p&quot;, str(N / f&quot;{STEM}.zip&quot;), f&quot;{STEM}.csv&quot;], stdout=subprocess.PIPE).stdout
+df = pc.read_csv(src, read_options=pc.ReadOptions(block_size=256 &lt;&lt; 20), convert_options=pc.ConvertOptions(
+    include_columns=list(cols), column_types={c: pa.float64() for c in cols})).to_pandas().rename(columns=cols)
+df.to_parquet(N / &quot;nlsy97_religion_extract.parquet&quot;, index=False); print(df.shape); print(df.describe().T.to_string())
+</code></pre>
+<h3><code>nlsy97_retention.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Attendance at ages ~30-35 (2015) of NLSY97 children (born 1980-84) by their parent's own attendance in 1997.
+
+Run extract_nlsy97.py first, then: uv run --with pandas,pyarrow python notebooks/keep_faith/nlsy97_retention.py
+Headline definition: &quot;keeping the faith&quot; = attending weekly or more as an adult, like the parents; the headline
+outcome is therefore &quot;not weekly&quot;. The other outcomes are secondary.
+
+The responding parent reported in 1997 how often they (R05524) and their spouse/partner (R05559) attended in the past
+year. Child's own attendance is YSAQ-282A, 2000-2011 and 2015. Weekly = codes 6-8 (once a week or more). Weight
+SAMPLING_WEIGHT_CC 2015. Intervals use the Kish effective sample size; siblings share households, so slightly narrow.
+&quot;&quot;&quot;
+from pathlib import Path
+import numpy as np, pandas as pd
+H = Path(__file__).resolve().parent
+d = pd.read_parquet(H.parent / &quot;us_public_data/nlsy/nlsy97_religion_extract.parquet&quot;)
+print(d.pr_att.value_counts().sort_index().to_dict(), d.sp_att.value_counts().sort_index().to_dict(), d.att_2015.value_counts().sort_index().to_dict())
+pr, sp = d.pr_att.where(d.pr_att.between(1, 8)), d.sp_att.where(d.sp_att.between(1, 8))
+B = {&quot;parent weekly+&quot;: pr &gt;= 6, &quot;both parents weekly+&quot;: (pr &gt;= 6) &amp; (sp &gt;= 6), &quot;parent weekly+, partner not&quot;: (pr &gt;= 6) &amp; (sp &lt; 6),
+     &quot;parent monthly-ish (3-5)&quot;: pr.between(3, 5), &quot;parent rarely/never (1-2)&quot;: pr &lt;= 2}
+rows = []
+for yr in (2002, 2008, 2015):
+    a, w = d[f&quot;att_{yr}&quot;], d[f&quot;w{yr}&quot;]
+    for b, k in B.items():
+        k = k &amp; (a &gt;= 1) &amp; (w &gt; 0); ww = w[k]; n = ww.sum() ** 2 / (ww ** 2).sum()
+        for o, y in {&quot;weekly+&quot;: a &gt;= 6, &quot;not weekly&quot;: a &lt; 6, &quot;once/twice a year or never&quot;: a &lt;= 2, &quot;never&quot;: a == 1}.items():
+            p = np.average(y[k], weights=ww); e = 1.96 * (p * (1 - p) / n) ** .5; rows.append((yr, b, o, int(k.sum()), p, p - e, p + e))
+t = pd.DataFrame(rows, columns=&quot;year parent outcome n share lo hi&quot;.split()); t.to_csv(H / &quot;nlsy97_retention.csv&quot;, index=False)
+print((t.pivot_table(index=[&quot;year&quot;, &quot;parent&quot;, &quot;n&quot;], columns=&quot;outcome&quot;, values=&quot;share&quot;, sort=False) * 100).round(1).to_string())
+print(t[(t.year == 2015) &amp; t.parent.str.contains(&quot;weekly&quot;)].round(3).to_string())
+</code></pre>
+<h3><code>keep_faith_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;Chart: people raised attending religious services weekly who do not attend weekly as adults.
+
+Run:  uv run --with matplotlib,pillow,fonttools,pandas python notebooks/keep_faith/keep_faith_chart.py
+Data: rls_retention.csv (rls_retention.py, Pew Religious Landscape Study 2023-24) and nlsy97_retention.csv
+  (extract_nlsy97.py then nlsy97_retention.py, National Longitudinal Survey of Youth 1997). Their docstrings hold the
+  full method.
+Panel A: by birth decade, the weighted share of adults raised in a religion and attending weekly or more as children who
+  now attend less than weekly in person, split into those with no religion now and those who still have one.
+Panel B: the same &quot;not weekly&quot; share by kind of upbringing. Pew rows pool people born in the 1980s and 1990s; NLSY97
+  rows are people born 1980-84, asked in 2015, grouped by what the parent reported in 1997. Lines are 95% intervals.
+Writes keep_faith_wm.png to ~/Desktop/Recent Projects/Substack Notes/ and the original to Unwatermarked graphs/.
+&quot;&quot;&quot;
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+NOTES = Path.home() / &quot;Desktop&quot; / &quot;Recent Projects&quot; / &quot;Substack Notes&quot;
+NAME = &quot;keep_faith&quot;
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb  # noqa: E402
+
+pb.apply()
+L = 0.055
+r = pd.read_csv(HERE / &quot;rls_retention.csv&quot;).set_index([&quot;base&quot;, &quot;cohort&quot;, &quot;outcome&quot;])
+n = pd.read_csv(HERE / &quot;nlsy97_retention.csv&quot;).set_index([&quot;year&quot;, &quot;parent&quot;, &quot;outcome&quot;])
+fig = plt.figure(figsize=(12, 8))
+fig.text(L, 0.945, &quot;Seven in ten Millennials raised on weekly services don't go weekly themselves&quot;, fontsize=20.5, fontweight=&quot;bold&quot;)
+fig.text(L, 0.872, &quot;That is barely higher than for people born in the 1960s. What changed is how they leave: far more now have no &quot;
+         &quot;religion at all,\nwhile fewer keep the religion and skip the services.&quot;, fontsize=12, color=pb.INK2, linespacing=1.4)
+
+ax = fig.add_axes([L, 0.2, 0.43, 0.56])
+fig.text(L, 0.81, &quot;A  Raised attending weekly, not weekly now, by birth decade&quot;, fontsize=12.5, fontweight=&quot;bold&quot;)
+dec = [&quot;1940s or earlier&quot;, &quot;1950s&quot;, &quot;1960s&quot;, &quot;1970s&quot;, &quot;1980s&quot;, &quot;1990s&quot;]
+for i, c in enumerate(dec):
+    none, rel = (r.loc[(&quot;weekly child&quot;, c, f&quot;not weekly, {k}&quot;), &quot;share&quot;] * 100 for k in (&quot;no religion&quot;, &quot;has a religion&quot;))
+    tot = r.loc[(&quot;weekly child&quot;, c, &quot;not weekly&quot;), &quot;share&quot;] * 100
+    assert abs(none + rel - tot) &lt; 0.5, (c, none + rel, tot)
+    ax.bar(i, none, 0.66, color=pb.RED, zorder=2)
+    ax.bar(i, rel - 0.5, 0.66, bottom=none + 0.5, color=pb.MUTE, zorder=2)
+    ax.text(i, none / 2, f&quot;{none:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, color=&quot;white&quot;, fontweight=&quot;bold&quot;, fontsize=11)
+    ax.text(i, none + rel / 2, f&quot;{rel:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;center&quot;, fontsize=11)
+    ax.text(i, tot + 1.3, f&quot;{tot:.0f}%&quot;, ha=&quot;center&quot;, va=&quot;bottom&quot;, fontweight=&quot;bold&quot;, fontsize=13)
+ax.set_xticks(range(6), [&quot;1940s\nor earlier&quot;] + dec[1:], fontsize=11)
+ax.set_ylim(0, 88); ax.set_yticks([]); ax.grid(False)
+for x, col, t in ((0, pb.MUTE, &quot;Still has a religion&quot;), (0.4, pb.RED, &quot;No religion now&quot;)):
+    ax.add_patch(plt.Rectangle((x, 0.955), 0.022, 0.03, transform=ax.transAxes, color=col))
+    ax.text(x + 0.034, 0.97, t, transform=ax.transAxes, va=&quot;center&quot;, fontsize=11, color=pb.INK2)
+
+bx = fig.add_axes([0.715, 0.2, 0.25, 0.56])
+fig.text(0.535, 0.81, &quot;B  Not weekly now, by kind of upbringing&quot;, fontsize=12.5, fontweight=&quot;bold&quot;)
+pew = [(&quot;Raised Catholic&quot;, &quot;weekly, raised Catholic&quot;), (&quot;Raised Protestant&quot;, &quot;weekly, raised Protestant&quot;),
+       (&quot;Religion very important\nto the family&quot;, &quot;weekly + devout home&quot;), (&quot;Raised evangelical&quot;, &quot;weekly, raised evangelical&quot;),
+       (&quot;Raised Latter-day Saint&quot;, &quot;weekly, raised LDS&quot;)]
+nl = [(&quot;One parent weekly,\npartner not&quot;, &quot;parent weekly+, partner not&quot;), (&quot;Both parents weekly&quot;, &quot;both parents weekly+&quot;)]
+rows = [(a, r.loc[(b, &quot;1980s-90s&quot;, &quot;not weekly&quot;)]) for a, b in pew], [(a, n.loc[(2015, b, &quot;not weekly&quot;)]) for a, b in nl]
+y = 0
+for head, rs in zip((&quot;Attended weekly as a child, born 1980s–90s (Pew)&quot;, &quot;Parents' own 1997 reports, born 1980–84 (NLSY97)&quot;), rows):
+    bx.text(-0.72, y, head, transform=bx.get_yaxis_transform(), fontsize=10.5, color=pb.INK2, fontweight=&quot;medium&quot;, va=&quot;center&quot;)
+    y += 1
+    for lab, q in rs:
+        bx.barh(y, q[&quot;share&quot;] * 100, 0.62, color=pb.NAVY, zorder=2)
+        bx.plot([q.lo * 100, q.hi * 100], [y, y], color=pb.GRAYS[0], lw=1.6, zorder=3, solid_capstyle=&quot;butt&quot;)
+        bx.text(q.hi * 100 + 2, y, f&quot;{q['share'] * 100:.0f}%&quot;, va=&quot;center&quot;, fontweight=&quot;bold&quot;, fontsize=12)
+        bx.text(-0.03, y, lab, transform=bx.get_yaxis_transform(), ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=11)
+        y += 1
+    y += 0.35
+bx.set_ylim(y - 0.6, -0.5); bx.set_xlim(0, 100); bx.set_xticks([]); bx.set_yticks([]); bx.grid(False)
+
+nA = int(sum(r.loc[(&quot;weekly child&quot;, c, &quot;not weekly&quot;), &quot;n&quot;] for c in dec))
+fig.text(L, 0.03,
+         f&quot;Sources: Pew Religious Landscape Study 2023–24: adults raised in a religion who attended weekly or more growing up (n = {nA:,} in A, &quot;
+         f&quot;{int(rows[0][0][1].n + rows[0][1][1].n):,} Catholics and Protestants in B).\nNational Longitudinal Survey of Youth 1997: parents reported their own and &quot;
+         f&quot;their partner's attendance in 1997; children asked in 2015 at about 30–35 (n = {int(sum(q.n for _, q in rows[1])):,}).\n&quot;
+         &quot;\&quot;Not weekly\&quot; means less than once a week; Pew asks about in-person services only. Pew's childhood attendance is recalled by the adult, not &quot;
+         &quot;reported by parents. Weighted; lines in B are\n95% intervals. Groups in B overlap (evangelicals are also Protestants). &quot;
+         f&quot;Latter-day Saints: n = {int(rows[0][4][1].n)}. Birth decades only approximate generations.&quot;,
+         fontsize=8.3, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.45)
+orig, wm = NOTES / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;, NOTES / f&quot;{NAME}_wm.png&quot;
+fig.savefig(orig, dpi=200)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark&quot; / &quot;watermark.py&quot;), &quot;7&quot;, str(orig), str(wm)], check=True)
+</code></pre>
+</main></body></html>
