@@ -419,13 +419,16 @@ fig.text(.03, .903, &quot;Cost of producing electricity, dollars per megawatt-ho
          fontsize=14, color=pb.INK2)
 
 
-def bars(ax, rows, y, red):
+def bars(ax, rows, y, red, inside=False):
     for r in rows.itertuples():
         hot = r.label == red
-        ax.barh(y, r.mid, height=.62, color=pb.RED if hot else pb.GRAYS[0], zorder=3)
+        ax.barh(y, r.mid, height=.62, color=pb.RED if hot else pb.GRAYS[1 if inside else 0], zorder=3)
         ax.plot([r.low, r.high], [y, y], color=pb.INK, lw=1.4, zorder=4)
-        ax.text(max(r.high, r.mid) + 5, y, f&quot;${r.mid:.0f}&quot;, va=&quot;center&quot;, fontsize=12.5, fontweight=700,
-                bbox=dict(fc=pb.SURFACE, ec=&quot;none&quot;, pad=1), zorder=5)
+        if inside:
+            ax.text(5, y, f&quot;${r.mid:.0f}&quot;, va=&quot;center&quot;, fontsize=13, fontweight=700, color=&quot;white&quot;, zorder=7)
+        else:
+            ax.text(max(r.high, r.mid) + 5, y, f&quot;${r.mid:.0f}&quot;, va=&quot;center&quot;, fontsize=12.5, fontweight=700,
+                    bbox=dict(fc=pb.SURFACE, ec=&quot;none&quot;, pad=1), zorder=5)
         ax.text(-5, y, r.label, ha=&quot;right&quot;, va=&quot;center&quot;, fontsize=12.5, fontweight=700 if hot else 400)
         y += 1
     return y
@@ -434,12 +437,12 @@ def bars(ax, rows, y, red):
 a = fig.add_axes([.145, .15, .345, .645])
 y = 0
 for g, head in ((&quot;built&quot;, &quot;ALREADY BUILT: cost to keep running&quot;), (&quot;new&quot;, &quot;NEW PLANT: cost to build and run&quot;)):
-    a.text(-98, y, head, fontsize=11.5, fontweight=700, color=pb.INK2, va=&quot;center&quot;, bbox=dict(fc=pb.SURFACE, ec=&quot;none&quot;, pad=2), zorder=5)
+    a.text(-95, y, head, fontsize=11.5, fontweight=700, color=pb.INK2, va=&quot;center&quot;, bbox=dict(fc=pb.SURFACE, ec=&quot;none&quot;, pad=2), zorder=5)
     y = bars(a, d[d.group == g].sort_values(&quot;mid&quot;, kind=&quot;stable&quot;), y + .9, &quot;Nuclear&quot;) + .3
 a.set_ylim(y - .6, -.5)
 
 b = fig.add_axes([.71, .36, .25, .405])
-e = bars(b, d[d.group == &quot;era&quot;], 0, &quot;US, Vogtle (2023–24)&quot;)
+e = bars(b, d[d.group == &quot;era&quot;], 0, &quot;US, Vogtle (2023–24)&quot;, inside=True)
 b.set_ylim(e - .4, -.6)
 gas = d[(d.group == &quot;new&quot;) &amp; (d.label == &quot;Gas&quot;)].mid.iloc[0]
 wind = d[(d.group == &quot;new&quot;) &amp; (d.label == &quot;Wind&quot;)].mid.iloc[0]
@@ -460,7 +463,7 @@ fig.text(.535, .822, &quot;Same financing and running costs as today; only const
 fig.text(.535, .29, &quot;How much of the rise is regulation?&quot;, fontsize=13.5, fontweight=700)
 fig.text(.535, .272,
          &quot;At least 30% of the 1976–87 rise in build costs, by one MIT-led estimate; other\n&quot;
-         &quot;causes include falling labor productivity and redesigns. Matching new gas means\n&quot;
+         &quot;causes include more engineering and supervision labor. Matching new gas means\n&quot;
          &quot;undoing about 80% of the rise since the 1960s. Undoing 30% gets to about $168.&quot;,
          fontsize=12, color=pb.INK2, va=&quot;top&quot;, linespacing=1.45)
 

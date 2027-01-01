@@ -309,13 +309,16 @@ fig.text(.03, .903, "Cost of producing electricity, dollars per megawatt-hour, 2
          fontsize=14, color=pb.INK2)
 
 
-def bars(ax, rows, y, red):
+def bars(ax, rows, y, red, inside=False):
     for r in rows.itertuples():
         hot = r.label == red
-        ax.barh(y, r.mid, height=.62, color=pb.RED if hot else pb.GRAYS[0], zorder=3)
+        ax.barh(y, r.mid, height=.62, color=pb.RED if hot else pb.GRAYS[1 if inside else 0], zorder=3)
         ax.plot([r.low, r.high], [y, y], color=pb.INK, lw=1.4, zorder=4)
-        ax.text(max(r.high, r.mid) + 5, y, f"${r.mid:.0f}", va="center", fontsize=12.5, fontweight=700,
-                bbox=dict(fc=pb.SURFACE, ec="none", pad=1), zorder=5)
+        if inside:
+            ax.text(5, y, f"${r.mid:.0f}", va="center", fontsize=13, fontweight=700, color="white", zorder=7)
+        else:
+            ax.text(max(r.high, r.mid) + 5, y, f"${r.mid:.0f}", va="center", fontsize=12.5, fontweight=700,
+                    bbox=dict(fc=pb.SURFACE, ec="none", pad=1), zorder=5)
         ax.text(-5, y, r.label, ha="right", va="center", fontsize=12.5, fontweight=700 if hot else 400)
         y += 1
     return y
@@ -324,12 +327,12 @@ def bars(ax, rows, y, red):
 a = fig.add_axes([.145, .15, .345, .645])
 y = 0
 for g, head in (("built", "ALREADY BUILT: cost to keep running"), ("new", "NEW PLANT: cost to build and run")):
-    a.text(-98, y, head, fontsize=11.5, fontweight=700, color=pb.INK2, va="center", bbox=dict(fc=pb.SURFACE, ec="none", pad=2), zorder=5)
+    a.text(-95, y, head, fontsize=11.5, fontweight=700, color=pb.INK2, va="center", bbox=dict(fc=pb.SURFACE, ec="none", pad=2), zorder=5)
     y = bars(a, d[d.group == g].sort_values("mid", kind="stable"), y + .9, "Nuclear") + .3
 a.set_ylim(y - .6, -.5)
 
 b = fig.add_axes([.71, .36, .25, .405])
-e = bars(b, d[d.group == "era"], 0, "US, Vogtle (2023–24)")
+e = bars(b, d[d.group == "era"], 0, "US, Vogtle (2023–24)", inside=True)
 b.set_ylim(e - .4, -.6)
 gas = d[(d.group == "new") & (d.label == "Gas")].mid.iloc[0]
 wind = d[(d.group == "new") & (d.label == "Wind")].mid.iloc[0]
@@ -350,7 +353,7 @@ fig.text(.535, .822, "Same financing and running costs as today; only constructi
 fig.text(.535, .29, "How much of the rise is regulation?", fontsize=13.5, fontweight=700)
 fig.text(.535, .272,
          "At least 30% of the 1976–87 rise in build costs, by one MIT-led estimate; other\n"
-         "causes include falling labor productivity and redesigns. Matching new gas means\n"
+         "causes include more engineering and supervision labor. Matching new gas means\n"
          "undoing about 80% of the rise since the 1960s. Undoing 30% gets to about $168.",
          fontsize=12, color=pb.INK2, va="top", linespacing=1.45)
 
