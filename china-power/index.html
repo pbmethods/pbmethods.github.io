@@ -634,16 +634,17 @@ avg = twh.apply(lambda r: r * 1000 / (8784 if calendar.isleap(r.name) else 8760)
 pd.concat({&quot;installed_gw&quot;: cap, &quot;average_output_gw&quot;: avg}, names=[&quot;measure&quot;]).round(1).to_csv(HERE / &quot;china_power_gw.csv&quot;)
 c, g = cap.loc[2025], avg.loc[2025]
 print(pd.DataFrame({&quot;installed&quot;: c, &quot;share&quot;: c / c.sum(), &quot;avg output&quot;: g, &quot;share out&quot;: g / g.sum(), &quot;use&quot;: g / c}).round(3))
+assert int((c.Wind + c.Solar) / c.Nuclear) == 29  # the headline
 print(&quot;wind+solar / nuclear GW&quot;, (c.Wind + c.Solar) / c.Nuclear, &quot;total&quot;, c.sum(), g.sum())
 
 fig = plt.figure(figsize=(16, 9.4), dpi=170)
-fig.text(.03, .94, f&quot;China has {(c.Wind + c.Solar) / c.Nuclear:.0f} times more wind and solar than nuclear. Coal still makes most of its power&quot;,
+fig.text(.03, .94, f&quot;China has 29 times as much wind and solar capacity as nuclear. Coal still makes most of its power&quot;,
          fontsize=23, fontweight=700)
 fig.text(.03, .903, &quot;China’s electricity by source, gigawatts, 2000 to 2025. Both panels use the same scale&quot;, fontsize=14, color=pb.INK2)
 
-for x0, t, head, sub in ((.06, cap, &quot;A  Plants installed&quot;, &quot;Most they could produce at once, at year end&quot;),
-                         (.555, avg, &quot;B  Power actually produced&quot;, &quot;Average output across the year&quot;)):
-    ax = fig.add_axes([x0, .13, .3, .66])
+for x0, t, head, sub in ((.085, cap, &quot;A  Plants installed&quot;, &quot;Most they could produce at once, at year end&quot;),
+                         (.58, avg, &quot;B  Power actually produced&quot;, &quot;Average output across the year&quot;)):
+    ax = fig.add_axes([x0, .13, .275, .66])
     ax.stackplot(t.index, t.T.values, colors=[k for *_, k in GROUPS], edgecolor=pb.SURFACE, lw=.7, zorder=3)
     last, tot = t.loc[2025], t.loc[2025].sum()
     mid = last.cumsum() - last / 2
@@ -652,20 +653,19 @@ for x0, t, head, sub in ((.06, cap, &quot;A  Plants installed&quot;, &quot;Most 
         prev = pos[n] = max(mid[n], prev + 125)
     for n in last.index:
         ax.plot([2025.15, 2025.9], [mid[n], pos[n]], color=pb.MUTED, lw=1, clip_on=False)
-        ax.text(2026.1, pos[n], f&quot;{n}  {last[n]:,.0f}&quot;, va=&quot;center&quot;, fontsize=12.5, fontweight=700 if n == &quot;Nuclear&quot; else 500)
-        ax.text(2034.6, pos[n], f&quot;{last[n] / tot:.0%}&quot;, va=&quot;center&quot;, ha=&quot;right&quot;, fontsize=12.5, color=pb.INK2)
+        ax.text(2026.1, pos[n], f&quot;{n}  {last[n]:,.0f}  ({last[n] / tot:.0%})&quot;, va=&quot;center&quot;, fontsize=12.5, fontweight=700 if n == &quot;Nuclear&quot; else 500)
     ax.text(2026.1, max(tot + 90, pos[&quot;Solar&quot;] + 190), f&quot;Total  {tot:,.0f} GW&quot;, va=&quot;center&quot;, fontsize=12.5, fontweight=700)
     ax.set_xlim(2000, 2025)
     ax.set_ylim(0, 4000)
     ax.set_xticks([2000, 2005, 2010, 2015, 2020, 2025])
     ax.set_yticks(range(0, 4001, 1000), [f&quot;{v:,}&quot; + (&quot; GW&quot; if v == 4000 else &quot;&quot;) for v in range(0, 4001, 1000)])
     ax.tick_params(labelsize=11)
-    fig.text(x0 - .03, .85, head, fontsize=15, fontweight=700)
-    fig.text(x0 - .03, .822, sub, fontsize=12, color=pb.INK2)
+    fig.text(x0 - .055, .85, head, fontsize=15, fontweight=700)
+    fig.text(x0 - .055, .822, sub, fontsize=12, color=pb.INK2)
 
 fig.text(.03, .022,
          &quot;Mainland China only. Percentages are shares of the 2025 total and may not add to 100. Panel B is yearly generation divided by the hours in the year.\n&quot;
-         &quot;Nuclear runs most of the time, so it is a larger share of output than of installed plants; solar is the reverse.  Source: Ember yearly electricity data.&quot;,
+         &quot;Nuclear runs most of the time, so it is a larger share of output than of installed plants; solar is the reverse. Wind and solar produce about 5 times as much as nuclear.  Source: Ember yearly electricity data.&quot;,
          fontsize=10, color=pb.MUTED, linespacing=1.45, va=&quot;bottom&quot;)
 raw, wm = OUT / &quot;Unwatermarked graphs/china_power_gw.png&quot;, OUT / &quot;china_power_gw_wm.png&quot;
 fig.savefig(raw)

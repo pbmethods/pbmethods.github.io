@@ -144,16 +144,17 @@ avg = twh.apply(lambda r: r * 1000 / (8784 if calendar.isleap(r.name) else 8760)
 pd.concat({"installed_gw": cap, "average_output_gw": avg}, names=["measure"]).round(1).to_csv(HERE / "china_power_gw.csv")
 c, g = cap.loc[2025], avg.loc[2025]
 print(pd.DataFrame({"installed": c, "share": c / c.sum(), "avg output": g, "share out": g / g.sum(), "use": g / c}).round(3))
+assert int((c.Wind + c.Solar) / c.Nuclear) == 29  # the headline
 print("wind+solar / nuclear GW", (c.Wind + c.Solar) / c.Nuclear, "total", c.sum(), g.sum())
 
 fig = plt.figure(figsize=(16, 9.4), dpi=170)
-fig.text(.03, .94, f"China has {(c.Wind + c.Solar) / c.Nuclear:.0f} times more wind and solar than nuclear. Coal still makes most of its power",
+fig.text(.03, .94, f"China has 29 times as much wind and solar capacity as nuclear. Coal still makes most of its power",
          fontsize=23, fontweight=700)
 fig.text(.03, .903, "China’s electricity by source, gigawatts, 2000 to 2025. Both panels use the same scale", fontsize=14, color=pb.INK2)
 
-for x0, t, head, sub in ((.06, cap, "A  Plants installed", "Most they could produce at once, at year end"),
-                         (.555, avg, "B  Power actually produced", "Average output across the year")):
-    ax = fig.add_axes([x0, .13, .3, .66])
+for x0, t, head, sub in ((.085, cap, "A  Plants installed", "Most they could produce at once, at year end"),
+                         (.58, avg, "B  Power actually produced", "Average output across the year")):
+    ax = fig.add_axes([x0, .13, .275, .66])
     ax.stackplot(t.index, t.T.values, colors=[k for *_, k in GROUPS], edgecolor=pb.SURFACE, lw=.7, zorder=3)
     last, tot = t.loc[2025], t.loc[2025].sum()
     mid = last.cumsum() - last / 2
@@ -162,20 +163,19 @@ for x0, t, head, sub in ((.06, cap, "A  Plants installed", "Most they could prod
         prev = pos[n] = max(mid[n], prev + 125)
     for n in last.index:
         ax.plot([2025.15, 2025.9], [mid[n], pos[n]], color=pb.MUTED, lw=1, clip_on=False)
-        ax.text(2026.1, pos[n], f"{n}  {last[n]:,.0f}", va="center", fontsize=12.5, fontweight=700 if n == "Nuclear" else 500)
-        ax.text(2034.6, pos[n], f"{last[n] / tot:.0%}", va="center", ha="right", fontsize=12.5, color=pb.INK2)
+        ax.text(2026.1, pos[n], f"{n}  {last[n]:,.0f}  ({last[n] / tot:.0%})", va="center", fontsize=12.5, fontweight=700 if n == "Nuclear" else 500)
     ax.text(2026.1, max(tot + 90, pos["Solar"] + 190), f"Total  {tot:,.0f} GW", va="center", fontsize=12.5, fontweight=700)
     ax.set_xlim(2000, 2025)
     ax.set_ylim(0, 4000)
     ax.set_xticks([2000, 2005, 2010, 2015, 2020, 2025])
     ax.set_yticks(range(0, 4001, 1000), [f"{v:,}" + (" GW" if v == 4000 else "") for v in range(0, 4001, 1000)])
     ax.tick_params(labelsize=11)
-    fig.text(x0 - .03, .85, head, fontsize=15, fontweight=700)
-    fig.text(x0 - .03, .822, sub, fontsize=12, color=pb.INK2)
+    fig.text(x0 - .055, .85, head, fontsize=15, fontweight=700)
+    fig.text(x0 - .055, .822, sub, fontsize=12, color=pb.INK2)
 
 fig.text(.03, .022,
          "Mainland China only. Percentages are shares of the 2025 total and may not add to 100. Panel B is yearly generation divided by the hours in the year.\n"
-         "Nuclear runs most of the time, so it is a larger share of output than of installed plants; solar is the reverse.  Source: Ember yearly electricity data.",
+         "Nuclear runs most of the time, so it is a larger share of output than of installed plants; solar is the reverse. Wind and solar produce about 5 times as much as nuclear.  Source: Ember yearly electricity data.",
          fontsize=10, color=pb.MUTED, linespacing=1.45, va="bottom")
 raw, wm = OUT / "Unwatermarked graphs/china_power_gw.png", OUT / "china_power_gw_wm.png"
 fig.savefig(raw)
