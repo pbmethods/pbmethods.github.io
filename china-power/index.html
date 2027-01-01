@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>China&#x27;s electricity by source in gigawatts, installed and produced, 2000 to 2025</title><link rel="alternate" type="text/markdown" href="methods.md"><style>
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--muted:#8a8984;--grid:#e4e3df;--navy:#1f3a68;--code:#f3f2ef}
+@media (prefers-color-scheme:dark){:root{--bg:#141518;--ink:#eceef1;--ink2:#b4b7bd;--muted:#8b8f97;
+--grid:#2a2c31;--navy:#5b84c4;--code:#1c1e22}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Avenir Next",Avenir,"Segoe UI",
+system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 64px}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 .3rem}
+h2{font-size:1.2rem;margin:2.2rem 0 .6rem;padding-top:.6rem;border-top:1px solid var(--grid)}
+h3{font-size:1rem;margin:1.4rem 0 .4rem;color:var(--ink2)}
+a{color:var(--navy)}
+img{max-width:100%;height:auto;border:1px solid var(--grid)}
+.meta{color:var(--muted);font-size:.9rem}
+.ai{background:var(--code);border-left:3px solid var(--navy);padding:.6rem .9rem;font-size:.92rem}
+pre{background:var(--code);padding:12px 14px;overflow-x:auto;font-size:.8rem;line-height:1.45}
+code{font-family:ui-monospace,Menlo,monospace}
+table{border-collapse:collapse;font-size:.85rem;display:block;overflow-x:auto;max-width:100%}
+th,td{border-bottom:1px solid var(--grid);padding:4px 10px;text-align:left;white-space:nowrap}
+th{color:var(--ink2)}
+li{margin:.2rem 0}
+</style></head><body><main>
+<h1>China's electricity by source in gigawatts, installed and produced, 2000 to 2025</h1>
+<p class="meta">Methodology for a chart from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Updated 2027-01-01.</p>
+
+<p><img alt="chart 1" src="chart.png" /></p>
+<p class="ai">For AI fact-checking: the plain-text version of this page is at <a href="methods.md">https://pbmethods.github.io/china-power/methods.md</a>. It contains the full method, the result tables and the complete code that produced the chart.</p>
+
+<h2>Method</h2>
+<h3><code>china_power_chart.py</code></h3>
+<pre><code class="language-text">China's electricity by source in gigawatts, 2000 to 2025: plants installed (A) and average output (B), stacked areas.
+
+Data: Ember yearly electricity data, mainland China (Hong Kong, Macao and Taiwan are separate and left out).
+  A: installed capacity in GW at year end, the most the plants could produce at once.
+  B: yearly generation in TWh divided by the hours in the year (8,760, or 8,784 in leap years), so it is the average GW
+     actually flowing. Both panels use the same scale.
+Groups: &quot;Gas, other fossil&quot; is Ember's gas plus other fossil fuels; &quot;Hydro, biomass&quot; is hydro plus bioenergy. Ember has no
+capacity figures for China before 2000, so both panels start there. Output divided by capacity gives the share of the time
+each source runs at full power; the year-end capacity used here understates it for fast-growing solar and wind.
+</code></pre>
+<h2>Results</h2>
+<h3><code>china_power_gw.csv</code></h3>
+<table>
+<thead>
+<tr>
+<th>measure</th>
+<th>Year</th>
+<th>Coal</th>
+<th>Gas, other fossil</th>
+<th>Hydro, biomass</th>
+<th>Nuclear</th>
+<th>Wind</th>
+<th>Solar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>installed_gw</td>
+<td>2000</td>
+<td>196.100</td>
+<td>4.600</td>
+<td>75.400</td>
+<td>2.300</td>
+<td>0.300</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2001</td>
+<td>209.600</td>
+<td>4.800</td>
+<td>78.800</td>
+<td>2.300</td>
+<td>0.400</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2002</td>
+<td>220.700</td>
+<td>5.000</td>
+<td>82.700</td>
+<td>4.900</td>
+<td>0.400</td>
+<td>0.100</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2003</td>
+<td>243.400</td>
+<td>6.600</td>
+<td>91.800</td>
+<td>5.600</td>
+<td>0.600</td>
+<td>0.100</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2004</td>
+<td>273.700</td>
+<td>9.300</td>
+<td>102.100</td>
+<td>6.300</td>
+<td>0.800</td>
+<td>0.100</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2005</td>
+<td>320.800</td>
+<td>16.900</td>
+<td>113.800</td>
+<td>7.000</td>
+<td>1.100</td>
+<td>0.100</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2006</td>
+<td>402.600</td>
+<td>23.000</td>
+<td>126.600</td>
+<td>7.000</td>
+<td>2.100</td>
+<td>0.200</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2007</td>
+<td>475.100</td>
+<td>31.000</td>
+<td>142.300</td>
+<td>9.100</td>
+<td>4.200</td>
+<td>0.200</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2008</td>
+<td>528.900</td>
+<td>34.000</td>
+<td>165.700</td>
+<td>9.100</td>
+<td>8.400</td>
+<td>0.200</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2009</td>
+<td>579.900</td>
+<td>37.400</td>
+<td>187.200</td>
+<td>9.100</td>
+<td>17.600</td>
+<td>0.400</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2010</td>
+<td>633.900</td>
+<td>41.900</td>
+<td>201.500</td>
+<td>10.800</td>
+<td>29.600</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2011</td>
+<td>692.000</td>
+<td>39.200</td>
+<td>217.300</td>
+<td>12.600</td>
+<td>46.400</td>
+<td>3.100</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2012</td>
+<td>740.300</td>
+<td>43.400</td>
+<td>232.600</td>
+<td>12.600</td>
+<td>61.600</td>
+<td>6.700</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2013</td>
+<td>787.100</td>
+<td>49.500</td>
+<td>263.300</td>
+<td>14.700</td>
+<td>76.700</td>
+<td>17.800</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2014</td>
+<td>818.900</td>
+<td>62.000</td>
+<td>287.500</td>
+<td>20.100</td>
+<td>96.800</td>
+<td>28.400</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2015</td>
+<td>879.600</td>
+<td>70.500</td>
+<td>302.100</td>
+<td>27.200</td>
+<td>131.000</td>
+<td>43.600</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2016</td>
+<td>921.100</td>
+<td>72.400</td>
+<td>311.800</td>
+<td>33.600</td>
+<td>148.500</td>
+<td>77.800</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2017</td>
+<td>954.200</td>
+<td>78.700</td>
+<td>322.000</td>
+<td>35.800</td>
+<td>164.400</td>
+<td>130.800</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2018</td>
+<td>976.700</td>
+<td>88.200</td>
+<td>330.900</td>
+<td>44.700</td>
+<td>184.700</td>
+<td>175.300</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2019</td>
+<td>1019.300</td>
+<td>98.600</td>
+<td>338.300</td>
+<td>48.700</td>
+<td>209.600</td>
+<td>205.000</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2020</td>
+<td>1048.900</td>
+<td>107.400</td>
+<td>352.900</td>
+<td>49.900</td>
+<td>282.000</td>
+<td>253.900</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2021</td>
+<td>1074.000</td>
+<td>117.600</td>
+<td>371.200</td>
+<td>53.300</td>
+<td>329.000</td>
+<td>307.000</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2022</td>
+<td>1101.200</td>
+<td>126.900</td>
+<td>385.200</td>
+<td>55.500</td>
+<td>366.000</td>
+<td>393.000</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2023</td>
+<td>1146.500</td>
+<td>137.000</td>
+<td>389.000</td>
+<td>56.900</td>
+<td>441.900</td>
+<td>609.900</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2024</td>
+<td>1173.400</td>
+<td>154.700</td>
+<td>395.900</td>
+<td>60.800</td>
+<td>521.300</td>
+<td>887.100</td>
+</tr>
+<tr>
+<td>installed_gw</td>
+<td>2025</td>
+<td>1243.300</td>
+<td>177.100</td>
+<td>400.800</td>
+<td>62.500</td>
+<td>640.600</td>
+<td>1202.200</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2000</td>
+<td>120.700</td>
+<td>6.000</td>
+<td>25.600</td>
+<td>1.900</td>
+<td>0.100</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2001</td>
+<td>128.900</td>
+<td>6.100</td>
+<td>32.000</td>
+<td>2.000</td>
+<td>0.100</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2002</td>
+<td>146.400</td>
+<td>6.300</td>
+<td>33.200</td>
+<td>2.900</td>
+<td>0.100</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2003</td>
+<td>173.500</td>
+<td>6.800</td>
+<td>32.700</td>
+<td>4.900</td>
+<td>0.100</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2004</td>
+<td>196.100</td>
+<td>8.300</td>
+<td>40.500</td>
+<td>5.700</td>
+<td>0.100</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2005</td>
+<td>226.000</td>
+<td>7.200</td>
+<td>45.900</td>
+<td>6.100</td>
+<td>0.200</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2006</td>
+<td>262.800</td>
+<td>7.000</td>
+<td>50.600</td>
+<td>6.300</td>
+<td>0.400</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2007</td>
+<td>303.300</td>
+<td>7.100</td>
+<td>56.500</td>
+<td>7.100</td>
+<td>0.600</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2008</td>
+<td>308.400</td>
+<td>6.100</td>
+<td>74.200</td>
+<td>7.800</td>
+<td>1.500</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2009</td>
+<td>332.400</td>
+<td>7.800</td>
+<td>72.700</td>
+<td>8.000</td>
+<td>3.200</td>
+<td>0.000</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2010</td>
+<td>370.300</td>
+<td>11.300</td>
+<td>83.200</td>
+<td>8.500</td>
+<td>5.600</td>
+<td>0.100</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2011</td>
+<td>422.600</td>
+<td>14.600</td>
+<td>80.900</td>
+<td>10.000</td>
+<td>8.500</td>
+<td>0.300</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2012</td>
+<td>428.000</td>
+<td>14.500</td>
+<td>100.900</td>
+<td>11.200</td>
+<td>11.700</td>
+<td>0.400</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2013</td>
+<td>466.900</td>
+<td>15.400</td>
+<td>107.000</td>
+<td>12.700</td>
+<td>15.800</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2014</td>
+<td>481.500</td>
+<td>17.600</td>
+<td>124.800</td>
+<td>15.200</td>
+<td>18.200</td>
+<td>2.700</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2015</td>
+<td>463.300</td>
+<td>21.700</td>
+<td>131.700</td>
+<td>19.600</td>
+<td>21.200</td>
+<td>4.500</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2016</td>
+<td>474.200</td>
+<td>24.600</td>
+<td>136.700</td>
+<td>24.300</td>
+<td>27.400</td>
+<td>7.600</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2017</td>
+<td>507.200</td>
+<td>26.900</td>
+<td>139.500</td>
+<td>28.300</td>
+<td>34.800</td>
+<td>13.400</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2018</td>
+<td>545.200</td>
+<td>29.100</td>
+<td>144.300</td>
+<td>33.700</td>
+<td>41.800</td>
+<td>20.200</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2019</td>
+<td>555.400</td>
+<td>31.800</td>
+<td>154.100</td>
+<td>39.800</td>
+<td>46.300</td>
+<td>25.600</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2020</td>
+<td>561.400</td>
+<td>35.100</td>
+<td>160.800</td>
+<td>41.700</td>
+<td>53.100</td>
+<td>29.700</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2021</td>
+<td>609.700</td>
+<td>41.200</td>
+<td>160.200</td>
+<td>46.500</td>
+<td>74.900</td>
+<td>37.300</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2022</td>
+<td>619.000</td>
+<td>40.800</td>
+<td>161.300</td>
+<td>47.700</td>
+<td>87.100</td>
+<td>48.800</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2023</td>
+<td>657.700</td>
+<td>44.000</td>
+<td>154.200</td>
+<td>49.600</td>
+<td>101.100</td>
+<td>66.700</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2024</td>
+<td>664.400</td>
+<td>47.100</td>
+<td>169.400</td>
+<td>51.300</td>
+<td>113.500</td>
+<td>95.500</td>
+</tr>
+<tr>
+<td>average_output_gw</td>
+<td>2025</td>
+<td>657.100</td>
+<td>49.600</td>
+<td>174.500</td>
+<td>55.400</td>
+<td>128.800</td>
+<td>133.900</td>
+</tr>
+</tbody>
+</table>
+<p><em>Every 1th row of 52 shown; full file: <a href="china_power_gw.csv">china_power_gw.csv</a>.</em></p>
+<h2>Notes and caveats</h2>
+<h1>Caveats</h1>
+<ul>
+<li><strong>Installed capacity is not output.</strong> A solar panel averages a small fraction of its rated power over a year, a reactor most of it, so panel A flatters wind and solar. Panel B is the fairer guide to who supplies the electricity.</li>
+<li><strong>Solar capacity is a mix of ratings.</strong> Chinese figures combine panel-side (DC) and grid-side (AC) ratings, so solar's installed GW is less exact than the others.</li>
+<li><strong>Year-end capacity against full-year output.</strong> Plants finished late in the year count fully in A but barely in B.</li>
+<li><strong>Ember's figures</strong> draw on Chinese official statistics and include estimates, especially for the latest year. Small sources differ slightly between datasets: nuclear output for 2025 is 485 TWh here and 488 TWh in Our World in Data.</li>
+<li><strong>Mainland China only.</strong> Hong Kong, Macao and Taiwan are separate in the data.</li>
+</ul>
+<h2>Code</h2>
+<p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
+<h3><code>china_power_chart.py</code></h3>
+<pre><code class="language-python">&quot;&quot;&quot;China's electricity by source in gigawatts, 2000 to 2025: plants installed (A) and average output (B), stacked areas.
+
+Data: Ember yearly electricity data, mainland China (Hong Kong, Macao and Taiwan are separate and left out).
+  A: installed capacity in GW at year end, the most the plants could produce at once.
+  B: yearly generation in TWh divided by the hours in the year (8,760, or 8,784 in leap years), so it is the average GW
+     actually flowing. Both panels use the same scale.
+Groups: &quot;Gas, other fossil&quot; is Ember's gas plus other fossil fuels; &quot;Hydro, biomass&quot; is hydro plus bioenergy. Ember has no
+capacity figures for China before 2000, so both panels start there. Output divided by capacity gives the share of the time
+each source runs at full power; the year-end capacity used here understates it for fast-growing solar and wind.
+&quot;&quot;&quot;
+import calendar
+import subprocess
+import sys
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+sys.path.insert(0, str(Path.home() / &quot;_watermark&quot;))
+import pb_style as pb
+
+pb.apply()
+HERE = Path(__file__).resolve().parent
+OUT = Path.home() / &quot;Desktop/Recent Projects/Substack Notes&quot;
+e = pd.read_csv(HERE.parent / &quot;us_public_data/co2_emissions/raw/ember/generation_yearly_global.csv&quot;)
+e = e[(e.Area == &quot;China&quot;) &amp; (e.Year &gt;= 2000)]
+GROUPS = [(&quot;Coal&quot;, [&quot;Coal&quot;], pb.GRAYS[2]), (&quot;Gas, other fossil&quot;, [&quot;Gas&quot;, &quot;Other fossil&quot;], pb.GRAYS[0]),
+          (&quot;Hydro, biomass&quot;, [&quot;Hydro&quot;, &quot;Bioenergy&quot;], pb.NAVY), (&quot;Nuclear&quot;, [&quot;Nuclear&quot;], pb.RED),
+          (&quot;Wind&quot;, [&quot;Wind&quot;], pb.NAVY_RAMP[1]), (&quot;Solar&quot;, [&quot;Solar&quot;], pb.NAVY_RAMP[0])]
+
+
+def table(col):
+    w = e.pivot(index=&quot;Year&quot;, columns=&quot;Electricity source&quot;, values=col)
+    t = pd.DataFrame({n: w[c].sum(axis=1) for n, c, _ in GROUPS})
+    gap = (t.sum(axis=1) - w[&quot;Total generation&quot;]).abs().max()
+    assert gap &lt; w[&quot;Total generation&quot;].max() * .002, f&quot;{col}: groups miss the total by {gap}&quot;
+    return t
+
+
+cap, twh = table(&quot;Capacity (GW)&quot;), table(&quot;Generation (TWh)&quot;)
+avg = twh.apply(lambda r: r * 1000 / (8784 if calendar.isleap(r.name) else 8760), axis=1)
+pd.concat({&quot;installed_gw&quot;: cap, &quot;average_output_gw&quot;: avg}, names=[&quot;measure&quot;]).round(1).to_csv(HERE / &quot;china_power_gw.csv&quot;)
+c, g = cap.loc[2025], avg.loc[2025]
+print(pd.DataFrame({&quot;installed&quot;: c, &quot;share&quot;: c / c.sum(), &quot;avg output&quot;: g, &quot;share out&quot;: g / g.sum(), &quot;use&quot;: g / c}).round(3))
+print(&quot;wind+solar / nuclear GW&quot;, (c.Wind + c.Solar) / c.Nuclear, &quot;total&quot;, c.sum(), g.sum())
+
+fig = plt.figure(figsize=(16, 9.4), dpi=170)
+fig.text(.03, .94, f&quot;China has {(c.Wind + c.Solar) / c.Nuclear:.0f} times more wind and solar than nuclear. Coal still makes most of its power&quot;,
+         fontsize=23, fontweight=700)
+fig.text(.03, .903, &quot;China’s electricity by source, gigawatts, 2000 to 2025. Both panels use the same scale&quot;, fontsize=14, color=pb.INK2)
+
+for x0, t, head, sub in ((.06, cap, &quot;A  Plants installed&quot;, &quot;Most they could produce at once, at year end&quot;),
+                         (.555, avg, &quot;B  Power actually produced&quot;, &quot;Average output across the year&quot;)):
+    ax = fig.add_axes([x0, .13, .3, .66])
+    ax.stackplot(t.index, t.T.values, colors=[k for *_, k in GROUPS], edgecolor=pb.SURFACE, lw=.7, zorder=3)
+    last, tot = t.loc[2025], t.loc[2025].sum()
+    mid = last.cumsum() - last / 2
+    pos, prev = {}, -1e9
+    for n in last.index:  # push labels apart where bands are thin
+        prev = pos[n] = max(mid[n], prev + 125)
+    for n in last.index:
+        ax.plot([2025.15, 2025.9], [mid[n], pos[n]], color=pb.MUTED, lw=1, clip_on=False)
+        ax.text(2026.1, pos[n], f&quot;{n}  {last[n]:,.0f}&quot;, va=&quot;center&quot;, fontsize=12.5, fontweight=700 if n == &quot;Nuclear&quot; else 500)
+        ax.text(2034.6, pos[n], f&quot;{last[n] / tot:.0%}&quot;, va=&quot;center&quot;, ha=&quot;right&quot;, fontsize=12.5, color=pb.INK2)
+    ax.text(2026.1, max(tot + 90, pos[&quot;Solar&quot;] + 190), f&quot;Total  {tot:,.0f} GW&quot;, va=&quot;center&quot;, fontsize=12.5, fontweight=700)
+    ax.set_xlim(2000, 2025)
+    ax.set_ylim(0, 4000)
+    ax.set_xticks([2000, 2005, 2010, 2015, 2020, 2025])
+    ax.set_yticks(range(0, 4001, 1000), [f&quot;{v:,}&quot; + (&quot; GW&quot; if v == 4000 else &quot;&quot;) for v in range(0, 4001, 1000)])
+    ax.tick_params(labelsize=11)
+    fig.text(x0 - .03, .85, head, fontsize=15, fontweight=700)
+    fig.text(x0 - .03, .822, sub, fontsize=12, color=pb.INK2)
+
+fig.text(.03, .022,
+         &quot;Mainland China only. Percentages are shares of the 2025 total and may not add to 100. Panel B is yearly generation divided by the hours in the year.\n&quot;
+         &quot;Nuclear runs most of the time, so it is a larger share of output than of installed plants; solar is the reverse.  Source: Ember yearly electricity data.&quot;,
+         fontsize=10, color=pb.MUTED, linespacing=1.45, va=&quot;bottom&quot;)
+raw, wm = OUT / &quot;Unwatermarked graphs/china_power_gw.png&quot;, OUT / &quot;china_power_gw_wm.png&quot;
+fig.savefig(raw)
+subprocess.run([sys.executable, str(Path.home() / &quot;_watermark/watermark.py&quot;), &quot;7&quot;, str(raw), str(wm)], check=True)
+</code></pre>
+</main></body></html>

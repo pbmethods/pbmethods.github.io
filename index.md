@@ -6,6 +6,7 @@ Methodology, results and code behind charts from <a href="https://performativeba
 - [CO2 in ppm: sources, US and EU car policy, EU nuclear decline and Chinese coal](co2-ppm/) (2027-01-01)
 - [Nuclear against other power sources: full cost, deaths, greenhouse gas and land](nuclear-costs/) (2027-01-01)
 - [What nuclear electricity costs next to other sources, and at earlier build costs](nuclear-price/) (2027-01-01)
+- [China's electricity by source in gigawatts, installed and produced, 2000 to 2025](china-power/) (2027-01-01)
 - [How common a bad boss is next to bad pay, and how much each goes with disliking a job (Pew 2023-2024)](boss-vs-pay/) (2026-12-30)
 - [How often US college graduates leave an employer, by reason, 2008-10 to 2021-23 (NSCG)](leaving-rates/) (2026-12-30)
 - [Why US college graduates switch employers, and how often pay is a reason by occupation (NSCG 2023)](switch-jobs/) (2026-12-30)
