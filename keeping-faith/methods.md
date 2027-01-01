@@ -360,7 +360,7 @@ L = 0.055
 r = pd.read_csv(HERE / "rls_retention.csv").set_index(["base", "cohort", "outcome"])
 n = pd.read_csv(HERE / "nlsy97_retention.csv").set_index(["year", "parent", "outcome"])
 fig = plt.figure(figsize=(12, 8))
-fig.text(L, 0.945, "Seven in ten Millennials raised on weekly services don't go weekly themselves", fontsize=20.5, fontweight="bold")
+fig.text(L, 0.945, "Seven in ten Millennials raised on weekly services don’t go weekly themselves", fontsize=20.5, fontweight="bold")
 fig.text(L, 0.872, "That is barely higher than for people born in the 1960s. What changed is how they leave: far more now have no "
          "religion at all,\nwhile fewer keep the religion and skip the services.", fontsize=12, color=pb.INK2, linespacing=1.4)
 
@@ -390,7 +390,7 @@ pew = [("Raised Catholic", "weekly, raised Catholic"), ("Raised Protestant", "we
 nl = [("One parent weekly,\npartner not", "parent weekly+, partner not"), ("Both parents weekly", "both parents weekly+")]
 rows = [(a, r.loc[(b, "1980s-90s", "not weekly")]) for a, b in pew], [(a, n.loc[(2015, b, "not weekly")]) for a, b in nl]
 y = 0
-for head, rs in zip(("Attended weekly as a child, born 1980s–90s (Pew)", "Parents' own 1997 reports, born 1980–84 (NLSY97)"), rows):
+for head, rs in zip(("Attended weekly as a child, born 1980s–90s (Pew)", "Parents’ own 1997 reports, born 1980–84 (NLSY97)"), rows):
     bx.text(-0.72, y, head, transform=bx.get_yaxis_transform(), fontsize=10.5, color=pb.INK2, fontweight="medium", va="center")
     y += 1
     for lab, q in rs:
@@ -409,7 +409,7 @@ fig.text(L, 0.03,
          f"their partner's attendance in 1997; children asked in 2015 at about 30–35 (n = {int(sum(q.n for _, q in rows[1])):,}).\n"
          "\"Not weekly\" means less than once a week; Pew asks about in-person services only. Pew's childhood attendance is recalled by the adult, not "
          "reported by parents. Weighted; lines in B are\n95% intervals. Groups in B overlap (evangelicals are also Protestants). "
-         f"Latter-day Saints: n = {int(rows[0][4][1].n)}. Birth decades only approximate generations.",
+         f"Latter-day Saints: n = {int(rows[0][4][1].n)}. Birth decades only approximate generations. Parts may not add up because of rounding.",
          fontsize=8.3, color=pb.MUTED, va="bottom", linespacing=1.45)
 orig, wm = NOTES / "Unwatermarked graphs" / f"{NAME}.png", NOTES / f"{NAME}_wm.png"
 fig.savefig(orig, dpi=200)

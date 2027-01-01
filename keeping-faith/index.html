@@ -1265,7 +1265,7 @@ L = 0.055
 r = pd.read_csv(HERE / &quot;rls_retention.csv&quot;).set_index([&quot;base&quot;, &quot;cohort&quot;, &quot;outcome&quot;])
 n = pd.read_csv(HERE / &quot;nlsy97_retention.csv&quot;).set_index([&quot;year&quot;, &quot;parent&quot;, &quot;outcome&quot;])
 fig = plt.figure(figsize=(12, 8))
-fig.text(L, 0.945, &quot;Seven in ten Millennials raised on weekly services don't go weekly themselves&quot;, fontsize=20.5, fontweight=&quot;bold&quot;)
+fig.text(L, 0.945, &quot;Seven in ten Millennials raised on weekly services don’t go weekly themselves&quot;, fontsize=20.5, fontweight=&quot;bold&quot;)
 fig.text(L, 0.872, &quot;That is barely higher than for people born in the 1960s. What changed is how they leave: far more now have no &quot;
          &quot;religion at all,\nwhile fewer keep the religion and skip the services.&quot;, fontsize=12, color=pb.INK2, linespacing=1.4)
 
@@ -1295,7 +1295,7 @@ pew = [(&quot;Raised Catholic&quot;, &quot;weekly, raised Catholic&quot;), (&quo
 nl = [(&quot;One parent weekly,\npartner not&quot;, &quot;parent weekly+, partner not&quot;), (&quot;Both parents weekly&quot;, &quot;both parents weekly+&quot;)]
 rows = [(a, r.loc[(b, &quot;1980s-90s&quot;, &quot;not weekly&quot;)]) for a, b in pew], [(a, n.loc[(2015, b, &quot;not weekly&quot;)]) for a, b in nl]
 y = 0
-for head, rs in zip((&quot;Attended weekly as a child, born 1980s–90s (Pew)&quot;, &quot;Parents' own 1997 reports, born 1980–84 (NLSY97)&quot;), rows):
+for head, rs in zip((&quot;Attended weekly as a child, born 1980s–90s (Pew)&quot;, &quot;Parents’ own 1997 reports, born 1980–84 (NLSY97)&quot;), rows):
     bx.text(-0.72, y, head, transform=bx.get_yaxis_transform(), fontsize=10.5, color=pb.INK2, fontweight=&quot;medium&quot;, va=&quot;center&quot;)
     y += 1
     for lab, q in rs:
@@ -1314,7 +1314,7 @@ fig.text(L, 0.03,
          f&quot;their partner's attendance in 1997; children asked in 2015 at about 30–35 (n = {int(sum(q.n for _, q in rows[1])):,}).\n&quot;
          &quot;\&quot;Not weekly\&quot; means less than once a week; Pew asks about in-person services only. Pew's childhood attendance is recalled by the adult, not &quot;
          &quot;reported by parents. Weighted; lines in B are\n95% intervals. Groups in B overlap (evangelicals are also Protestants). &quot;
-         f&quot;Latter-day Saints: n = {int(rows[0][4][1].n)}. Birth decades only approximate generations.&quot;,
+         f&quot;Latter-day Saints: n = {int(rows[0][4][1].n)}. Birth decades only approximate generations. Parts may not add up because of rounding.&quot;,
          fontsize=8.3, color=pb.MUTED, va=&quot;bottom&quot;, linespacing=1.45)
 orig, wm = NOTES / &quot;Unwatermarked graphs&quot; / f&quot;{NAME}.png&quot;, NOTES / f&quot;{NAME}_wm.png&quot;
 fig.savefig(orig, dpi=200)
