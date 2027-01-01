@@ -270,7 +270,7 @@ items = [("US fuel economy rules", "US fuel\neconomy\nrules"), ("EU car CO2 rule
 cum = 0
 for i, (k, _) in enumerate(items):
     v = p.ppm[k]
-    step(b, i, cum, v, pb.NAVY if v < 0 else pb.GRAYS[2], f"{v:+.3f}".replace("-", "−"), .018, up=v > 0)
+    step(b, i, cum, v, pb.NAVY if v < 0 else pb.GRAYS[2], f"{v:+.3f}".replace("-", "−"), .018, up=False)
     cum += v
     b.plot([i + .37, i + .63], [cum, cum], color=pb.MUTED, lw=1)
 step(b, 5, 0, p.ppm["Net"], pb.NAVY, f"{p.ppm['Net']:+.3f}".replace("-", "−"), .018, up=False)
@@ -285,7 +285,8 @@ ratio = p.mt["EU nuclear decline"] / ev
 b.text(-.4, 1.13, f"Net effect: {-p.pct_china_coal['Net']:.0f}% of Chinese coal\n(90% range 3–6%)",
        fontsize=13.5, fontweight=700, va="top", linespacing=1.35)
 b.text(-.4, .93, f"Lost EU nuclear output adds {ratio:.1f}× what EU car\nrules and every US and EU electric car save.\n"
-       "US fuel economy rules do nearly all the cutting.", fontsize=12, color=pb.INK2, va="top", linespacing=1.4)
+       "US fuel economy rules do nearly all the cutting.", fontsize=12, color=pb.INK2, va="top", linespacing=1.4,
+       bbox=dict(fc=pb.SURFACE, ec="none", pad=3), zorder=5)
 
 for ax, t, sub in ((a, "A  Where a year of CO₂ comes from", "ppm a year, 2025. Red = Chinese coal"),
                    (b, "B  What policy changed, next to Chinese coal", "ppm emitted a year. Scale enlarged about 4× from panel A")):
