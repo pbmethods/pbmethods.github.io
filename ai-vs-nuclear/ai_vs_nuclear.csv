@@ -5,7 +5,7 @@ nuc_harm,harm,nuclear,measured,5.33,13.34,25.51
 ai_revenue,benefit,ai,measured,131,131,131
 ai_surplus,benefit,ai,measured,172.3,172.3,172.3
 ai_harm,harm,ai,measured,0.89,0.89,20.88
-ai_2027,benefit,ai,forecast,500,1000,1000
+ai_2027,benefit,ai,forecast,500,700,1000
 ai_10x,benefit,ai,aspiration,1152033.98,1152033.98,1152033.98
 Anthropic + OpenAI,value,ai,stock,2902,2902,2902
 China,value,nuclear,stock,1248,1248,1248

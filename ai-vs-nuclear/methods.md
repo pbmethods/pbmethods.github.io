@@ -54,13 +54,17 @@ Nuclear power, world, 2025 output of 2,812 TWh (Our World in Data energy dataset
   spread over all 108,600 TWh generated since 1965.
 AI
   Revenue: OpenAI plus Anthropic annualized run rate, October 2026, $131 billion (Epoch AI). Other firms are left out.
-  Consumer benefit: US adults' surplus from generative AI above what they pay, $172 billion a year (Collis, Brynjolfsson and
+  Consumer benefit: US adults' surplus from generative AI above what they pay, $172 billion a year (Brynjolfsson, Collis and
   co-authors, Stanford, April 2026), from a survey of what people would need to be paid to give it up. US only.
-  Trend: Epoch AI's range for the two labs by December 2027, $500 billion to $1 trillion. Will MacAskill gives $1 trillion
+  Trend: Epoch AI's range for the two labs by December 2027, $500 billion to $1 trillion, $700 billion in the
+  middle. Will MacAskill gives $1 trillion
   on some date in 2027 a 25% chance.
   Harm: FBI Internet Crime Complaint Center, 2025 reported US losses: $0.893 billion in complaints mentioning AI and $20.9
   billion for all internet crime. Reported losses only.
   10x world GDP: nine times the IMF's 2026 world GDP of $128 trillion, added each year. An aspiration, not a forecast.
+Benefit to harm
+  Nuclear: 72 is the central case; 19 is the low climate price against the high accident cost. AI: $303 billion of measured
+  benefit against all US internet crime (15) or only crime reported as AI-linked (340). Scopes differ, so these are rough.
 Values of the whole enterprise
   Market value: Anthropic $2.05 trillion (29 December 2026 close), OpenAI $0.852 trillion (March 2026 round).
   Nuclear: cost to rebuild the world's 420 GW of reactors at $2,800 per kW (China) or $5,000 (US estimate), both IEA, or
@@ -88,7 +92,7 @@ Navy is benefit, red is harm. Filled marks are estimates for today; hollow marks
 | ai_revenue | benefit | ai | measured | 131 | 131 | 131 |
 | ai_surplus | benefit | ai | measured | 172.300 | 172.300 | 172.300 |
 | ai_harm | harm | ai | measured | 0.890 | 0.890 | 20.880 |
-| ai_2027 | benefit | ai | forecast | 500 | 1000 | 1000 |
+| ai_2027 | benefit | ai | forecast | 500 | 700 | 1000 |
 | ai_10x | benefit | ai | aspiration | 1152033.980 | 1152033.980 | 1152033.980 |
 | Anthropic + OpenAI | value | ai | stock | 2902 | 2902 | 2902 |
 | China | value | nuclear | stock | 1248 | 1248 | 1248 |
@@ -233,13 +237,17 @@ Nuclear power, world, 2025 output of 2,812 TWh (Our World in Data energy dataset
   spread over all 108,600 TWh generated since 1965.
 AI
   Revenue: OpenAI plus Anthropic annualized run rate, October 2026, $131 billion (Epoch AI). Other firms are left out.
-  Consumer benefit: US adults' surplus from generative AI above what they pay, $172 billion a year (Collis, Brynjolfsson and
+  Consumer benefit: US adults' surplus from generative AI above what they pay, $172 billion a year (Brynjolfsson, Collis and
   co-authors, Stanford, April 2026), from a survey of what people would need to be paid to give it up. US only.
-  Trend: Epoch AI's range for the two labs by December 2027, $500 billion to $1 trillion. Will MacAskill gives $1 trillion
+  Trend: Epoch AI's range for the two labs by December 2027, $500 billion to $1 trillion, $700 billion in the
+  middle. Will MacAskill gives $1 trillion
   on some date in 2027 a 25% chance.
   Harm: FBI Internet Crime Complaint Center, 2025 reported US losses: $0.893 billion in complaints mentioning AI and $20.9
   billion for all internet crime. Reported losses only.
   10x world GDP: nine times the IMF's 2026 world GDP of $128 trillion, added each year. An aspiration, not a forecast.
+Benefit to harm
+  Nuclear: 72 is the central case; 19 is the low climate price against the high accident cost. AI: $303 billion of measured
+  benefit against all US internet crime (15) or only crime reported as AI-linked (340). Scopes differ, so these are rough.
 Values of the whole enterprise
   Market value: Anthropic $2.05 trillion (29 December 2026 close), OpenAI $0.852 trillion (March 2026 round).
   Nuclear: cost to rebuild the world's 420 GW of reactors at $2,800 per kW (China) or $5,000 (US estimate), both IEA, or
@@ -281,7 +289,7 @@ rows = [  # key, side, subject, kind, low, mid, high ($bn a year)
     ("ai_revenue", "benefit", "ai", "measured", 131, 131, 131),
     ("ai_surplus", "benefit", "ai", "measured", 172.3, 172.3, 172.3),
     ("ai_harm", "harm", "ai", "measured", .893, .893, 20.877),
-    ("ai_2027", "benefit", "ai", "forecast", 500, 1000, 1000),
+    ("ai_2027", "benefit", "ai", "forecast", 500, 700, 1000),
     ("ai_10x", "benefit", "ai", "aspiration", 9 * GDP, 9 * GDP, 9 * GDP)]
 stock = [("Anthropic + OpenAI", 2050 + 852)] + [(n, 420e6 * c / 1e9) for n, c in
          (("China", to26(2800, 2024)), ("US estimate", to26(5000, 2024)), ("Vogtle", 14935))]
@@ -338,15 +346,16 @@ fig.text(.03, .911, "World nuclear power against AI, in 2026 dollars. AI’s ben
          fontsize=14, color=pb.INK2)
 
 a = fig.add_axes([.235, .165, .37, .645])
-LAY = [("NUCLEAR POWER", None), ("nuc_power", "Electricity it supplies"), ("nuc_avoided", "Pollution and CO₂ it avoids"),
-       ("nuc_harm", "Accidents and waste"), ("AI TODAY", None), ("ai_revenue", "OpenAI + Anthropic revenue"),
+LAY = [("NUCLEAR POWER: benefit is 19 to 72 times harm", None), ("nuc_power", "Electricity it supplies"), ("nuc_avoided", "Pollution and CO₂ it avoids"),
+       ("nuc_harm", "Accidents and waste"), ("AI TODAY: benefit is 15 to 340 times harm, as measured", None), ("ai_revenue", "OpenAI + Anthropic revenue"),
        ("ai_surplus", "Extra value to US users"), ("ai_harm", "Online crime, US reports"), ("AI TO COME", None),
        ("ai_2027", "Revenue, end of 2027"), ("ai_10x", "If world GDP grew 10x")]
 y = 0
 for k, lab in LAY:
     if lab is None:
         y += .25
-        a.text(-.62, y, k, transform=a.get_yaxis_transform(), fontsize=11.5, fontweight=700, color=pb.INK2, va="center")
+        a.text(-.554, y, k, transform=a.get_yaxis_transform(), fontsize=11.5, fontweight=700, color=pb.INK2, va="center",
+               bbox=dict(fc=pb.SURFACE, ec="none", pad=2), zorder=5)
         y += .85
         continue
     r = d.loc[k]
@@ -374,8 +383,8 @@ for x, c, f, t in ((.035, pb.NAVY, pb.NAVY, "Benefit"), (.105, pb.RED, pb.RED, "
                    ):
     fig.add_artist(plt.Line2D([x], [.834], marker="o", ms=10, mfc=f, mec=c, mew=2, ls="none"))
     fig.text(x + .01, .834, t, fontsize=12, color=pb.INK2, va="center")
-fig.add_artist(plt.Line2D([.335, .357], [.834, .834], color=pb.NAVY, lw=5, alpha=.3, solid_capstyle="round"))
-fig.text(.364, .834, "Range", fontsize=12, color=pb.INK2, va="center")
+fig.add_artist(plt.Line2D([.31, .332], [.834, .834], color=pb.NAVY, lw=5, alpha=.3, solid_capstyle="round"))
+fig.text(.339, .834, "Range", fontsize=12, color=pb.INK2, va="center")
 
 b = fig.add_axes([.69, .535, .215, .27])
 T = [date(2025, 9, 15), date(2026, 9, 15), date(2026, 10, 31)]
@@ -399,7 +408,7 @@ b.minorticks_off()
 b.set_xlim(date(2025, 8, 15), end)
 b.set_xticks([date(2026, 1, 1), date(2027, 1, 1), end], ["Jan 2026", "Jan 2027", "Dec 2027"], fontsize=11)
 b.grid(False)
-fig.text(.645, .862, "B  AI revenue rose sixfold in a year", fontsize=15, fontweight=700)
+fig.text(.645, .862, "B  AI revenue grew 5.5x in a year", fontsize=15, fontweight=700)
 fig.text(.645, .834, "OpenAI + Anthropic annual rate (log scale), Epoch AI range to 2027", fontsize=11.5, color=pb.INK2)
 
 c = fig.add_axes([.785, .165, .14, .21])
@@ -415,14 +424,14 @@ c.set_xlim(0, 6.8)
 c.set_xticks([])
 c.set_yticks([])
 c.grid(False)
-fig.text(.645, .435, "C  What each is worth in total", fontsize=15, fontweight=700)
+fig.text(.645, .435, "C  Market value and rebuilding cost", fontsize=15, fontweight=700)
 fig.text(.645, .407, "Share value, against the cost of rebuilding the world’s 420 GW of nuclear", fontsize=11.5, color=pb.INK2)
 
 fig.text(.03, .018,
          "Not shown, because no reliable yearly figure exists: nuclear weapons, catastrophic AI risk, AI’s value to businesses and to users outside the US, and worldwide hacking losses.\n"
          "Nuclear’s avoided harm assumes coal and gas would fill the gap, with CO₂ at $277 a tonne (EPA 2023) or $60 at the low end. Leaving climate out, nuclear still totals about $370bn to AI’s $303bn.\n"
          "10x GDP is an aspiration, not a forecast. Share values are bets on future profit, so they can’t be added to yearly figures. Revenue is an annualized rate, and the labs count cloud sales differently.\n"
-         "Sources: IEA 2025; Our World in Data; EPA; Holland et al. 2020; D’haeseleer 2013; IAEA; Epoch AI; Collis, Brynjolfsson et al. 2026; FBI IC3 2025; IMF Oct 2026; Lazard 2026; MacAskill, 25 Predictions for 2027.",
+         "Sources: IEA 2025; Our World in Data; EPA; Holland et al. 2020; D’haeseleer 2013; IAEA; Epoch AI; Brynjolfsson et al. 2026; FBI IC3 2025; IMF Oct 2026; Lazard 2026; MacAskill, 25 Predictions for 2027.",
          fontsize=10, color=pb.MUTED, linespacing=1.45, va="bottom")
 raw, wm = OUT / "Unwatermarked graphs/ai_vs_nuclear.png", OUT / "ai_vs_nuclear_wm.png"
 fig.savefig(raw)
