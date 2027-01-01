@@ -220,6 +220,7 @@ sys.path.insert(0, str(Path.home() / "_watermark"))
 import pb_style as pb
 
 pb.apply()
+plt.rcParams["text.parse_math"] = False  # dollar signs are dollars
 HERE = Path(__file__).resolve().parent
 OUT = Path.home() / "Desktop/Recent Projects/Substack Notes"
 d = pd.read_csv(HERE / "nuclear_costs_full.csv")
@@ -233,10 +234,11 @@ fig.text(.03, .95, "Nuclear beats fossil fuels on health, climate and land. Buil
 fig.text(.03, .917, "Cost per megawatt-hour including damage to others, 2026 dollars, and physical harm per unit of electricity",
          fontsize=14, color=pb.INK2)
 
-a = fig.add_axes([.165, .15, .44, .635])
+a = fig.add_axes([.17, .15, .435, .66])
 y, ys = 0, []
 for g, head in (("existing", "ALREADY BUILT: cost to keep running"), ("new", "NEW PLANT: cost to build and run")):
-    a.text(-118, y - .05, head, fontsize=11.5, fontweight=700, color=pb.INK2, va="center")
+    a.text(-116, y - .05, head, fontsize=11.5, fontweight=700, color=pb.INK2, va="center",
+           bbox=dict(fc=pb.SURFACE, ec="none", pad=2), zorder=5)
     y += .85
     for r in d[d.group == g].sort_values("total").itertuples():
         x = 0
@@ -274,7 +276,7 @@ for i, (c, t, sub) in enumerate(panels):
             s += "  (12,000 with spacing)"
         b.text(v + p[c].max() * .02, j, s, va="center", fontsize=11.5, fontweight=700)
     b.set_yticks(range(6), [names[k] for k in p.index], fontsize=12)
-    b.get_yticklabels()[0].set_fontweight(700)
+    b.get_yticklabels()[0].set(fontweight=700, color=pb.INK)
     b.set_ylim(5.5, -.5)
     b.set_xlim(0, p[c].max() * 1.12)
     b.set_xticks([])
