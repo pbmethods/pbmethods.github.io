@@ -1,0 +1,7 @@
+layer,flop_6mo_median,dense_chinchilla_params_median
+One 100 MW site,6.28e+26,2.29e+12
+One 1 GW site,6.28e+27,7.23e+12
+10 GW across sites,6.32e+28,2.29e+13
+All US AI compute,1.61e+29,3.66e+13
+All world AI compute,2.14e+29,4.23e+13
+100T dense model needs,1.2e+30,1e+14

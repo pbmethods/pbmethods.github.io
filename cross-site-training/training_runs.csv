@@ -1,0 +1,13 @@
+model,date,training_flop,trained
+Gemini 1.0 Ultra,2023-12-06,5e+25,across data centers or clusters
+GPT-4.5,2025-02-27,2.5e+26,across data centers or clusters
+Llama 3.1 405B,2024-07-23,3.8e+25,one site
+Nemotron-4 340B,2024-06-14,1.8e+25,one site
+DeepSeek-V3,2024-12-24,3.3e+24,one site
+Grok 3,2025-02-17,2.3e+26,one site
+Grok 4,2025-07-09,3e+26,one site
+GPT-6 Astra,2026-09-03,9.4e+26,one site
+Grok 5,2026-12-31,1.4e+26,one site
+OpenDiLoCo 1.1B,2024-07-10,6.1e+20,over the internet
+INTELLECT-1,2024-11-29,6e+22,over the internet
+Covenant-72B,2026-03-09,4.75e+23,over the internet
