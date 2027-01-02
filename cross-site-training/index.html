@@ -238,6 +238,20 @@ C = 120 x (1e14)^2.
   internet run (Covenant-72B, ~4.8e23). Nous Research's Consilience 40B targeted 20T tokens (~4.8e24); I could
   not confirm it finished.</li>
 </ul>
+<h2>Projection to 2031 (compute-ceiling chart)</h2>
+<ul>
+<li><strong>Growth is assumed, not measured.</strong> The world AI stock grows at a constant 1.5-2.6x a year per draw (median
+  ~2.0x). It grew ~2.4x in 2026; power, capital and chip supply could slow it, and a sharp slowdown would push
+  the 100T crossing past 2031 (the 5th-percentile path never reaches 100T for the US).</li>
+<li><strong>Fixed-power sites improve only with chips</strong>: H100e per MW grows 1.15-1.45x a year from ~1,200 (Epoch's planned
+  sites imply ~1.35x). H100e counts dense 8-bit operations, so gains from FP4 training would be extra.</li>
+<li><strong>"Largest single site" is Epoch's tracked or planned site</strong> (using Epoch's own H100e projections), which reaches only
+  2-3 years ahead; later years likely understate it. PORTS-Pike's 8 GW end state is after 2031.</li>
+<li><strong>Medians, not the envelope.</strong> The 90% bands on US and world compute are wide (world in 2031: ~105-500T).</li>
+<li><strong>Hypothetical use of all compute</strong>, and Chinchilla-dense parameters, as in the 2027 ceilings above. Pre-estimate
+  (world crossing 100T around mid-2029, ~170T by 2031) was written before computing; the result is October 2029 and
+  ~160T in Jan 2031.</li>
+</ul>
 <h2>Code</h2>
 <p>Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.</p>
 <h3><code>ceiling.py</code></h3>
@@ -358,48 +372,49 @@ def n_opt(c):
     return math.sqrt(c / 120)
 
 
-out = {&quot;routes_H100e_5_50_95&quot;: routes}
-scen = {}
-for label, days in [(&quot;6mo&quot;, 182), (&quot;1yr&quot;, 365)]:
-    W, U = [], []
+if __name__ == &quot;__main__&quot;:
+    out = {&quot;routes_H100e_5_50_95&quot;: routes}
+    scen = {}
+    for label, days in [(&quot;6mo&quot;, 182), (&quot;1yr&quot;, 365)]:
+        W, U = [], []
+        for _ in range(N_SIM):
+            w = world_stock()
+            us = w * random.uniform(0.70, 0.80)
+            f = flops_per_h100e() * days * SEC_DAY
+            W.append(n_opt(w * f))
+            U.append(n_opt(us * f))
+        scen[f&quot;world_{label}_params&quot;] = summ(W)
+        scen[f&quot;us_{label}_params&quot;] = summ(U)
+
+    # Single sites, same per-H100e throughput, 6-month run, current H100e/MW
+    for mw in [100, 1000, 10000]:
+        N = []
+        for _ in range(N_SIM):
+            h = mw * lognorm(850, 1350)
+            N.append(n_opt(h * flops_per_h100e() * 182 * SEC_DAY))
+        scen[f&quot;site_{mw}MW_6mo_params&quot;] = summ(N)
+
+    # Compute needed for the user's rungs
+    for n in [10e12, 100e12, 1000e12]:
+        scen[f&quot;flop_for_{int(n/1e12)}T&quot;] = 120 * n * n
+
+    # Data ceiling
+    D = []
     for _ in range(N_SIM):
-        w = world_stock()
-        us = w * random.uniform(0.70, 0.80)
-        f = flops_per_h100e() * days * SEC_DAY
-        W.append(n_opt(w * f))
-        U.append(n_opt(us * f))
-    scen[f&quot;world_{label}_params&quot;] = summ(W)
-    scen[f&quot;us_{label}_params&quot;] = summ(U)
+        stock = lognorm(100e12, 1000e12)
+        epochs = random.uniform(1, 4)
+        D.append(stock * epochs / 20)
+    scen[&quot;data_limited_params&quot;] = summ(D)
+    scen[&quot;tokens_needed_world_6mo_median&quot;] = 20 * scen[&quot;world_6mo_params&quot;][1]
 
-# Single sites, same per-H100e throughput, 6-month run, current H100e/MW
-for mw in [100, 1000, 10000]:
-    N = []
-    for _ in range(N_SIM):
-        h = mw * lognorm(850, 1350)
-        N.append(n_opt(h * flops_per_h100e() * 182 * SEC_DAY))
-    scen[f&quot;site_{mw}MW_6mo_params&quot;] = summ(N)
+    # Anchors for checking against known runs
+    scen[&quot;check_grok3_flops_per_h100e&quot;] = 2.3e26 / (80e3 * 2160 * 3600)
+    scen[&quot;check_astra_flops_per_h100e_100d&quot;] = 9.4e26 / (100e3 * 2.53 * 100 * SEC_DAY)
+    scen[&quot;check_astra_chinchilla_dense_params&quot;] = n_opt(9.4e26)
 
-# Compute needed for the user's rungs
-for n in [10e12, 100e12, 1000e12]:
-    scen[f&quot;flop_for_{int(n/1e12)}T&quot;] = 120 * n * n
-
-# Data ceiling
-D = []
-for _ in range(N_SIM):
-    stock = lognorm(100e12, 1000e12)
-    epochs = random.uniform(1, 4)
-    D.append(stock * epochs / 20)
-scen[&quot;data_limited_params&quot;] = summ(D)
-scen[&quot;tokens_needed_world_6mo_median&quot;] = 20 * scen[&quot;world_6mo_params&quot;][1]
-
-# Anchors for checking against known runs
-scen[&quot;check_grok3_flops_per_h100e&quot;] = 2.3e26 / (80e3 * 2160 * 3600)
-scen[&quot;check_astra_flops_per_h100e_100d&quot;] = 9.4e26 / (100e3 * 2.53 * 100 * SEC_DAY)
-scen[&quot;check_astra_chinchilla_dense_params&quot;] = n_opt(9.4e26)
-
-out[&quot;scenarios&quot;] = scen
-print(json.dumps(out, indent=1, default=lambda x: x))
-json.dump(out, open(__file__.rsplit(&quot;/&quot;, 1)[0] + &quot;/results.json&quot;, &quot;w&quot;), indent=1)
+    out[&quot;scenarios&quot;] = scen
+    print(json.dumps(out, indent=1, default=lambda x: x))
+    json.dump(out, open(__file__.rsplit(&quot;/&quot;, 1)[0] + &quot;/results.json&quot;, &quot;w&quot;), indent=1)
 </code></pre>
 <h3><code>topology_chart.py</code></h3>
 <pre><code class="language-python">&quot;&quot;&quot;Where known training runs were trained, against the compute ceilings of each hardware layer.
