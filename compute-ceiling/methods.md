@@ -157,6 +157,20 @@ Epoch) is shown as its dense Chinchilla equivalent, sqrt(C / 120) = 2.8T.
   internet run (Covenant-72B, ~4.8e23). Nous Research's Consilience 40B targeted 20T tokens (~4.8e24); I could
   not confirm it finished.
 
+## Projection to 2031 (compute-ceiling chart)
+
+- **Growth is assumed, not measured.** The world AI stock grows at a constant 1.5-2.6x a year per draw (median
+  ~2.0x). It grew ~2.4x in 2026; power, capital and chip supply could slow it, and a sharp slowdown would push
+  the 100T crossing past 2031 (the 5th-percentile path never reaches 100T for the US).
+- **Fixed-power sites improve only with chips**: H100e per MW grows 1.15-1.45x a year from ~1,200 (Epoch's planned
+  sites imply ~1.35x). H100e counts dense 8-bit operations, so gains from FP4 training would be extra.
+- **"Largest single site" is Epoch's tracked or planned site** (using Epoch's own H100e projections), which reaches only
+  2-3 years ahead; later years likely understate it. PORTS-Pike's 8 GW end state is after 2031.
+- **Medians, not the envelope.** The 90% bands on US and world compute are wide (world in 2031: ~105-500T).
+- **Hypothetical use of all compute**, and Chinchilla-dense parameters, as in the 2027 ceilings above. Pre-estimate
+  (world crossing 100T around mid-2029, ~170T by 2031) was written before computing; the result is October 2029 and
+  ~160T in Jan 2031.
+
 ## Code
 
 Run in the order listed. Data paths point at the author's local copies of the public datasets named in each docstring.
