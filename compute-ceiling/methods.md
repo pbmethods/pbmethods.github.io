@@ -503,7 +503,7 @@ fig, ax = plt.subplots(figsize=(11, 7.2), dpi=200)
 fig.subplots_adjust(left=0.085, right=0.78, top=0.80, bottom=0.12)
 ax.set_yscale("log")
 ax.set_ylim(1.5, 700)
-ax.set_xlim(date(2026, 7, 1), date(2032, 1, 1))
+ax.set_xlim(date(2026, 3, 1), date(2032, 1, 1))
 ax.xaxis.set_major_locator(mdates.YearLocator())
 ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
 ticks = [2, 5, 10, 20, 50, 100, 200, 500]
@@ -520,10 +520,10 @@ ax.set_ylabel("Largest dense model trainable in 6 months (parameters, log scale)
 
 # Reference lines
 ax.axhline(100, color=pal["INK"], lw=1.0, zorder=1)
-ax.text(date(2026, 7, 20), 112, "100T parameters", fontsize=9.5, fontweight=700, color=pal["INK"])
+ax.text(date(2026, 3, 15), 112, "100T parameters", fontsize=9.5, fontweight=700, color=pal["INK"])
 dl = P["data_limit_params_5_50_95"][1] / T
 ax.axhline(dl, color=pal["MUTED"], lw=0.9, ls=(0, (1, 2.5)), zorder=1)
-ax.text(date(2026, 7, 10), dl * 1.08, f"Public human text\nruns out (~{dl:.0f}T)", fontsize=8.6,
+ax.text(date(2026, 3, 15), dl * 1.08, f"Public text\nruns out (~{dl:.0f}T)", fontsize=8.6,
         color=pal["INK2"], linespacing=1.15)
 
 # Fixed-power sites: gray ramp, light -> dark as the site grows
