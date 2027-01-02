@@ -523,9 +523,8 @@ ax.axhline(100, color=pal["INK"], lw=1.0, zorder=1)
 ax.text(date(2026, 7, 20), 112, "100T parameters", fontsize=9.5, fontweight=700, color=pal["INK"])
 dl = P["data_limit_params_5_50_95"][1] / T
 ax.axhline(dl, color=pal["MUTED"], lw=0.9, ls=(0, (1, 2.5)), zorder=1)
-ax.text(date(2026, 7, 20), dl * 1.08,
-        f"Public human text runs out (~{dl:.0f}T; 90% range {P['data_limit_params_5_50_95'][0]/T:.0f}-"
-        f"{P['data_limit_params_5_50_95'][2]/T:.0f}T)", fontsize=8.8, color=pal["INK2"])
+ax.text(date(2026, 7, 10), dl * 1.08, f"Public human text\nruns out (~{dl:.0f}T)", fontsize=8.6,
+        color=pal["INK2"], linespacing=1.15)
 
 # Fixed-power sites: gray ramp, light -> dark as the site grows
 for k, c, lab in [("site_100MW", pb.GRAYS[0], "One 100 MW site"),
@@ -537,9 +536,11 @@ for k, c, lab in [("site_100MW", pb.GRAYS[0], "One 100 MW site"),
 
 # Largest tracked real site (Epoch), as steps
 L = P["largest_planned_site"]
-ax.step(D, [x["params"] / T for x in L], where="post", color=pal["INK"], lw=1.3, zorder=3)
-ax.annotate("Largest single site\nEpoch tracks (built or\nplanned)", (D[-1], L[-1]["params"] / T),
-            xytext=(8, -14), textcoords="offset points", va="center", fontsize=9.5,
+site_n = [x["params"] / T for x in L][:-1]
+site_n.append(site_n[-1])  # hold the Q4 2031 value to the axis end (no jump at the last point)
+ax.step(D, site_n, where="post", color=pal["INK"], lw=1.3, zorder=3)
+ax.annotate("Largest single site\n(Epoch, built or planned)", (D[-1], site_n[-1]),
+            xytext=(8, -6), textcoords="offset points", va="center", fontsize=9.5,
             color=pal["INK"], linespacing=1.15)
 
 # All US and all world, with 90% bands
@@ -564,8 +565,8 @@ ax.annotate(f"All the world's AI chips reach 100T\naround {cross:%B %Y} (90% ran
 astra = (9.4e26 / 120) ** 0.5 / T
 ax.scatter([date(2026, 9, 3)], [astra], s=38, color=pal["INK"], zorder=5, edgecolor="white", lw=0.6)
 ax.annotate("GPT-6 Astra, largest known\nrun (2.8T dense-equivalent)", (date(2026, 9, 3), astra),
-            xytext=(8, -12), textcoords="offset points", fontsize=8.8, color=pal["INK2"],
-            linespacing=1.15, va="center")
+            xytext=(6, 10), textcoords="offset points", fontsize=8.8, color=pal["INK2"],
+            linespacing=1.15, va="bottom")
 
 fig.text(0.085, 0.935, "Even all the world's AI chips can't train a 100T dense model until about 2030",
          fontsize=16, fontweight=700, color=pal["INK"])
@@ -577,8 +578,9 @@ fig.text(0.085, 0.845,
 fig.text(0.085, 0.035,
          "Method: training compute C = 120 N\u00b2 (Chinchilla, 20 tokens per parameter); ~20% of dense FP8 peak realized. "
          "For mixture-of-experts models N is the active parameter count.\n"
-         "Sources: Epoch AI chip sales, AI data centers and models databases; IEA; Nvidia filings; Epoch \"Will we run out of data\". "
-         "Own projection.",
+         f"Public-text limit: Epoch's 300T-token stock, 1-4 passes, 20 tokens per parameter (90% range "
+         f"{P['data_limit_params_5_50_95'][0]/T:.0f}-{P['data_limit_params_5_50_95'][2]/T:.0f}T). "
+         "Sources: Epoch AI chip sales, data centers and models; IEA; Nvidia filings. Own projection.",
          fontsize=7.8, color=pal["MUTED"], linespacing=1.4)
 
 OUT.parent.mkdir(parents=True, exist_ok=True)

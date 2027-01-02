@@ -2,8 +2,8 @@
 
 Methodology, results and code behind charts from <a href="https://performativebafflement.substack.com/">Performative Bafflement</a>. Each page has a plain-text `methods.md` for AI fact-checking.
 
-- [No known run has trained across sites at the scale that needs it](cross-site-training/) (2027-01-02)
 - [Even all the world's AI chips can't train a 100T dense model until about 2030](compute-ceiling/) (2027-01-02)
+- [No known run has trained across sites at the scale that needs it](cross-site-training/) (2027-01-02)
 - [Nuclear power against AI: yearly benefits, harms, growth and total value](ai-vs-nuclear/) (2027-01-01)
 - [China's electricity by source in gigawatts, installed and produced, 2000 to 2025](china-power/) (2027-01-01)
 - [CO2 in ppm: sources, US and EU car policy, EU nuclear decline and Chinese coal](co2-ppm/) (2027-01-01)
